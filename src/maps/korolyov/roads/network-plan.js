@@ -367,7 +367,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     // set the footpath behind the two rows of trees along Karla Marksa
     sides[828][1] = [
         -30_147, -7471, -30_159, -7399, -30_263, -6748, -30_244, -6700, -30_260, -6632, -30_368,
-        -5952, -30_341, -5940, -30_410, -5391,
+        -5952, -30_343, -5925, -30_410, -5391,
     ];
 
     addNumberOneArcadePaths(sides);

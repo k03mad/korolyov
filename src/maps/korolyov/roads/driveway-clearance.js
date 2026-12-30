@@ -74,6 +74,10 @@ export const adjustDrivewayEnds = links => {
     // clear the two projecting bays of Karla Marksa 25 without breaking either junction
     exit(474, 4, 674, -29_868, -5716);
     exit(474, 5, 675, -29_711, -6920);
+    // keep the right edge of Oktyabrskaya clear of the end wall of Karla Marksa 18
+    exit(640, 2, 641, -30_291, -5917);
+    links[641][5].splice(2, 4, -30_343, -5925, -30_603, -5963);
+    links[652][5].splice(-2, 2, ...links[641][5].slice(4, 6));
     exit(275, 1, 278, -44_657, -5980);
     links[275][5].splice(4, 2, -44_618, -6066);
     links[278][5].splice(2, 2, -44_602, -5963);

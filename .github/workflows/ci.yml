@@ -44,3 +44,17 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v5
         id: deployment
+
+  deploy-vercel:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+      - run: mkdir dist && tar -xf artifact.tar -C dist
+      - run: npx --yes vercel@69.11.1 deploy ./dist --prod --yes
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}

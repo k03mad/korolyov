@@ -4,6 +4,7 @@ const {PI} = Math,
     half = PI * 0.5;
 
 export const kostinoPondMarkerPosition = [-23.72, 53.2, 0.018];
+export const LENIN_BASE_SIZE = 2.46;
 const occupied = s => Array.from(s, d => d === '1');
 
 export const prepareKostinoPondWest = (
@@ -13,7 +14,7 @@ export const prepareKostinoPondWest = (
     const {f, tree, plantedBed, railing} = estate(43);
     const stroll = createPromenadeLayout(cityData, 17_286);
     const [x, z, a] = kostinoPondMarkerPosition;
-    block(f, x, z, 3.349, 3.633, 5.417, 'wall', a);
+    block(f, x, z, LENIN_BASE_SIZE, LENIN_BASE_SIZE, 5.145, 'wall', a);
 
     // опоры козырьков вдоль ломаного фасада
     for (const [centre, front, span] of [
@@ -58,13 +59,16 @@ export const prepareKostinoPondWest = (
         'asphalt',
     );
 
+    // поперечная дорожка у передней кромки постамента
+    const front = z + LENIN_BASE_SIZE / 2;
+
     tiles(
         f,
         [
-            [-28.338, 49.854],
-            [-19.801, 49.819],
-            [-19.907, 57.019],
-            [-28.489, 56.559],
+            [x - 4.93, front - 0.1],
+            [x + 4.25, front + 0.044],
+            [x + 4.25, front + 1.64],
+            [x - 4.93, front + 1.49],
         ],
         2,
     );
@@ -78,12 +82,15 @@ export const prepareKostinoPondWest = (
     pad(f, -4.238, 48.139, -half, occupied('10110010'), 2.752);
     pad(f, -11.677, 48.039, half, occupied('11100000'), 2.771);
 
-    for (const s of [-1, 1]) {
-        hedge(f, x + s * 2.965, 49.217, x + s * 2.642, 56.834, 1.173, 11);
-        hedge(f, x + s * 2.564, 57.94, x + s * 1.661, 85.374, 1.139, 11);
+    hedge(f, x - 2.88, 49.79, x + 2.88, 49.9, 1.08, 11);
+    hedge(f, x - 1.68, 85.4, x + 1.68, 85.4, 1.035, 11);
 
-        for (let i = 0; i < 7; i++) {
-            plantedBed(x + s * 2.813, 49.601 + i * 1.039, 0.829, 2);
+    for (const s of [-1, 1]) {
+        hedge(f, x + s * 2.89, 49.66, x + s * 2.64, 53.85, 1.47, 11);
+        hedge(f, x + s * 2.62, 56.64, x + s * 1.67, 85.38, 1.044, 11);
+
+        for (let i = 0; i < 4; i++) {
+            plantedBed(x + s * (2.31 - i * 0.092), 50.09 + i * 1.129, 1.518, 2);
         }
 
         for (let i = 0; i < 18; i++) {

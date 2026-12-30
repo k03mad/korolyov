@@ -7,6 +7,7 @@ import {
 import {buildArcadeShell, buildShopBay} from '../../../../city/architecture/shopfronts/arcade.js';
 import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
 
+import {buildLeninMonument} from './lenin-monument.js';
 import {kostinoPondMarkerPosition} from './pond-west-plan.js';
 
 const {PI} = Math,
@@ -42,51 +43,6 @@ const faces = [
     [-46.908, 13.007],
     [-55.256, 13.063],
 ];
-
-const pondStatue = builder => {
-    const {box, metal, granite, rod, orb, drum, level, panel, letters} = builder;
-    const patina = 0x48_47_42;
-    const bright = 0x6a_65_5b;
-    const dark = 0x30_2d_28;
-    const stone = 0x88_73_66;
-
-    for (let i = 0; i < 3; i++) {
-        box(granite, stone, 0, 0.035 + i * 0.16, 0, 3.442 - 0.478 * i, 0.254, 3.644 - 0.477 * i);
-    }
-
-    box(granite, 0x85_68_5a, 0, 1.221, 0, 1.747, 1.658, 1.993);
-    box(granite, stone, 0, 2.184, 0, 1.846, 0.277, 2.114);
-    box(metal, patina, 0, 2.397, 0, 1.364, 0.164, 1.429);
-    panel(letters('В. И. ЛЕНИН'), 0xeb_e0_c1, 0, 1.361, 1.016, 1.392, 0.214);
-
-    for (const s of sides) {
-        const v = s * 0.156;
-        rod(metal, patina, [0.208 * s, 2.566, v], [0.184 * s, 3.868, 0.033], 0.321, 0.376, 9);
-        box(metal, dark, 0.228 * s, 2.551, v + 0.091, 0.336, 0.192, 0.611, -s * 0.139);
-    }
-
-    drum(metal, patina, 0, 4.023, 0, 0.569, 1.389, 0.407, 12, 0, 0.669);
-    orb(metal, patina, 0, 4.556, 0, 0.545, 0.33, 0.323);
-    orb(metal, bright, 0.047, 5.193, 0.061, 0.215, 0.283, 0.243, 10);
-    drum(metal, patina, 0.032, 4.904, 0.065, 0.143, 0.356, 0.169, 9);
-    orb(metal, patina, 0.06, 5.069, 0.108, 0.188, 0.183, 0.199, 10);
-    rod(metal, patina, [-0.46, 4.618, 0.013], [-0.621, 4.106, 0.108], 0.244, 0.238, 8);
-    rod(metal, patina, [-0.621, 4.111, 0.108], [-0.549, 3.633, 0.203], 0.226, 0.229, 8);
-    orb(metal, bright, -0.535, 3.514, 0.212, 0.11, 0.176, 0.104, 8);
-    rod(metal, patina, [0.434, 4.646, 0.065], [0.637, 4.141, 0.186], 0.246, 0.239, 8);
-    rod(metal, patina, [0.637, 4.141, 0.186], [0.265, 4.493, 0.411], 0.238, 0.247, 8);
-    orb(metal, bright, 0.215, 4.556, 0.392, 0.11, 0.15, 0.109, 8);
-    level(176);
-
-    for (const s of sides) {
-        rod(metal, bright, [0.254 * s, 4.759, 0.253], [0, 4.077, 0.328], 0.073, 0.092);
-        orb(metal, patina, 0.049 + 0.218 * s, 5.131, 0.033, 0.031, 0.086, 0.049, 7);
-    }
-
-    orb(metal, patina, 0.093, 5.146, 0.315, 0.056, 0.091, 0.061, 7);
-    orb(metal, dark, 0.079, 4.974, 0.249, 0.096, 0.117, 0.091, 8);
-    level();
-};
 
 // the shopfront, covered entrances and globe face the end of the lime walk
 const strela = builder => {
@@ -268,7 +224,7 @@ const strela = builder => {
 
     level();
     const [x, z, a] = kostinoPondMarkerPosition;
-    pose(x, builder.ground(x, z), z, a, () => pondStatue(builder));
+    pose(x, builder.ground(x, z), z, a, () => buildLeninMonument(builder));
 };
 
 // workshops set back behind the public facade

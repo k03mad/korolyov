@@ -316,7 +316,7 @@ const places = [
         'Ленин у проходной КТРВ',
         912,
         91.8,
-        'Ряды стриженого кустарника ведут от памятника к проходной на улице Ильича.',
+        'В конце аллеи у Костинского пруда стоит Ленин в распахнутом пальто. За памятником видна проходная КТРВ на улице Ильича.',
         -957.93,
         238.52,
     ],
@@ -450,6 +450,14 @@ export const getCityGuide = () => {
     square.focus = {x: u, z: v, portrait: 'bench'};
     square.start = {...getRoadMarker(square.road, square.d), x, z, c, s, a, y: land(x, z)};
     square.reverseStart = {...square.start, dir: -1, c: -c, s: -s, a: a - Math.PI};
+
+    // с подъезда вдоль аллеи видна надпись на постаменте, маршрут заканчивается у дорожки
+    const lenin = spots.find(p => p.id === 'space-p47');
+    const approach = lenin.d + 14;
+    lenin.start = getRoadMarker(lenin.road, approach, -1);
+    lenin.reverseStart = getRoadMarker(lenin.road, approach);
+    lenin.focus.portrait = true;
+
     const first = spots.find(p => p.id === 'space-p8');
     first.start = getRoadMarker(first.road, first.d, 1, -first.road.stripe);
     first.focus.portrait = true;

@@ -832,6 +832,24 @@
     transform: translateY(12px);
   }
 }
+.graphicsWarning {
+  line-height: 1.4;
+}
+.graphicsWarning h2 {
+  font-size: clamp(18px, 5vw, 23px);
+  overflow-wrap: anywhere;
+}
+.graphicsWarning ol {
+  padding-left: 1.4em;
+  color: #bbc2cb;
+}
+.graphicsWarning li + li {
+  margin-top: 8px;
+}
+.graphicsWarning li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
 #startup {
   position: fixed;
   inset: 0;

@@ -7,6 +7,7 @@ import {prepareKostinoPondWest} from '../districts/kostino/pond-west-plan.js';
 import {prepareYubileynyCentralSquare} from '../districts/yubileyny/central-square-plan.js';
 import {prepareYubileynyFirstQuarterGardens} from '../districts/yubileyny/first-quarter-plan.js';
 import {prepareVladimirChurchyard} from '../landmarks/churches/vladimir-grounds.js';
+import {prepareGrabinaEntrance} from '../landmarks/energia/grabina-plan.js';
 import {
     prepareEnergiaSquare,
     prepareMedveditsaYards,
@@ -39,6 +40,7 @@ import {prepareMegapolisGrounds} from '../streets/50-letiya-vlksm/megapolis-plan
 import {prepareVlksmNorthGrounds} from '../streets/50-letiya-vlksm/north-plan.js';
 import {prepareVlksmYouthCourt} from '../streets/50-letiya-vlksm/youth-court-plan.js';
 import {prepareParadPlanetGrounds} from '../streets/akademika-legostaeva/parad-planet-plan.js';
+import {prepareIsaevEntrance} from '../streets/bogomolova/isaev-plan.js';
 import {prepareBoldyrevaGrounds} from '../streets/boldyreva/block-plan.js';
 import {prepareDelfinForecourt} from '../streets/bolshevskoe-shosse/delfin-plan.js';
 import {prepareWestServiceRoad} from '../streets/bolshevskoe-shosse/west-approach-plan.js';
@@ -111,6 +113,7 @@ import {preparePionerskayaCentrePlaza} from '../streets/pionerskaya/blue-centre-
 import {prepareGoldenGatesGrounds} from '../streets/pionerskaya/golden-gates-13-plan.js';
 import {prepareGoldenGalleryYards} from '../streets/pionerskaya/golden-gates-17-19-plan.js';
 import {prepareSkazkaPlaza} from '../streets/pionerskaya/skazka-plan.js';
+import {prepareTsniimashForecourt} from '../streets/pionerskaya/tsniimash-plan.js';
 import {prepareUniversityCampusWalk} from '../streets/pionerskaya/university-plan.js';
 import {
     getPorticoPositions,
@@ -121,6 +124,7 @@ import {prepareKorolyova20And22Grounds} from '../streets/prospekt-korolyova/arca
 import {prepareProspektRetailGrounds} from '../streets/prospekt-korolyova/arcades/retail-grounds.js';
 import {prepareKorolyovaCornerYards} from '../streets/prospekt-korolyova/corner-plan.js';
 import {prepareKorolyova24Grounds} from '../streets/prospekt-korolyova/library-plan.js';
+import {prepareKorolyova11AYard} from '../streets/prospekt-korolyova/residential/house-11a-plan.js';
 import {prepareRadialTowerCourt} from '../streets/prospekt-korolyova/residential/house-28a-plan.js';
 import {prepareSidingGardens} from '../streets/prospekt-korolyova/residential/siding-plan.js';
 import {prepareKorolyova6To12Yards} from '../streets/prospekt-korolyova/yards-6-12-plan.js';
@@ -136,6 +140,7 @@ import {prepareBelochkaYard} from '../streets/tsiolkovskogo/belochka-plan.js';
 import {prepareTsiolkovskogoGrounds} from '../streets/tsiolkovskogo/block-plan.js';
 import {prepareHospitalGrounds} from '../streets/tsiolkovskogo/hospital-plan.js';
 import {prepareTsiolkovskogoLyceumYards} from '../streets/tsiolkovskogo/lyceum-quarter-plan.js';
+import {prepareKompozitEntrance} from '../streets/yaroslavskiy-proezd/kompozit-plan.js';
 import {prepareHighwayCafeGrounds} from '../streets/yaroslavskoe-shosse/drive-through-plan.js';
 
 import {createCourtyardLayout} from './courtyard-layout.js';
@@ -330,6 +335,8 @@ export const prepareKorolyovEstateGrounds = (
     prepareMozzhorinaSquare(cityData, helpers);
     prepareOldQuarterGardens(cityData, helpers);
     prepareUniversityCampusWalk(cityData, helpers);
+    prepareTsniimashForecourt(cityData, helpers);
+    prepareIsaevEntrance(cityData, helpers);
     prepareChaykovskogoIsland(cityData, helpers);
     prepareChaykovskogoHotelYard(cityData, helpers);
     prepareLermontovaYards(cityData, helpers);
@@ -353,6 +360,8 @@ export const prepareKorolyovEstateGrounds = (
     prepareCoveredDriveways(cityData, helpers);
     prepareCosmonautGarden(cityData, helpers);
     prepareEnergiaSquare(cityData, helpers);
+    prepareGrabinaEntrance(cityData, helpers);
+    prepareKompozitEntrance(cityData, helpers);
     prepareMedveditsaYards(cityData, helpers);
     prepareFireStation20Yard(helpers);
     prepareEnergiaWorkshopYards(cityData, helpers);
@@ -376,6 +385,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareVlksmClinicGrounds(cityData, helpers);
     prepareGlobusGrounds(cityData, helpers);
     prepareKorolyova6To12Yards(cityData, helpers);
+    prepareKorolyova11AYard(cityData, helpers);
     prepareProspektRetailGrounds(cityData, helpers);
     prepareVlksmNorthGrounds(cityData, helpers);
     preparePionerCourts(cityData, helpers);

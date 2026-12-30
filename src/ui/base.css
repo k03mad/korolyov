@@ -381,21 +381,6 @@ kbd {
   transform: skewX(-7deg);
   align-self: center;
 }
-.boost {
-  position: absolute;
-  height: 7px;
-  bottom: 0;
-  left: 8px;
-  right: 0;
-  background: #10152399;
-  transform: skewX(-24deg);
-}
-.boost i {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  transform-origin: left;
-}
 #combo,
 .hint {
   left: 50%;
@@ -541,11 +526,15 @@ kbd {
     display: grid;
     grid-template-columns: auto auto;
   }
+  #touch button[data-key='Space'] {
+    grid-column: span 2;
+    width: 100%;
+  }
   #touch button[data-key='KeyW'] {
     height: 55px;
   }
-  #objective {
-    max-width: 54vw;
+  #overlay #objective {
+    max-width: calc(93vw - 194px);
   }
   #subgoal {
     white-space: normal;
@@ -677,10 +666,6 @@ h3 {
 #lightIcon {
   color: #a7e4c9;
 }
-.highbeam #lightIcon {
-  color: #55bfff;
-  filter: drop-shadow(0 0 5px #3794ff);
-}
 #speed.redline #gear {
   background: #ff4d25;
   color: white;
@@ -688,21 +673,6 @@ h3 {
 }
 #speed.redline #revLabel {
   color: #ffac72;
-}
-#speed.boosting .boost i {
-  background: #62dbff;
-  box-shadow: 0 0 12px #63cdff;
-}
-#speed.boosting b {
-  text-shadow:
-    0 0 30px #61c6ff8c,
-    0 1px 5px #112748;
-}
-#speed .boost {
-  border-radius: 1px;
-}
-#speed .boost i {
-  transition: background 0.16s;
 }
 .revs,
 .driver-info {
@@ -728,6 +698,10 @@ h3 {
     padding: 0 9px;
     background: #0a1323a3;
   }
+  .top-tools button[data-icon='screen'],
+  #overlay.inside .top-tools button[data-icon='screen'] {
+    min-width: 34px;
+  }
   .top-tools button:hover,
   #overlay.inside .top-tools button:hover {
     background: #ef551c;
@@ -749,7 +723,7 @@ h3 {
   }
   #speed {
     gap: 1vw;
-    padding: 15px 3px 36px;
+    padding: 15px 3px 24px;
     background: none;
   }
   #speed:before {
@@ -766,13 +740,6 @@ h3 {
   #speed small {
     font-size: clamp(12px, 0.98vw, 20px);
     padding-left: 0.2vw;
-  }
-  .boost {
-    bottom: 24px;
-    height: 5px;
-    left: 2px;
-    right: 4px;
-    background: #102338ba;
   }
   #gear {
     flex: none;
@@ -828,6 +795,14 @@ h3 {
     white-space: normal;
   }
 }
+@media (min-width: 851px) and (max-width: 1050px) and (pointer: fine) {
+  .top-tools button,
+  #overlay.inside .top-tools button {
+    min-width: 0;
+    padding: 0 6px;
+    gap: 4px;
+  }
+}
 @media (pointer: coarse), (max-width: 850px) {
   #speed b {
     min-width: 0;
@@ -844,7 +819,7 @@ h3 {
   #accessories {
     position: absolute;
     display: grid;
-    grid-template-columns: repeat(3, 34px);
+    grid-template-columns: repeat(4, 34px);
     gap: 4px;
     right: 3.3vw;
     top: calc(5vh + 105px);
@@ -863,10 +838,6 @@ h3 {
   }
   #accessories .held {
     background: #ff722a;
-  }
-  #overlay.highbeam [data-control='KeyL'] {
-    color: #87cfff;
-    border-color: #80c8ff;
   }
   #overlay.inside #accessories {
     top: calc(3vh + 38px);
@@ -890,11 +861,6 @@ h3 {
   #overlay.inside #speed b {
     font-size: 21px;
   }
-  #overlay.inside .boost {
-    height: 3px;
-    left: 4px;
-    right: 4px;
-  }
   #overlay.inside #gear {
     font-size: 11px;
     border-width: 1px;
@@ -903,10 +869,26 @@ h3 {
     display: none;
   }
   #overlay.inside #objective {
-    max-width: 52vw;
+    max-width: min(52vw, 93vw - 194px);
   }
   #overlay.inside #subgoal {
     font-size: 9px;
+  }
+}
+@media (max-width: 680px) {
+  .top-tools,
+  #overlay.inside .top-tools {
+    gap: 4px;
+  }
+  .top-tools button,
+  #overlay.inside .top-tools button {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-width: 650px) and (min-height: 531px) {
+  #overlay:not(.inside):has(#navigation:not([hidden])) #accessories {
+    top: calc(4vh + 162px);
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {

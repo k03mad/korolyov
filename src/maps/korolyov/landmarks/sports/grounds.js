@@ -284,6 +284,8 @@ export const prepareSportsGrounds = cityData => {
         area(createSiteFrame(...f.at(23.275, 25.458), f.a), 7412, 22.656, 6.793, 6);
     }
 
+    area(cityData.korolyova11APlayground, 7413, 25.2, 14.46, 6);
+
     const pitch = stadiums.find(s => s.i === 1186);
     area(pitch, -1, 155.3, 79.8, 5);
 

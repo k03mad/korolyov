@@ -195,12 +195,10 @@ export const prepareKorolyovBusRoutes = function* (cityData) {
         return available.get(b);
     };
 
-    const run = (waypoints, line, coach) => {
+    const run = (links, line, coach) => {
         const route = [];
 
-        for (const item of waypoints) {
-            const link = byIndex.get(item);
-
+        for (const link of links) {
             if (!link || link.wrongWay || link.road.local) {
                 continue;
             }
@@ -229,8 +227,10 @@ export const prepareKorolyovBusRoutes = function* (cityData) {
         }
     };
 
+    const stopEdges = tour => tour.map(item => byIndex.get(item));
+
     for (const [i, tour] of shuttle.entries()) {
-        run(tour, i, false);
+        run(stopEdges(tour), i, false);
 
         if (i % 3 === 0) {
             yield;
@@ -238,7 +238,21 @@ export const prepareKorolyovBusRoutes = function* (cityData) {
     }
 
     for (const [i, tour] of coaches.entries()) {
-        run(tour, i, true);
+        run(stopEdges(tour), i, true);
+    }
+
+    // обе конечные 451-го за пределами карты, на участке у Челюскинской он идёт по дублёру
+    for (const [i, item] of [412, 413].entries()) {
+        const stop = byIndex.get(item);
+
+        if (!stop) {
+            continue;
+        }
+
+        const {crosses} = stop.road;
+        const approach = crosses[0].node.edges.find(e => e.road.rim && e.wrongWay)?.reverse;
+        const exit = crosses.at(-1).node.edges.find(e => e.road.rim && !e.wrongWay);
+        run([approach, stop, exit], shuttle.length + i, false);
     }
 
     cityData.services = service;

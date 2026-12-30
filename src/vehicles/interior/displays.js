@@ -53,13 +53,13 @@ const clock = t => {
 };
 
 const telltales = (ctx, world, pose) => {
-    const {line, fill, label} = tools(ctx);
+    const {line, label} = tools(ctx);
     ctx.save();
 
     const x = world.car ? 432 : 394,
         y = world.car ? 67 : 44;
 
-    const beam = world.highBeam ? '#51a1ff' : '#76eda6';
+    const beam = '#76eda6';
     ctx.lineWidth = 4;
     ctx.strokeStyle = beam;
     ctx.beginPath();
@@ -68,7 +68,7 @@ const telltales = (ctx, world, pose) => {
     ctx.stroke();
 
     for (let i = -1; i <= 1; i++) {
-        line(beam, 3.8, [x - 4, y + i * 8], [x - 19, y + i * 8 + (world.highBeam ? 0 : 6)]);
+        line(beam, 3.8, [x - 4, y + i * 8], [x - 19, y + i * 8 + 6]);
     }
 
     if (pose.brake) {
@@ -109,11 +109,6 @@ const telltales = (ctx, world, pose) => {
 
             ctx.fill();
         }
-    }
-
-    if (world.car) {
-        fill('#193143', 121, 314, 782, 4);
-        fill('#54cdeb', 121, 314, 782 * pose.boost, 4);
     }
 
     ctx.restore();
@@ -317,16 +312,6 @@ export const drawInstrumentCluster = (ctx, pose, world, t) => {
             }
 
             fill(gaugeColor, innerX, innerY, 15, 12, 3);
-
-            let boostColor;
-
-            if (i > 7 && pose.boost > 0.93) {
-                boostColor = '#ec7747';
-            } else {
-                boostColor = i < pose.boost * 9 ? '#e3eff3' : '#47505b';
-            }
-
-            fill(boostColor, 1009 - innerX, innerY, 15, 12, 3);
         }
     }
 

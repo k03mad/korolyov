@@ -81,11 +81,11 @@ export const prepareLights = world => {
 
     world.lightTick = (pose, t, observer = pose) => {
         uniforms.windT.value = t;
-        car.set(pose.x, pose.y + 1.25, pose.z, world.highBeam ? 102 : 60);
+        car.set(pose.x, pose.y + 1.25, pose.z, 60);
 
         dir.set(
             Math.sin(pose.yaw),
-            pose.pitch * 0.93 + (pose.squat || 0) * 0.463 + (world.highBeam ? 0.036 : 0.008),
+            pose.pitch * 0.93 + (pose.squat || 0) * 0.463 + 0.008,
             -Math.cos(pose.yaw),
         );
 

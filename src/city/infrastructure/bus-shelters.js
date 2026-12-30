@@ -16,6 +16,7 @@ const sheets = [
     '11к · 12 · 14 · 31',
     '16 · 19',
     '8к · 15',
+    '451',
 ];
 
 const corridor = {
@@ -48,6 +49,8 @@ const corridors = new Map([
     [126, 2],
     [230, 6],
     [246, 6],
+    [412, 13],
+    [413, 13],
     [462, 11],
     [615, 5],
     [616, 5],
@@ -231,11 +234,12 @@ export const buildBusShelters = (world, {part, panel, poster}) => {
     };
 
     return (b, m) => {
-        const {item, road, bin, single, span: a} = b.platform;
-        const newer = b.k % 7 !== 1;
+        const {item, road, bin, single, span: a, hasArchedRoof} = b.platform;
+        const newer = !hasArchedRoof && b.k % 7 !== 1;
 
-        const frame = newer ? 0x41_4e_59 : 0x78_84_8d,
-            wood = b.k % 3 ? 0x80_52_41 : 0x95_63_46;
+        const frame = newer ? 0x41_4e_59 : 0x78_84_8d;
+        const timber = b.k % 3 ? 0x80_52_41 : 0x95_63_46;
+        const wood = hasArchedRoof ? 0x42_64_54 : timber;
 
         const far = m > 127 * 127;
         const close = m < 78 * 78;
@@ -347,6 +351,7 @@ export const buildBusShelters = (world, {part, panel, poster}) => {
         const drop = newer ? 0.057 : 0.018;
 
         const clear =
+            hasArchedRoof ||
             item === 175 ||
             b.k % 5 === 1 ||
             item === 27 ||
@@ -355,7 +360,28 @@ export const buildBusShelters = (world, {part, panel, poster}) => {
             item === 384;
 
         const sheet = (b.k * 13 + Math.floor(b.seed * 29)) % 8;
-        part('steel', frame, 0, 2.651, 0.055, a * 2 + 0.163, 0.071, 1.983, 0, -drop);
+
+        if (hasArchedRoof) {
+            const count = far ? 3 : 7;
+            const step = 1.52 / count;
+
+            for (let i = 0; i < count; i++) {
+                const angle = (i + 0.5) * step - 0.76;
+                const y = 1.574 + 1.446 * Math.cos(angle);
+                const z = 0.055 + 1.446 * Math.sin(angle);
+                const length = 2.892 * Math.tan(step * 0.5) + 0.018;
+                part('steel', grey, 0, y, z, 2 * a + 0.15, 0.06, length, 0, angle);
+
+                if (!far) {
+                    for (const x of [-a, 0, a]) {
+                        part('trim', iron, x, y, z, 0.076, 0.116, length, 0, angle);
+                    }
+                }
+            }
+        } else {
+            part('steel', frame, 0, 2.651, 0.055, a * 2 + 0.163, 0.071, 1.983, 0, -drop);
+        }
+
         part('trim', frame, 0, 2.606 + drop, 1.017, a * 2 + 0.169, 0.161, 0.072);
         part('trim', black, 0, 2.604 - drop, rear, a * 2, 0.154, 0.164);
         part('trim', frame, 0, 0.316, rear, a * 2, 0.113, 0.117);
@@ -421,7 +447,7 @@ export const buildBusShelters = (world, {part, panel, poster}) => {
         for (let j = 0; j < 4; j++) {
             part(
                 'trim',
-                j % 3 ? wood : 0x73_49_37,
+                j % 3 || hasArchedRoof ? wood : 0x73_49_37,
                 0,
                 0.538,
                 -0.256 + 0.142 * j,

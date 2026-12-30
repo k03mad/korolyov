@@ -303,7 +303,7 @@ const waterWheels = (world, car, s, c) => {
 };
 
 export const createDrivingEffects = (W, body) => {
-    const {scene, lamp} = W;
+    const {scene} = W;
     const rand = random(8249);
     const marks = tireMarks(W);
     const groundContact = contactPatch(W);
@@ -375,23 +375,6 @@ export const createDrivingEffects = (W, body) => {
         beams.push(light);
     }
 
-    const exhaust = [-1, 1].map(m => {
-        const spark = new T.Sprite(
-            new T.SpriteMaterial({
-                map: lamp,
-                color: 0x42_ca_ff,
-                blending: T.AdditiveBlending,
-                transparent: true,
-                depthWrite: false,
-            }),
-        );
-
-        spark.position.set(0.643 * m, 0.29, 2.38);
-        body.add(spark);
-        return spark;
-    });
-
-    const lights = [...beams, ...beams.map(b => b.target), ...exhaust];
     const emit = [0, 0];
 
     return {
@@ -405,38 +388,20 @@ export const createDrivingEffects = (W, body) => {
             emit[0] = 0;
         },
         dispose() {
-            body.remove(...lights);
-
-            for (const l of beams) {
-                l.dispose();
-            }
-
-            for (const spark of exhaust) {
-                spark.material.dispose();
+            for (const light of beams) {
+                body.remove(light, light.target);
+                light.dispose();
             }
         },
         observe(eye, dt, tick) {
             W.lightTick(W.parked, tick, {x: eye.x, y: eye.ground, z: eye.z});
             foliage(eye, dt, tick);
-
-            for (const spark of exhaust) {
-                spark.visible = false;
-            }
         },
         update(car, dt, cam, tick) {
             groundContact(car);
 
-            for (const light of beams) {
-                light.distance = W.highBeam ? 93 : 54;
-            }
-
             W.lightTick(car, tick);
             foliage(car, dt, tick);
-
-            for (const spark of exhaust) {
-                spark.visible = car.boosting;
-                spark.scale.setScalar(1.05 + rand() * 0.63);
-            }
 
             debris.update(car, dt);
             const sy = Math.sin(car.yaw);

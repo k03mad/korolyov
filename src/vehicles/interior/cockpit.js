@@ -386,7 +386,7 @@ export const createCockpit = (world, renderer, sound, map, paint, body) => {
     const edgeLight = new T.DirectionalLight(0xd6_e8_ff, 1.752);
     edgeLight.position.set(-0.96, 1.07, -0.275);
     scene.add(glowLight, hemi, screenLight, sunlight, sunlight.target, edgeLight);
-    const wipe = buildWindshield(unit, world);
+    buildWindshield(unit);
     const sunShade = castDaylight(world, unit, body);
     let lastPanel = -1;
     let lastMap = -1;
@@ -426,7 +426,6 @@ export const createCockpit = (world, renderer, sound, map, paint, body) => {
                 lastMap = t;
             }
 
-            wipe();
             shift(pose);
             camera.aspect = cam.aspect;
             camera.fov = cam.aspect < 1 ? 82 : 65;

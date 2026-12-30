@@ -96,8 +96,6 @@ export const createVehicleState = ({x, z, y = 0, a = 0}) => ({
     list: 0,
     film: 0,
     shift: 0,
-    boost: 1,
-    boosting: false,
     loose: 0,
     impact: 0,
     landed: 0,
@@ -205,24 +203,6 @@ export const updateVehiclePhysics = (car, input, world, dt) => {
         car.steer = damp(car.steer, steer, steer ? 6.7 : 11.37, dt);
     }
 
-    car.boosting = Boolean(
-        input.boost &&
-        input.gas &&
-        car.boost > 0 &&
-        !car.air &&
-        !hand &&
-        speed < MAX_SPEED_MPS - 0.023,
-    );
-
-    let boostRate;
-
-    if (car.boosting) {
-        boostRate = -0.32;
-    } else {
-        boostRate = input.boost ? 0 : 0.095;
-    }
-
-    car.boost = clamp(car.boost + dt * boostRate, 0, 1);
     car.impact = 0;
     car.hitAge += dt;
     car.stun = Math.max(0, car.stun - dt * 1.14);
@@ -247,14 +227,7 @@ export const updateVehiclePhysics = (car, input, world, dt) => {
             const request = braking
                 ? 0
                 : Math.abs(throttle) *
-                  Math.min(
-                      0.5,
-                      0.05 +
-                          0.28 * launch +
-                          0.27 * tractionLoss +
-                          0.125 * car.frontSpin +
-                          (car.boosting ? 0.12 : 0),
-                  );
+                  Math.min(0.5, 0.05 + 0.28 * launch + 0.27 * tractionLoss + 0.125 * car.frontSpin);
 
             car.rearDrive = hand
                 ? 0
@@ -270,7 +243,7 @@ export const updateVehiclePhysics = (car, input, world, dt) => {
         const recovery = mix(hand ? 10.3 : 9, 1.36, car.stun);
         car.turn = damp(car.turn, yawTarget, recovery, dt);
         const accel = h3 ? 9.8 : 10.6;
-        // leave enough power in seventh to reach the limiter on the straight without boost
+        // leave enough power in seventh to reach the limiter on the straight
         const max = MAX_SPEED_MPS + (h3 ? 2.871 : 3.983);
 
         const drag =
@@ -286,10 +259,7 @@ export const updateVehiclePhysics = (car, input, world, dt) => {
 
         const traction = braking ? 1 : 1 + car.rearDrive * launch * (0.143 + 0.263 * tractionLoss);
 
-        v +=
-            dt *
-            (throttle * engine * traction +
-                (car.boosting ? 15 * clamp((78 - speed) / 19, 0, 1) : 0));
+        v += dt * (throttle * engine * traction);
 
         if (world.height) {
             v -= dt * clamp(car.pitch * 9.7, -1.7, 1.7) * clamp(Math.abs(v) / 4, 0, 1);
@@ -378,8 +348,7 @@ export const updateVehiclePhysics = (car, input, world, dt) => {
         car.rack = damp(car.rack, clamp(wheel, -0.568, 0.568), 17.8, dt);
         const rpmSlip = input.gas * (hand ? clamp((12 - car.speed) / 9, 0, 1) : 0);
 
-        const spin =
-            rpmSlip * 13 + input.gas * clamp((12 - car.speed) / 10, 0, 1) * (car.boosting ? 2 : 1);
+        const spin = rpmSlip * 13 + input.gas * clamp((12 - car.speed) / 10, 0, 1);
 
         car.frontSpin = damp(car.frontSpin, spin * (1 - car.rearDrive), 7, dt);
 

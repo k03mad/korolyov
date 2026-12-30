@@ -120,7 +120,7 @@ uniform vec3 solar;
 varying float sunVisibility;
 uniform mat4 invProject,eye,prior;
 uniform vec4 subject;
-uniform float shutter,boost,grainT;
+uniform float shutter,grainT;
 uniform vec2 pixel;
 varying vec2 vUv;
 float hash(vec2 p){
@@ -146,7 +146,7 @@ void main(){
     vec4 old=prior*vec4(point,1.);
     vec2 shift=(st-.5-.5*old.xy/max(.01,old.w))*shutter;
     float amount=length(shift/pixel);
-    float line=min(amount,22.+5.*boost)*cover;
+    float line=min(amount,22.)*cover;
     shift*=line/max(.0001,amount);
     if(line>.61){
       vec3 scene=c*1.41;
@@ -418,7 +418,6 @@ export const createOptics = (world, renderer) => {
         shutter: {value: 0},
         subject: {value: new T.Vector4()},
         prior: {value: new T.Matrix4()},
-        boost: {value: 0},
         grainT: {value: 0},
         pixel: {value: pixel},
     });
@@ -530,7 +529,6 @@ export const createOptics = (world, renderer) => {
             spread.uniforms.image.value = b.texture;
             pass(spread, a);
             const speed = world.motion ? clamp(pose.speed / 48, 0, 1) : 0;
-            u.boost.value = world.motion && pose.boosting ? 1 : 0;
             solar.copy(cam.position).addScaledVector(sun, 420).project(cam);
             solar.x = 0.5 + 0.5 * solar.x;
             solar.y = 0.5 + 0.5 * solar.y;
@@ -543,7 +541,7 @@ export const createOptics = (world, renderer) => {
             const now = world.uniforms.windT.value;
             const step = now - previous;
             const stable = step > 0.0005 && step < 0.108 && !world.cut;
-            const expose = 0.0051 * speed * (1 + 0.31 * u.boost.value);
+            const expose = 0.0051 * speed;
             u.shutter.value = stable ? Math.min(0.721, expose / step) : 0;
             u.subject.value.set(pose.x, pose.y + 0.894, pose.z, pose.yaw);
             u.eye.value = cam.matrixWorld;

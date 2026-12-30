@@ -5,7 +5,6 @@ import ignition from '../../assets/audio/effects/ignition.mp3';
 import pines from '../../assets/audio/effects/pines.mp3';
 import rubber from '../../assets/audio/effects/rubber.mp3';
 import selector from '../../assets/audio/effects/selector.mp3';
-import squeegee from '../../assets/audio/effects/squeegee.mp3';
 import stones from '../../assets/audio/effects/stones.mp3';
 import turbo from '../../assets/audio/effects/turbo.mp3';
 import afterglow from '../../assets/audio/radio/afterglow.mp3';
@@ -137,7 +136,7 @@ export class AudioMixer {
             this.whine = this.voice('sine', 'lowpass', 2000);
             this.gravel = this.voice('noise', 'bandpass', 380);
             this.scuff = this.voice('noise', 'bandpass', 1100);
-            this.boost = this.voice('noise', 'bandpass', 1470);
+            this.intake = this.voice('noise', 'bandpass', 1470);
             this.sync();
 
             for (const [id, url] of [idleSound, turbo, rubber, stones].entries()) {
@@ -165,7 +164,7 @@ export class AudioMixer {
                 };
             }
 
-            for (const [key, url] of Object.entries({squeegee, selector, ignition})) {
+            for (const [key, url] of Object.entries({selector, ignition})) {
                 tryAudio(async () => {
                     this.samples[key] = await this.decode(url);
                 });
@@ -223,9 +222,6 @@ export class AudioMixer {
         });
 
         source.start();
-    }
-    wiper(inside) {
-        this.playSample('squeegee', 0.216 * (inside ? 1 : 0.186), 1.01);
     }
     relay(on, inside) {
         if (!this.ctx) {
@@ -977,16 +973,8 @@ export class AudioMixer {
 
         this.exhaust(0.32 * load, 0, 85 + f * 1.03);
 
-        this.wind(
-            Math.min(0.27, v * 0.005) +
-                (car.boosting ? 0.22 : 0) +
-                0.051 +
-                0.413 * (W.flow?.near || 0),
-            0,
-            192 + v * 22,
-        );
-
-        this.boost((car.boosting ? 0.13 : 0) + gas * power * 0.039, 0, 990 + power * 850);
+        this.wind(Math.min(0.27, v * 0.005) + 0.051 + 0.413 * (W.flow?.near || 0), 0, 192 + v * 22);
+        this.intake(gas * power * 0.039, 0, 990 + power * 850);
 
         const slip = car.air
             ? 0
@@ -1047,7 +1035,7 @@ export class AudioMixer {
             this.whine,
             this.gravel,
             this.scuff,
-            this.boost,
+            this.intake,
         ]) {
             voice?.(0);
         }

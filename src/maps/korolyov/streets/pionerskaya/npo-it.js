@@ -1,4 +1,7 @@
-import {npoItFrame} from '../../landmarks/site-frames.js';
+import {buildRecessedEntry} from '../../../../city/architecture/shopfronts/store-strips.js';
+import {npoItBridgeFrame, npoItFrame} from '../../landmarks/site-frames.js';
+
+import {buildNpoItBridge} from './npo-it-bridge.js';
 
 const {PI} = Math;
 const pearl = 0xd7_d9_d4;
@@ -218,7 +221,11 @@ const laboratory = builder => {
     box(matte, 0xd8_ce_c3, x, base + 0.061, 3.457, 34.129, 0.439, 6.988);
     box(matte, pearl, x, base + 4.894, 3.015, 34.407, 1.192, 6.346);
     box(glass, 0x66_81_88, x, base + 2.27, 1.263, 33.932, 4.264, 1.152);
-    panel(letters('НАУКОГРАД   •   КОРОЛЁВ'), blue, x, base + 4.939, 6.227, 18.56, 0.913);
+    box(metal, 0x9f_24_2e, x, base + 4.914, 6.217, 33.96, 0.939, 0.084);
+    panel(letters('НПО ИЗМЕРИТЕЛЬНОЙ ТЕХНИКИ'), pearl, x, base + 4.939, 6.278, 18.56, 0.663);
+    box(metal, steel, x, base + 2.804, 1.941, 28.84, 0.109, 0.127);
+    box(matte, ash, x, base + 0.046, 7.243, 28.77, 0.206, 0.591);
+    box(matte, ash, x, base - 0.045, 7.766, 29.15, 0.162, 0.492);
 
     for (const k of [-1, 1]) {
         box(matte, pearl, x + 15.687 * k, base + 2.319, 3.193, 2.739, 4.591, 5.749);
@@ -239,6 +246,23 @@ const laboratory = builder => {
 
     level(247);
 
+    for (const side of [-1, 1]) {
+        for (const dx of [3.99, 8.75]) {
+            buildRecessedEntry(builder, x + dx * side, base + 0.286, 2.023, 2.19, 2.44, steel);
+        }
+
+        box(
+            builder.lamp,
+            builder.light(0xff_ee_cf),
+            x + 6.192 * side,
+            base + 4.256,
+            5.138,
+            1.85,
+            0.091,
+            0.42,
+        );
+    }
+
     for (let i = -1; i <= 1; i++) {
         if (!i) {
             rod(metal, steel, [x, base + 5.33, 4.627], [x, base + 7.88, 5.162], 0.056);
@@ -255,8 +279,11 @@ const laboratory = builder => {
             0.073,
         );
     }
+
+    level();
 };
 
 export const buildNpoItEntrance = site => {
     site(npoItFrame, laboratory, 1284);
+    site(npoItBridgeFrame, buildNpoItBridge, 834, 38);
 };

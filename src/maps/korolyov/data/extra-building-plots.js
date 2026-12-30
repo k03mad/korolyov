@@ -5,6 +5,7 @@ import {addFrunzePlots} from '../streets/frunze/block-plan.js';
 import {addKaliningradskaya9Plots} from '../streets/kaliningradskaya/houses-9-plan.js';
 import {addPokoleniePlots} from '../streets/kaliningradskaya/pokolenie-pervykh-plan.js';
 import {addSchool1PrimaryWingPlot} from '../streets/oktyabrskaya/school-1-plan.js';
+import {addKompozitPlots} from '../streets/yaroslavskiy-proezd/kompozit-plan.js';
 
 // add hand-drawn footprints after the surveyed buildings to keep the IDs of all existing addresses stable
 export const addKorolyovBuildingPlots = (structures, individual) => {
@@ -60,5 +61,6 @@ export const addKorolyovBuildingPlots = (structures, individual) => {
     addNesterenkoShopPlot(add);
     addFrunzePlots(add);
     addSchool1PrimaryWingPlot(add);
+    addKompozitPlots(add);
     return plots;
 };

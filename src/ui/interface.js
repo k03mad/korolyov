@@ -6,6 +6,7 @@ const paths = {
     settings:
         '<circle cx="12" cy="12" r="3.3"/><path d="M10 2h4l.6 2.4 2.1 1.2 2.4-.7 2 3.4-1.8 1.8v3.8l1.8 1.8-2 3.4-2.4-.7-2.1 1.2L14 22h-4l-.6-2.4-2.1-1.2-2.4.7-2-3.4 1.8-1.8v-3.8L2.9 8.3l2-3.4 2.4.7 2.1-1.2Z"/>',
     screen: '<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>',
+    exitScreen: '<path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/>',
     keys: '<rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M5 12h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M8 15.5h8"/>',
     next: '<path d="m9 5 7 7-7 7"/>',
     prev: '<path d="m15 5-7 7 7 7"/>',
@@ -17,11 +18,10 @@ const paths = {
     compass: '<circle cx="12" cy="12" r="10"/><path d="m16 7-2 7-7 3 3-7Z"/>',
     flight: '<path d="M2 12.5 22 3l-6 18-4-7-10-1.5Z"/><path d="m12 14 10-11M9 17l-3 3m0-4-2 2"/>',
     camera: '<rect x="2.5" y="6.5" width="13.5" height="11" rx="2.5"/><path d="m16 10 5.5-3v10L16 14"/>',
-    beam: '<path d="M12 5c13 0 13 14 0 14-2-2-2-12 0-14M2 6h5M2 10h5M2 14h5M2 18h5"/>',
+    beam: '<path d="M12 5c13 0 13 14 0 14-2-2-2-12 0-14M2 9l5-3M2 13l5-3M2 17l5-3M2 21l5-3"/>',
     arrow: '<path d="M3 12 12 4v5h9v6h-9v5z"/>',
     horn: '<path d="M8 9h3l7-5v16l-7-5H8zM21 7q3 5 0 10M8 12H5M2 12a1.5 2.7 0 1 1 3 0 1.5 2.7 0 1 1-3 0"/>',
     hazard: '<path d="M12 3 2 20h20ZM12 10v4m0 3v.1"/>',
-    wipe: '<path d="M2 8q10-8 20 0l-4 11H6L2 8Zm10 11 4-11M8 16q5-4 8 0"/>',
     pause: '<path stroke-width="4" d="M8 5v14m8-14v14"/>',
     reset: '<path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/>',
     boost: '<path d="m13 2-9 12h7l-1 8 10-13h-8Z"/>',
@@ -45,6 +45,17 @@ export const notify = msg => {
     $('#notice').textContent = msg;
     clearTimeout(timer);
     timer = setTimeout(() => ($('#notice').textContent = ''), 2400);
+};
+
+export const syncFullscreenButtons = () => {
+    const isFullscreen = Boolean(document.fullscreenElement);
+    const label = isFullscreen ? 'Выйти из полноэкранного режима' : 'На весь экран';
+
+    for (const button of $$('button[data-icon="screen"]')) {
+        button.title = label;
+        button.setAttribute('aria-label', label);
+        button.innerHTML = icon(isFullscreen ? 'exitScreen' : 'screen');
+    }
 };
 
 export const neighbourhoods = [

@@ -168,6 +168,33 @@ const strela = builder => {
             }
 
             if (hall) {
+                box(matte, 0x86_82_79, 0, 0.008, 1.94, length + 0.18, 0.187, 3.58);
+                box(metal, zinc, 0, 0.069, 3.749, length + 0.18, 0.062, 0.104);
+
+                for (const x of [-5.37, 0, 5.37]) {
+                    box(builder.lamp, builder.light(0xff_eb_ca), x, 3.196, 2.64, 1.29, 0.065, 0.32);
+                }
+
+                level(192);
+
+                for (const side of sides) {
+                    box(metal, ink, side * 8.67, 1.822, 0.203, 0.97, 0.77, 0.117);
+
+                    builder.panel(
+                        builder.letters('КТРВ'),
+                        silver,
+                        side * 8.67,
+                        1.87,
+                        0.281,
+                        0.73,
+                        0.21,
+                    );
+
+                    box(metal, silver, side * 8.67, 1.66, 0.272, 0.66, 0.022, 0.016);
+                }
+
+                level();
+
                 for (const s of sides) {
                     for (const d of [4.502, 8.764]) {
                         box(matte, 0xa9_ab_a8, d * s, 7.708, 0.219, 0.463, 7.485, 0.451);

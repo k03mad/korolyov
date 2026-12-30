@@ -15,6 +15,16 @@ export const prepareKostinoPondWest = (
     const [x, z, a] = kostinoPondMarkerPosition;
     block(f, x, z, 3.349, 3.633, 5.417, 'wall', a);
 
+    // опоры козырьков вдоль ломаного фасада
+    for (const [centre, front, span] of [
+        [-31.37, 8.95, 16.121],
+        [-6.56, 12.38, 18.51],
+    ]) {
+        for (const side of [-1, 1]) {
+            block(f, centre + side * (span / 2 - 0.399), front + 3.63, 0.21, 0.22, 3.44, 'rail');
+        }
+    }
+
     tiles(
         f,
         [

@@ -11,6 +11,7 @@ import {
 } from '../railway/podlipki-dachnye/concourse-plan.js';
 import {preparePodlipkiStationPaving} from '../railway/podlipki-dachnye/station-square-plan.js';
 import {prepareAqueductBypass} from '../roads/aqueduct/detour-plan.js';
+import {prepareNpoItBridge} from '../streets/pionerskaya/npo-it-bridge.js';
 import {rasterizeLandPolygon} from '../terrain/rasterization.js';
 
 // local coordinates follow the wall of each building, not the compass
@@ -50,6 +51,7 @@ export const kostinoWoodArchFrame = createSiteFrame(-826.64, -204.116, 2.846);
 export const kostinoPergolaFrame = createSiteFrame(-829.96, -3.1, 0.133);
 export const kostinoWaveGateFrame = createSiteFrame(-694.3, -99.65, Math.PI + 0.057);
 export const npoItFrame = createSiteFrame(-4698.45, 32.75, -Math.PI + 0.003755);
+export const npoItBridgeFrame = createSiteFrame(-4589.3, -14.7, -0.00758);
 export const cityEntranceSpireFrame = createSiteFrame(-4830.6, -56.2, 0.3);
 export const dockingCapsuleFrame = createSiteFrame(-3437.775, -12.243, 0.07822);
 export const satelliteMonumentFrame = createSiteFrame(111, -869, 0.12);
@@ -369,8 +371,12 @@ export const prepareCivicSites = cityData => {
 
     pave(createSiteFrame(-3172, -1250, -0.021), -87, -61, 103, 42, 17);
     pave(createSiteFrame(-410, -1363, -0.03), -123, -42, 139, 22, 17);
-    pave(npoItFrame, -112, -0.63, -68, 12.41);
+    prepareNpoItBridge(cityData, npoItBridgeFrame, block, pave);
+    cityData.plan.roads[239].treeGaps = [{side: 1, from: 244, to: 282}];
+    pave(npoItFrame, -112, -0.63, -68, 19.61);
+    pave(npoItFrame, -82, 19.5, -76.81, 26.53);
     block(npoItFrame, -89.477, 0.946, 33.96, 2.067, 4.437);
+    block(npoItFrame, -89.477, 4.48, 28.77, 5.09, 0.28);
 
     for (const s of [-1, 1]) {
         block(npoItFrame, -89.477 + s * 15.687, 3.98, 2.739, 4.18, 4.596);

@@ -19,7 +19,7 @@ import {showLoadingScreen, renderCarSwitcher, showCarPreviews} from './ui/garage
 import {createGarageMenu} from './ui/garage/menu.js';
 import {loadPreferences, savePreferences} from './ui/garage/preferences.js';
 import {createShowroom} from './ui/garage/showroom.js';
-import {$, $$, icon, neighbourhoods, notify} from './ui/interface.js';
+import {$, $$, icon, neighbourhoods, notify, syncFullscreenButtons} from './ui/interface.js';
 import {createAtlasPanel} from './ui/map/atlas.js';
 import {
     renderAboutMenu,
@@ -588,17 +588,21 @@ document.addEventListener('pointerdown', startAudio);
 
 document.addEventListener('pointerup', startAudio);
 
-document.addEventListener('click', event => {
-    if (event.target.closest('button')) {
-        sound.effect('click');
+document.addEventListener('fullscreenchange', syncFullscreenButtons);
+
+document.addEventListener('click', async event => {
+    const button = event.target.closest('button');
+
+    if (!button) {
+        return;
     }
-});
 
-$('#radio').addEventListener('click', () => sound.toggle());
+    sound.effect('click');
 
-$('#skip').addEventListener('click', () => sound.next());
+    if (button.dataset.icon !== 'screen') {
+        return;
+    }
 
-$('#screen').addEventListener('click', async () => {
     try {
         await (document.fullscreenElement
             ? document.exitFullscreen()
@@ -607,6 +611,10 @@ $('#screen').addEventListener('click', async () => {
         notify('Полный экран недоступен в этом браузере');
     }
 });
+
+$('#radio').addEventListener('click', () => sound.toggle());
+
+$('#skip').addEventListener('click', () => sound.next());
 
 const dismissPanel = () => {
     if (activePanel === 'help' && helpSource === 'settings') {

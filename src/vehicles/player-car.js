@@ -8,7 +8,7 @@ import {getSuspensionOffset} from '../physics/vehicle-dynamics.js';
 import {buildBodyShell} from './exterior/bodywork.js';
 import {buildExteriorFittings} from './exterior/fittings.js';
 import {buildWheelAssembly} from './exterior/wheels.js';
-import {createWiperLinkage} from './exterior/wipers.js';
+import {buildWipers} from './exterior/wipers.js';
 import {buildDriver} from './interior/driver.js';
 import {buildSteeringWheel, getSteeringAngle} from './interior/steering-wheel.js';
 
@@ -223,7 +223,7 @@ export const createCar = (model, lightMap) => {
     }
 
     mergeMeshes(body);
-    const wipe = createWiperLinkage(c);
+    buildWipers(c);
     const column = new T.Group();
     column.position.set(-0.367, h ? 1.178 : 1.132, -0.445);
     column.rotation.x = -0.251;
@@ -232,23 +232,14 @@ export const createCar = (model, lightMap) => {
     body.add(column);
     let driver, shade;
 
-    const lights = ({brake = false, high = false, studio = false, backing = false, lamps = 0}) => {
+    const lights = ({brake = false, studio = false, backing = false, lamps = 0}) => {
         for (const plate of c.plates) {
             plate.color.setScalar(studio ? 0.676 : 0.91);
         }
 
-        c.light.color.set(high ? 0xff_ff_ff : 0xf6_fe_ff);
-        let headlightIntensity;
-
-        if (high) {
-            headlightIntensity = 1.66;
-        } else if (h) {
-            headlightIntensity = studio ? 0.964 : 0.517;
-        } else {
-            headlightIntensity = 0;
-        }
-
-        c.bulbCurrent.value = headlightIntensity;
+        c.light.color.set(0xf6_fe_ff);
+        const headlightIntensity = studio ? 0.964 : 0.517;
+        c.bulbCurrent.value = h ? headlightIntensity : 0;
         led.color.set(brake ? 0xff_81_67 : 0xff_16_24);
         let tailIntensity;
 
@@ -292,9 +283,7 @@ export const createCar = (model, lightMap) => {
         for (const lamp of headLamps) {
             let beamStrength;
 
-            if (high) {
-                beamStrength = 0.96;
-            } else if (studio) {
+            if (studio) {
                 beamStrength = h ? 0.57 : 0.072;
             } else {
                 beamStrength = h ? 0.244 : 0.054;
@@ -333,7 +322,6 @@ export const createCar = (model, lightMap) => {
             }
 
             driver?.(car, t, show);
-            wipe(world?.sweep);
             body.rotation.set(car.squat, 0, car.roll);
             // rotate around the roll centres rather than sliding the chassis across the hubs
             body.position.x = 0.353 * Math.sin(car.roll);
@@ -374,7 +362,6 @@ export const createCar = (model, lightMap) => {
 
             lights({
                 brake: car.brake,
-                high: world?.highBeam,
                 backing: car.gear === -1,
                 lamps: world?.indicators,
             });

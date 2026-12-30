@@ -20,7 +20,7 @@ import {createVehicleState, updateVehiclePhysics} from '../physics/vehicle-dynam
 import {formatDistance} from '../ui/distance.js';
 import {createFreeFlight} from '../ui/flight/free-flight.js';
 import {drawMinimap} from '../ui/hud/minimap.js';
-import {icon, $, $$} from '../ui/interface.js';
+import {icon, $, $$, syncFullscreenButtons} from '../ui/interface.js';
 import {createNavigation} from '../ui/map/navigation.js';
 import {createCockpit} from '../vehicles/interior/cockpit.js';
 import {createVehicleControls} from '../vehicles/interior/controls.js';
@@ -38,8 +38,6 @@ const DRIVING_KEYS = new Set([
     'ArrowDown',
     'ArrowLeft',
     'ArrowRight',
-    'ShiftLeft',
-    'ShiftRight',
     'Space',
     'KeyF',
 ]);
@@ -76,7 +74,6 @@ const POSE_CHANNELS = [
     'forward',
     'rpm',
     'film',
-    'boost',
     'ground',
     'shoulder',
 ];
@@ -146,6 +143,7 @@ const createHud = () => {
         <button id="atlas" aria-label="Карта города" title="Карта · Tab">${icon('book')}<kbd>Tab</kbd></button>
         <button id="cam" aria-label="Сменить камеру" title="Камера · C">${icon('camera')}<kbd>C</kbd></button>
         <button id="reset" aria-label="Вернуть машину" title="Вернуть машину · R">${icon('reset')}<kbd>R</kbd></button>
+        <button data-icon="screen"></button>
         <button id="pause" aria-label="Пауза" title="Пауза · Esc">${icon('pause')}<kbd>Esc</kbd></button>
       </div>
       <div id="frameMeter" hidden></div>
@@ -157,7 +155,6 @@ const createHud = () => {
         <div class="arrows"><i></i><i></i></div>
         <div class="revs"><i></i></div>
         <div id="gear"></div><b></b><small>км/ч</small>
-        <div class="boost"><i></i></div>
         <div class="driver-info"><span id="trans">DCT 7</span><span id="revLabel"></span><span id="lightIcon">${icon('beam')}</span></div>
       </div>
       <div id="accessories">
@@ -165,8 +162,6 @@ const createHud = () => {
         <button data-control="KeyV" aria-label="Аварийка">${icon('hazard')}</button>
         <button data-control="KeyX" aria-label="Правый поворотник">${icon('arrow')}</button>
         <button data-key="KeyF" aria-label="Сигнал">${icon('horn')}</button>
-        <button data-control="KeyL" aria-label="Сменить свет">${icon('beam')}</button>
-        <button data-control="KeyE" aria-label="Дворники">${icon('wipe')}</button>
       </div>
       <div class="hint"></div>
       <div id="touch">
@@ -176,11 +171,12 @@ const createHud = () => {
         ]
             .map(([key, id]) => `<button data-key="${key}">${icon(id)}</button>`)
             .join('')}</aside>
-        <aside><button data-key="Space">Ручник</button><button data-key="ShiftLeft">${icon('boost')}</button><button data-key="KeyS">Тормоз</button><button data-key="KeyW">Газ</button></aside>
+        <aside><button data-key="Space">Ручник</button><button data-key="KeyS">Тормоз</button><button data-key="KeyW">Газ</button></aside>
       </div>
     </div>`,
     );
 
+    syncFullscreenButtons();
     const keys = new Set();
     const touch = new Map();
 
@@ -204,7 +200,6 @@ const createHud = () => {
         sub: $('#subgoal'),
         gear: $('#gear'),
         speed: $('#speed b'),
-        charge: $('.boost i'),
         revs: $('.revs i'),
         revLabel: $('#revLabel'),
         meter: $('#speed'),
@@ -394,7 +389,7 @@ export const startSession = async ({
         place(stage.respawn(car));
     };
 
-    const input = {gas: 0, reverse: 0, hand: false, steer: 0, boost: false};
+    const input = {gas: 0, reverse: 0, hand: false, steer: 0};
 
     let padBits = getButtonMask(getGamepad());
 
@@ -412,7 +407,7 @@ export const startSession = async ({
         glance = 0;
         orbit = 0;
         opening = 0;
-        flash(cameraType ? 'Салон  ·  E дворники' : 'Погоня', 0.87);
+        flash(cameraType ? 'Салон' : 'Погоня', 0.87);
     };
 
     const switchCamera = () => setCamera(1 - cameraType);
@@ -454,10 +449,6 @@ export const startSession = async ({
             switchCamera();
         }
 
-        if (event.code === 'KeyE') {
-            signals.wipe();
-        }
-
         if (event.code === 'KeyZ') {
             signals.select(1, car, worldTime);
         }
@@ -468,12 +459,6 @@ export const startSession = async ({
 
         if (event.code === 'KeyV') {
             signals.select(3, car, worldTime);
-        }
-
-        if (event.code === 'KeyL') {
-            world.highBeam = !world.highBeam;
-            ui.overlay.classList.toggle('highbeam', world.highBeam);
-            flash(world.highBeam ? 'Дальний свет' : 'Ближний свет');
         }
 
         if (event.code === 'KeyH') {
@@ -518,8 +503,6 @@ export const startSession = async ({
                 [3, 'KeyC'],
                 [1, 'KeyR'],
                 [9, 'Escape'],
-                [12, 'KeyL'],
-                [13, 'KeyE'],
                 [14, 'KeyM'],
                 [15, 'KeyN'],
             ]) {
@@ -547,7 +530,6 @@ export const startSession = async ({
 
         input.horn = down('KeyF') || press(11) > 0.4;
         input.hand = down('Space') || press(0) > 0.4;
-        input.boost = down('ShiftLeft', 'ShiftRight') || press(2) > 0.4;
 
         if (input.gas || input.reverse) {
             hasStarted = true;
@@ -960,8 +942,7 @@ export const startSession = async ({
             fieldOfView = innerWidth < innerHeight ? 72 : 56 + backing * 3 + confined * 18;
         }
 
-        const field =
-            fieldOfView + velocity * (inside ? 2 : 6) + (world.motion && pose.boosting ? 6 : 0);
+        const field = fieldOfView + velocity * (inside ? 2 : 6);
 
         const closeUp = updateCameraLens * clamp((back - 6.67) / 5.91, 0, 1);
         camera.fov = closeUp > 0.001 ? field - 26.04 * closeUp : damp(camera.fov, field, 6, delta);
@@ -1049,9 +1030,7 @@ export const startSession = async ({
         }
 
         setText(ui.gear, gearLabel);
-        ui.charge.style.transform = `scaleX(${car.boost})`;
         ui.revs.style.transform = `scaleX(${clamp(car.rpm / 7100, 0, 1)})`;
-        ui.meter.classList.toggle('boosting', car.boosting);
         ui.meter.classList.toggle('redline', car.rpm > 6360);
         ui.overlay.classList.toggle('moving', elapsed > 5.5);
         const rev = `${Math.round(car.rpm / 50) * 50} ОБ/МИН`;
@@ -1125,7 +1104,6 @@ export const startSession = async ({
             vz: 0,
             speed: 0,
             forward: 0,
-            boosting: false,
             brake: false,
         };
 

@@ -19,6 +19,8 @@ const widened = new Map([
     [301, [-2.405, 2.789, 24.488, 22.16]],
     [302, [0, 2.854, 24.264, 24.013, 1199]],
     [321, [3.356, 3.229, 17.126, 22.451, 1229]],
+    [412, [0, 3.08, 24, 26]],
+    [413, [0, 3.08, 24, 26]],
     [418, [0, 3.339, 24.769, 23.181]],
     [490, [0.53, 2.123, 21.001, 23.467, 1913]],
     [520, [0, 3.249, 20.112, 21.115]],
@@ -142,6 +144,8 @@ export const prepareBusStopPlatforms = (plan, sides, items) => {
             span = item % 3 ? 2.087 : 2.158;
         }
 
+        const isChelyuskinskaya = item === 412 || item === 413;
+
         const stop = {
             item,
             name,
@@ -151,6 +155,8 @@ export const prepareBusStopPlatforms = (plan, sides, items) => {
             depth,
             offset,
             single: signOnly.has(item),
+            hasArchedRoof: isChelyuskinskaya,
+            canParkScooters: !isChelyuskinskaya,
             bin: bin.has(item),
             span,
         };

@@ -4,7 +4,7 @@ import {getGamepad, getButtonMask, readAxis} from '../../core/gamepad.js';
 import {clamp, damp, angle} from '../../core/planar.js';
 import {getLocationName} from '../../maps/korolyov/data/address-index.js';
 import {formatDistance} from '../distance.js';
-import {icon} from '../interface.js';
+import {icon, syncFullscreenButtons} from '../interface.js';
 
 import './free-flight.css';
 
@@ -49,6 +49,7 @@ const panel = (car, leave, pause) => {
       </div>
       <div class="flyActions">
         <button data-return>${icon('car')}<span>К машине</span><kbd>Esc</kbd></button>
+        <button data-icon="screen"></button>
         <button data-hold title="Пауза · P" aria-label="Пауза">${icon('pause')}</button>
       </div>
     </div>
@@ -228,6 +229,7 @@ export const createFreeFlight = ({
 }) => {
     const ui = panel(car, leave, pause);
     view.append(ui.root);
+    syncFullscreenButtons();
 
     const eye = {
         x: car.x,

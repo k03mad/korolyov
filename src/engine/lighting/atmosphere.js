@@ -26,7 +26,6 @@ export const setupAtmosphere = (W, images) => {
     const {scene, quality} = W;
     const {panorama, trees, atlas, dayImage, asphalt, taiga, ...local} = images;
     Object.assign(W, local);
-    W.highBeam = false;
     prepareLights(W);
     // blend the horizon into the tree line at the edge of the city
     const distance = [0.001068, 0.000893, 0.000789][quality];

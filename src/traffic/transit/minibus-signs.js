@@ -30,10 +30,13 @@ const lines = [
     ['19', 'СТ. ПОДЛИПКИ', 'Поликлиника'],
     ['10', 'СТ. БОЛШЕВО', 'Тихонравова'],
     ['10', 'СТ. ПОДЛИПКИ', 'Юбилейный'],
+    ['451', 'МЕТРО ВДНХ', 'Ярославское шоссе'],
+    ['451', 'СТ. ПУШКИНО', 'Ярославское шоссе'],
 ];
 
 const width = 1024;
 const height = 2048;
+const rowHeight = Math.floor(1536 / lines.length);
 
 const draw = ctx => {
     const pale = '#f5f4ec';
@@ -43,7 +46,7 @@ const draw = ctx => {
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
     ctx.save();
-    ctx.scale(1, 54 / 96);
+    ctx.scale(1, rowHeight / 96);
 
     for (const [j, [num, title, via]] of lines.entries()) {
         const top = j * 96;
@@ -158,7 +161,7 @@ export const createShuttlePaint = () => {
             '#include <uv_vertex>',
             `
       #include <uv_vertex>
-      if(uv.y>.951)vMapUv.y=1.-((1.-uv.y)*.5625+service.z*(54./2048.));
+      if(uv.y>.951)vMapUv.y=1.-((1.-uv.y)*${rowHeight / 96}+service.z*(${rowHeight}./2048.));
       else if(uv.y<.149){
         vMapUv.x+=mod(service.w,2.)*.5;
         vMapUv.y-=floor(service.w*.5)*(148./2048.);

@@ -207,7 +207,10 @@ const layout = cityData => {
             };
         }
 
-        if ((code === 'bus' && !pole && k % 3 === 0) || (code === 'bench' && k % 7 === 1)) {
+        if (
+            (code === 'bus' && !pole && platform.canParkScooters && k % 3 === 0) ||
+            (code === 'bench' && k % 7 === 1)
+        ) {
             cityData.rentals.push(prop);
         }
 

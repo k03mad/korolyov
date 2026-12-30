@@ -17,8 +17,7 @@ void main(){
   #include <colorspace_fragment>
 }`;
 
-// draw all drops and their trails into the windscreen normal map in one pass
-export const buildWindshield = (scene, w) => {
+export const buildWindshield = scene => {
     const left = -0.676;
     const width = 2.025;
     const base = -0.281;
@@ -48,21 +47,18 @@ export const buildWindshield = (scene, w) => {
 
     pane.renderOrder = 10;
 
-    const arms = [],
-        blade = standard(0x0b_0d_12, 0.209, 0.49),
+    const blade = standard(0x0b_0d_12, 0.209, 0.49),
         hinge = standard(0x24_26_2b, 0.37, 0.295);
 
-    const low = 0.092;
-
-    for (const [x, tip, angle] of [
-        [0.102, 0.734, 1.686],
-        [0.773, 0.796, 1.493],
+    for (const [x, tip] of [
+        [0.102, 0.734],
+        [0.773, 0.796],
     ]) {
         const arm = new T.Group();
         const mid = (0.084 + tip) * 0.5;
         arm.position.set(x, base, back - 0.032);
         arm.rotation.x = Math.atan(tilt);
-        arm.rotation.z = -low;
+        arm.rotation.z = -0.092;
         scene.add(arm);
 
         tube(
@@ -95,12 +91,5 @@ export const buildWindshield = (scene, w) => {
         );
 
         box(arm, blade, -mid, 0.002, 0.006, tip - 0.084, 0.006, 0.013, 0.002);
-        arms.push({arm, angle});
     }
-
-    return () => {
-        for (const {arm, angle} of arms) {
-            arm.rotation.z = -low - w.sweep * (angle - low);
-        }
-    };
 };

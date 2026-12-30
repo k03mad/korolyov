@@ -2,16 +2,21 @@ import * as T from 'three';
 
 const displaySize = new T.Vector2();
 
-export const fitCanvas = (renderer, width, height, quality) => {
-    const density = Math.min(window.devicePixelRatio || 1, [1, 1.5, 2][quality]);
+export const fitCanvas = (renderer, width, height, quality, scale = 1) => {
+    if (!width || !height) {
+        return false;
+    }
+
+    // scale the WebGL canvas with the scene, leaving the DOM and minimap at full resolution
+    const native = Math.min(window.devicePixelRatio || 1, quality ? 1.5 : 1);
+    const minimum = 690 / Math.min(width, height);
+    const density = Math.min(native, Math.max(minimum, native * scale));
     renderer.getSize(displaySize);
 
     if (
-        !width ||
-        !height ||
-        (displaySize.x === width &&
-            displaySize.y === height &&
-            renderer.getPixelRatio() === density)
+        displaySize.x === width &&
+        displaySize.y === height &&
+        renderer.getPixelRatio() === density
     ) {
         return false;
     }
@@ -30,9 +35,6 @@ export const VEHICLE_OUTLINE = 5;
 export const STREET_MIRROR = 6;
 // distant sites stay visible in the main view and water, but not in vehicle reflections
 export const DISTANT_SCENERY = 7;
-
-// allow for timestamp rounding so two 60 Hz frames don't stretch to three
-export const REFLECTION_INTERVAL = 1 / 30 - 0.001;
 
 // opaque surfaces cast the same shadow with or without a colour map
 const solidShadow = (renderer, object, view, light, geometry, depth) => {

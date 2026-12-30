@@ -172,7 +172,7 @@ export const createPylonUpdater = (world, cityData) => {
         false,
     );
 
-    const d = [621, 908, 1135][world.quality] ** 2;
+    const d = (world.quality ? 908 : 621) ** 2;
 
     return (x, z) => {
         grid.clear();

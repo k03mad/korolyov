@@ -420,7 +420,7 @@ export const buildTreeDetail = (world, instances) => {
         sets.push(forest);
     }
 
-    const close = (world.quality === 2 ? 81 : 63) ** 2;
+    const close = 63 ** 2;
 
     const plant = (x, y, z, a, h, type, tint, d, line, scale = 1) => {
         if (

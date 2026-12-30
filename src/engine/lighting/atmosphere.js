@@ -28,7 +28,7 @@ export const setupAtmosphere = (W, images) => {
     Object.assign(W, local);
     prepareLights(W);
     // blend the horizon into the tree line at the edge of the city
-    const distance = [0.001068, 0.000893, 0.000789][quality];
+    const distance = quality ? 0.000893 : 0.001068;
     scene.fog = new T.FogExp2(0xc2_d8_e8, distance);
     const mountainTexture = new T.Texture(taiga);
     mountainTexture.colorSpace = T.SRGBColorSpace;
@@ -103,7 +103,7 @@ export const setupAtmosphere = (W, images) => {
     const key = new T.DirectionalLight(0xff_f6_e1, 2.3);
     key.castShadow = quality !== 0;
     key.shadow.camera.layers.enableAll();
-    key.shadow.mapSize.setScalar(quality === 2 ? 2048 : 1024);
+    key.shadow.mapSize.setScalar(1024);
 
     Object.assign(key.shadow.camera, {
         left: -36,
@@ -161,7 +161,7 @@ export const setupAtmosphere = (W, images) => {
     W.roadMat = road;
 
     W.target = quality
-        ? new T.WebGLRenderTarget(quality === 2 ? 1024 : 640, quality === 2 ? 640 : 384, {
+        ? new T.WebGLRenderTarget(640, 384, {
               type: T.HalfFloatType,
           })
         : null;

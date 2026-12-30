@@ -1,6 +1,6 @@
 import * as T from 'three';
 
-import {DISTANT_SCENERY, MIRROR_DETAIL, STREET_OUTLINE, STREET_DETAIL} from './visibility.js';
+import {DISTANT_SCENERY, MIRROR_DETAIL, STREET_OUTLINE} from './visibility.js';
 
 // reserve a little image outside the driver's view for deflected rays at the edges
 const overscan = 0.887;
@@ -18,13 +18,13 @@ export const lookup = `
 `;
 
 export const createReflectedView = world => {
-    const {scene, quality, target} = world;
+    const {scene, target} = world;
     const camera = new T.PerspectiveCamera();
     const lens = new T.Matrix4();
     world.mirrorLens = {value: lens};
     camera.layers.enable(DISTANT_SCENERY);
     camera.layers.enable(MIRROR_DETAIL);
-    camera.layers.enable(quality === 2 ? STREET_DETAIL : STREET_OUTLINE);
+    camera.layers.enable(STREET_OUTLINE);
 
     return (renderer, main) => {
         const {x, y, z} = main.position;

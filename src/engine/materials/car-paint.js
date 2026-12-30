@@ -1,6 +1,6 @@
 import * as T from 'three';
 
-import {REFLECTION_INTERVAL, STREET_OUTLINE} from '../camera/visibility.js';
+import {STREET_OUTLINE} from '../camera/visibility.js';
 
 // sharp reflections over the broader, prefiltered light used by the base finish
 export const createCarFinish = () => {
@@ -121,16 +121,14 @@ export const createCarFinish = () => {
     };
 };
 
-// update individual cube faces between frames and keep the last sample while stopped
+// share one rolling capture between the paint, nearby windows and street mirrors
 export const createCarReflections = (world, car, renderer) => {
-    const high = world.quality === 2;
-
     if (!world.quality || !renderer.extensions.has('EXT_color_buffer_float')) {
         car.finish.road(null, 0, world);
         return null;
     }
 
-    const target = new T.WebGLCubeRenderTarget(high ? 160 : 96, {
+    const target = new T.WebGLCubeRenderTarget(96, {
         type: T.HalfFloatType,
         depthBuffer: true,
     });
@@ -140,34 +138,26 @@ export const createCarReflections = (world, car, renderer) => {
     sensor.coordinateSystem = renderer.coordinateSystem;
     sensor.updateCoordinateSystem();
     const strength = 0.874;
-    car.finish.road(target.texture, strength, world);
+    car.finish.road(target.texture, 0, world);
     const order = [4, 0, 1, 5, 2, 3];
-    const movingInterval = high ? 1 / 82 : REFLECTION_INTERVAL;
+    const movingInterval = 1 / 20 - 0.001;
     let frame = 0;
-    let last = -5;
-    let pending = 0;
+    let last = -Infinity;
     let fade = -1;
     const lastPos = new T.Vector3();
 
     const update = (pose, time) => {
         const location = sensor.position.set(pose.x, pose.y + 1.54, pose.z);
-        const moved = lastPos.distanceToSquared(location) > 100;
-        const reset = frame === 0 || time < last || (world.cut && moved);
 
-        if (reset) {
-            pending = 0;
+        // after a teleport, hide the old street until all six faces have been replaced
+        if (time < last || lastPos.distanceToSquared(location) > 100) {
+            frame = 0;
             fade = -1;
-            car.finish.road(target.texture, strength, world);
-        } else if (moved) {
-            // a map transfer or a long drive inside must not render six extra views in one frame
-            pending = 6;
-            fade = -1;
-            car.finish.road(target.texture, 0, world);
-        } else if (
-            !pending &&
-            fade < 0 &&
-            time - last < (pose.speed > 0.52 || world.flow?.near ? movingInterval : 1 / 14)
-        ) {
+        }
+
+        const interval = pose.speed > 0.52 || world.flow?.near ? movingInterval : 1 / 6;
+
+        if (frame >= order.length && fade < 0 && time - last < interval) {
             return;
         }
 
@@ -192,48 +182,28 @@ export const createCarReflections = (world, car, renderer) => {
             panes.eye.value.w = 0;
         }
 
-        let count;
+        const side = order[frame++ % order.length];
+        renderer.setRenderTarget(target, side);
+        renderer.render(world.scene, sensor.children[side]);
+        renderer.setRenderTarget(saved);
 
-        if (reset) {
-            count = 6;
-        } else {
-            count = high ? 2 : 1;
+        if (frame === order.length) {
+            fade = time;
         }
 
-        for (let i = 0; i < count; i++) {
-            const side = order[frame++ % 6];
-            renderer.setRenderTarget(target, side);
-            renderer.render(world.scene, sensor.children[side]);
-        }
-
-        if (pending) {
-            pending = Math.max(0, pending - count);
-
-            if (!pending) {
-                fade = time;
-            }
-        }
+        let blend = frame < order.length ? 0 : 1;
 
         if (fade >= 0) {
-            const blend = Math.min(1, (time - fade) / 0.083);
-            car.finish.road(target.texture, strength * blend, world);
+            blend = Math.min(1, (time - fade) / 0.083);
 
             if (blend === 1) {
                 fade = -1;
             }
         }
 
-        renderer.setRenderTarget(saved);
+        car.finish.road(target.texture, strength * blend, world);
 
         if (panes) {
-            let blend;
-
-            if (pending) {
-                blend = 0;
-            } else {
-                blend = fade < 0 ? 1 : Math.min(1, (time - fade) / 0.083);
-            }
-
             panes.eye.value.set(location.x, location.y, location.z, blend);
             panes.live.value = target.texture;
         }

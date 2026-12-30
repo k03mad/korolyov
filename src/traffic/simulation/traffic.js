@@ -1141,7 +1141,7 @@ export const createTraffic = (world, cityData) => {
     const rescue = createResponders(world);
     const props = buildSafetyLine(world, ai.sites);
     const fleet = createRoadHaulage(world);
-    const full = [53, 85, 108][world.quality] ** 2;
+    const full = (world.quality ? 85 : 53) ** 2;
     const view = {};
 
     const display = (pose, alpha = 1, time = ai.time) => {

@@ -64,7 +64,7 @@ export const applyRoadWear = (world, shader) => {
         const map = new T.Texture(world.roadwear);
         world.wearAtlas = map;
         map.colorSpace = T.SRGBColorSpace;
-        map.anisotropy = world.quality === 2 ? 8 : 4;
+        map.anisotropy = 4;
         map.needsUpdate = true;
     }
 

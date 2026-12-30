@@ -166,7 +166,7 @@ export const createSectorDisplay = (
         object.castShadow = cast;
         object.renderOrder = order;
         const {center, radius} = g.boundingSphere;
-        const distance = range * [0.771, 1, 1.228][world.quality] + radius;
+        const distance = range * (world.quality ? 1 : 0.771) + radius;
         list.push({object, x: center.x, z: center.z, max: distance * distance});
     }
 

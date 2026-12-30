@@ -6,13 +6,7 @@ import {getStreetReflectionShader} from '../../engine/materials/shop-reflections
 
 // keep the eight rooms in each sheet separate as the atlas mip levels shrink
 const displayAtlas = world => {
-    let pitch;
-
-    if (world.quality === 0) {
-        pitch = 102;
-    } else {
-        pitch = world.quality === 1 ? 173 : 256;
-    }
+    const pitch = world.quality ? 173 : 102;
 
     const sheets = [world.interiors, world.localShops, world.streetShops, world.services];
 

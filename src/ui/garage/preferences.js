@@ -33,7 +33,7 @@ export const loadPreferences = () => {
 
     for (const [k, max] of Object.entries({
         car: 1,
-        quality: 2,
+        quality: 1,
         music: 100,
         fx: 100,
         ambient: 100,

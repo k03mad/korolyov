@@ -2,8 +2,6 @@ import * as T from 'three';
 
 import {clamp} from '../../core/planar.js';
 
-import {createTemporalPass} from './temporal.js';
-
 const vertexShader = `
 varying vec2 vUv;
 void main(){
@@ -169,9 +167,6 @@ void main(){
     float ambient=0.,weight=0.;
     for(int x=-1;x<=1;x++){
       for(int y=-1;y<=1;y++){
-        #ifdef TEMPORAL
-          if((x==0)!=(y==0))continue;
-        #endif
         vec2 s=texture2D(screenShade,st+vec2(float(x),float(y))*pixel*1.94).rg;
         float k=1./(1.+abs(s.g-depth)*43./max(1.,depth));
         weight+=k;
@@ -204,7 +199,6 @@ void main(){
   c*=1.-smoothstep(.026,.52,r2)*.255;
   c+=.0032*(hash(gl_FragCoord.xy+grainT)-.5);
   gl_FragColor=vec4(c,1.);
-  // store sRGB values for the same glass blend on the canvas and intermediate target
   gl_FragColor=sRGBTransferOETF(gl_FragColor);
 }`;
 
@@ -225,9 +219,6 @@ void main(){
     float weight=.06,total=.06;
     for(int x=-1;x<=1;x++){
       for(int y=-1;y<=1;y++){
-        #ifdef TEMPORAL
-          if((x==0)!=(y==0))continue;
-        #endif
         vec2 tap=texture2D(shadeMap,vUv+pixel*1.83*vec2(float(x),float(y))).rg;
         float k=1./(1.+abs(d-tap.y)*165.);
         total+=tap.x*k;
@@ -247,9 +238,10 @@ void main(){
 }`;
 
 // accumulate time over the frame budget so one long frame cannot trigger a resize
-const adaptiveScale = (high = false) => {
-    const levels = high ? [1, 0.916, 0.835, 0.756, 0.68] : [1, 0.91, 0.823, 0.752, 0.674, 0.604];
-    const budget = high ? 1 / 48 : 1 / 55;
+const adaptiveScale = () => {
+    const levels = [1, 0.91, 0.823, 0.752, 0.674, 0.604];
+    const budget = 1 / 55;
+    const stableRate = 58.45;
     let elapsed = 0;
     let frames = 0;
     let missed = 0;
@@ -286,11 +278,11 @@ const adaptiveScale = (high = false) => {
             const rate = frames / elapsed;
 
             // repeated missed refreshes still look uneven at an average of 56–58 fps
-            if (missed >= 2 && rate < (high ? 51 : 58.45)) {
+            if (missed >= 2 && rate < stableRate) {
                 debt = 0.076;
             }
 
-            stable = rate > (high ? 57 : 58.45) ? stable + elapsed : 0;
+            stable = rate > stableRate ? stable + elapsed : 0;
             missed = 0;
             frames = 0;
             elapsed = 0;
@@ -336,8 +328,6 @@ const create = (fragmentShader, uniforms) =>
 const low = () => new T.WebGLRenderTarget(1, 1, {depthBuffer: false, type: T.HalfFloatType});
 
 export const createOptics = (world, renderer) => {
-    const high = world.quality === 2;
-
     if (!world.quality || !renderer.extensions.has('EXT_color_buffer_float')) {
         return {
             prepare: (s, c, prepareWorld) => renderer.compile(s, c, prepareWorld),
@@ -348,18 +338,12 @@ export const createOptics = (world, renderer) => {
         };
     }
 
-    const adapt = adaptiveScale(high);
-    let resolution = 1;
-
     const main = new T.WebGLRenderTarget(1, 1, {
         type: T.HalfFloatType,
         depthBuffer: true,
         depthTexture: new T.DepthTexture(1, 1, T.UnsignedIntType),
-        samples: high ? 0 : Math.min(2, renderer.capabilities.maxSamples),
+        samples: Math.min(2, renderer.capabilities.maxSamples),
     });
-
-    const worldDepth = main.depthTexture;
-    const driverDepth = high ? new T.DepthTexture(1, 1, T.UnsignedIntType) : worldDepth;
 
     const shade = new T.WebGLRenderTarget(1, 1, {
         depthBuffer: false,
@@ -385,21 +369,21 @@ export const createOptics = (world, renderer) => {
         zDepth: {value: main.depthTexture},
     });
 
-    contact.defines.SAO_SAMPLES = high ? 14 : 11;
+    contact.defines.SAO_SAMPLES = 11;
 
     const trim = create(occlusion, {
         pixel: {value: pixel},
         invProject: {value: null},
-        zDepth: {value: driverDepth},
+        zDepth: {value: main.depthTexture},
     });
 
-    trim.defines = {SAO_SAMPLES: high ? 14 : 11, DRIVER: 1};
+    trim.defines = {SAO_SAMPLES: 11, DRIVER: 1};
 
     const composite = create(dashboardComposite, {
         pane: {value: main.texture},
         shadeMap: {value: shade.texture},
         pixel: {value: pixel},
-        zDepth: {value: driverDepth},
+        zDepth: {value: main.depthTexture},
         invProject: {value: null},
     });
 
@@ -423,35 +407,13 @@ export const createOptics = (world, renderer) => {
     });
 
     grade.vertexShader = finishVertex;
-    grade.defines.SHUTTER = high ? 8 : 7;
-
-    if (high) {
-        composite.defines.TEMPORAL = 1;
-        grade.defines.TEMPORAL = 1;
-    }
+    grade.defines.SHUTTER = 7;
 
     let previous = -1;
-    // colour the road and glass at the same adaptive size, keeping the canvas and HUD fixed
-    // gamma encoded source for the history buffer or the adaptive display
-    const output = new T.WebGLRenderTarget(1, 1, {depthBuffer: false});
-
-    const history = high
-        ? createTemporalPass(create, output.texture, grade.uniforms, driverDepth)
-        : null;
-
-    const display = create(
-        `
-    varying vec2 vUv;
-    uniform sampler2D frame;
-    void main(){gl_FragColor=vec4(texture2D(frame,vUv).rgb,1.);}
-  `,
-        {frame: {value: output.texture}},
-    );
 
     const quad = new T.Mesh(new T.PlaneGeometry(2, 2), isolate);
     quad.frustumCulled = false;
     scene.add(quad);
-    const drawWorld = (stage, cam) => renderer.render(stage, cam);
 
     const pass = (m, t) => {
         renderer.setRenderTarget(t);
@@ -467,56 +429,20 @@ export const createOptics = (world, renderer) => {
             renderer.compile(group, cam, prepareWorld);
             renderer.setRenderTarget(preparePrevious);
         },
-        adjust(dt) {
-            resolution = adapt(dt);
-        },
-        render(stage, cam, pose, inside) {
+        adjust: adaptiveScale(),
+        render(stage, cam, pose) {
             renderer.getDrawingBufferSize(size);
 
-            if (resolution < 1) {
-                const shorter = Math.min(size.x, size.y);
-
-                const factor = Math.min(
-                    1,
-                    Math.max(
-                        resolution,
-                        Math.min(high ? 908 : 690, shorter) / Math.max(1, shorter),
-                    ),
-                );
-
-                size.multiplyScalar(factor).round();
-            }
-
-            main.depthTexture = worldDepth;
-
             if (main.width !== size.x || main.height !== size.y) {
-                if (high) {
-                    driverDepth.dispose();
-                    driverDepth.image.width = size.x;
-                    driverDepth.image.height = size.y;
-                    driverDepth.needsUpdate = true;
-                }
-
                 main.setSize(size.x, size.y);
-                output.setSize(size.x, size.y);
                 pixel.set(1 / size.x, 1 / size.y);
-                // cap glare and occlusion samples on high density displays
-                const scale = high ? clamp(Math.sqrt((size.x * size.y) / 4_080_000), 1, 1.23) : 1;
-                const down = high ? 4 * scale : 5;
-                a.setSize(Math.ceil(size.x / down), Math.ceil(size.y / down));
+                a.setSize(Math.ceil(size.x / 5), Math.ceil(size.y / 5));
                 b.setSize(a.width, a.height);
-                shade.setSize(Math.ceil((0.5 * size.x) / scale), Math.ceil((0.5 * size.y) / scale));
+                shade.setSize(Math.ceil(size.x / 2), Math.ceil(size.y / 2));
             }
 
             renderer.setRenderTarget(main);
-
-            if (history) {
-                history.expose(cam, world.uniforms.windT.value, previous, world.cut, () =>
-                    drawWorld(stage, cam),
-                );
-            } else {
-                drawWorld(stage, cam);
-            }
+            renderer.render(stage, cam);
 
             contact.uniforms.invProject.value = cam.projectionMatrixInverse;
             pass(contact, shade);
@@ -547,57 +473,26 @@ export const createOptics = (world, renderer) => {
             u.eye.value = cam.matrixWorld;
             u.invProject.value = cam.projectionMatrixInverse;
             u.grainT.value = performance.now() * 0.001;
-            pass(grade, output);
-
-            if (!inside) {
-                if (history) {
-                    display.uniforms.frame.value = history.finish(pass);
-                }
-
-                pass(display, null);
-            }
-
+            pass(grade, null);
             previous = now;
-
-            if (!history) {
-                u.prior.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
-            }
+            u.prior.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
         },
-        driver(stage, cam, unit, wheel) {
+        driver(stage, cam) {
             const alpha = renderer.getClearAlpha(),
                 rgb = renderer.getClearColor(_black);
 
             renderer.setClearColor(0, 0);
-            main.depthTexture = driverDepth;
             renderer.setRenderTarget(main);
-
-            if (history) {
-                history.cockpit(cam, unit, wheel, () => drawWorld(stage, cam));
-            } else {
-                drawWorld(stage, cam);
-            }
-
+            renderer.render(stage, cam);
             renderer.setClearColor(rgb, alpha);
             trim.uniforms.invProject.value = cam.projectionMatrixInverse;
             pass(trim, shade);
             composite.uniforms.invProject.value = cam.projectionMatrixInverse;
             renderer.autoClear = false;
-            pass(composite, output);
+            pass(composite, null);
             renderer.autoClear = true;
-
-            if (history && previous >= 0) {
-                display.uniforms.frame.value = history.finish(pass, true);
-            }
-
-            pass(display, null);
         },
         dispose() {
-            main.depthTexture = worldDepth;
-
-            if (high) {
-                driverDepth.dispose();
-            }
-
             for (const item of [
                 main,
                 a,
@@ -610,13 +505,10 @@ export const createOptics = (world, renderer) => {
                 spread,
                 grade,
                 quad.geometry,
-                display,
             ]) {
                 item.dispose();
             }
 
-            output.dispose();
-            history?.dispose();
             renderer.setRenderTarget(null);
         },
     };

@@ -257,13 +257,7 @@ export const getSignMaterial = world => {
         return world.shopLetters;
     }
 
-    let k;
-
-    if (world.quality === 0) {
-        k = 0.5;
-    } else {
-        k = world.quality === 1 ? 0.75 : 1;
-    }
+    const k = world.quality ? 0.75 : 0.5;
 
     const map = createCanvasTexture(
         Math.round(cols * sw * k),

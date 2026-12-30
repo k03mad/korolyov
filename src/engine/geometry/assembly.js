@@ -338,7 +338,7 @@ export const createGeometryBuilder = parent => {
         layers.clear();
     };
 
-    const show = (distance, edge, limitReflections = false) => {
+    const show = (distance, edge) => {
         for (const g of sets) {
             const limit = g.userData.range;
             g.visible = !limit || distance < limit;
@@ -352,9 +352,9 @@ export const createGeometryBuilder = parent => {
 
             if (limit && edge >= limit * 0.392) {
                 layer = DRIVER_DETAIL;
-            } else if (limitReflections && edge > 480) {
+            } else if (edge > 320) {
                 layer = DISTANT_SCENERY;
-            } else if ((limit && edge >= limit * 0.171) || (limitReflections && edge > 220)) {
+            } else if ((limit && edge >= limit * 0.171) || edge > 150) {
                 layer = MIRROR_DETAIL;
             }
 

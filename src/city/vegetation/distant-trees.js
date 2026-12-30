@@ -1,6 +1,6 @@
 import * as T from 'three';
 
-import {DRIVER_DETAIL, MIRROR_DETAIL} from '../../engine/camera/visibility.js';
+import {DRIVER_DETAIL} from '../../engine/camera/visibility.js';
 import {basic} from '../../engine/geometry/primitives.js';
 
 const widths = [0.709, 0.392, 0.489, 0.699, 0.504, 0.534, 0.498, 0.948, 0.816];
@@ -191,8 +191,8 @@ const canopy = (world, map, region, attributes) => {
 };
 
 export const buildDistantTrees = (world, registry, map) => {
-    const near = 342 * [0.75, 1, 1.22][world.quality];
-    const far = Math.min([729, 1093, 1367][world.quality], 1.75 / world.scene.fog.density);
+    const near = 342 * (world.quality ? 1 : 0.75);
+    const far = Math.min(world.quality ? 1093 : 729, 1.75 / world.scene.fog.density);
 
     if (far < near + 73) {
         return;
@@ -233,7 +233,7 @@ export const buildDistantTrees = (world, registry, map) => {
     const cover = canopy(world, map, region, attributes);
     const mesh = new T.Mesh(geometry, skyline(map, region));
     mesh.frustumCulled = false;
-    mesh.layers.set(world.quality === 2 ? MIRROR_DETAIL : DRIVER_DETAIL);
+    mesh.layers.set(DRIVER_DETAIL);
     geometry.instanceCount = 0;
     world.decor.add(mesh);
 

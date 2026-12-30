@@ -1099,7 +1099,7 @@ export const createStreetScene = (world, cityData, extend) => {
         part('bright', 0xff_3d_19, -0.12 * b.side, 0.565, 0, 0.053, 0.092, 0.218);
     };
 
-    const range = [0.75, 1, 1.22][world.quality];
+    const range = world.quality ? 1 : 0.75;
 
     const prepare = function* (x, z) {
         pool.begin();

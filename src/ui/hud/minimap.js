@@ -52,7 +52,7 @@ export const drawMapLine = (ctx, points, k, ink = routeInk) => {
     stroke(ctx, points, ink, k);
 };
 
-export const drawMinimap = (ctx, world, car, goal, stage, rotation) => {
+const drawMinimap = (ctx, world, car, goal, route, rotation) => {
     const k = clamp(1.088 - car.speed * 0.01, 0.492, 1.08);
     ctx.clearRect(0, 0, 424, 424);
     ctx.save();
@@ -72,7 +72,7 @@ export const drawMinimap = (ctx, world, car, goal, stage, rotation) => {
     ctx.translate(-car.x, -car.z);
     ctx.lineJoin = 'round';
     world.baseMap.draw(ctx);
-    drawMapLine(ctx, stage.route?.points, 8.52 / k);
+    drawMapLine(ctx, route?.points, 8.52 / k);
 
     for (const obj of world.capital.spots) {
         if (Math.hypot(car.x - obj.x, car.z - obj.z) * k > 209) {
@@ -115,4 +115,36 @@ export const drawMinimap = (ctx, world, car, goal, stage, rotation) => {
     ctx.fillStyle = '#f8fcff';
     ctx.fillText('С', nx, nz + 8);
     drawMapArrow(ctx, 212, 212, -rotation, 22);
+};
+
+// the HUD and dashboard share this canvas, including while the car is stopped
+export const createMinimap = (ctx, world, stage) => {
+    let last = -Infinity;
+    let goal, rotation, route, speed, x, yaw, z;
+
+    return (car, target, angle, time) => {
+        if (!world.cut && goal === target) {
+            if (time - last < 1 / 30 - 0.001) {
+                return;
+            }
+
+            if (
+                route === stage.route &&
+                rotation === angle &&
+                Math.abs(car.x - x) < 0.1 &&
+                Math.abs(car.z - z) < 0.1 &&
+                Math.abs(car.yaw - yaw) < 0.0005 &&
+                Math.abs(car.speed - speed) < 0.05
+            ) {
+                return;
+            }
+        }
+
+        last = time;
+        goal = target;
+        ({route} = stage);
+        rotation = angle;
+        ({x, z, yaw, speed} = car);
+        drawMinimap(ctx, world, car, goal, route, rotation);
+    };
 };

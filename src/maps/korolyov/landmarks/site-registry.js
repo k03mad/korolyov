@@ -199,7 +199,7 @@ export const buildKorolyovLandmarks = (world, cityData) => {
                 entry.g.visible = d < entry.range;
 
                 if (entry.g.visible) {
-                    entry.show(d, d - entry.extent, world.quality === 1);
+                    entry.show(d, d - entry.extent);
                 }
             }
         },

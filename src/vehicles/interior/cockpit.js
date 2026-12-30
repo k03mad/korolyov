@@ -361,25 +361,6 @@ export const createCockpit = (world, renderer, sound, map, paint, body) => {
     const glowLight = new T.PointLight(0xff_ae_5f, 0, 3.8, 1.438);
     const sunlight = new T.DirectionalLight(0xec_f5_ff, 1.682);
     sunlight.target.position.set(0.13, -0.25, -0.6);
-    sunlight.castShadow = world.quality === 2;
-
-    if (sunlight.castShadow) {
-        sunlight.shadow.mapSize.set(1024, 1024);
-
-        Object.assign(sunlight.shadow.camera, {
-            left: -1,
-            right: 1,
-            top: 1,
-            bottom: -1,
-            near: 0.1,
-            far: 5.7,
-        });
-
-        sunlight.shadow.camera.updateProjectionMatrix();
-        sunlight.shadow.normalBias = 0.00133;
-        sunlight.shadow.bias = -0.00015;
-        sunlight.shadow.radius = 3.87;
-    }
 
     const screenLight = new T.PointLight(h3 ? 0x86_c8_ff : 0xff_96_62, 0.014, 1.32, 1.476);
     screenLight.position.set(0.343, -0.149, -0.532);
@@ -409,7 +390,7 @@ export const createCockpit = (world, renderer, sound, map, paint, body) => {
                 .setLength(2.634)
                 .add(sunlight.target.position);
 
-            rear.update(pose, renderer, t, pan);
+            rear.update(pose, renderer, t);
             world.moveSky(cam.position);
             // keep instrument and navigation uploads on separate frames while driving
             const first = lastPanel < 0 || t < lastPanel || t - lastPanel > 0.3;
@@ -481,7 +462,7 @@ export const createCockpit = (world, renderer, sound, map, paint, body) => {
             sunShade?.();
 
             if (lens.driver) {
-                lens.driver(scene, camera, unit, wheel);
+                lens.driver(scene, camera);
             } else {
                 renderer.autoClear = false;
                 renderer.clearDepth();
@@ -490,8 +471,7 @@ export const createCockpit = (world, renderer, sound, map, paint, body) => {
             }
         },
         dispose() {
-            disposeGroup(scene, new Set([...rear.targets, ...trimMaps]));
-            sunlight.shadow.dispose();
+            disposeGroup(scene, new Set([rear.texture, ...trimMaps]));
             rear.dispose();
         },
     };

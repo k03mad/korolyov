@@ -293,7 +293,7 @@ export const createRoadHaulage = world => {
     const atlas = batch(new T.PlaneGeometry(), stickers(), 261);
     const m = {solid: finish(world), window: finish(world, true)};
     const models = {};
-    const full = [47, 69, 87][world.quality];
+    const full = world.quality ? 69 : 47;
 
     for (const [kind, draw] of [
         [PEOPLE_CARRIER, buildCarrier],

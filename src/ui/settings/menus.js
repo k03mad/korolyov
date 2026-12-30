@@ -134,12 +134,8 @@ export const renderSettingsMenu = (preferences, running) => {
     ];
 
     const settings = [
-        ['Лёгкая', 'Без динамических теней и сложных отражений.'],
-        ['Высокая', 'Игра подстраивает разрешение, чтобы держать 60 кадров/с.'],
-        [
-            'Ультра',
-            'Чёткие тени и отдельные зеркала. Снижение разрешения только при высокой нагрузке.',
-        ],
+        [1, 'Высокая', 'Игра подстраивает разрешение, чтобы держать 60 кадров/с.'],
+        [0, 'Низкая', 'Без динамических теней и сложных отражений.'],
     ];
 
     const sliders = volumes
@@ -155,10 +151,10 @@ export const renderSettingsMenu = (preferences, running) => {
 
     const presets = settings
         .map(
-            ([title], i) =>
-                `<button data-quality="${i}" aria-pressed="${
-                    preferences.quality === i
-                }" class="secondary ${i === preferences.quality ? 'selected' : ''}">${
+            ([quality, title]) =>
+                `<button data-quality="${quality}" aria-pressed="${
+                    preferences.quality === quality
+                }" class="secondary ${quality === preferences.quality ? 'selected' : ''}">${
                     title
                 }</button>`,
         )
@@ -166,8 +162,8 @@ export const renderSettingsMenu = (preferences, running) => {
 
     const notes = settings
         .map(
-            ([, text], i) =>
-                `<span data-preset="${i}"${i === preferences.quality ? '' : ' hidden'}>${
+            ([quality, , text]) =>
+                `<span data-preset="${quality}"${quality === preferences.quality ? '' : ' hidden'}>${
                     text
                 }</span>`,
         )

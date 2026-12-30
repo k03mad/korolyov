@@ -791,7 +791,7 @@ export const createPedestrians = (world, cityData) => {
     // keep silhouettes, clothing and the same stride when a face falls below a few pixels
     const crowd = people(world, world.decor, 74, true);
     const dogs = createWalkingDogs(world);
-    const detail = [39, 63, 97][world.quality] ** 2;
+    const detail = (world.quality ? 63 : 39) ** 2;
     const pavement = world.land;
 
     if (!cityData.promenades) {
@@ -896,7 +896,7 @@ export const createPedestrians = (world, cityData) => {
 
     const stands = [];
     const actors = [];
-    const range = [95, 162, 200][world.quality];
+    const range = world.quality ? 162 : 95;
     const space = buildPavements(world, cityData);
     const motion = createPassers(world, space);
     const walks = new WeakMap();

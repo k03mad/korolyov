@@ -250,7 +250,7 @@ const tufts = (world, n) => {
     geometry.setAttribute('color', new T.Float32BufferAttribute(colours, 3));
     geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
 
-    const rows = world.quality === 2 ? 2 : 1,
+    const rows = 1,
         span = rows * pitch;
 
     const blade = new T.InstancedBufferAttribute(
@@ -317,22 +317,8 @@ const tufts = (world, n) => {
 };
 
 export const createRoadsideMeadows = (world, cityData) => {
-    let ring;
-
-    if (world.quality === 0) {
-        ring = 3;
-    } else {
-        ring = world.quality === 2 ? 5 : 4;
-    }
-
-    let n;
-
-    if (world.quality === 0) {
-        n = 10;
-    } else {
-        n = world.quality === 2 ? 19 : 16;
-    }
-
+    const ring = world.quality ? 4 : 3;
+    const n = world.quality ? 16 : 10;
     const blades = world.quality ? tufts(world, n) : null;
     const shore = world.quality ? createShoreGrass(world) : null;
     const size = 2 * n * n * 4;

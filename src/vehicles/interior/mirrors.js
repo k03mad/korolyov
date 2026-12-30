@@ -1,41 +1,24 @@
 import * as T from 'three';
 
 import {TAU} from '../../core/planar.js';
-import {
-    MIRROR_DETAIL,
-    REFLECTION_INTERVAL,
-    STREET_DETAIL,
-    STREET_MIRROR,
-} from '../../engine/camera/visibility.js';
+import {MIRROR_DETAIL, STREET_DETAIL, STREET_MIRROR} from '../../engine/camera/visibility.js';
 import {box, surface, tube, basic, standard} from '../../engine/geometry/primitives.js';
 
 const round = (v, e) => Math.sign(v) * Math.abs(v) ** e;
 
-// the broad rear camera covers both blind spots on smaller GPUs
+// all three mirrors sample different parts of a single wide rear view
 export const createRearViewMirrors = (world, group, paint, kit) => {
-    const isHigh = world.quality === 1;
-    const isUltra = world.quality === 2;
     const dark = standard(0x0b_0e_13, 0.243, 0.317);
     const {plastic, tin} = kit;
-    const views = [];
-
-    const view = (s, width, height, fov) => {
-        const map = new T.WebGLRenderTarget(width, height);
-        const camera = new T.PerspectiveCamera(fov, width / height, 0.162, 2120);
-        camera.layers.enable(MIRROR_DETAIL);
-        camera.layers.enable(world.quality ? STREET_MIRROR : STREET_DETAIL);
-        const v = {map, camera, s, stamp: -1};
-        views.push(v);
-        return v;
-    };
-
-    const main = isUltra
-        ? view(0, 512, 164, 22)
-        : view(0, world.quality ? 660 : 480, world.quality ? 220 : 160, 36);
+    const mirrorHeight = world.quality ? 220 : 160;
+    const map = new T.WebGLRenderTarget(3 * mirrorHeight, mirrorHeight);
+    const camera = new T.PerspectiveCamera(36, 3, 0.162, 2120);
+    camera.layers.enable(MIRROR_DETAIL);
+    camera.layers.enable(world.quality ? STREET_MIRROR : STREET_DETAIL);
+    camera.rotation.order = 'YXZ';
 
     const unit = (s, center, width, height) => {
-        const target = isUltra && s ? view(s, 307, 182, 32) : main;
-        const lens = basic(s ? 0xab_bc_d3 : 0xc2_cb_ce, {map: target.map.texture});
+        const lens = basic(s ? 0xab_bc_d3 : 0xc2_cb_ce, {map: map.texture});
         const [x, y, z] = center;
 
         const path = (k, d) =>
@@ -89,9 +72,7 @@ export const createRearViewMirrors = (world, group, paint, kit) => {
             const u = 0.5 - (position.getX(i) - x) / width;
             const v = 0.5 + (position.getY(i) - y) / height;
 
-            if (isUltra) {
-                uv.setXY(i, u, v);
-            } else if (s) {
+            if (s) {
                 uv.setXY(i, (s < 0 ? 0.58 : 0.001) + u * 0.419, 0.13 + 0.74 * v);
             } else {
                 uv.setXY(i, 0.231 + u * 0.538, 0.258 + 0.492 * v);
@@ -160,82 +141,40 @@ export const createRearViewMirrors = (world, group, paint, kit) => {
     unit(0, [0.344, world.car ? 0.326 : 0.312, -0.689], 0.253, 0.075);
     unit(-1, [-0.579, -0.039, -0.682], 0.163, world.car ? 0.094 : 0.083);
     unit(1, [1.247, -0.034, -0.687], 0.188, 0.104);
-    let frame = 0;
+
+    let last = -Infinity;
 
     return {
-        targets: views.map(v => v.map.texture),
-        update(pose, renderer, t, pan) {
-            const old = renderer.shadowMap.autoUpdate;
-            renderer.shadowMap.autoUpdate = false;
-            const si = Math.sin(pose.yaw);
-            const co = Math.cos(pose.yaw);
-            const target = renderer.getRenderTarget();
+        texture: map.texture,
+        update(pose, renderer, t) {
+            const interval = (pose.speed < 0.073 ? 1 / 10 : 1 / 30) - 0.001;
 
-            for (const current of views) {
-                const {camera, map, s} = current;
-                let index;
-
-                if (s < 0) {
-                    index = 1;
-                } else {
-                    index = s > 0 ? 2 : 0;
-                }
-
-                const age = t - current.stamp;
-
-                if (age >= 0 && age < 0.3 && !(isHigh && world.cut)) {
-                    if (s === 1 && pan < 0.31) {
-                        continue;
-                    }
-
-                    if (s && frame % 2 !== index % 2) {
-                        continue;
-                    }
-
-                    if (!s && !world.quality && frame % 2 === 1) {
-                        continue;
-                    }
-
-                    if (isHigh && age < REFLECTION_INTERVAL) {
-                        continue;
-                    }
-
-                    if (pose.speed < 0.073 && age < 0.059) {
-                        continue;
-                    }
-                }
-
-                const offset = s ? -0.6 : 1.961;
-
-                camera.position.set(
-                    pose.x - si * offset + 1.062 * s * co,
-                    pose.y + (s ? 1.262 : 1.415) - offset * Math.sin(pose.pitch),
-                    pose.z + co * offset + 1.062 * s * si,
-                );
-
-                camera.rotation.order = 'YXZ';
-
-                camera.rotation.set(
-                    -pose.pitch - (s ? 0.057 : 0.027),
-                    Math.PI - pose.yaw + s * 0.262,
-                    -pose.bank,
-                );
-
-                camera.updateMatrixWorld();
-                world.moveSky(camera.position);
-                renderer.setRenderTarget(map);
-                renderer.render(world.scene, camera);
-                current.stamp = t;
+            if (!world.cut && t >= last && t - last < interval) {
+                return;
             }
 
-            frame++;
-            renderer.shadowMap.autoUpdate = old;
+            const offset = 1.961;
+
+            camera.position.set(
+                pose.x - Math.sin(pose.yaw) * offset,
+                pose.y + 1.415 - offset * Math.sin(pose.pitch),
+                pose.z + Math.cos(pose.yaw) * offset,
+            );
+
+            camera.rotation.set(-pose.pitch - 0.027, Math.PI - pose.yaw, -pose.bank);
+            camera.updateMatrixWorld();
+            world.moveSky(camera.position);
+            const target = renderer.getRenderTarget();
+            const shadows = renderer.shadowMap.autoUpdate;
+            renderer.shadowMap.autoUpdate = false;
+            renderer.setRenderTarget(map);
+            renderer.render(world.scene, camera);
             renderer.setRenderTarget(target);
+            renderer.shadowMap.autoUpdate = shadows;
+            last = t;
         },
         dispose() {
-            for (const v of views) {
-                v.map.dispose();
-            }
+            map.dispose();
         },
     };
 };

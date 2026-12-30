@@ -432,8 +432,8 @@ export const createCyclists = (world, cityData) => {
     const groups = [];
     const flags = createDeliveryDecals();
 
-    const keep = [32, 62, 81][world.quality] ** 2,
-        range = [96, 158, 196][world.quality];
+    const keep = (world.quality ? 62 : 32) ** 2,
+        range = world.quality ? 158 : 96;
 
     const shadows = basic(0x16_17_1a, {
         map: world.lamp,

@@ -61,7 +61,7 @@ export const buildCommuterTrains = (world, trains) => {
                 m.instanceColor.setUsage(T.DynamicDrawUsage);
             }
 
-            m.userData.range = range ? range * [0.648, 0.872, 1][world.quality] : Infinity;
+            m.userData.range = range ? range * (world.quality ? 0.872 : 0.648) : Infinity;
             batches.push(m);
             items.push(m);
             group.add(m);

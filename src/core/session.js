@@ -19,7 +19,7 @@ import {prepareCity} from '../maps/korolyov/index.js';
 import {createVehicleState, updateVehiclePhysics} from '../physics/vehicle-dynamics.js';
 import {formatDistance} from '../ui/distance.js';
 import {createFreeFlight} from '../ui/flight/free-flight.js';
-import {drawMinimap} from '../ui/hud/minimap.js';
+import {createMinimap} from '../ui/hud/minimap.js';
 import {icon, $, $$, syncFullscreenButtons} from '../ui/interface.js';
 import {createNavigation} from '../ui/map/navigation.js';
 import {createCockpit} from '../vehicles/interior/cockpit.js';
@@ -28,6 +28,8 @@ import {createVehicleControls} from '../vehicles/interior/controls.js';
 import {getGamepad, getButtonMask, readAxis} from './gamepad.js';
 import {clamp, damp, angle, mix} from './planar.js';
 import {buildWorld} from './world.js';
+
+const FRAME_INTERVAL_MS = 1000 / 90;
 
 const DRIVING_KEYS = new Set([
     'KeyW',
@@ -265,8 +267,10 @@ export const startSession = async ({
     };
 
     const stage = createNavigation(world, flash);
+    const updateMinimap = createMinimap(ui.map, world, stage);
 
     let clock = performance.now();
+    let nextFrameMs = 0;
 
     let accumulator = 0;
 
@@ -1042,7 +1046,7 @@ export const startSession = async ({
         ui.combo.style.opacity = text ? 1 : 0;
 
         if (insideView() || !ui.overlay.classList.contains('clean')) {
-            drawMinimap(ui.map, world, car, t, stage, reverseAngle);
+            updateMinimap(car, t, reverseAngle, worldTime);
         }
     };
 
@@ -1115,6 +1119,8 @@ export const startSession = async ({
         world.cut = true;
     };
 
+    let renderScale = 1;
+
     const resize = (moving = false) => {
         const width = view.clientWidth;
         const height = view.clientHeight;
@@ -1131,7 +1137,7 @@ export const startSession = async ({
             return;
         }
 
-        if (fitCanvas(renderer, width, height, world.quality)) {
+        if (fitCanvas(renderer, width, height, world.quality, renderScale)) {
             world.cut = true;
         }
     };
@@ -1214,11 +1220,11 @@ export const startSession = async ({
         if (!inside && sightLine) {
             camera.near = sightLine;
             camera.updateProjectionMatrix();
-            lens.render(scene, camera, pose, false);
+            lens.render(scene, camera, pose);
             camera.near = 0.12;
             camera.updateProjectionMatrix();
         } else {
-            lens.render(scene, camera, pose, inside);
+            lens.render(scene, camera, pose);
         }
 
         removeSamples?.();
@@ -1264,7 +1270,6 @@ export const startSession = async ({
         fx.observe(eye, delta, at);
         world.animate(at, eye);
         sound.observe(world, eye);
-        lens.adjust?.(delta);
         render(eye, at);
     };
 
@@ -1273,11 +1278,29 @@ export const startSession = async ({
             return;
         }
 
+        // keep the fractional deadline across refreshes, but never catch up after a stall
+        if (now + 0.1 < nextFrameMs) {
+            raf = requestAnimationFrame(frame);
+            return;
+        }
+
+        if (now - nextFrameMs >= FRAME_INTERVAL_MS) {
+            nextFrameMs = now;
+        }
+
+        nextFrameMs += FRAME_INTERVAL_MS;
         const delta = clamp((now - clock) / 1000, 0, 0.1);
         clock = now;
 
         if (!priming) {
             rateMeter.sample(now);
+        }
+
+        const scale = lens.adjust?.(delta) ?? 1;
+
+        if (scale !== renderScale) {
+            renderScale = scale;
+            resize();
         }
 
         if (flight) {
@@ -1328,7 +1351,6 @@ export const startSession = async ({
         fx.update(pose, delta, camera, at);
         updateHUD();
         world.animate(at, pose);
-        lens.adjust?.(delta);
         render(pose, at);
         raf = requestAnimationFrame(frame);
     };
@@ -1415,6 +1437,7 @@ export const startSession = async ({
             flight?.resume();
             resize();
             rateMeter.reset();
+            nextFrameMs = 0;
             clock = performance.now();
             raf = requestAnimationFrame(frame);
         },

@@ -207,13 +207,13 @@ const reeds = () => {
 };
 
 export const createShoreGrass = world => {
-    const limit = world.quality === 2 ? 755 : 463;
+    const limit = 463;
     const geometry = reeds();
     const anchor = new T.InstancedBufferAttribute(new Float32Array(4 * limit), 4);
     geometry.setAttribute('anchor', anchor.setUsage(T.DynamicDrawUsage));
     const material = applyCityLighting(world, basic(0xff_ff_ff, {vertexColors: true}), 'blade');
     const base = material.onBeforeCompile;
-    const reach = world.quality === 2 ? 66 : 44;
+    const reach = 44;
 
     material.onBeforeCompile = (shader, r) => {
         base(shader, r);

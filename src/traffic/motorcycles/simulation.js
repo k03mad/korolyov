@@ -271,7 +271,7 @@ export const createMotorcycleTraffic = world => {
     );
 
     contact.item.renderOrder = 3;
-    const full = [33, 62, 81][world.quality] ** 2;
+    const full = (world.quality ? 62 : 33) ** 2;
 
     const add = (p, d2) => {
         const type = p.bike;

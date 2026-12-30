@@ -1,7 +1,4 @@
 dist/
 node_modules/
 
-AGENTS.md
-TODO.md
-
 .DS_Store

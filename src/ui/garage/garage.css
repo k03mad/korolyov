@@ -28,7 +28,7 @@
   );
   display: grid;
   grid-template-rows: minmax(193px, 1fr) var(--details) var(--deck);
-  padding-block-end: calc(var(--foot) + env(safe-area-inset-bottom));
+  padding-block-end: env(safe-area-inset-bottom);
   background: radial-gradient(ellipse at 68% 96%, #1a2131aa, transparent 58%), #0a0e16;
   font-size: clamp(13px, min(1.115vw, 1.89dvh), 25px);
   line-height: 1.15;
@@ -354,6 +354,15 @@
   align-self: end;
   align-items: center;
 }
+.browserTip {
+  align-content: center;
+  min-height: var(--foot);
+  padding: 0.55em var(--inset);
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(11px, 0.88em, 17px);
+  color: #a6b0bd;
+}
 .garageLink {
   display: inline-flex;
   align-items: center;
@@ -599,7 +608,7 @@
   #garage {
     --details: 0px;
     --deck: clamp(54px, 16.3dvh, 89px);
-    --foot: 7px;
+    --foot: 26px;
     --inset: 2.13vw;
     --split: 1.72vw;
     --radius: 7px;

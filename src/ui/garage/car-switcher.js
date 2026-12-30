@@ -29,25 +29,13 @@ export const showCarPreviews = (modal, preferences) => {
         .forEach((el, i) => (el.src = paintPreviews[i][preferences.colors[i]]));
 };
 
-const isGoogleChrome = () => {
-    const {userAgentData, userAgent} = navigator;
-
-    return (
-        userAgentData?.brands?.some(({brand}) => brand === 'Google Chrome') ??
-        (/\b(?:Chrome|CriOS)\//.test(userAgent) &&
-            !/\b(?:EdgA?|OPR|YaBrowser|SamsungBrowser)\//.test(userAgent))
-    );
-};
-
 export const showLoadingScreen = config => {
     const tray = $('#departure');
     const {place, area} = config;
 
     const tip =
         config.startPoint?.goal?.name ||
-        (isGoogleChrome()
-            ? 'На мини-карте можно выбрать место, проложить маршрут или перенестись туда.'
-            : 'Для лучшей производительности используйте Google Chrome.');
+        'На мини-карте можно выбрать место, проложить маршрут или перенестись туда.';
 
     tray.innerHTML = `<div class="backdrop"></div><div class="location">
     <small>Королёв</small>

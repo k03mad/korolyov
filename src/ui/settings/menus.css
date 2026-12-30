@@ -1,0 +1,396 @@
+#skip {
+  margin-left: max(calc(-1 * var(--tool-gap, 8px)), -1em);
+  width: 1.75em;
+}
+dialog:is(.settings, .help, .pause, .about) {
+  color: #fff;
+  background: linear-gradient(140deg, #1d2735f7, #0b0f18fa 81%);
+  border-color: #e0e9fa31;
+  scrollbar-color: #97b4ca69 transparent;
+  scrollbar-width: thin;
+  max-height: 92dvh;
+}
+dialog:is(.settings, .help) {
+  width: min(94vw, clamp(774px, 61vw, 1130px));
+  font-size: clamp(14px, 1.08vw, 20px);
+}
+dialog.about {
+  width: min(94vw, 46em);
+  font-size: clamp(15px, 1.1vw, 20px);
+}
+.about p {
+  color: #d3dbe8;
+  line-height: 1.5;
+  margin: 0.85em 0 0;
+}
+.about strong {
+  color: white;
+}
+.about a {
+  color: #ffad81;
+  text-underline-offset: 0.15em;
+}
+dialog:is(.settings, .help, .pause, .about) h2 {
+  font-size: clamp(26px, min(2.48vw, 4.7vh), 46px);
+}
+:is(.settings, .help) .twoCols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(30px, min(5vw, 6.8vh), 79px);
+}
+:is(.settings, .help) .desc {
+  font-size: 0.925em;
+  margin: 0.86em 0;
+  line-height: 1.45;
+}
+:is(.settings, .help) .quality {
+  gap: 0.47em;
+}
+:is(.settings, .help) .quality .secondary {
+  font-size: 0.91em;
+  padding: 0.91em 0;
+}
+:is(.settings, .help) .quality .secondary.selected {
+  background: #ff602524;
+  border-color: #ff713d;
+  color: #ffad81;
+}
+.settings small,
+.trip small {
+  font-size: 0.73em;
+  color: #ff965f;
+  display: block;
+  margin-bottom: 1.13em;
+}
+dialog.settings {
+  width: min(94vw, clamp(470px, 35vw, 640px));
+  font-size: clamp(15px, 1.08vw, 20px);
+}
+dialog.settings h2 {
+  font-size: clamp(16px, min(5.1vw, 1.665em), 32px);
+}
+.settings .mixer {
+  padding-bottom: 1.04em;
+  border-bottom: 1px solid #ffffff24;
+}
+.settings .presets {
+  padding-top: 1.37em;
+}
+.settings .volume {
+  display: grid;
+  grid-template-columns: 6.14em 1fr 2.92em;
+  gap: 0.93em;
+  font-size: 0.98em;
+  padding: 0.35em 0;
+}
+.settings input {
+  appearance: none;
+  max-width: 100%;
+  margin: 0;
+  width: 100%;
+  height: 1.9em;
+  touch-action: none;
+  cursor: pointer;
+  background: transparent;
+}
+.settings input::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, var(--accent) var(--volume), #c5d6ef29 var(--volume));
+  height: 5px;
+  border-radius: 4px;
+}
+.settings input::-moz-range-track {
+  background: linear-gradient(90deg, var(--accent) var(--volume), #c5d6ef29 var(--volume));
+  height: 5px;
+  border-radius: 4px;
+}
+.settings input::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  margin-top: -5.5px;
+  box-shadow: 0 2px 6px #000b;
+}
+.settings input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px #000b;
+}
+.settings input:focus-visible {
+  outline: 2px solid #ff985d;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.settings output {
+  font-size: 0.92em;
+  color: #d7deec;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.settings .desc {
+  min-height: 2.9em;
+}
+.settings .pendingQuality:not([hidden]) {
+  display: block;
+  color: #ffad81;
+  margin-top: 0.29em;
+}
+.settings [data-action='help'] {
+  gap: 0.71em;
+}
+.settings [data-action='help'] svg {
+  width: 1.42em;
+  height: 1.42em;
+}
+dialog.help .twoCols {
+  margin-top: 1.21em;
+  gap: 3em;
+}
+dialog.help .key {
+  margin: 0;
+  padding: 0.43em 0;
+  font-size: 0.95em;
+  gap: 0.93em;
+}
+dialog.help kbd {
+  font: 600 0.92em var(--base);
+  width: 7.8em;
+  padding: 0.42em 0.3em;
+  flex: none;
+}
+dialog.help kbd svg {
+  height: 1em;
+  width: 100%;
+}
+.flightTip {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+  font-size: 0.94em;
+  line-height: 1.46;
+  color: #dfe4ec;
+  background: #ff784811;
+  padding: 1em 1.26em;
+  border-radius: 11px;
+}
+.flightTip b {
+  display: block;
+  color: #ff995f;
+  margin-bottom: 0.16em;
+}
+.flightTip svg {
+  color: #ff995f;
+  width: 2em;
+  height: 2em;
+}
+.trip {
+  background-size: cover;
+  background-position: center;
+  border-radius: 12px;
+  padding: 1.52em 1.3em 1.3em;
+  margin-bottom: 0.86em;
+  text-shadow: 0 2px 6px #000;
+}
+.trip small {
+  color: #ffd2af;
+}
+.trip b {
+  font: 800 clamp(22px, 1.74vw, 34px)/1.1 var(--title);
+  display: block;
+  letter-spacing: -0.03em;
+}
+.trip span {
+  display: block;
+  margin-top: 0.48em;
+  color: #d7e1eb;
+}
+.pause .pair {
+  display: flex;
+  gap: 10px;
+}
+.pause .pair button {
+  min-width: 0;
+}
+.pause .pair [data-action='flight'] svg {
+  color: #ff935c;
+}
+@media (max-width: 465px) {
+  .pause .pair .secondary {
+    font-size: clamp(11.5px, 3.54vw, 15px);
+    padding-inline: 0.4em;
+    line-height: 1.12;
+  }
+  .pause .pair .secondary svg {
+    flex: none;
+  }
+  .pause .primary {
+    font-size: clamp(14px, 3.7vw, 18px);
+  }
+}
+.pause .secondary {
+  font-size: 0.975em;
+  padding: 0.95em 0.4em;
+  gap: 0.5em;
+}
+.pause .secondary svg {
+  height: 1.23em;
+  width: 1.23em;
+}
+dialog.pause {
+  width: min(92vw, clamp(494px, 34.4vw, 719px));
+  font-size: clamp(15px, 1.1vw, 21px);
+}
+@media (max-width: 758px) {
+  :is(.settings, .help) .twoCols {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  dialog.help .twoCols {
+    gap: 0;
+  }
+  .settings [data-action='help'] {
+    margin-top: 0.45em;
+  }
+  .settings .volume {
+    gap: 0.65em;
+  }
+  .settings input {
+    height: 2.25em;
+  }
+  dialog:is(.settings, .help, .pause, .about) {
+    padding: 20px;
+    max-height: 94dvh;
+  }
+  dialog:is(.settings, .help, .pause, .about) .heading {
+    margin-bottom: 14px;
+  }
+  .pause .pair {
+    gap: 6px;
+  }
+  .pause .secondary {
+    font-size: 0.93em;
+  }
+  .trip {
+    font-size: 14px;
+  }
+  #skip {
+    margin-left: -3px;
+  }
+}
+@media (max-height: 667px) {
+  dialog:is(.settings, .help, .pause, .about) {
+    padding: 18px 22px;
+    max-height: 94dvh;
+  }
+  dialog:is(.settings, .help, .pause, .about) .heading {
+    margin-bottom: 10px;
+  }
+  .settings .volume {
+    padding: 0.32em 0;
+  }
+  .trip {
+    padding: 0.95em 1em;
+    margin-bottom: 0.45em;
+  }
+  .pause .secondary,
+  .pause .primary {
+    padding: 0.77em 0.61em;
+  }
+}
+
+@media (min-width: 618px) and (max-height: 510px) {
+  dialog.settings[open] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.3em 2em;
+    width: min(94vw, 770px);
+  }
+  .settings :is(.heading, [data-action='help']) {
+    grid-column: 1/-1;
+  }
+  .settings .mixer,
+  .settings .presets {
+    padding: 0;
+    border-bottom: none;
+  }
+  .settings .volume {
+    gap: 0.67em;
+    padding: 0.1em 0;
+    grid-template-columns: 5.1em 1fr 2.6em;
+  }
+  .settings small {
+    margin-bottom: 0.55em;
+  }
+  .settings .desc {
+    font-size: 0.865em;
+    margin-bottom: 0;
+  }
+  .settings input {
+    height: 2em;
+  }
+  .settings [data-action='help'] {
+    padding: 0.58em;
+    margin-top: 0.3em;
+  }
+}
+
+@media (max-height: 451px) and (min-width: 505px) {
+  dialog.pause[open] {
+    width: min(94vw, 795px);
+    display: grid;
+    grid-template-columns: 37% minmax(0, 1fr);
+    gap: clamp(7px, 2.4vh, 13px) 2.4vw;
+    padding: clamp(12px, 4vh, 24px);
+  }
+  dialog.pause .heading {
+    grid-column: span 2;
+    margin-bottom: 0;
+  }
+  dialog.pause .heading h2 {
+    font-size: clamp(20px, 6.6vh, 28px);
+  }
+  dialog.pause .trip {
+    grid-row: span 4;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 0;
+    margin: 0;
+  }
+  dialog.pause .trip b {
+    font-size: clamp(16px, 2.66vw, 22px);
+    overflow-wrap: anywhere;
+  }
+  dialog.pause .trip span {
+    font-size: clamp(11px, 1.58vw, 14px);
+  }
+  dialog.pause :is(.pair, .primary, .secondary) {
+    grid-column: 2;
+    margin: 0;
+  }
+  dialog.pause .primary {
+    font-size: clamp(13px, 2.02vw, 17px);
+  }
+  dialog.pause .secondary {
+    padding: 0.76em 0.44em;
+    line-height: 1.13;
+    font-size: clamp(11.5px, 1.73vw, 15px);
+  }
+  dialog.pause .pair {
+    display: flex;
+    gap: 0.56em;
+  }
+}
+@media (max-height: 332px) and (min-width: 505px) {
+  dialog.pause .trip {
+    padding: 0.73em;
+  }
+  dialog.pause .secondary {
+    padding: 0.61em 0.41em;
+  }
+}

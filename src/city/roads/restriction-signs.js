@@ -1,0 +1,771 @@
+import {streetPart} from '../furniture/fixture-parts.js';
+
+// roadside signs share a texture, including the galvanised backs
+const ink = '#1c2028';
+const blue = '#0e459c';
+const white = '#eff5fa';
+const red = '#bf2421';
+const gold = '#ffd124';
+
+const plates = ctx => {
+    const tile = id => {
+        ctx.setTransform(1, 0, 0, 1, (id % 5) * 256 + 128, Math.floor(id * 0.2) * 256 + 128);
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.textAlign = 'center';
+    };
+
+    const round = (x, y, r, col) => {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+    };
+
+    const slab = (w, h, r, color) => {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.roundRect(-w * 0.5, -h * 0.5, w, h, r);
+        ctx.fill();
+    };
+
+    const line = (color, t, ...points) => {
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = t;
+        ctx.beginPath();
+
+        for (const [x, y] of points) {
+            ctx.lineTo(x, y);
+        }
+
+        if (t) {
+            ctx.stroke();
+        } else {
+            ctx.fill();
+        }
+    };
+
+    const disc = (id, base = gold) => {
+        tile(id);
+        round(0, 0, 122, white);
+        round(0, 0, 119, red);
+        round(0, 0, 96, base);
+    };
+
+    // 3.24, 3.15 and a left merge
+    disc(0);
+    ctx.font = '700 146px Arial';
+    ctx.fillStyle = ink;
+    ctx.fillText('40', 0, 50, 157);
+    disc(1);
+    ctx.fillStyle = ink;
+    ctx.fillRect(-18, -68, 77, 43);
+    line(ink, 0, [-24, -58], [-46, -58], [-63, -32], [-63, -19], [-24, -19]);
+    line(gold, 0, [-50, -52], [-56, -35], [-34, -35], [-34, -52]);
+    line(ink, 5, [-59, -20], [57, -20]);
+
+    for (const x of [-45, 19, 44]) {
+        round(x, -17, 9, ink);
+    }
+
+    ctx.font = 'bold 54px Arial';
+    ctx.fillText('16,5', 0, 40, 107);
+    ctx.font = 'bold 35px Arial';
+    ctx.fillText('м', 0, 68);
+
+    for (const i of [-1, 1]) {
+        line(ink, 0, [i * 81, 21], [i * 59, 12], [i * 59, 30]);
+    }
+
+    tile(2);
+    slab(243, 243, 16, white);
+    slab(232, 232, 13, blue);
+    line(white, 23, [-59, 94], [-59, -55]);
+    line(white, 0, [-93, -31], [-59, -98], [-25, -31]);
+    line(white, 21, [57, 95], [57, 8], [50, -11], [13, -49]);
+    line(white, 0, [-5, -79], [65, -65], [8, -13]);
+
+    for (const y of [42, 80]) {
+        line(white, 6, [0, y], [0, y + 19]);
+    }
+
+    const triangle = (id, base = gold) => {
+        tile(id);
+
+        for (const [s, k, col] of [
+            [1, 15, white],
+            [0.98, 12, red],
+            [0.74, 9, base],
+        ]) {
+            const xy = [
+                [0, -113 * s],
+                [-113 * s, 91 * s],
+                [113 * s, 91 * s],
+                [0, -113 * s],
+            ];
+
+            line(col, 0, ...xy);
+            line(col, k, ...xy);
+        }
+    };
+
+    triangle(3);
+    line(ink, 12, [-25, 46], [-25, 19], [-10, -12], [-10, -39]);
+    line(ink, 12, [25, 46], [25, 19], [10, -12], [10, -39]);
+    triangle(4);
+    round(8, -30, 11, ink);
+    line(ink, 17, [0, -17], [-17, 18]);
+    line(ink, 11, [-17, 13], [-31, 27], [-40, 51]);
+    line(ink, 11, [-15, 15], [-7, 25], [-3, 51]);
+    line(ink, 9, [-7, -9], [16, 8], [21, 23]);
+    line(ink, 9, [1, -15], [-22, -11], [-28, -1]);
+    line(ink, 4, [-42, -6], [43, 36]);
+    line(ink, 0, [13, 53], [42, 29], [55, 38], [69, 53]);
+    triangle(5);
+    line(ink, 23, [0, -40], [0, 45]);
+
+    for (const [y, color] of [
+        [-33, '#f3290e'],
+        [2, gold],
+        [37, '#008244'],
+    ]) {
+        round(0, y, 8.5, color);
+    }
+
+    disc(6, red);
+    ctx.fillStyle = white;
+    ctx.fillRect(-82, -21, 164, 42);
+    tile(7);
+    round(0, 0, 122, ink);
+    round(0, 0, 116, gold);
+    ctx.save();
+    ctx.clip();
+
+    for (let i = -28; i <= 28; i += 14) {
+        line(ink, 7, [-124, 124 + i], [124, -124 + i]);
+    }
+
+    ctx.restore();
+    tile(8);
+    round(0, 0, 122, white);
+    round(0, 0, 116, blue);
+    line(white, 25, [-53, -53], [47, 50]);
+    line(white, 0, [64, 68], [-29, 45], [40, -26]);
+    tile(9);
+    slab(239, 92, 12, ink);
+    slab(231, 85, 9, white);
+    ctx.font = 'bold 66px Arial';
+    ctx.fillStyle = ink;
+    ctx.fillText('100 м', 0, 22);
+    tile(10);
+    slab(237, 118, 12, white);
+    slab(233, 114, 10, ink);
+    slab(225, 106, 7, white);
+    ctx.fillStyle = ink;
+    ctx.font = 'bold 77px Arial';
+    ctx.fillText('СТОП', 0, 26, 203);
+
+    for (const [id, n] of [
+        [11, 1],
+        [12, -1],
+    ]) {
+        tile(id);
+        slab(242, 242, 5, white);
+        slab(236, 236, 4, red);
+
+        for (const d of [-63, 58]) {
+            line(
+                white,
+                0,
+                [d - 48 * n, -113],
+                [d + 8 * n, -113],
+                [d + 57 * n, 0],
+                [d + 8 * n, 113],
+                [d - 48 * n, 113],
+                [d + 4 * n, 0],
+            );
+        }
+    }
+
+    const grey = ctx.createLinearGradient(-70, 0, 102, 152);
+    grey.addColorStop(0, '#727882');
+    grey.addColorStop(1, '#a1a5a9');
+    tile(13);
+    round(0, 0, 122, grey);
+    tile(14);
+
+    const edge = [
+        [0, -113],
+        [-113, 91],
+        [113, 91],
+        [0, -113],
+    ];
+
+    line(grey, 0, ...edge);
+    line(grey, 15, ...edge);
+    tile(15);
+    slab(243, 243, 16, grey);
+    triangle(16, white);
+
+    line(
+        ink,
+        0,
+        [-69, 49],
+        [-42, 45],
+        [-19, 31],
+        [0, 29],
+        [19, 31],
+        [42, 45],
+        [69, 49],
+        [69, 54],
+        [-69, 54],
+    );
+
+    disc(17, white);
+    ctx.fillStyle = ink;
+    ctx.font = '700 146px Arial';
+    ctx.fillText('30', 0, 50, 157);
+    tile(18);
+    slab(243, 107, 9, white);
+    slab(239, 103, 7, ink);
+    slab(231, 95, 5, white);
+    ctx.font = 'bold 62px Arial';
+    ctx.fillStyle = ink;
+    ctx.fillText('30 м', 0, 22, 126);
+
+    for (const x of [-89, 89]) {
+        line(ink, 7, [x, 32], [x, -8]);
+        line(ink, 0, [x, -37], [x - 11, -6], [x + 11, -6]);
+    }
+
+    tile(19);
+    slab(243, 243, 18, white);
+    slab(231, 231, 13, blue);
+    ctx.fillStyle = white;
+    ctx.font = 'bold 231px Arial';
+    ctx.fillText('Р', 0, 78);
+
+    const access = col => {
+        round(-28, -73, 17, col);
+        line(col, 15, [-26, -47], [-23, 13], [27, 13], [52, 64], [68, 58]);
+        line(col, 12, [-20, -18], [15, -18]);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 11;
+        ctx.beginPath();
+        ctx.arc(-20, 32, 49, 0.31, Math.PI * 1.35);
+        ctx.stroke();
+    };
+
+    tile(20);
+    slab(240, 124, 11, white);
+    slab(236, 120, 9, ink);
+    slab(228, 112, 6, white);
+    ctx.scale(0.59, 0.59);
+    access(ink);
+    disc(21, blue);
+
+    for (const s of [-1, 1]) {
+        line(red, 23, [-65, -65 * s], [65, 65 * s]);
+    }
+
+    tile(22);
+    slab(240, 124, 11, white);
+    slab(236, 120, 9, ink);
+    slab(228, 112, 6, white);
+    // the tow truck sits under the crossed disc on the entrance lane
+    line(ink, 0, [42, 12], [42, -31], [71, -31], [88, -6], [88, 12]);
+    line(white, 0, [57, -23], [67, -23], [78, -7], [57, -7]);
+    line(ink, 9, [31, 12], [31, -41], [-20, -41], [-20, -17]);
+    line(ink, 8, [-34, 11], [89, 11]);
+
+    line(
+        ink,
+        0,
+        [-95, 12],
+        [-82, 10],
+        [-78, -2],
+        [-61, -8],
+        [-48, -2],
+        [-33, -7],
+        [-28, 8],
+        [-90, 28],
+    );
+
+    for (const x of [-80, -37, 19, 68]) {
+        let y;
+
+        if (x === -80) {
+            y = 28;
+        } else {
+            y = x === -37 ? 14 : 23;
+        }
+
+        round(x, y, 13, white);
+        round(x, y, 10, ink);
+    }
+
+    tile(23);
+    slab(243, 243, 9, '#def625');
+    slab(198, 198, 13, white);
+    slab(189, 189, 8, blue);
+    line(white, 0, [0, -85], [85, 76], [-85, 76]);
+
+    for (let i = -2; i <= 2; i++) {
+        line(ink, 0, [i * 26 - 9, 69], [i * 26 + 9, 69], [i * 21 + 7, 53], [i * 21 - 7, 53]);
+    }
+
+    round(-5, -28, 11, ink);
+    line(ink, 15, [0, -14], [4, 14]);
+    line(ink, 9, [1, -11], [-12, 7], [-25, 12]);
+    line(ink, 10, [1, -10], [17, -5], [26, 10]);
+    line(ink, 11, [2, 11], [-11, 25], [-23, 44]);
+    line(ink, 10, [4, 13], [25, 32], [29, 44]);
+    tile(24);
+    slab(236, 236, 14, white);
+    slab(219, 219, 8, blue);
+    access(white);
+    // priority, the start of a one-way street and the school warning
+    tile(25);
+    ctx.save();
+    ctx.rotate(Math.PI * 0.25);
+
+    for (const [w, col] of [
+        [169, ink],
+        [165, white],
+        [128, ink],
+        [123, '#ffb900'],
+    ]) {
+        slab(w, w, 10, col);
+    }
+
+    ctx.restore();
+    tile(26);
+    slab(236, 236, 10, white);
+    slab(229, 229, 7, blue);
+    line(white, 0, [-25, 98], [-25, -8], [-65, -8], [0, -99], [65, -8], [25, -8], [25, 98]);
+    tile(27);
+    slab(249, 249, 12, '#ffc500');
+    triangle(27, white);
+
+    for (const [dx, dy, k] of [
+        [23, -15, 1],
+        [-32, 27, 0.704],
+    ]) {
+        ctx.save();
+        ctx.translate(dx, dy);
+        ctx.scale(k, k);
+        round(-22, 0, 13, ink);
+        line(ink, 19, [-11, 14], [7, 42]);
+        line(ink, 10, [-10, 16], [-26, 37], [-44, 34]);
+        line(ink, 11, [-5, 18], [15, 11], [24, 27]);
+        line(ink, 13, [7, 43], [11, 61], [39, 60]);
+        line(ink, 13, [8, 40], [-17, 52], [-31, 78]);
+        ctx.restore();
+    }
+
+    disc(28, white);
+    ctx.font = '700 146px Arial';
+    ctx.fillStyle = ink;
+    ctx.fillText('50', 0, 50, 157);
+    tile(29);
+    ctx.save();
+    ctx.rotate(Math.PI * 0.25);
+    slab(168, 168, 7, grey);
+    ctx.restore();
+};
+
+// offset along the outward normal so the mounting tube stays behind the sign
+const metalGrey = 0x9e_a4_a6;
+
+const signAtlas = builder => builder.graphic('road signs', 1280, 1536, plates, true);
+
+const posts = builder => {
+    const {box, metal, skin} = builder;
+    const signs = signAtlas(builder);
+
+    const mount = (u, h, v, a, id, width = 0.865, depth = 0.104, reverse = false) => {
+        const c = Math.cos(a),
+            s = Math.sin(a);
+
+        let back;
+
+        if (id === 25) {
+            back = 29;
+        } else if (id === 28) {
+            back = 13;
+        } else if ((id >= 3 && id <= 5) || id === 16) {
+            back = 14;
+        } else {
+            back = id === 2 || (id > 8 && id !== 17 && id !== 21) ? 15 : 13;
+        }
+
+        for (const front of [true, false]) {
+            const k = front ? id : back;
+
+            let frac;
+
+            if (!front && id === 9) {
+                frac = 0.383;
+            } else if (!front && id === 10) {
+                frac = 0.488;
+            } else if (!front && id === 18) {
+                frac = 0.437;
+            } else {
+                frac = !front && (id === 20 || id === 22) ? 0.52 : 1;
+            }
+
+            const left = ((k % 5) + 0.008) * 0.2;
+            const bottom = 1 - (Math.floor(k / 5) + 0.992) / 6;
+            const offset = depth - (front ? 0 : 0.026);
+
+            const point = (i, j) => {
+                const x = (i - 0.5) * width;
+
+                return [
+                    u + c * x - s * offset,
+                    h + (j - 0.5) * width * frac,
+                    v + s * x + c * offset,
+                    left + 0.1968 * (reverse ? 1 - i : i),
+                    bottom + 0.164 * j,
+                ];
+            };
+
+            skin(
+                signs,
+                0xff_ff_ff,
+                [
+                    [point(0, 0), point(1, 0)],
+                    [point(0, 1), point(1, 1)],
+                ],
+                !front,
+            );
+        }
+
+        const gap = id === 9 || id === 10 || id === 18 || id === 20 || id === 22 ? 0.103 : 0.158;
+
+        for (const d of [-gap, gap]) {
+            box(
+                metal,
+                metalGrey,
+                u - s * 0.054,
+                h + d,
+                v + c * 0.054,
+                width * 0.425,
+                0.028,
+                0.034,
+                a,
+            );
+        }
+    };
+
+    return mount;
+};
+
+// shoulders with the same small group of plates share one set of posts
+export const buildRoadSignGroup = (builder, table, range = 218) => {
+    const mount = posts(builder);
+    builder.level(range);
+
+    for (const [x, z, a, type] of table) {
+        const y = builder.ground(x, z);
+
+        const crossing = type === 'cross',
+            parking = type === 'access' || type === 'park';
+
+        const h = crossing ? 2.729 : 2.875;
+        let half;
+
+        if (crossing) {
+            half = 0.48;
+        } else {
+            half = parking ? 0.36 : 0.386;
+        }
+
+        const low = h - (type === 'access' || type === 'tow' ? 0.838 : half);
+
+        streetPart(
+            builder,
+            x,
+            z,
+            'sign',
+            () => {
+                builder.drum(
+                    builder.metal,
+                    metalGrey,
+                    x,
+                    y + h * 0.5,
+                    z,
+                    0.042,
+                    h + 0.23,
+                    0.037,
+                    8,
+                );
+
+                if (crossing) {
+                    mount(x, y + h, z, a, 23, 0.961);
+                    mount(x, y + h, z, a + Math.PI, 23, 0.961, 0.094, true);
+                } else {
+                    mount(x, y + h, z, a, parking ? 19 : 21, parking ? 0.723 : 0.771);
+
+                    if (type === 'access' || type === 'tow') {
+                        mount(x, y + h - 0.637, z, a, parking ? 20 : 22, 0.733);
+                    }
+                }
+            },
+            y,
+            null,
+            {a: builder.a + a, half, low, high: h + half, front: 0.104},
+        );
+    }
+
+    builder.level();
+};
+
+export const paintAccessibleParkingSymbols = (builder, places) => {
+    const mat = signAtlas(builder);
+    builder.level(152);
+
+    for (const [x, z, a] of places) {
+        const c = Math.cos(a),
+            s = Math.sin(a);
+
+        const point = (i, j) => {
+            const u = x + c * (i - 0.5) * 1.51 + s * (j * 1.638 - 2.139);
+            const v = z + s * (i - 0.5) * 1.51 - c * (j * 1.638 - 2.139);
+
+            return [
+                u,
+                builder.ground(u, v) + 0.026,
+                v,
+                0.8016 + 0.1968 * i,
+                (1.008 + 0.984 * j) / 6,
+            ];
+        };
+
+        const innerInk = 0xd9_d8_d1;
+
+        builder.skin(mat, innerInk, [
+            [point(0, 0), point(1, 0)],
+            [point(0, 1), point(1, 1)],
+        ]);
+    }
+
+    builder.level();
+};
+
+// the arrows face traffic coming off the square into the two northbound streets
+export const buildSquareSignposts = builder => {
+    const mount = posts(builder);
+    builder.level(283);
+
+    for (const {q, stack, direction} of builder.data.squarePosts) {
+        const [x, z] = builder.f.local(q.x, q.z);
+        const y = builder.ground(x, z);
+        const a = q.a - builder.a + direction;
+        const top = stack[0][1] + stack[0][2] * 0.5;
+
+        const bottom = stack.at(-1),
+            low = bottom[1] - bottom[2] * (bottom[0] === 22 ? 0.256 : 0.5);
+
+        streetPart(
+            builder,
+            x,
+            z,
+            'sign',
+            () => {
+                builder.drum(
+                    builder.metal,
+                    metalGrey,
+                    x,
+                    y + top * 0.5 - 0.171,
+                    z,
+                    0.051,
+                    top - 0.073,
+                    0.042,
+                    8,
+                );
+
+                for (const [k, h, size] of stack) {
+                    mount(x, y + h, z, a, k, size);
+                }
+            },
+            y,
+            null,
+            {
+                a: q.a + direction,
+                half: Math.max(...stack.map(v => v[2])) * 0.5,
+                low,
+                high: top,
+                front: 0.104,
+            },
+        );
+    }
+
+    builder.level();
+};
+
+export const buildApproachSign = builder => {
+    const spot = builder.data.avenueLimit;
+
+    if (!spot) {
+        return;
+    }
+
+    const {x, z, a} = spot;
+    const y = builder.ground(x, z);
+    const mount = posts(builder);
+    builder.level(224);
+
+    streetPart(
+        builder,
+        x,
+        z,
+        'sign',
+        () => {
+            builder.drum(builder.metal, metalGrey, x, y + 1.903, z, 0.053, 4.031, 0.044, 9);
+            mount(x, y + 3.548, z, a, 16, 1.076);
+            mount(x, y + 2.693, z, a, 17, 0.835);
+            mount(x, y + 2.084, z, a, 18, 0.868);
+        },
+        y,
+        null,
+        {a: builder.a + a, half: 0.538, low: 1.946, high: 4.083, front: 0.104},
+    );
+
+    builder.level();
+};
+
+export const buildTrafficRestrictionSigns = builder => {
+    const {drum, rod, box, metal, matte, level, data: cityData} = builder;
+    const mount = posts(builder);
+    level(384);
+
+    for (const {u, v, y, style, a} of cityData.bypass.signs) {
+        const tall = style === 'limits';
+        const closed = style === 'closed';
+        let h;
+
+        if (tall) {
+            h = 4.573;
+        } else if (style === 'divider') {
+            h = 2.43;
+        } else {
+            h = closed ? 3.11 : 3.376;
+        }
+
+        let selectedHigh;
+
+        if (tall) {
+            selectedHigh = 4.598;
+        } else if (closed) {
+            selectedHigh = 3.233;
+        } else {
+            selectedHigh = style === 'divider' ? 2.386 : 3.581;
+        }
+
+        let selectedLow;
+
+        if (style === 'divider') {
+            selectedLow = 0.723;
+        } else {
+            selectedLow = closed ? 2.358 : 1.983;
+        }
+
+        let selectedHalf;
+
+        if (tall) {
+            selectedHalf = 0.462;
+        } else {
+            selectedHalf = closed ? 0.432 : 0.538;
+        }
+
+        streetPart(
+            builder,
+            u,
+            v,
+            'sign',
+            () => {
+                drum(metal, metalGrey, u, y + h * 0.5 - 0.044, v, 0.053, h + 0.091, 0.044, 8);
+
+                if (tall) {
+                    mount(u, y + 2.318, v, a, 0);
+                    mount(u, y + 3.223, v, a, 1);
+                    mount(u, y + 4.139, v, a, 2, 0.924);
+                } else if (style === 'works') {
+                    mount(u, y + 2.317, v, a, 9, 1.083);
+                    mount(u, y + 3.088, v, a, 4, 1.093);
+                } else if (style === 'warning') {
+                    mount(u, y + 2.224, v, a, 5, 1.044);
+                    mount(u, y + 3.187, v, a, 4, 1.07);
+                } else if (style === 'narrow') {
+                    mount(u, y + 3.002, v, a, 3, 1.146);
+                } else if (style === 'end') {
+                    mount(u, y + 3.004, v, a, 7);
+                } else if (closed) {
+                    mount(u, y + 2.79, v, a, 6);
+                } else if (style === 'divider') {
+                    mount(u, y + 1.949, v, a, 8, 0.868);
+                    mount(u, y + 0.985, v, a, 11, 1.037);
+                }
+
+                if (!closed && style !== 'divider') {
+                    return;
+                }
+
+                for (let i = 0; i < 5; i++) {
+                    drum(
+                        matte,
+                        i % 2 ? 0xd4_a3_22 : 0x15_19_21,
+                        u,
+                        y + 0.988 + i * 0.196,
+                        v,
+                        0.055,
+                        0.195,
+                        0.054,
+                        8,
+                    );
+                }
+
+                box(matte, 0x35_35_33, u, y + 0.109, v, 0.478, 0.228, 0.416, a);
+            },
+            y,
+            null,
+            {
+                a: builder.a + a,
+                half: selectedHalf,
+                low: selectedLow,
+                high: selectedHigh,
+                front: 0.104,
+            },
+        );
+    }
+
+    const road = cityData.plan.roads[1041];
+
+    for (const s of [-1, 1]) {
+        const d = road.crossing.d - s * 5.934;
+        const q = road.at(d, s * 4.744);
+
+        const [u, v] = builder.f.local(q.x, q.z),
+            a = q.a - builder.f.a + (s < 0 ? Math.PI : 0);
+
+        const h = builder.ground(u, v) + road.lift(d);
+
+        streetPart(
+            builder,
+            u,
+            v,
+            'sign',
+            () => {
+                rod(metal, metalGrey, [u, h, v], [u, h + 2.536, v], 0.066, 0.066, 8);
+                mount(u, h + 2.423, v, a, 10, 0.89);
+            },
+            h,
+            null,
+            {a: builder.a + a, half: 0.445, low: 2.237, high: 2.61, front: 0.104},
+        );
+    }
+
+    level();
+};

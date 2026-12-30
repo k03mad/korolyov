@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#090d13" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-4%20-9%2076%2076%22%3E%3Crect%20width%3D%2276%22%20height%3D%2276%22%20x%3D%22-4%22%20y%3D%22-9%22%20rx%3D%2214%22%20fill%3D%22%230c121c%22%2F%3E%3Cpath%20fill%3D%22%23ff6d2e%22%20d%3D%22M56%202Q55%2013%2065%2015Q54%2016%2050%2026Q51%2017%2042%2014Q52%2013%2056%202%22%2F%3E%20%3Cpath%20fill%3D%22%23ff6d2e%22%20d%3D%22M58%2025C55%2035%2033%2051%2015%2053C-8%2056%205%2031%2034%2019C13%2031%205%2048%2019%2045Q39%2042%2058%2025Z%22%2F%3E%20%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M45%206C25%203%2012%2016%2011%2033Q16%2026%2023%2023Q31%2012%2045%206ZM39%2048C57%2047%2064%2034%2062%2025Q60%2033%2050%2040Z%22%2F%3E%20%3Cpath%20fill%3D%22%23ff6d2e%22%20d%3D%22M15%2042Q28%2024%2050%2019Q35%2025%2032%2036L24%2040Q28%2032%2035%2028Q24%2033%2020%2041Z%22%2F%3E%3C%2Fsvg%3E"
+    />
+    <title>Королёв</title>
+    <style>
+      /* STYLE */
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" class="marks" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="wordmark" viewBox="0 0 320 58">
+        <path fill="#ff6d2e" d="M56 2Q55 13 65 15Q54 16 50 26Q51 17 42 14Q52 13 56 2" />
+        <path
+          fill="#ff6d2e"
+          d="M58 25C55 35 33 51 15 53C-8 56 5 31 34 19C13 31 5 48 19 45Q39 42 58 25Z"
+        />
+        <path
+          fill="#fff"
+          d="M45 6C25 3 12 16 11 33Q16 26 23 23Q31 12 45 6ZM39 48C57 47 64 34 62 25Q60 33 50 40Z"
+        />
+        <path fill="#ff6d2e" d="M15 42Q28 24 50 19Q35 25 32 36L24 40Q28 32 35 28Q24 33 20 41Z" />
+        <g fill="currentColor" fill-rule="evenodd" transform="translate(82 17.5) skewX(-15)">
+          <path d="M0 0H9V10H13L21 0H32L20 12.6L32 26H20L13 16H9V26H0Z" />
+          <path
+            id="letterO"
+            d="M48-.6Q65-.6 65 13T48 26.6T31 13T48-.6ZM48 5.85Q40.4 5.85 40.4 13T48 20.15T55.6 13T48 5.85Z"
+          />
+          <path d="M67 0H87Q98 0 98 9.5T87 19H76V26H67ZM76 6V13H85Q89 13 89 9.5T85 6Z" />
+          <use href="#letterO" x="68" />
+          <path d="M131 26L140 0H165V26H156V6.8H147L141 26Z" />
+          <path
+            d="M168 0H196V6H177V10H195V16H177V20H197V26H168ZM173-8H180V-2.6H173ZM184-8H191V-2.6H184Z"
+          />
+          <path
+            d="M199 0H220Q230 0 230 7Q230 11 226 12Q231 13 231 18.5Q231 26 221 26H199ZM208 5.6V10H218Q221 10 221 7.8T218 5.6ZM208 15.6V20.4H219Q222 20.4 222 18T219 15.6Z"
+          />
+        </g>
+      </symbol>
+    </svg>
+    <div id="startup" role="status">
+      <div>
+        <span class="brand" role="img" aria-label="Королёв"
+          ><svg viewBox="0 0 320 58" aria-hidden="true"><use href="#wordmark" /></svg
+        ></span>
+        <span class="startupLine" aria-hidden="true"></span>
+        <small>Загрузка гаража</small>
+        <noscript>Для запуска игры включите JavaScript в браузере.</noscript>
+      </div>
+    </div>
+    <div id="garage">
+      <section class="displayFloor" aria-label="Гараж">
+        <div id="skyline" aria-hidden="true">
+          <div class="backdrop"></div>
+          <div id="apron"></div>
+        </div>
+        <div id="showroom" role="group" aria-label="Осмотр автомобилей"></div>
+        <header>
+          <h1 class="brand" aria-label="Королёв">
+            <svg viewBox="0 0 320 58" aria-hidden="true"><use href="#wordmark" /></svg>
+          </h1>
+          <nav>
+            <button id="radio" title="Музыка" aria-label="Музыка">
+              <span class="meter"><i></i><i></i><i></i><i></i><i></i></span
+              ><span id="station">Ночная волна</span>
+            </button>
+            <button
+              class="tool"
+              id="skip"
+              data-icon="skip"
+              aria-label="Следующий трек"
+              title="Следующий трек · N"
+            ></button>
+            <span class="divider"></span>
+            <button
+              class="tool"
+              data-popup="help"
+              data-icon="keys"
+              title="Управление"
+              aria-label="Управление"
+            ></button>
+            <button
+              class="tool"
+              data-popup="settings"
+              data-icon="settings"
+              title="Звук и графика"
+              aria-label="Звук и графика"
+            ></button>
+            <button
+              class="tool"
+              id="screen"
+              data-icon="screen"
+              title="На весь экран"
+              aria-label="На весь экран"
+            ></button>
+          </nav>
+        </header>
+      </section>
+      <div id="fleet" role="group" aria-label="Выберите машину и цвет кузова"></div>
+      <footer>
+        <a
+          class="garageLink"
+          href="https://pay.cloudtips.ru/p/29097af1"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Оставить добровольные чаевые"
+        >
+          <i data-icon="coffee" aria-hidden="true"></i>Поблагодарить автора
+        </a>
+        <button class="primary" id="start"><i data-icon="book"></i><span>На карту</span></button>
+        <button class="garageLink" data-popup="about" aria-haspopup="dialog">
+          <i data-icon="info" aria-hidden="true"></i>О проекте
+        </button>
+      </footer>
+    </div>
+    <main id="play" hidden></main>
+    <div id="departure" hidden></div>
+    <dialog id="modal"></dialog>
+    <div id="notice"></div>
+    <script>
+      /* SCRIPT */
+    </script>
+  </body>
+</html>

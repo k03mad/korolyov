@@ -1,0 +1,28 @@
+{
+  "name": "korolyov",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "dev": "node scripts/build.js --watch",
+    "lint": "oxlint && oxfmt -c node_modules/@k03mad/oxlint-config/.oxfmtrc.json --check",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@k03mad/oxlint-config": "0.17.3",
+    "esbuild": "0.28.2",
+    "husky": "9.1.7",
+    "oxfmt": "0.85.0",
+    "oxlint": "1.100.0"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

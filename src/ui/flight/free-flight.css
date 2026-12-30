@@ -1,0 +1,269 @@
+#play.flying #overlay > :not(#frameMeter) {
+  display: none;
+}
+#play.flying:has(.clearSky) #frameMeter {
+  display: none;
+}
+#flight {
+  --side: max(2.84vw, 16px);
+  --glass: linear-gradient(124deg, #0d1828ec, #101b28c9);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font: 570 clamp(13px, 1.04vw, 21px)/1.16 var(--base);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 5px #07111b71;
+}
+#flight button {
+  pointer-events: auto;
+  touch-action: none;
+}
+.flyBar {
+  position: absolute;
+  inset: max(4.5vh, 23px, env(safe-area-inset-top)) max(var(--side), env(safe-area-inset-right))
+    auto max(var(--side), env(safe-area-inset-left));
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.flyStatus,
+.flyActions,
+.flyStats,
+.flyKeys,
+.flyKeys span {
+  display: flex;
+  align-items: center;
+}
+.flyStatus,
+.flyKeys,
+.flyActions button,
+.flyTouch button {
+  background: var(--glass);
+  border: 1px solid #eef5ff2e;
+  border-radius: 0.78em;
+  box-shadow: 0 7px 21px #08112229;
+}
+.flyStatus {
+  min-width: 0;
+  padding: 0.78em 1.16em 0.78em 0.88em;
+  gap: 0.91em;
+}
+.flyStatus > div {
+  min-width: 0;
+}
+.flyStatus strong {
+  display: block;
+  font-size: 1.13em;
+  max-width: 38vw;
+  letter-spacing: -0.02em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.flyHeading {
+  display: grid;
+  place-items: center;
+  position: relative;
+  border-radius: 50%;
+  border: 1px solid #abbed170;
+  width: 3.52em;
+  height: 3.52em;
+  flex: none;
+}
+.flyHeading span {
+  margin-bottom: 2.47em;
+  font-size: 0.742em;
+  line-height: 1;
+  color: #e5edf8;
+}
+.flyHeading svg {
+  width: 1.44em;
+  height: 1.44em;
+  position: absolute;
+  top: 1.26em;
+  color: #ff8342;
+}
+.flyStats {
+  gap: 0.74em;
+  font-size: 0.875em;
+  color: #cbd8e8;
+  line-height: 1.2;
+  white-space: nowrap;
+  margin-top: 0.38em;
+}
+.flyStats span + span {
+  border-left: 1px solid #d5e0f25e;
+  padding-left: 0.74em;
+}
+.flyActions {
+  gap: 0.62em;
+}
+.flyActions button {
+  height: 3.2em;
+  min-width: 3.2em;
+  font-weight: 690;
+}
+.flyActions button[data-return] {
+  gap: 0.68em;
+  padding-inline: 0.91em;
+  white-space: nowrap;
+}
+.flyActions button:hover,
+.flyTouch button:active,
+.flyTouch button[aria-pressed='true'] {
+  background: #dc511e;
+}
+.flyActions button[data-return] svg {
+  color: #ff9563;
+}
+.flyActions button:hover svg {
+  color: white;
+}
+.flyKeys {
+  transition: opacity 0.42s ease;
+  justify-content: center;
+  position: absolute;
+  bottom: 4.7vh;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  gap: 1.55em;
+  padding: 0.91em 1.23em;
+  font-size: 0.94em;
+}
+.flyKeys.dim {
+  opacity: 0;
+}
+.flyKeys span {
+  gap: 0.52em;
+}
+#flight kbd {
+  width: auto;
+  min-width: 1.9em;
+  font: 650 0.92em/1.26 var(--base);
+  padding: 0.17em 0.44em;
+  border: 1px solid #efeffb38;
+  border-radius: 0.34em;
+  background: #d0dfeb17;
+}
+#flight.clearSky :is(.flyKeys, .flyBar) {
+  display: none;
+}
+.flyTouch {
+  display: none;
+  position: absolute;
+  bottom: max(5.3vh, env(safe-area-inset-bottom), 14px);
+  left: max(5.3vw, env(safe-area-inset-left));
+  right: max(5.3vw, env(safe-area-inset-right));
+  align-items: flex-end;
+  justify-content: space-between;
+  font-size: clamp(14px, min(2.8vw, 4.6vh), 21px);
+}
+.flyTouch button {
+  border-radius: 50%;
+  background: #0b1528a4;
+  border-color: #fff6;
+}
+.flyStick {
+  width: 7.82em;
+  height: 7.82em;
+}
+.flyStick i {
+  width: 35%;
+  height: 35%;
+  border-radius: 50%;
+  background: #f9fbffae;
+  box-shadow: 0 3px 12px #02061754;
+}
+.flyLift {
+  display: grid;
+  gap: 0.55em;
+  grid-template-columns: repeat(2, 3.54em);
+}
+.flyLift button {
+  height: 3.54em;
+}
+.flyLift [data-fast] {
+  grid-row: span 2;
+  align-self: center;
+}
+.flyLift [data-lift='1'] svg {
+  transform: rotate(180deg);
+}
+.flyTouch.visible {
+  display: flex;
+}
+@media (any-pointer: coarse), (hover: none) {
+  .flyTouch {
+    display: flex;
+  }
+  #flight kbd,
+  .flyKeys {
+    display: none;
+  }
+}
+@media (max-width: 768px), (max-height: 470px) {
+  #flight {
+    font-size: clamp(11px, 1.69vw, 14px);
+  }
+  .flyBar {
+    gap: 7px;
+  }
+  .flyStatus {
+    padding: 0.71em 0.83em 0.71em 0.74em;
+    gap: 0.63em;
+  }
+  .flyKeys {
+    white-space: normal;
+    flex-wrap: wrap;
+    width: max-content;
+    max-width: 96vw;
+    gap: 0.65em 1.29em;
+  }
+  .flyActions {
+    gap: 0.48em;
+  }
+  .flyActions button[data-return] {
+    padding-inline: 0.78em;
+  }
+}
+@media (max-width: 540px) {
+  .flyBar {
+    left: 10px;
+    right: 10px;
+  }
+  .flyStatus strong {
+    max-width: 41vw;
+  }
+  .flyStatus {
+    gap: 0.61em;
+    padding: 0.68em;
+  }
+  .flyActions button {
+    height: 3.67em;
+  }
+  .flyActions button[data-return] {
+    padding-inline: 0.72em;
+    gap: 0.39em;
+  }
+  .flyActions kbd,
+  .flyHeading {
+    display: none;
+  }
+  .flyStats {
+    font-size: 0.83em;
+    gap: 0.54em;
+  }
+  .flyStats span + span {
+    padding-left: 0.54em;
+  }
+}
+@media (max-width: 362px) {
+  .flyActions button[data-return] svg {
+    display: none;
+  }
+  .flyStats span + span {
+    display: none;
+  }
+}

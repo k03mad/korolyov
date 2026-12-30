@@ -1,0 +1,662 @@
+import {buildCondenser, buildRainPipe} from '../../../../city/architecture/apartments/fixtures.js';
+import {buildGlassRibbon} from '../../../../city/architecture/curtain-wall.js';
+import {buildShopBay, fanlight} from '../../../../city/architecture/shopfronts/arcade.js';
+import {
+    buildShopShell,
+    buildShutter,
+    buildCladdingSheets,
+} from '../../../../city/architecture/shopfronts/fittings.js';
+import {buildStoreStrips} from '../../../../city/architecture/shopfronts/store-strips.js';
+import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
+
+import {bolshevoMarketGlobes} from './station-square-plan.js';
+
+const iron = 0x5c_62_68;
+const grey = 0x7d_8a_98;
+const milk = 0xe7_eb_eb;
+const ice = 0xf9_fa_fb;
+const slate = 0x37_41_48;
+const red = 0xc0_31_45;
+const steel = 0xc6_ca_cf;
+const clay = 0x8c_4f_3d;
+const blue = 0x17_42_98;
+const white = 0xe6_e1_d8;
+
+const shops = [
+    ['ПРОДУКТЫ', '19171a', 'ffffff', 'ВКУСНЫЙ ВЫБОР'],
+    ['КРАФТ ХАУС', '171517', 'fff9ec', 'БОЛШЕВО'],
+    ['КУЛИНАРИЯ', '7d1429', 'fff8f1'],
+    ['ЕРМОЛИНО', 'b52020', 'ffffff', 'НАТУРАЛЬНЫЕ ПРОДУКТЫ'],
+    ['ОПТИКА', 'f7ede1', '17723e', 'ЧИСТЫЙ ВЗГЛЯД'],
+    ['Золотой жасмин', '453622', 'fae19a', '', 'bold 83px Georgia'],
+    ['КРЕСТЬЯНСКИЙ РЫНОК', '163581', 'ff6677'],
+    ['ЭКОНОММАРКЕТ', '24409c', 'ffe16a'],
+    ['FIX price', '163d81', 'fffcd7', 'ТОВАРЫ ДЛЯ ДОМА'],
+    ['Familia', 'c61a36', 'ffedee', '', 'italic bold 97px Arial'],
+    ['УЛЫБКА РАДУГИ', 'bd287a', 'fffafe'],
+    'vkus',
+    'ozon',
+    ['АПТЕКА', '17572f', 'fffffd', 'ЗДОРОВЬЕ'],
+    ['ЧАЙ И КОФЕ', '62463d', 'dbe317'],
+    'berries',
+    ['ФОТО', '915690', 'fffbe7'],
+    ['РЕМОНТ ОДЕЖДЫ', '38555a', 'ffffff', 'АТЕЛЬЕ'],
+    ['ЦВЕТЫ', '26572b', 'f6edeb', 'FLORISTEL'],
+    ['FONBET', '342c52', 'ece2ef'],
+    ['КНИГИ', '264e7d', 'fff8e9'],
+];
+
+const continuous = (builder, x, z, w, y, h, n, seed, rows = 1, tint = 0xb3_bd_c7) => {
+    buildGlassRibbon(
+        builder,
+        [
+            [x - w * 0.5, z],
+            [x + w * 0.5, z],
+        ],
+        y,
+        y + h,
+        {n, rows, silver: true, seed, tint, unit: 3},
+    );
+
+    builder.box(builder.metal, 0x64_6e_7c, x, y - 0.029, z - 0.093, w + 0.078, 0.095, 0.349);
+};
+
+const street = (builder, w, base, ad) => {
+    const {box, metal, lamp, light} = builder;
+
+    // six deep semicircular fanlights above the ground-floor arcade
+    for (let k = 0; k < 6; k++) {
+        const u = -w * 0.5 + 3.864 + 6.483 * k;
+        const unit = 5.351;
+
+        buildShopBay(builder, u, 0.329, unit, base + 0.092, 4.478, {
+            n: 5,
+            id: [16, 21, 4, 20, 18, 6][k],
+            door: [-1, -1, 1, -1, 4, 1][k],
+            leaves: k === 2 ? 3 : 1,
+            sill: k === 2 ? 0.075 : 1.142,
+            frame: milk,
+            doorFrame: milk,
+            transom: k === 2 ? 2.871 : 2.685,
+        });
+
+        fanlight(builder, u, 0.342, unit, 5.121, 2.973, {
+            base: 0.241,
+            n: 4,
+            id: k % 2 ? 7 : 13,
+            rail: 0.294,
+        });
+
+        if (k === 2) {
+            box(metal, grey, u, 4.614, 0.591, unit + 0.452, 0.134, 0.837);
+
+            for (const s of [-1, 1]) {
+                box(
+                    lamp,
+                    light(0xff_eb_bd, 0.917),
+                    u + s * 0.932,
+                    4.529,
+                    0.654,
+                    0.892,
+                    0.051,
+                    0.23,
+                );
+            }
+
+            continue;
+        }
+
+        ad(k < 2 ? k : k - 1, u, 3.519, 0.537, unit + 0.186, k > 2 ? 1.011 : 0.767);
+
+        if (k === 5) {
+            buildChannelLetters(
+                builder,
+                'РЫНОК',
+                u,
+                8.696,
+                0.317,
+                2.482,
+                0.469,
+                0xe1_b2_2c,
+                0x7f_5a_1f,
+                0.113,
+            );
+        }
+    }
+
+    const corner = w * 0.5 - 1.339;
+    box(metal, steel, corner, 9.015, 0.263, 2.781, 16.257, 0.461);
+
+    buildShopBay(builder, corner, 0.511, 2.448, base + 0.06, 3.218, {
+        door: 1,
+        n: 2,
+        id: 5,
+        frame: ice,
+        doorFrame: milk,
+        sill: 0.651,
+    });
+
+    ad(5, corner, 3.624, 0.731, 2.821, 0.561);
+    const width = 3.339;
+    continuous(builder, corner - 0.419, 0.527, width, 4.901, 10.684, 4, 0.593, 4);
+
+    for (const [i, y, h] of [
+        [6, 10.886, 1.343],
+        [7, 9.219, 1.863],
+        [8, 7.277, 1.681],
+    ]) {
+        box(metal, blue, corner - 0.419, y, 0.617, width, h + 0.036, 0.123);
+        ad(i, corner - 0.419, y, 0.7, width - 0.032, i === 8 ? 1.063 : 0.702, 0);
+    }
+
+    box(metal, blue, corner - 0.419, 14.028, 0.596, width, 0.775, 0.121);
+};
+
+const longSide = (builder, w, base, ad) => {
+    const {box, metal, lamp, light} = builder;
+
+    const n = 6,
+        step = w / n;
+
+    for (let i = 0; i < n; i++) {
+        const x = (i + 0.5 - n * 0.5) * step;
+        const width = step - 0.937;
+        box(metal, grey, x - step * 0.5, 2.377, 0.401, 0.481, 4.814, 0.948);
+
+        if (i === 0) {
+            continue;
+        }
+
+        buildShopBay(builder, x, 0.312, width, base + 0.133, 3.652, {
+            id: [6, 5, 21, 6, 3, 2][i],
+            n: 5,
+            frame: milk,
+            doorFrame: ice,
+            door: i % 2 ? 2 : 4,
+            sill: 1.293,
+            transom: 2.939,
+        });
+
+        fanlight(builder, x, 0.312, width, 3.775, 0.878, {id: 5, n: 5, base: 0.149, rail: 0});
+        box(lamp, light(0xff_e6_c6, 0.64), x, 4.774, 0.779, 1.124, 0.043, 0.163);
+
+        if (i === n - 1) {
+            ad(13, x, 3.461, 0.586, 4.134, 0.756);
+        }
+    }
+
+    box(metal, iron, 0, 4.958, 0.64, w, 0.311, 1.39);
+    buildCladdingSheets(builder, steel, 0, 1.129, w, 4.885, 12.148, 1.617, 1.112);
+
+    for (const [j, y] of [6.083, 7.94, 13.052].entries()) {
+        let dy;
+
+        if (j === 0) {
+            dy = 0.955;
+        } else {
+            dy = j === 1 ? 0.762 : 1.644;
+        }
+
+        for (let i = 0; i < 8; i++) {
+            const x = -w * 0.5 + 2.055 + (i * w) / 8;
+
+            if (i < 2 && j < 2) {
+                continue;
+            }
+
+            continuous(builder, x, 1.195, w / 8 - 0.694, y, dy, 3, 0.317 + i * 13.657 + j * 0.75);
+        }
+    }
+
+    box(metal, blue, -w * 0.5 + 2.661, 10.977, 1.311, 5.305, 11.947, 0.303);
+
+    for (let j = 0; j < 5; j++) {
+        box(metal, 0x17_37_7b, -w * 0.5 + 2.66, 6.021 + j * 1.99, 1.47, 5.283, 0.028, 0.064);
+    }
+
+    ad(6, -w * 0.5 + 2.661, 15.845, 1.497, 5.183, 1.093);
+    ad(9, -w * 0.5 + 2.661, 12.727, 1.497, 5.113, 1.213);
+    ad(8, -w * 0.5 + 2.661, 6.125, 1.497, 3.664, 0.815);
+
+    for (let j = 0; j < 4; j++) {
+        ad([9, 8, 7, 10][j], -w * 0.5 + 10.328 + 7.343 * j, 15.664, 1.221, 5.993, 1.086);
+    }
+};
+
+const loading = (builder, w, base, i) => {
+    const {box, metal, matte} = builder;
+    const sill = 5.173;
+    const loadingWhite = 0xe6_e1_d6;
+    const dock = i === 12 || i === 16;
+    let top;
+
+    if (dock) {
+        top = i === 12 ? 3.649 : 3.202;
+    } else {
+        top = 0;
+    }
+
+    const wash = i === 14;
+    const rear = i === 18;
+    const height = sill - base;
+    box(matte, loadingWhite, 0, base + height * 0.5, 0.087, w + 0.037, height + 0.028, 0.194);
+
+    if (dock) {
+        const n = i === 12 ? 5 : 4,
+            step = w / n;
+
+        box(metal, 0x64_65_65, 0, sill - 0.067, top * 0.5, w + 0.08, 0.225, top + 0.248);
+        box(builder.concrete, steel, 0, base + 0.297, top * 0.5, w + 0.1, 0.751, top + 0.189);
+
+        for (let j = 0; j <= n; j++) {
+            const x = (j - n * 0.5) * step;
+            box(matte, 0xdb_dc_d8, x, base + 0.513 * height, top - 0.083, 0.447, height, 0.487);
+            box(metal, iron, x, base + 0.825, top - 0.083, 0.492, 0.171, 0.544);
+
+            box(
+                builder.lamp,
+                builder.light(0xff_ed_cd, 0.674),
+                x + 0.884,
+                sill - 0.219,
+                top - 0.578,
+                1.161,
+                0.057,
+                0.168,
+            );
+
+            if (j === n) {
+                continue;
+            }
+
+            const u = x + 0.5 * step,
+                y = base + 0.698;
+
+            if (i === 12 && j === 0) {
+                box(metal, milk, u, y + 1.388, 1.697, step - 0.27, 2.773, 3.456);
+
+                for (let v = -13; v <= 13; v++) {
+                    box(metal, steel, u + v * 0.176, y + 1.388, 3.443, 0.055, 2.693, 0.043);
+                }
+
+                box(metal, iron, u, y + 2.764, 1.678, step, 0.084, 3.747);
+            } else if (j === n - 1 || (i === 16 && !j)) {
+                buildShutter(builder, u - 0.68, 0.224, 1.078, y, 2.364, slate);
+                buildShutter(builder, u + 0.566, 0.224, 1.325, y, 2.347, steel);
+
+                for (let k = 0; k < 4; k++) {
+                    box(
+                        builder.concrete,
+                        grey,
+                        u,
+                        base + 0.054 + 0.081 * k,
+                        top + 1.221 - k * 0.151,
+                        2.462,
+                        0.251 + k * 0.177,
+                        0.394,
+                    );
+                }
+            } else {
+                continuous(
+                    builder,
+                    u,
+                    0.244,
+                    step - 0.84,
+                    base + 1.893,
+                    1.694,
+                    3,
+                    0.016 + j * 0.273,
+                );
+
+                for (let loopRow = 0; loopRow < 2; loopRow++) {
+                    buildCondenser(
+                        builder,
+                        u - 1.651 + 1.671 * loopRow,
+                        y + 0.568,
+                        0.237,
+                        1,
+                        1.326,
+                    );
+                }
+
+                if (j === 2) {
+                    buildCondenser(builder, u - 1.651, y + 1.746, 0.237, 1, 1.326);
+                }
+            }
+        }
+
+        const a = top - 0.78;
+        box(metal, iron, 0, 4.271, a, w, 0.491, 0.612);
+        box(metal, steel, 0, 4.278, a + 0.289, w, 0.331, 0.174);
+
+        for (let k = 0; k < 6; k++) {
+            const x = ((k - 2.5) * w) / 6;
+            box(metal, iron, x, 4.571, a, 0.139, 0.914, 0.755);
+            box(metal, slate, x, 4.089, a, 0.179, 0.124, 0.817);
+        }
+    } else if (wash) {
+        for (const x of [-3.365, -0.421, 2.538]) {
+            continuous(builder, x, 0.269, 1.033, base + 2.414, 1.651, 1, 0.173);
+        }
+
+        for (let k = 0; k < 6; k++) {
+            box(metal, 0xbf_b8_ab, (k - 2.5) * 1.547, base + 2.421, 0.199, 0.027, 4.801, 0.031);
+        }
+
+        box(builder.concrete, 0xa1_a0_95, 0, base + 0.352, 0.211, w + 0.061, 0.776, 0.337);
+    } else if (rear) {
+        for (let k = 0; k < 3; k++) {
+            const x = w * 0.5 - 2.923 - k * 5.52;
+            continuous(builder, x, 0.255, 3.823, base + 2.792, 1.811, 4, 0.397 + k * 0.742);
+            buildCondenser(builder, x - 2.353, base + 3.282, 0.237, 1, 1.022);
+
+            if (k === 1 || k === 2) {
+                buildShutter(
+                    builder,
+                    x - 0.189,
+                    0.191,
+                    1.236,
+                    base + 0.141,
+                    2.573,
+                    k === 1 ? milk : iron,
+                );
+            }
+
+            if (!k) {
+                for (const d of [1.874, 2.917]) {
+                    buildCondenser(builder, x - 1.154, base + d, 0.284, 1, 1.004);
+                }
+            }
+        }
+    } else if (w > 3.548) {
+        buildShutter(builder, 0, 0.209, 1.634, base + 0.202, 2.731, steel);
+
+        if (i === 10 || i === 19) {
+            buildCondenser(builder, -1.511, base + 3.118, 0.244);
+        }
+    }
+
+    if (w > 4.961) {
+        buildRainPipe(builder, w * 0.5 - 0.249, sill, 0.242, base + 0.178);
+    }
+
+    // return panels close the stepped canopy across the inset loading portals
+    if (dock) {
+        for (const s of [-1, 1]) {
+            box(metal, steel, s * (w * 0.5 - 0.083), 11.098, top * 0.5, 0.219, 11.947, top + 0.027);
+        }
+    }
+
+    const span = w;
+    const depth = top + 0.156;
+
+    if (dock) {
+        box(matte, slate, 0, 8.558, top * 0.5, w, 5.527, top - 0.12);
+        box(metal, 0x68_71_77, 0, 17.118, top * 0.5, w, 0.161, top + 0.116);
+    }
+
+    buildCladdingSheets(builder, steel, 0, depth, span, sill - 0.111, 12.042, 1.344, 1.221);
+    buildCladdingSheets(builder, blue, 0, depth + 0.029, span, 9.618, 7.422, 1.307, 1.31);
+    const n = Math.max(1, Math.round(w / 3.568));
+
+    for (let j = 0; j < n; j++) {
+        for (const [k, y] of [6.417, 10.48, 14.379].entries()) {
+            const width = Math.min(w / n - 0.46, 3.457);
+
+            continuous(
+                builder,
+                ((j - (n - 1) * 0.5) * w) / n,
+                depth + 0.076,
+                width,
+                y,
+                1.602,
+                Math.max(1, Math.round(width / 1.005)),
+                0.391 + k * 0.027 + 13.518 * j,
+            );
+        }
+    }
+
+    box(metal, iron, 0, 17.136, depth - 0.037, w + 0.097, 0.121, 0.448);
+};
+
+const tallWindows = (builder, w, base, ad, i) => {
+    const {box, metal} = builder;
+
+    if (i === 2) {
+        const l = w / 3;
+
+        for (let k = 0; k < 3; k++) {
+            const x = l * (k - 1);
+
+            buildShopBay(builder, x, 0.29, l - 0.637, base + 0.073, 3.519, {
+                n: 4,
+                door: k === 2 ? 2 : 1,
+                leaves: k === 2 ? 1 : 2,
+                id: [6, 5, 8][k],
+                transom: 2.677,
+                sill: 0.822,
+                frame: ice,
+                doorFrame: milk,
+            });
+
+            fanlight(builder, x, 0.29, l - 0.637, 3.707, 0.926, {
+                n: 4,
+                id: k + 5,
+                base: 0.167,
+                rail: 0,
+            });
+
+            ad([10, 14, 19][k], x, base + 3.121, 0.481, l - 0.587, 0.681);
+        }
+    } else if (i === 0) {
+        continuous(builder, 0, 0.314, w - 0.778, 1.56, 6.544, 9, 0.571, 3);
+
+        buildShopBay(builder, -w * 0.317, 0.389, 4.582, base + 0.073, 3.073, {
+            door: 1,
+            leaves: 2,
+            frame: milk,
+            id: 3,
+        });
+
+        ad(11, -w * 0.317, base + 3.727, 0.737, 4.796, 0.921);
+        ad(18, w * 0.221, base + 3.709, 0.706, 3.931, 0.749);
+    }
+
+    if (i === 2 || i === 0) {
+        continuous(
+            builder,
+            0,
+            0.366,
+            w - 0.556,
+            i === 2 ? 5.326 : 8.353,
+            6.743,
+            Math.round(w / 2.155),
+            0.131,
+            3,
+            0xab_be_dc,
+        );
+
+        for (const s of [-1, 1]) {
+            box(metal, 0xb7_ba_be, w * 0.491 * s, 8.514, 0.442, 0.284, 17.029, 0.727);
+        }
+
+        if (i === 2) {
+            for (let k = 0; k < 3; k++) {
+                continuous(
+                    builder,
+                    ((k - 1) * w) / 3,
+                    0.283,
+                    w / 3 - 1.024,
+                    14.126,
+                    1.884,
+                    3,
+                    0.43 + k * 0.791,
+                );
+            }
+        }
+    } else if (i === 7) {
+        continuous(builder, 0, 0.376, w - 0.318, 5.076, 11.967, 3, 0.771, 5, 0xa7_b9_d1);
+
+        buildShopBay(builder, 0, 0.279, w - 0.33, base + 0.156, 3.163, {
+            n: 3,
+            door: 1,
+            id: 16,
+            frame: milk,
+        });
+
+        ad(3, 0, 3.63, 0.546, w - 0.312, 0.654);
+    } else if (w > 2.317) {
+        if (i === 3) {
+            buildShutter(builder, 0, 0.27, 1.109, base + 0.168, 2.685);
+        }
+
+        for (const y of [5.771, 10.431, 14.117]) {
+            continuous(builder, 0, 0.274, w - 0.525, y, 1.907, 3, 0.461);
+        }
+    }
+};
+
+const plaza = (builder, building) => {
+    const {rod, box, metal, drum, orb, lamp, light, ground, level} = builder;
+
+    for (const [u, v] of bolshevoMarketGlobes) {
+        const x = u - building.x;
+        const z = v - building.z;
+        const y = ground(x, z);
+        drum(metal, milk, x, y + 1.516, z, 0.067, 3.376, 0.051, 7);
+        drum(metal, 0x6d_70_70, x, y + 0.217, z, 0.107, 0.628, 0.084, 8);
+        drum(metal, grey, x, y + 3.073, z, 0.112, 0.187, 0.178, 8);
+        orb(lamp, light(0xff_ef_d7, 0.993), x, y + 3.309, z, 0.239, 0.252, 0.239, 9);
+    }
+
+    const corner = [
+        [-645.15, -1402.928],
+        [-591.59, -1398.779],
+        [-589.605, -1403.101],
+        [-581.49, -1415.417],
+        [-580.783, -1417.331],
+        [-570.328, -1450.852],
+        [-568.531, -1469.054],
+    ];
+
+    level(194);
+
+    for (const [i, [a, c]] of corner.entries()) {
+        if (!i) {
+            continue;
+        }
+
+        const [u, v] = corner[i - 1];
+        const n = Math.ceil(Math.hypot(u - a, v - c) / 1.182);
+
+        for (let k = 0; k < n; k++) {
+            const x = u + ((a - u) * (k + 0.5)) / n - building.x,
+                z = v + ((c - v) * (k + 0.5)) / n - building.z;
+
+            box(
+                builder.concrete,
+                k % 2 ? 0x35_36_39 : white,
+                x,
+                ground(x, z) + 0.007,
+                z,
+                Math.hypot(u - a, v - c) / n,
+                0.213,
+                0.174,
+                Math.atan2(c - v, a - u),
+            );
+        }
+    }
+
+    for (const j of [1, 3, 5, 8, 11]) {
+        const [u, v] = bolshevoMarketGlobes[j];
+        const x = u - building.x - 0.671;
+        const z = v - building.z - 0.314;
+        const y = ground(x, z);
+        drum(metal, iron, x, y + 0.327, z, 0.218, 0.707, 0.241, 10);
+        drum(metal, slate, x, y + 0.683, z, 0.202, 0.036, 0.202, 10);
+        rod(metal, grey, [x - 0.19, y + 0.679, z], [x + 0.19, y + 0.679, z], 0.061);
+    }
+
+    level();
+};
+
+export const buildBolshevoFarmersMarket = (builder, building) => {
+    plaza(builder, building);
+    const {box, metal, matte} = builder;
+    const ad = buildStoreStrips(builder, 'farmers', shops);
+
+    buildShopShell(
+        builder,
+        building,
+        (i, w, base) => {
+            if (i >= 10) {
+                loading(builder, w, base, i);
+                return;
+            }
+
+            const south = i === 8 || i === 9;
+            box(matte, clay, 0, 0.391, 0.089, w + 0.073, 2.098, 0.213);
+
+            if (i !== 4) {
+                buildCladdingSheets(builder, steel, 0, 0.174, w, 1.335, 15.747, 1.34, 1.462);
+            }
+
+            if (south) {
+                buildCladdingSheets(builder, red, 0, 0.23, w, 13.418, 3.673, 1.014, 1.186);
+                const n = i === 8 ? 12 : 1;
+                const step = w / n;
+
+                for (let j = 0; j < n; j++) {
+                    const x = step * (j + 0.5 - n * 0.5);
+
+                    for (const y of [10.318, 14.129]) {
+                        continuous(builder, x, 0.266, step - 0.691, y, 1.868, 3, 0.0518 * j + y);
+                    }
+                }
+
+                if (i === 8) {
+                    street(builder, w, base, ad);
+                } else {
+                    buildShutter(builder, 0, 0.311, 1.134, base + 0.177, 2.698);
+                }
+            } else if (i === 4) {
+                longSide(builder, w, base, ad);
+            } else {
+                tallWindows(builder, w, base, ad, i);
+            }
+
+            box(metal, iron, 0, building.height - 0.041, 0.193, w + 0.261, 0.176, 0.628);
+        },
+        steel,
+        grey,
+    );
+
+    for (const [x, z, q] of [
+        [-5, 21, 1],
+        [-12.741, 27.761, 2],
+        [9.551, -9.41, 1],
+        [9, 9, 2],
+    ]) {
+        box(metal, iron, x, building.height + 0.672, z, 4.27, 1.437, 2.534);
+        box(metal, steel, x, building.height + 1.451, z, 4.571, 0.191, 2.826);
+
+        for (const d of [-1, 1]) {
+            const u = x + d * 0.874;
+            builder.drum(metal, slate, u, building.height + 1.665, z, 0.593, 0.722, 0.689, 10);
+            builder.drum(metal, grey, u, building.height + 2.031, z, 0.766, 0.174, 0.521, 10);
+
+            if (q > 1) {
+                builder.drum(
+                    metal,
+                    iron,
+                    u,
+                    building.height + 2.052,
+                    z + 1,
+                    0.047,
+                    3.213,
+                    0.047,
+                    7,
+                );
+            }
+        }
+    }
+};

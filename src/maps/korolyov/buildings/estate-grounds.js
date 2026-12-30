@@ -1,0 +1,700 @@
+import {fixture} from '../../../city/furniture/fixtures.js';
+import {random} from '../../../core/planar.js';
+import {prepareKinokvartalGardens} from '../districts/kinokvartal/site-plan.js';
+import {prepareKostinoPalaceQuarter} from '../districts/kostino/palace-quarter-plan.js';
+import {prepareKostinoPondEast} from '../districts/kostino/pond-east-plan.js';
+import {prepareKostinoPondWest} from '../districts/kostino/pond-west-plan.js';
+import {prepareYubileynyCentralSquare} from '../districts/yubileyny/central-square-plan.js';
+import {prepareYubileynyFirstQuarterGardens} from '../districts/yubileyny/first-quarter-plan.js';
+import {prepareVladimirChurchyard} from '../landmarks/churches/vladimir-grounds.js';
+import {
+    prepareEnergiaSquare,
+    prepareMedveditsaYards,
+    prepareFireStation20Yard,
+    prepareEnergiaWorkshopYards,
+} from '../landmarks/energia/square-plan.js';
+import {prepareMozzhorinaSquare} from '../landmarks/squares/mozzhorina-plan.js';
+import {prepareVictorySquareGrounds} from '../landmarks/victory-square/grounds.js';
+import {prepareCentralParkGrounds} from '../parks/central/grounds.js';
+import {prepareChaikinaGrounds} from '../parks/chaikina/grounds-plan.js';
+import {prepareKostinoParkGrounds} from '../parks/kostino/grounds-plan.js';
+import {prepareKraftEstateGrounds} from '../parks/kraft/estate-plan.js';
+import {preparePapaninParkGrounds} from '../parks/papaninskaya-dacha/grounds.js';
+import {
+    prepareCosmonautGarden,
+    preparePalaceForecourt,
+} from '../parks/pokoriteley-kosmosa/garden-plan.js';
+import {prepareTenistyGrounds} from '../parks/tenisty/grounds.js';
+import {prepareTsvetaevaGrounds} from '../parks/tsvetaeva/grounds-plan.js';
+import {prepareVeteransGardenGrounds} from '../parks/veterans/grounds-plan.js';
+import {prepareBolshevoStationSquare} from '../railway/bolshevo/station-square-plan.js';
+import {prepareBolshevoMarketParking} from '../railway/bolshevo/viaduct-plan.js';
+import {preparePodlipkiStationGarden} from '../railway/podlipki-dachnye/station-square-plan.js';
+import {prepareValentinovkaTicketOfficeGrounds} from '../railway/valentinovka/station.js';
+import {prepareInstitutskaya26AGrounds} from '../streets/2-ya-institutskaya/house-26a-plan.js';
+import {prepareAngledBlockYards} from '../streets/50-letiya-vlksm/angled-blocks-plan.js';
+import {prepareVlksmClinicGrounds} from '../streets/50-letiya-vlksm/clinic-plan.js';
+import {prepareGreatWallYard} from '../streets/50-letiya-vlksm/great-wall-plan.js';
+import {prepareMegapolisGrounds} from '../streets/50-letiya-vlksm/megapolis-plan.js';
+import {prepareVlksmNorthGrounds} from '../streets/50-letiya-vlksm/north-plan.js';
+import {prepareVlksmYouthCourt} from '../streets/50-letiya-vlksm/youth-court-plan.js';
+import {prepareParadPlanetGrounds} from '../streets/akademika-legostaeva/parad-planet-plan.js';
+import {prepareBoldyrevaGrounds} from '../streets/boldyreva/block-plan.js';
+import {prepareDelfinForecourt} from '../streets/bolshevskoe-shosse/delfin-plan.js';
+import {prepareWestServiceRoad} from '../streets/bolshevskoe-shosse/west-approach-plan.js';
+import {prepareYubileynyTurnGrounds} from '../streets/bolshevskoe-shosse/yubileyny-turn-plan.js';
+import {prepareChaykovskogoHotelYard} from '../streets/chaykovskogo/courtyard-hotel-plan.js';
+import {prepareChaykovskogoIsland} from '../streets/chaykovskogo/pionerskaya-junction.js';
+import {prepareDekabristovGrounds} from '../streets/dekabristov/block-plan.js';
+import {prepareDzerzhinskogo4AYard} from '../streets/dzerzhinskogo/house-4a-plan.js';
+import {prepareFrunzeYards} from '../streets/frunze/block-plan.js';
+import {prepareOrionAndPizzeriaGrounds} from '../streets/frunze/orion-plan.js';
+import {prepareGorkogoMarketGrounds} from '../streets/gorkogo/market-plan.js';
+import {preparePionerCourts} from '../streets/gorkogo/pioner-plan.js';
+import {prepareIsaeva2And4Grounds} from '../streets/isaeva/houses-2-4-plan.js';
+import {prepareMegalitPlaza} from '../streets/kalinina/megalit-plan.js';
+import {preparePostOfficeGrounds} from '../streets/kalinina/post-office-plan.js';
+import {prepareSigmaQuarterGrounds} from '../streets/kalinina/sigma-quarter-plan.js';
+import {prepareKaliningradskaya17Block1Garden} from '../streets/kaliningradskaya/house-17-1-plan.js';
+import {prepareKaliningradskaya17Block2Yard} from '../streets/kaliningradskaya/house-17-2-plan.js';
+import {prepareKaliningradskaya17SharedCourt} from '../streets/kaliningradskaya/house-17-courtyard.js';
+import {prepareKaliningradskaya9Yard} from '../streets/kaliningradskaya/houses-9-plan.js';
+import {prepareKaliningradskyPassageCourt} from '../streets/kaliningradskaya/passage-plan.js';
+import {preparePokolenieYard} from '../streets/kaliningradskaya/pokolenie-pervykh-plan.js';
+import {prepareKarlaMarksaGrounds} from '../streets/karla-marksa/block-plan.js';
+import {prepareKirovaWalks} from '../streets/kirova/block-ends-plan.js';
+import {prepareKominternaGrounds} from '../streets/kominterna/block-plan.js';
+import {prepareVeteransQuarterCourtyards} from '../streets/kominterna/veterans-quarter-plan.js';
+import {prepareGlobusGrounds} from '../streets/kommunalnaya/globus-plan.js';
+import {prepareKommunalnayaYards} from '../streets/kommunalnaya/residential-yards.js';
+import {buildBankGrounds} from '../streets/kosmonavtov/public-spaces/bank-plan.js';
+import {prepareKosmonavtovBankQuarter} from '../streets/kosmonavtov/public-spaces/bank-quarter-plan.js';
+import {prepareGorkogoCornerYard} from '../streets/kosmonavtov/public-spaces/gorkogo-corner-plan.js';
+import {prepareKosmonavtovNorthGrounds} from '../streets/kosmonavtov/public-spaces/north-end-plan.js';
+import {prepareKosmonavtovRoundaboutGrounds} from '../streets/kosmonavtov/public-spaces/roundabout-plan.js';
+import {prepareTableTennisGarden} from '../streets/kosmonavtov/public-spaces/table-tennis-plan.js';
+import {prepareKosmonavtovBlueYards} from '../streets/kosmonavtov/residential/blue-corners-plan.js';
+import {prepareBlueEntranceYards} from '../streets/kosmonavtov/residential/blue-entrances-plan.js';
+import {prepareKosmonavtov11Grounds} from '../streets/kosmonavtov/residential/house-11-plan.js';
+import {prepareKosmonavtov7To9Grounds} from '../streets/kosmonavtov/residential/houses-7-9-plan.js';
+import {prepareNumberOneGrounds} from '../streets/kosmonavtov/residential/number-one-plan.js';
+import {prepareRedResidenceCourt} from '../streets/kosmonavtov/residential/red-residence/block-plan.js';
+import {prepareSolarHomeGrounds} from '../streets/kosmonavtov/residential/solar-homes-plan.js';
+import {prepareStaggeredHouseGrounds} from '../streets/kosmonavtov/residential/staggered-houses-plan.js';
+import {prepareDaMarketParking} from '../streets/kosmonavtov/retail/da-market-plan.js';
+import {prepareHeliosSquare} from '../streets/kosmonavtov/retail/helios-plan.js';
+import {prepareJupiterGrounds} from '../streets/kosmonavtov/retail/jupiter-plan.js';
+import {prepareLunokhodSquare} from '../streets/kosmonavtov/retail/lunokhod-plan.js';
+import {preparePrestigeGrounds} from '../streets/kosmonavtov/retail/prestige/grounds.js';
+import {prepareKosmonavtovRetailYards} from '../streets/kosmonavtov/retail/retail-31-41-plan.js';
+import {prepareSaturnCourt} from '../streets/kosmonavtov/retail/saturn-plan.js';
+import {prepareShipCentrePlaza} from '../streets/kosmonavtov/retail/ship-centre-plan.js';
+import {prepareKosmonavtov30BGrounds} from '../streets/kosmonavtov/retail/shops-30b-plan.js';
+import {prepareStarCentreSquare} from '../streets/kosmonavtov/retail/star-centre-plan.js';
+import {prepareFactoryKitchenYard} from '../streets/lenina/factory-kitchen-plan.js';
+import {prepareLeninaResidentialYards} from '../streets/lenina/houses-25-27-plan.js';
+import {prepareGreenTowerYard} from '../streets/lermontova/green-tower-plan.js';
+import {prepareLermontovaYards} from '../streets/lermontova/red-and-blue-towers-plan.js';
+import {prepareVestaGalleryGrounds} from '../streets/mayakovskogo/vesta-plan.js';
+import {prepareMoskovskayaCrossing} from '../streets/moskovskaya/crossing-plan.js';
+import {prepareArtsSchoolYard} from '../streets/oktyabrskaya/arts-school-plan.js';
+import {prepareCouncilYards} from '../streets/oktyabrskaya/council-plan.js';
+import {prepareOktyabrskayaFoundersQuarter} from '../streets/oktyabrskaya/founders-quarter-plan.js';
+import {prepareOldQuarterGardens} from '../streets/oktyabrskaya/old-quarter-gardens.js';
+import {prepareSchool1Grounds} from '../streets/oktyabrskaya/school-1-plan.js';
+import {prepareSchool7Grounds} from '../streets/oktyabrskaya/school-7-plan.js';
+import {prepareConstellationYard} from '../streets/oktyabrsky-bulvar/constellation-plan.js';
+import {prepareSchool5Grounds} from '../streets/oktyabrsky-bulvar/school-5-plan.js';
+import {preparePavlovaYards} from '../streets/pavlova/block-plan.js';
+import {preparePionerskaya30K9Yard} from '../streets/pionerskaya/arches-30k9-plan.js';
+import {preparePionerskayaCentrePlaza} from '../streets/pionerskaya/blue-centre-plan.js';
+import {prepareGoldenGatesGrounds} from '../streets/pionerskaya/golden-gates-13-plan.js';
+import {prepareGoldenGalleryYards} from '../streets/pionerskaya/golden-gates-17-19-plan.js';
+import {prepareSkazkaPlaza} from '../streets/pionerskaya/skazka-plan.js';
+import {prepareUniversityCampusWalk} from '../streets/pionerskaya/university-plan.js';
+import {
+    getPorticoPositions,
+    prospektArcadeRows,
+    addBuildingVolumes,
+} from '../streets/prospekt-korolyova/arcades/arcade-plan.js';
+import {prepareKorolyova20And22Grounds} from '../streets/prospekt-korolyova/arcades/arcades-20-22-plan.js';
+import {prepareProspektRetailGrounds} from '../streets/prospekt-korolyova/arcades/retail-grounds.js';
+import {prepareKorolyovaCornerYards} from '../streets/prospekt-korolyova/corner-plan.js';
+import {prepareKorolyova24Grounds} from '../streets/prospekt-korolyova/library-plan.js';
+import {prepareRadialTowerCourt} from '../streets/prospekt-korolyova/residential/house-28a-plan.js';
+import {prepareSidingGardens} from '../streets/prospekt-korolyova/residential/siding-plan.js';
+import {prepareKorolyova6To12Yards} from '../streets/prospekt-korolyova/yards-6-12-plan.js';
+import {preparePushkinskayaWalkways} from '../streets/pushkinskaya/housing-plan.js';
+import {prepareSadovayaGardens} from '../streets/sadovaya/housing-plan.js';
+import {prepareShelterBases} from '../streets/sadovaya/shelter-plan.js';
+import {buildRazinaGrounds} from '../streets/stepana-razina/block-plan.js';
+import {prepareSuvorovaGardens} from '../streets/suvorova/block-plan.js';
+import {prepareTextileQuarterGrounds} from '../streets/tarasovskaya/textile-quarter-plan.js';
+import {prepareCosmicQuarterGrounds} from '../streets/tikhonravova/cosmic-quarter-plan.js';
+import {prepareElaytShoppingWalk} from '../streets/tikhonravova/elayt-plan.js';
+import {prepareBelochkaYard} from '../streets/tsiolkovskogo/belochka-plan.js';
+import {prepareTsiolkovskogoGrounds} from '../streets/tsiolkovskogo/block-plan.js';
+import {prepareHospitalGrounds} from '../streets/tsiolkovskogo/hospital-plan.js';
+import {prepareTsiolkovskogoLyceumYards} from '../streets/tsiolkovskogo/lyceum-quarter-plan.js';
+import {prepareHighwayCafeGrounds} from '../streets/yaroslavskoe-shosse/drive-through-plan.js';
+
+import {createCourtyardLayout} from './courtyard-layout.js';
+import {prepareCoveredDriveways} from './covered-driveways.js';
+import {prepareFuelStationGrounds} from './fuel-stations/site-plan.js';
+import {prepareNeighbourhoodShopCourts} from './shops/neighbourhood-plan.js';
+import {prepareTradingCourts} from './shops/trading-courts-plan.js';
+
+export const addGardenRailing = (
+    cityData,
+    block,
+    f,
+    x,
+    z,
+    u,
+    v,
+    tint = 0xb4_54_35,
+    h = 0.716,
+    style = 9,
+) => {
+    const {registry, land} = cityData;
+    const length = Math.hypot(u - x, v - z);
+    const n = Math.max(1, Math.round(length / (style === 18 ? 3.256 : 2.712)));
+
+    const l = length / n,
+        turn = Math.atan2(u - x, z - v);
+
+    for (let i = 0; i < n; i++) {
+        const d = (i + 0.5) / n;
+
+        const a = x + (u - x) * d,
+            b = z + (v - z) * d;
+
+        const panel = block(f, a, b, 0.073, l, h, 'rail', turn);
+
+        if (!panel) {
+            continue;
+        }
+
+        const {x: cx, z: cz, c, s} = panel;
+        const from = land(cx - s * l * 0.5, cz + c * l * 0.5);
+        const to = land(cx + s * l * 0.5, cz - c * l * 0.5);
+        const y = land(cx, cz);
+        const body = style === 15 ? fixture(panel, 'hoop', y) : null;
+
+        registry.add('fence', {
+            x: cx,
+            z: cz,
+            l,
+            h,
+            a: f.a + turn,
+            y,
+            pitch: Math.atan((to - from) / l),
+            style,
+            tint,
+            body,
+        });
+    }
+};
+
+const getRowTreeType = i => {
+    if (i % 3 === 0) {
+        return 6;
+    }
+
+    return i % 5 === 1 ? 0 : 3;
+};
+
+const getCourtyardTreeType = i => {
+    if (i % 5 === 0) {
+        return 6;
+    }
+
+    return i % 3 === 1 ? 0 : 3;
+};
+
+const getTreeType = rnd => {
+    if (rnd() < 0.34) {
+        return 6;
+    }
+
+    return rnd() < 0.617 ? 0 : 3;
+};
+
+// the survey supplies the footprint, the front and back gardens share the local axes of the house
+export const prepareKorolyovEstateGrounds = (
+    cityData,
+    {frame, pave, hedge, block, glow, palace},
+) => {
+    const planted = [];
+    cityData.linedTrees = planted;
+    const {architecture, registry, land} = cityData;
+
+    const estate = (id, turn = 0) => {
+        const b = typeof id === 'number' ? architecture[id] : id;
+        const f = frame(b.x, b.z, b.a + turn);
+
+        const tree = (x, z, h, k = 0, grate = false, washed = false) =>
+            planted.push([...f.at(x, z), h, k, grate, washed]);
+
+        const plantedBed = (x, z, h = 1.124, k = 2, span = null) => {
+            const [u, v] = f.at(x, z);
+
+            if (cityData.street(u, v, 0.512 * h, undefined, true)) {
+                return;
+            }
+
+            registry.add('bed', {
+                x: u,
+                z: v,
+                y: land(u, v) - 0.155,
+                h,
+                k,
+                span,
+                a: f.a + x * 0.136,
+            });
+        };
+
+        const bench = (x, z, a = 0) => {
+            const [u, v] = f.at(x, z);
+            cityData.place('bench', {x: u, z: v, a: f.a + a - Math.PI * 0.5}, 1, 2, 0.538);
+        };
+
+        const porch = (x, z, a = 0) => {
+            const step = frame(...f.at(x, z), f.a + a);
+            block(step, 0, 1.091, 4.236, 1.902, 2.994);
+            block(step, 0, 2.314, 2.926, 0.57, 0.291);
+            glow(step, 0.022, 0.78, 2.874, 0xff_db_9c);
+            pave(step, -2.62, -0.064, 2.62, 4.955);
+        };
+
+        const railing = (...args) => addGardenRailing(cityData, block, f, ...args);
+        return {f, tree, plantedBed, bench, porch, railing};
+    };
+
+    const {PI} = Math;
+    const pads = [];
+    cityData.courtPads = pads;
+
+    const pad = (f, x, z, a, used, step = 2.83) => {
+        const axes = frame(...f.at(x, z), f.a + a);
+        const half = used.length * step * 0.5 + 0.336;
+        pads.push({f: axes, half, used, step});
+        pave(axes, -half - 0.412, -3.22, half + 0.415, 4.121, 6);
+    };
+
+    const helpers = {
+        estate,
+        frame,
+        pave,
+        hedge,
+        block,
+        glow,
+        pad,
+        ...createCourtyardLayout(cityData, pave),
+    };
+
+    prepareKaliningradskaya9Yard(cityData, helpers);
+    preparePokolenieYard(cityData, helpers);
+    prepareKinokvartalGardens(cityData, helpers);
+    prepareSuvorovaGardens(cityData, helpers);
+    prepareHospitalGrounds(cityData, helpers);
+    prepareTsiolkovskogoGrounds(cityData, helpers);
+    prepareCentralParkGrounds(cityData, helpers);
+    prepareSchool7Grounds(cityData, helpers);
+    prepareOktyabrskayaFoundersQuarter(cityData, helpers);
+    prepareSchool5Grounds(cityData, helpers);
+    prepareKorolyovaCornerYards(cityData, helpers);
+    prepareCosmicQuarterGrounds(cityData, helpers);
+    prepareSadovayaGardens(cityData, helpers);
+    prepareDelfinForecourt(cityData, helpers);
+    prepareYubileynyTurnGrounds(cityData, helpers);
+    prepareElaytShoppingWalk(cityData, helpers);
+    prepareYubileynyFirstQuarterGardens(cityData, helpers);
+    prepareWestServiceRoad(cityData, helpers);
+    prepareIsaeva2And4Grounds(cityData, helpers);
+    prepareBolshevoMarketParking(cityData, helpers);
+    prepareBolshevoStationSquare(cityData, helpers);
+    preparePodlipkiStationGarden(helpers);
+    prepareMegalitPlaza(cityData, helpers);
+    preparePalaceForecourt(helpers, palace);
+    const tower = estate(1755).f;
+
+    addBuildingVolumes(architecture[1755], tower, [
+        [-24.819, 5.417, -12.941, 16.443, 41.597],
+        [-16.374, -10.711, 3.124, 10.451, 38.218],
+        [-9.852, -14.921, 29.845, 15.57, 38.295],
+        [7.28, -18.589, 30.683, 4.181, 43.04],
+        [9.141, -16.981, 28.682, 2.701, 51.631],
+    ]);
+
+    prepareMozzhorinaSquare(cityData, helpers);
+    prepareOldQuarterGardens(cityData, helpers);
+    prepareUniversityCampusWalk(cityData, helpers);
+    prepareChaykovskogoIsland(cityData, helpers);
+    prepareChaykovskogoHotelYard(cityData, helpers);
+    prepareLermontovaYards(cityData, helpers);
+    prepareGreenTowerYard(cityData, helpers);
+    preparePionerskaya30K9Yard(cityData, helpers);
+    prepareKorolyova20And22Grounds(cityData, helpers);
+    prepareKorolyova24Grounds(cityData, helpers);
+    prepareSidingGardens(cityData, helpers);
+    prepareKommunalnayaYards(cityData, helpers);
+    prepareDzerzhinskogo4AYard(cityData, helpers);
+    prepareRadialTowerCourt(cityData, helpers);
+    preparePavlovaYards(cityData, helpers);
+    prepareKaliningradskaya17Block2Yard(cityData, helpers);
+    prepareKaliningradskaya17Block1Garden(cityData, helpers);
+    prepareKaliningradskaya17SharedCourt(cityData, helpers);
+    prepareKosmonavtovBlueYards(cityData, helpers);
+    prepareGorkogoCornerYard(cityData, helpers);
+    prepareRedResidenceCourt(cityData, helpers);
+    prepareTableTennisGarden(cityData, helpers);
+    prepareKaliningradskyPassageCourt(cityData, helpers);
+    prepareCoveredDriveways(cityData, helpers);
+    prepareCosmonautGarden(cityData, helpers);
+    prepareEnergiaSquare(cityData, helpers);
+    prepareMedveditsaYards(cityData, helpers);
+    prepareFireStation20Yard(helpers);
+    prepareEnergiaWorkshopYards(cityData, helpers);
+    prepareFactoryKitchenYard(cityData, helpers);
+    prepareCouncilYards(cityData, helpers);
+    prepareVeteransGardenGrounds(cityData, helpers);
+    prepareVeteransQuarterCourtyards(cityData, helpers);
+    prepareTsiolkovskogoLyceumYards(cityData, helpers);
+    prepareSigmaQuarterGrounds(cityData, helpers);
+    prepareSchool1Grounds(cityData, helpers);
+    preparePostOfficeGrounds(cityData, helpers);
+    prepareBelochkaYard(cityData, helpers);
+    prepareMoskovskayaCrossing(cityData, helpers);
+    prepareArtsSchoolYard(cityData, helpers);
+    prepareVictorySquareGrounds(cityData, helpers);
+    prepareVladimirChurchyard(cityData, helpers);
+    prepareFuelStationGrounds(cityData, helpers);
+    prepareVlksmYouthCourt(cityData, helpers);
+    prepareMegapolisGrounds(cityData, helpers);
+    prepareAngledBlockYards(cityData, helpers);
+    prepareVlksmClinicGrounds(cityData, helpers);
+    prepareGlobusGrounds(cityData, helpers);
+    prepareKorolyova6To12Yards(cityData, helpers);
+    prepareProspektRetailGrounds(cityData, helpers);
+    prepareVlksmNorthGrounds(cityData, helpers);
+    preparePionerCourts(cityData, helpers);
+    prepareNeighbourhoodShopCourts(cityData, helpers);
+    prepareFrunzeYards(cityData, helpers);
+    prepareSkazkaPlaza(cityData, helpers);
+    prepareGoldenGatesGrounds(cityData, helpers);
+    preparePionerskayaCentrePlaza(cityData, helpers);
+    prepareTextileQuarterGrounds(cityData, helpers);
+    prepareInstitutskaya26AGrounds(cityData, helpers);
+    prepareParadPlanetGrounds(cityData, helpers);
+    prepareShelterBases(cityData, helpers);
+    prepareValentinovkaTicketOfficeGrounds(helpers);
+    prepareLunokhodSquare(cityData, helpers);
+    prepareHeliosSquare(cityData, helpers);
+    prepareShipCentrePlaza(cityData, helpers);
+    prepareSolarHomeGrounds(cityData, helpers);
+    prepareKosmonavtov30BGrounds(cityData, helpers);
+    prepareBlueEntranceYards(cityData, helpers);
+    prepareDaMarketParking(cityData, helpers);
+    prepareJupiterGrounds(cityData, helpers);
+    prepareKosmonavtovNorthGrounds(cityData, helpers);
+    prepareStarCentreSquare(cityData, helpers);
+    prepareNumberOneGrounds(cityData, helpers);
+    prepareSaturnCourt(cityData, helpers);
+    prepareStaggeredHouseGrounds(cityData, helpers);
+    preparePrestigeGrounds(cityData, helpers);
+    prepareOrionAndPizzeriaGrounds(cityData, helpers);
+    prepareHighwayCafeGrounds(cityData, helpers);
+    prepareConstellationYard(cityData, helpers);
+    prepareTradingCourts(cityData, helpers);
+    prepareYubileynyCentralSquare(cityData, helpers);
+    prepareGoldenGalleryYards(cityData, helpers);
+    prepareLeninaResidentialYards(cityData, helpers);
+    prepareKirovaWalks(cityData, helpers);
+    prepareKominternaGrounds(cityData, helpers);
+    prepareBoldyrevaGrounds(cityData, helpers);
+    preparePapaninParkGrounds(cityData, helpers);
+    prepareTenistyGrounds(cityData, helpers);
+    prepareTsvetaevaGrounds(cityData, helpers);
+    prepareChaikinaGrounds(cityData, helpers);
+    prepareKosmonavtov11Grounds(cityData, helpers);
+    prepareKosmonavtovRoundaboutGrounds(cityData, helpers);
+    prepareKosmonavtov7To9Grounds(cityData, helpers);
+    buildBankGrounds(cityData, helpers);
+    prepareKosmonavtovBankQuarter(cityData, helpers);
+    prepareKostinoParkGrounds(cityData, helpers);
+    prepareKraftEstateGrounds(cityData, helpers);
+    prepareKostinoPondWest(cityData, helpers);
+    prepareKostinoPondEast(cityData, helpers);
+    prepareKostinoPalaceQuarter(cityData, helpers);
+    prepareVestaGalleryGrounds(cityData, helpers);
+    preparePushkinskayaWalkways(cityData, helpers);
+    prepareKosmonavtovRetailYards(cityData, helpers);
+    prepareDekabristovGrounds(cityData, helpers);
+    prepareKarlaMarksaGrounds(cityData, helpers);
+    buildRazinaGrounds(cityData, helpers);
+    prepareGorkogoMarketGrounds(cityData, helpers);
+    prepareGreatWallYard(helpers);
+
+    for (const id of [2955, 2956]) {
+        const red = id === 2956;
+        const {w, l} = architecture[id];
+        const {f, tree, plantedBed, bench, porch} = estate(id);
+        const n = red ? 4 : 5;
+        const z = red ? l * 0.5 : -l * 0.5;
+        const side = red ? 1 : -1;
+        const rnd = random(5239 + id);
+        const v = z + side * 2.016;
+
+        for (let i = 0; i < n; i++) {
+            const x = w * ((i + 0.5) / n - 0.5);
+            porch(x, z, red ? 0 : PI);
+            bench(x + 3.777, v, red ? 0 : PI);
+
+            if (!red) {
+                pave(f, x - 2.214, z - 9.17, x + 2.214, z);
+                bench(x - 4.067, v, PI);
+                tree(x + 6.476, z - 4.319, 12.423 + 3.39 * rnd(), i % 2 ? 0 : 6);
+                tree(x - 6.282, z - 5.323, 11.419 + 4.712 * rnd(), 3);
+            }
+
+            tree(x - 6.117, v, 10.36 + 6.367 * rnd(), i % 2 ? 6 : 2);
+            tree(x + 8.213, v, 11.36 + 5.73 * rnd(), i % 2 ? 3 : 6);
+
+            for (const s of [-1, 1]) {
+                for (let j = 0; j < 4; j++) {
+                    plantedBed(x + (5.786 + j) * s, v - side * 0.921, 0.747 + 0.433 * rnd());
+                }
+            }
+        }
+
+        if (red) {
+            const gate = ((1.5 + 0.246) * w) / 4;
+            block(f, gate, -7.458, 3.456, 1.888, 1.32);
+            block(f, gate, -8.713, 3.427, 0.812, 0.287);
+            glow(f, gate, -7.743, 3.09, 0xff_ee_e2);
+            pave(f, gate - 4.72, -17.796, w * 0.5 + 1.6, -6.29);
+            pave(f, gate - 7.9, -24.313, w * 0.5 + 11.37, -12.739);
+            pave(f, -w * 0.5 - 0.788, -9.41, gate + 1.643, -6.314);
+
+            for (let i = 0; i < 15; i++) {
+                const x = -45.626 + i * 4.966 + rnd() * 0.783;
+
+                tree(x, -12.127 + 0.958 * Math.cos(x), 11.14 + rnd() * 7.43, getRowTreeType(i));
+
+                if (i % 5 === 0) {
+                    tree(x + 1.357, -10.511, 15.947 + rnd() * 2.961, 6);
+                }
+
+                for (let j = 0; j < 4; j++) {
+                    plantedBed(x + j * 1.182, -10.432, 0.897 + 0.483 * rnd());
+                }
+            }
+        } else {
+            // leave a sight line from the approach to the panel on the north-west corner
+            for (let i = 0; i < 60; i++) {
+                const x = -59.72 + rnd() * 125.719;
+                const innerZ = 10.88 + rnd() * 23.77;
+
+                if (x > 51 && innerZ > 13.561) {
+                    continue;
+                }
+
+                tree(x, innerZ, 9.44 + rnd() * 8.531, getCourtyardTreeType(i));
+
+                if (i % 3 === 1) {
+                    tree(x - 1.833, innerZ + 1.774, 10.274 + rnd() * 8.133, 6);
+                }
+            }
+
+            for (const [x, innerZ, h, k] of [
+                [-60.131, 11.863, 14.16, 6],
+                [-57.404, 19.621, 16.407, 6],
+                [-53.817, 19.65, 13.674, 0],
+                [-46.63, 34.415, 16.69, 3],
+            ]) {
+                tree(x, innerZ, h, k);
+            }
+
+            hedge(f, -60.496, 11.683, -32.175, 11.722, 0.921);
+        }
+    }
+
+    for (const [id, core, left, right] of prospektArcadeRows) {
+        const {f, tree, plantedBed, bench, porch} = estate(id, PI);
+        const b = architecture[id];
+        const sub = [left, right].filter(Boolean);
+        addBuildingVolumes(b, f, [[...core, 27.56], ...sub.map(v => [...v, 4.118])]);
+        const [x0, z0, x1, z1] = core;
+        const rnd = random(925 + id);
+        const row = getPorticoPositions(core);
+
+        for (const [i, x] of row.entries()) {
+            porch(x, z0, PI);
+            pave(f, x - 1.42, z0 - 7.822, x + 1.423, z0 - 1.15);
+            bench(x + 3.958, z0 - 1.51, PI);
+            tree(x - 5.06, z0 - 2.396, 10.81 + rnd() * 6.479, i % 3 ? 6 : 0);
+
+            for (let j = 0; j < 4; j++) {
+                plantedBed(x - 6.427 - j * 1.173, z0 - 1.235, 0.76 + 0.564 * rnd());
+            }
+
+            for (let j = 0; j < 3; j++) {
+                plantedBed(x + 6.475 + j * 1.215, z0 - 1.416, 0.741 + 0.453 * rnd());
+            }
+        }
+
+        const a = left ? left[2] : x0,
+            c = right ? right[0] : x1;
+
+        for (const v of sub) {
+            const [x, z, u, r] = v;
+            pave(f, x - 1.788, r - 1.61, u + 1.482, r + 6.483);
+            const outer = v === left ? x - 2.06 : u + 2.06;
+            pave(f, outer - 2.239, z - 2.863, outer + 2.239, r + 4.257);
+            const middle = v === left ? x0 : x1;
+            const end = v === left ? x : u;
+
+            pave(
+                f,
+                Math.min(middle, end) - 0.137,
+                z - 7.41,
+                Math.max(middle, end) + 0.024,
+                z + 1.018,
+            );
+
+            for (const s of [-1, 1]) {
+                const lightX = (middle + end) * 0.5;
+                const l = (middle + end) * 0.5 + s * 2.569;
+                block(f, l, z - 0.931, 4.056, 1.072, 1.15);
+                glow(f, lightX + s * 5.81, r + 1.098, 3.21, s > 0 ? 0xff_be_6e : 0xf9_d4_91);
+            }
+        }
+
+        for (let i = 0; i < 33; i++) {
+            const u = a + 2.526 + ((c - a - 5.076) * (i + rnd() * 0.783)) / 33;
+            const v = z1 + 2.293 + rnd() * 10.856;
+
+            if (cityData.foot(...f.at(u, v), 1.27)) {
+                continue;
+            }
+
+            tree(u, v, 10.4 + rnd() * 8.979, getTreeType(rnd));
+
+            if (i % 4 === 0) {
+                tree(u + 0.751, v + 1.317, 11.646 + rnd() * 6, 6);
+            }
+        }
+
+        for (let i = 0; i < (c - a) * 0.228; i++) {
+            const u = a + 3.479 + rnd() * (c - a - 6.91),
+                z = 5.1 + rnd() * 5.28;
+
+            if (cityData.foot(...f.at(u, z), 2.167)) {
+                continue;
+            }
+
+            for (let j = 0; j < 5; j++) {
+                plantedBed(
+                    u + Math.cos(j * 2.18) * 1.561,
+                    z + Math.sin(j * 0.994) * 1.817,
+                    1.344 + rnd() * 0.419,
+                );
+            }
+        }
+
+        for (let i = 0; i < 9; i++) {
+            const u = a + 1.46 + (i * (c - a - 2.98)) / 9;
+
+            if (u > a + 3.487 && u < c - 3.237 && !cityData.foot(...f.at(u, z1 + 2.125), 2.639)) {
+                hedge(f, u - 3.2, z1 + 2.14, u + 3.036, z1 + 2.141, 0.732 + 0.175 * rnd());
+            }
+        }
+    }
+
+    {
+        const {f, tree, plantedBed, bench, porch} = estate(2896, PI);
+
+        for (const [x, z] of [
+            [-14.838, -14.435],
+            [15.592, -2.72],
+        ]) {
+            porch(x, z, PI);
+            bench(x + 4.312, z - 1.785, PI);
+            bench(x - 4.348, z - 1.744, PI);
+
+            for (let j = 0; j < 5; j++) {
+                plantedBed(
+                    x - 6.427 - j * 1.391,
+                    z - 1.414,
+                    1.17 + 0.293 * Math.sin(j + z),
+                    j === 1 ? 1 : 2,
+                );
+            }
+
+            for (let j = 0; j < 4; j++) {
+                plantedBed(x + 7.395 + j * 1.263, z - 1.475, 1.28 + 0.3 * Math.cos(j + z));
+            }
+        }
+
+        pave(f, 11.38, -17.811, 19.564, -6.27);
+
+        for (const [x, z] of [
+            [10.791, -13.061],
+            [20.512, -12.833],
+        ]) {
+            block(f, x, z, 0.097, 1.482, 0.599, 'rail');
+        }
+
+        hedge(f, 11.182, -7.967, 10.987, -12.143, 0.881);
+        hedge(f, 20.18, -7.916, 20.222, -11.673, 0.914);
+
+        for (const s of [-1, 1]) {
+            for (let i = 0; i < 5; i++) {
+                plantedBed(15.615 + s * 3.672, -7.816 - i * 0.88, 0.571, i % 2 ? 1 : 0);
+            }
+        }
+
+        for (const [x, z, h, k] of [
+            [-25.33, -16.592, 12.81, 3],
+            [-7.87, -16.566, 14.864, 6],
+            [-4.08, -17.231, 12.763, 0],
+            [4.72, -8.619, 15.148, 2],
+            [9.297, -6.196, 12.411, 3],
+            [23.817, -6.864, 13.631, 0],
+            [26.446, -11.559, 15.813, 0],
+            [6.523, -11.437, 10.821, 1],
+            [7.129, -13.775, 6.422, 4],
+            [-26.814, 12.243, 14.561, 2],
+            [-24.32, 15.688, 16.381, 0],
+            [-21.234, 8.468, 12.33, 4],
+            [-16.279, 16.847, 16.133, 3],
+            [-11.357, 10.917, 9.01, 4],
+            [-8.23, 11.653, 15.33, 2],
+            [-7.41, 19.813, 12.45, 0],
+            [-4.683, 15.326, 13.84, 0],
+            [1.658, 19.028, 14.116, 5],
+            [19.237, 18.922, 12.331, 4],
+            [22.993, 19.431, 13.879, 0],
+            [27.781, 18.13, 15.471, 3],
+            [32.955, 14.65, 14.585, 2],
+            [34.751, 11.114, 13.472, 4],
+            [36.434, 3.664, 14.718, 6],
+            [33.631, -2.05, 15.893, 0],
+            [33.643, -6.672, 14.874, 2],
+            [34.199, -10.835, 15.848, 6],
+        ]) {
+            tree(x, z, h, k);
+        }
+
+        for (let i = 0; i < 30; i++) {
+            const x = -25.118 + i * 1.872;
+
+            plantedBed(
+                x,
+                x < 0 ? 6.816 + Math.sin(i) : 16.924 + 1.184 * Math.cos(i),
+                1.217 + 0.34 * Math.cos(3 * i),
+            );
+        }
+    }
+};

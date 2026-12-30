@@ -1,0 +1,666 @@
+import roadData from '../../../../assets/maps/korolyov/roads.txt';
+import {line, buildStreetGrid} from '../../../city/roads/network.js';
+import {clamp} from '../../../core/planar.js';
+import {createStagedTask} from '../../../core/staged-task.js';
+import {addNeighbourhoodShopPaths} from '../buildings/shops/neighbourhood-plan.js';
+import {addShosseynayaMarketLane} from '../buildings/shops/trading-courts-plan.js';
+import {getStreetDetails, getOrAddStreetNameIndex} from '../data/street-details.js';
+import {prepareChaikinaWalkways} from '../parks/chaikina/layout.js';
+import {adjustGreenwayWidths} from '../parks/greenway/path-plan.js';
+import {adjustCosmonautGardenPaths} from '../parks/pokoriteley-kosmosa/garden-plan.js';
+import {prepareTenistyWalkways} from '../parks/tenisty/layout.js';
+import {prepareTsvetaevaWalkways} from '../parks/tsvetaeva/layout.js';
+import {prepareVeteransGardenWalkways} from '../parks/veterans/grounds-plan.js';
+import {adjustBolshevoMarketLane} from '../railway/bolshevo/station-square-plan.js';
+import {addPodlipkiStationApproaches} from '../railway/podlipki-dachnye/station-square-plan.js';
+import {adjustInstitutskaya26AAccess} from '../streets/2-ya-institutskaya/house-26a-plan.js';
+import {addVlksmShopApproach} from '../streets/50-letiya-vlksm/north-plan.js';
+import {adjustChaykovskogoJunction} from '../streets/chaykovskogo/pionerskaya-junction.js';
+import {connectDzerzhinskogoYards} from '../streets/dzerzhinskogo/house-4a-plan.js';
+import {adjustFrunzeRoads} from '../streets/frunze/block-plan.js';
+import {adjustGorkogoBankLane} from '../streets/gorkogo/market-plan.js';
+import {addPionerAccessRoads} from '../streets/gorkogo/pioner-plan.js';
+import {adjustIsaevaDriveways} from '../streets/isaeva/houses-2-4-plan.js';
+import {addTableTennisGardenPath} from '../streets/kosmonavtov/public-spaces/table-tennis-plan.js';
+import {addNumberOneArcadePaths} from '../streets/kosmonavtov/residential/number-one-plan.js';
+import {addPrestigeDriveway} from '../streets/kosmonavtov/retail/prestige/grounds.js';
+import {adjustLermontovaRoads} from '../streets/lermontova/red-and-blue-towers-plan.js';
+import {adjustGoldenGatesRoads} from '../streets/pionerskaya/golden-gates-13-plan.js';
+import {adjustHospitalDriveways} from '../streets/tsiolkovskogo/hospital-plan.js';
+import {adjustHighwayCafeLanes} from '../streets/yaroslavskoe-shosse/drive-through-plan.js';
+
+import {applyAqueductDetour} from './aqueduct/detour-plan.js';
+import {prepareBusStopPlatforms} from './bus-platforms.js';
+import {adjustDrivewayEnds} from './driveway-clearance.js';
+import {prepareParkingLayBys} from './kerbside-parking.js';
+import {prepareLaneArrows} from './lane-markings.js';
+import {adjustSlipRoadGeometry, configureSlipLaneTurns} from './slip-lanes.js';
+
+// the low byte stores road flags, the remaining bits store the forward lane count
+const ROAD_FLAGS = {
+    ONE_WAY: 1,
+    BRIDGE: 2,
+    DIRT: 4,
+    LINK: 8,
+    CIRCLE: 16,
+    DRIVEWAY: 32,
+    ARCH: 64,
+    TURNBACK: 128,
+};
+
+const denotation = (r, link, driveway) => {
+    if (r === 4) {
+        return 'Ярославское шоссе';
+    }
+
+    if (link) {
+        return 'Съезд';
+    }
+
+    if (r >= 2) {
+        return 'Городская дорога';
+    }
+
+    if (r) {
+        return 'Проезд';
+    }
+
+    return driveway ? 'Подъезд к дому' : 'Дворовый проезд';
+};
+
+// short descriptions of the otherwise unnamed parts of the main approaches
+const bearings = new Map();
+
+for (const [name, ...ids] of [
+    ['Калининградский проезд', 918],
+    ['Болшевское шоссе', 633, 634],
+    ['Лесной въезд', 3, 49, 55, 56, 58, 59, 861],
+    ['Проезд у Лосиного острова', 60, 61, 74],
+    ['Подъезд к Пионерской', 36, 37, 39, 44, 45, 46, 47, 249],
+    ['Болшевский путепровод', 2226, 2237, 2263, 2264, 2274, 2298],
+    ['Станционная площадь', 2273, 2285],
+    ['Вдоль путепровода', 2266, 2267, 2268, 2269, 2270, 2271, 2297],
+    ['Тарасовская развязка', 1428, 1429],
+    ['Подъезд к Валентиновке', 2371],
+]) {
+    for (const id of ids) {
+        bearings.set(id, name);
+    }
+}
+
+// interpolate the original way without moving the junctions or introducing loops
+const centreline = (xy, stops, rank, twoWay) => {
+    const anchors = [],
+        rows = [];
+
+    const n = xy.length / 2;
+
+    const move = (x, z) => {
+        const p = rows.at(-1);
+
+        if (p) {
+            const dx = x - p.x,
+                dz = z - p.z;
+
+            const count = Math.ceil(Math.hypot(dx, dz) / (rank > 1 ? 10 : 12));
+
+            for (let j = 1; j < count; j++) {
+                rows.push({x: p.x + (dx * j) / count, z: p.z + (dz * j) / count});
+            }
+        }
+
+        const q = {x, z};
+        rows.push(q);
+        return q;
+    };
+
+    let k = 0;
+
+    for (let i = 0; i < n; i++) {
+        const x = xy[i * 2] / 10,
+            z = xy[i * 2 + 1] / 10;
+
+        if (i === stops[k]) {
+            anchors.push(move(x, z));
+            k++;
+            continue;
+        }
+
+        const ax = xy[i * 2 - 2] / 10 - x,
+            az = xy[i * 2 - 1] / 10 - z;
+
+        const bx = xy[i * 2 + 2] / 10 - x,
+            bz = xy[i * 2 + 3] / 10 - z;
+
+        const a = Math.hypot(ax, az),
+            b = Math.hypot(bx, bz);
+
+        const bend = Math.acos(clamp(-(ax * bx + az * bz) / (a * b), -1, 1));
+
+        if (bend < 0.108 || a < 0.91 || b < 0.91) {
+            move(x, z);
+            continue;
+        }
+
+        if (twoWay && bend > 0.278 && bend < 2.416) {
+            // an inside lane can curl back on itself on short quadratic corners
+            // approximate a circular centreline with room for two vans to pass
+            const left = a * (i - 1 === stops[k - 1] ? 0.911 : 0.485),
+                right = b * (i + 1 === stops[k] ? 0.911 : 0.485);
+
+            const cut = Math.min(left, right, 8.732, 5.972 * Math.tan(bend * 0.5));
+            const pull = 1 - (4 * Math.tan(bend * 0.25)) / (3 * Math.tan(bend * 0.5));
+            const parts = Math.ceil(bend / 0.184);
+
+            for (let j = 0; j <= parts; j++) {
+                const t = j / parts;
+                const u = 1 - t;
+                const l = (u * u * (u + 3 * t * pull) * cut) / a;
+                const r = (t * t * (t + 3 * u * pull) * cut) / b;
+                move(x + l * ax + r * bx, z + l * az + r * bz);
+            }
+
+            continue;
+        }
+
+        const cut = Math.min(
+            a * 0.39,
+            b * 0.39,
+            rank > 1 ? 7.68 : 4.7,
+            (rank > 1 ? 1.49 : 0.939) / Math.sin(bend * 0.5),
+        );
+
+        const m = Math.max(2, Math.ceil(bend / 0.285));
+
+        for (let j = 0; j <= m; j++) {
+            const t = j / m;
+            const l = ((1 - t) ** 2 * cut) / a;
+            const r = (t * t * cut) / b;
+            move(x + l * ax + r * bx, z + l * az + r * bz);
+        }
+    }
+
+    // leave a short tangent on each arm of a right-angled junction
+    if (twoWay) {
+        const pinned = new Set(anchors);
+
+        for (let i = rows.length - 2; i > 0; i--) {
+            const p = rows[i];
+
+            if (!pinned.has(p)) {
+                continue;
+            }
+
+            const a = rows[i - 1],
+                b = rows[i + 1];
+
+            const dx = a.x - p.x,
+                dz = a.z - p.z,
+                ux = b.x - p.x,
+                uz = b.z - p.z;
+
+            const left = Math.hypot(dx, dz),
+                right = Math.hypot(ux, uz);
+
+            if (dx * ux + dz * uz < -0.914 * left * right) {
+                continue;
+            }
+
+            if (right > 3.686) {
+                rows.splice(i + 1, 0, {
+                    x: p.x + (ux * 2.824) / right,
+                    z: p.z + (uz * 2.824) / right,
+                });
+            }
+
+            if (left > 3.686) {
+                rows.splice(i, 0, {x: p.x + (dx * 2.824) / left, z: p.z + (dz * 2.824) / left});
+            }
+        }
+    }
+
+    const path = line(rows);
+    path.marks = anchors;
+
+    // a metre of lead in a tight bend mustn't dominate a longer adjacent segment
+    for (let i = 1; i < rows.length - 1; i++) {
+        const a = rows[i - 1];
+        const p = rows[i];
+        const b = rows[i + 1];
+        const x = (p.x - a.x) / (p.d - a.d) + (b.x - p.x) / (b.d - p.d);
+        const z = (p.z - a.z) / (p.d - a.d) + (b.z - p.z) / (b.d - p.d);
+        const scale = 1 / Math.hypot(x, z);
+        p.s = x * scale;
+        p.c = -z * scale;
+        p.a = Math.atan2(p.s, p.c);
+    }
+
+    return path;
+};
+
+// five playable turnarounds outside the city connect the cut ends of divided roads
+// these are intentionally separate from the geographic extract
+const turnarounds = links => {
+    const closed = new Set();
+    const sources = new Map();
+    const sinks = new Map();
+
+    for (const {4: flags, 5: xy, 6: posts} of links) {
+        for (const k of posts) {
+            const i = k * 2;
+            const x = xy[i];
+            const z = xy[i + 1];
+            const name = x + 1e6 * z;
+
+            if (!(flags & ROAD_FLAGS.ONE_WAY) || (i && i < xy.length - 2)) {
+                closed.add(name);
+                continue;
+            }
+
+            const dir = i ? 1 : -1;
+            const a = Math.atan2(dir * (x - xy[i - dir * 2]), dir * (xy[i + 1 - dir * 2] - z));
+            const here = i ? sinks : sources;
+
+            if (!here.has(name)) {
+                here.set(name, {x, z, a});
+            }
+        }
+    }
+
+    const starts = [];
+    const turnbackFlags = ROAD_FLAGS.ONE_WAY | ROAD_FLAGS.LINK | ROAD_FLAGS.TURNBACK;
+
+    for (const [key, p] of sources) {
+        if (!closed.has(key) && !sinks.has(key)) {
+            starts.push(p);
+        }
+    }
+
+    for (const [key, p] of sinks) {
+        if (closed.has(key) || sources.has(key)) {
+            continue;
+        }
+
+        const dist = q => Math.hypot(q.x - p.x, q.z - p.z);
+        starts.sort((a, b) => dist(a) - dist(b));
+        const [q] = starts;
+
+        if (!q || dist(q) > 1230) {
+            continue;
+        }
+
+        starts.shift();
+        const yaw = Math.atan2(Math.sin(p.a) - Math.sin(q.a), Math.cos(p.a) - Math.cos(q.a));
+        const s = Math.sin(yaw);
+        const c = Math.cos(yaw);
+        const along = (q.x - p.x) * s - (q.z - p.z) * c;
+        const across = (q.x - p.x) * c + (q.z - p.z) * s;
+        const reach = 146 + Math.max(0, along);
+        const xy = [p.x, p.z];
+
+        for (let i = 0; i <= 18; i++) {
+            const a = (i / 18) * Math.PI,
+                l = reach + Math.abs(across) * 0.56 * Math.sin(a),
+                r = across * 0.5 * (1 - Math.cos(a));
+
+            xy.push(Math.round(p.x + s * l + c * r), Math.round(p.z - c * l + s * r));
+        }
+
+        xy.push(q.x, q.z);
+        links.push([0, 2, 68, 1, turnbackFlags, xy, [0, xy.length / 2 - 1]]);
+    }
+};
+
+// ease the lane lines and traffic into the one-lane connections at the edge
+const tapers = plan => {
+    for (const bend of plan.roads) {
+        if (!bend.turnback) {
+            continue;
+        }
+
+        for (const dir of [1, -1]) {
+            const head = dir === 1 ? bend.crosses[0] : bend.crosses.at(-1);
+            let road = head.node.edges.find(e => e.road !== bend)?.road;
+
+            if (!road?.oneWay || road.lanes < 2) {
+                continue;
+            }
+
+            const length = road.rim ? 97 : Math.min(road.length, road.lanes > 2 ? 74 : 58);
+            let offset = 0;
+            const group = {};
+
+            while (offset < length && road) {
+                road.taper = {dir, origin: offset + (dir === 1 ? road.length : 0), length, group};
+                offset += road.length;
+
+                if (offset >= length) {
+                    break;
+                }
+
+                const adjacent = dir === 1 ? road.crosses[0] : road.crosses.at(-1);
+
+                if (adjacent.node.edges.length !== 2) {
+                    break;
+                }
+
+                const current = road;
+
+                road = adjacent.node.edges.find(
+                    e => e.road !== current && e.road.rim && e.road.oneWay,
+                )?.road;
+            }
+        }
+    }
+};
+
+export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
+    const {links, names, sides, furniture} = JSON.parse(roadData);
+    addPodlipkiStationApproaches(links, sides);
+    turnarounds(links);
+    const connect = applyAqueductDetour(links, sides, furniture);
+    connectDzerzhinskogoYards(links);
+    adjustChaykovskogoJunction(links, sides, furniture);
+    adjustLermontovaRoads(links, sides, furniture);
+    adjustDrivewayEnds(links);
+
+    // set the footpath behind the two rows of trees along Karla Marksa
+    sides[828][1] = [
+        -30_147, -7471, -30_159, -7399, -30_263, -6748, -30_244, -6700, -30_260, -6632, -30_368,
+        -5952, -30_341, -5940, -30_410, -5391,
+    ];
+
+    addNumberOneArcadePaths(sides);
+    adjustHospitalDriveways(links);
+    addPionerAccessRoads(links, sides);
+    addNeighbourhoodShopPaths(sides);
+    adjustFrunzeRoads(links, sides);
+    adjustInstitutskaya26AAccess(links);
+    adjustGoldenGatesRoads(links);
+    adjustGorkogoBankLane(links);
+    adjustBolshevoMarketLane(links);
+    adjustIsaevaDriveways(links, sides);
+    // stop the driveway a car nose short of the closed garage shutter
+    links[1814][5] = [-1123, 9237, -1175, 9231];
+    links[1814][6] = [0, 1];
+    // leave the stairs clear outside Vishnyovy Sad and pass the end of the long block to the east
+    links[1498][5].splice(4, 4, -21_339, -26_130, -21_323, -26_406);
+    links[1525][5].splice(14, 4, -16_123, -28_129, -16_199, -27_268);
+    // keep clear of the narrow lattice mast at the end of Severnaya
+    links[588][5].splice(0, 2, -34_002, -19_026);
+    // clear the college corner and leave room to turn in front of the garage doors
+    links[584][5].splice(2, 2, -33_363, -18_298);
+    // the eastern cul-de-sac ends at the glass passage between the college wings
+    links[584][5].splice(-2, 2, -32_778, -18_240);
+    links[631][5].splice(0, 2, -33_932, -15_438);
+    // a narrow bend between the entrance to 16А and the back of house 20А
+    links[1193][5][2] = -11_145;
+    // the one-way drive passes between the store and the pump islands
+    links[1354][5].splice(2, 4, -25_236, -21_935, -25_372, -21_738);
+    // the road divides into two lanes behind the globe, one for each exit
+    links[381][2] = 81;
+    links[381][3] = 2;
+    links[382][2] = 51;
+    links[378][2] = 49;
+
+    // the two traces in front of the university overlap when given their full lane widths
+    links[333][5].splice(
+        2,
+        2,
+        -34_141,
+        134,
+        -33_800,
+        177,
+        -33_310,
+        240,
+        -33_180,
+        262,
+        -33_060,
+        267,
+    );
+
+    links[333][6][1] = 6;
+    links[336][5].splice(2, 4, -33_055, 214, -33_135, 181, -33_290, 143, -33_800, 76, -33_930, 60);
+    links[336][6][1] = 6;
+    // the station forecourt carries two directions under the Bolshevo overpass
+    links[2269][2] = 72;
+    links[2269][3] = 2;
+
+    // a lawn and a double row of maples separate the campus path from the main road
+    sides[508][1].splice(
+        2,
+        0,
+        -34_185,
+        230,
+        -34_149,
+        258,
+        -34_120,
+        268,
+        -33_107,
+        391,
+        -33_009,
+        388,
+        -32_981,
+        384,
+    );
+
+    adjustGreenwayWidths(sides);
+    addVlksmShopApproach(sides);
+    addTableTennisGardenPath(sides);
+    adjustCosmonautGardenPaths(sides);
+
+    for (const id of [1358, 1330, 1331, 1329, 1388, 1389]) {
+        let widthScale;
+
+        if (id === 1358) {
+            widthScale = 1.994;
+        } else {
+            widthScale = id === 1388 ? 1.228 : 1.688;
+        }
+
+        sides[id][2] = widthScale;
+    }
+
+    // a narrow covered way now runs between the flower kiosk and the shopping gallery
+    sides[1333][1].splice(2, 2, -17_024, -7518, -17_007, -7394, -17_004, -7329);
+    sides[1333][2] = 0.929;
+    // the platform is in front of the pharmacy, west of the marked crossing
+    furniture[349] = [3, -17_300, -8024, 'проспект Королёва, 3'];
+
+    furniture.push(
+        // the marked crossing outside the chess club connects to the school walk
+        [2, ...sides[1414][1].slice(0, 2)],
+        // a zebra on the side street links the pavements at the twin crossing by house 18/6
+        [2, -13_545, -8046],
+        // pedestrian entrances at both ends of Papanin's park
+        [2, -11_830, -20_921],
+        [2, -12_445, -17_316],
+        // two stops of route 19 in Yubileyny, on the way back to Podlipki
+        [3, -14_790, -19_988, 'Пушкинская улица'],
+        [3, -15_522, -23_209, 'Поликлиника'],
+        [3, -1551, -16_034, 'Интернат'],
+    );
+
+    // keep the long right-bank path on dry land around the bend by Cherkizovo
+    sides[1816][1].splice(
+        2,
+        2,
+        -16_424,
+        -49_551,
+        -16_135,
+        -49_737,
+        -15_944,
+        -49_849,
+        -15_727,
+        -50_045,
+        -15_547,
+        -50_208,
+        -15_362,
+        -50_481,
+    );
+
+    // reconnect the roads on both sides of the rails across the town boundary
+    const accessStart = links.length;
+    const {approaches} = getStreetDetails();
+    links[2925][6].splice(-1, 0, 5);
+
+    for (const [label, ...rest] of approaches.links) {
+        links.push([getOrAddStreetNameIndex(names, label), ...rest]);
+    }
+
+    // a bollard separates the covered service passage through 30A from the shopping walk
+    links.push([0, 0, 49, 1, 64, [-17_082, -25_658, -17_092, -25_490], [0, 1]]);
+    // the entrance to the post office is just south of the yellow arcade on Pionerskaya
+    links[1545][5].splice(8, 0, -15_109, -25_172);
+    links[1545][6] = [0, 4, 7, 9];
+
+    links.push([
+        0,
+        0,
+        49,
+        1,
+        0,
+        [
+            -15_109, -25_172, -15_296, -25_186, -15_394, -25_192, -15_443, -25_211, -15_459,
+            -25_240, -15_465, -25_301,
+        ],
+        [0, 5],
+    ]);
+
+    addPrestigeDriveway(links, sides);
+    // a broken centre stripe separates two running lanes between parking bays on Oktyabrskaya
+    links[571][2] = 68;
+    links[571][3] = 2;
+
+    // pass clear of the school gym while keeping the junction by Tereshkovoy in place
+    links[389][5].splice(
+        4,
+        4,
+        -34_736,
+        -4373,
+        -34_820,
+        -4366,
+        -34_928,
+        -4368,
+        -35_053,
+        -4374,
+        -35_190,
+        -4383,
+    );
+
+    links[389][6] = [0, 1, 6];
+    adjustHighwayCafeLanes(links);
+    prepareVeteransGardenWalkways(sides);
+    addShosseynayaMarketLane(links);
+    prepareTenistyWalkways(sides, furniture, links);
+    prepareTsvetaevaWalkways(sides, furniture, links);
+    prepareChaikinaWalkways(sides, furniture, links);
+    furniture.push(...approaches.furniture);
+    const streets = [];
+
+    for (const [id, [ni, rank, w, lanes, flags, points, stops]] of links.entries()) {
+        if (id % 115 === 0) {
+            yield;
+        }
+
+        const oneWay = Boolean(flags & ROAD_FLAGS.ONE_WAY);
+        const bridge = Boolean(flags & ROAD_FLAGS.BRIDGE);
+        const dirt = Boolean(flags & ROAD_FLAGS.DIRT);
+        const link = Boolean(flags & ROAD_FLAGS.LINK);
+        const circle = Boolean(flags & ROAD_FLAGS.CIRCLE);
+        const driveway = Boolean(flags & ROAD_FLAGS.DRIVEWAY);
+        const arch = Boolean(flags & ROAD_FLAGS.ARCH);
+        const turnback = Boolean(flags & ROAD_FLAGS.TURNBACK);
+        const width = w * 0.1;
+        const laneCount = oneWay ? lanes : Math.max(1, flags >> 8);
+        const reverseCount = oneWay ? 0 : Math.max(1, lanes - laneCount);
+        let stripeOffset;
+
+        if (oneWay) {
+            stripeOffset = 1;
+        } else {
+            stripeOffset = width < 10 ? 0.54 : 1.54;
+        }
+
+        const stripe = (width - stripeOffset) / lanes;
+        const half = width * 0.5;
+
+        let lane;
+
+        if (oneWay) {
+            lane = lanes % 2 ? 0 : stripe * 0.5;
+        } else if (lanes === 1 || width < 5.7) {
+            lane = 0;
+        } else {
+            lane = lanes % 2 ? stripe : stripe * 0.5;
+        }
+
+        const divide = oneWay || lanes === 1 ? null : stripe * (reverseCount - laneCount) * 0.5;
+        const local = !rank || dirt || (width < 5.7 && !oneWay);
+
+        let limit;
+
+        if (turnback) {
+            limit = 5.4;
+        } else if (circle) {
+            limit = 8.7;
+        } else {
+            limit = link ? 12.4 : [5, 9.81, 13.4, 15.2, 23.41][rank];
+        }
+
+        let cost;
+
+        if (dirt) {
+            cost = 3.9;
+        } else {
+            cost = driveway ? 4.52 : [2.91, 1.31, 1.05, 1, 0.95][rank];
+        }
+
+        const labelled = !ni && bearings.has(id);
+
+        const name = turnback
+            ? 'Разворот'
+            : names[ni] || bearings.get(id) || denotation(rank, link, driveway);
+
+        streets.push({
+            ...centreline(points, stops, rank, rank === 1 && !oneWay && !local),
+            name,
+            id,
+            ni,
+            labelled,
+            rank,
+            width,
+            half,
+            local,
+            dirt,
+            lanes,
+            laneCount,
+            reverseCount,
+            stripe,
+            divide,
+            lane,
+            oneWay,
+            bridge,
+            turnback,
+            limit,
+            cost,
+            rim: rank === 4,
+            link,
+            circle,
+            arch,
+            crosses: [],
+        });
+    }
+
+    yield;
+    adjustSlipRoadGeometry(streets);
+    connect(streets);
+    const plan = buildStreetGrid(streets);
+    plan.accessStart = accessStart;
+    tapers(plan);
+    prepareLaneArrows(plan);
+    configureSlipLaneTurns(plan);
+    prepareParkingLayBys(plan, sides);
+    plan.platforms = prepareBusStopPlatforms(plan, sides, furniture);
+    return {...plan, names, sides, furniture};
+});

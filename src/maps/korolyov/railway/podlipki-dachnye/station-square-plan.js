@@ -2,6 +2,13 @@ import {getCourtyardEdgeFrame} from '../../buildings/courtyard-layout.js';
 
 import {prepareNorthForecourt} from './north-forecourt-plan.js';
 import {prepareNorthUnderpass} from './north-underpass-plan.js';
+import {
+    addPlatformLanePaths,
+    platformLaneOutline,
+    pavePlatformLane,
+    platformModuleHeight,
+    preparePlatformLane,
+} from './platform-lane-plan.js';
 
 const {PI} = Math;
 
@@ -39,10 +46,12 @@ export const podlipkiArcadeBuildings = [
     [2602, 4.464],
     [2603, 2.517],
     [2604, 4.501],
+    [2605, 3.271],
     [2608, 3.396],
     [2609, 2.834],
     [2611, 3.986],
     [15_174, cornerHeight],
+    [15_175, platformModuleHeight],
 ];
 
 export const grabinaStoreIds = [2556, 2558, 2530];
@@ -240,6 +249,8 @@ export const addPodlipkiStationApproaches = (links, sides) => {
     links[763][5].splice(2, 6, -31_620, -13_121, -31_766, -13_117, -31_937, -13_116);
     links[787][2] = 51;
 
+    addPlatformLanePaths(sides, {x: X, z: Z});
+
     // connect to the bakery side of the covered boarding platform
     sides[780][1].splice(
         8,
@@ -366,6 +377,10 @@ export const getPodlipkiEntranceOutline = (i, xy) => {
         ]);
     }
 
+    if (i === 2605) {
+        return outline(platformLaneOutline);
+    }
+
     if (i === 2609) {
         // a glazed counter faces the hotel's side windows across the platform footpath
         return outline([
@@ -450,6 +465,7 @@ export const preparePodlipkiStationPaving = (cityData, {frame, pave, block, glow
     // the old diagonal sheet partition occupied the footprint of the kiosk
     cityData.replacedFences.add(312);
     prepareNorthUnderpass(cityData, {frame, block, glow});
+    preparePlatformLane({wall, block, glow});
 
     for (const [id, i, x, depth, width, height] of [
         [15_174, 0, 0.146, 1.083, 1.412, 0.48],
@@ -660,12 +676,13 @@ export const preparePodlipkiStationPaving = (cityData, {frame, pave, block, glow
     glow(f, 4.846, -7.521, 2.54, 0xff_de_b7);
 };
 
-export const preparePodlipkiStationGarden = helpers => {
+export const preparePodlipkiStationGarden = (cityData, helpers) => {
     const {estate, pad, pave, apron, path} = helpers;
     const attributes = estate({x: X, z: Z, a: 0});
     const {f, tree, plantedBed, railing} = attributes;
 
     prepareNorthForecourt(f, helpers);
+    pavePlatformLane(cityData, f, helpers);
 
     pad(
         f,

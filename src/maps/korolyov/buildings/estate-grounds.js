@@ -415,7 +415,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareKorolyova28(cityData, helpers);
     prepareBolshevoMarketParking(cityData, helpers);
     prepareBolshevoStationSquare(cityData, helpers);
-    preparePodlipkiStationGarden(helpers);
+    preparePodlipkiStationGarden(cityData, helpers);
     prepareMegalitPlaza(cityData, helpers);
     preparePalaceForecourt(helpers, palace);
     const tower = estate(1755).f;

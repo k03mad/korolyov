@@ -132,28 +132,18 @@ const layout = cityData => {
     const place = (code, p, side, k, seed, platform) => {
         const pole = platform?.single;
 
-        let w;
+        let l = 0.27,
+            w = 0.22;
 
         if (pole) {
             w = 0.189;
-        } else if (code === 'bus') {
-            w = 1.91;
-        } else if (code === 'kiosk') {
-            w = 2.15;
-        } else {
-            w = code === 'bench' ? 0.837 : 0.22;
-        }
-
-        let l;
-
-        if (pole) {
             l = 0.211;
         } else if (code === 'bus') {
+            w = 1.91;
             l = 6.28;
-        } else if (code === 'kiosk') {
-            l = 3.76;
-        } else {
-            l = code === 'bench' ? 2.96 : 0.27;
+        } else if (code === 'bench') {
+            w = 0.837;
+            l = 2.96;
         }
 
         const test = rect(p.x, p.z, w + 0.65, l + 0.71, p.a);
@@ -173,11 +163,7 @@ const layout = cityData => {
         registry.add('street', prop);
         const length = platform && !pole ? platform.span * 2 + 0.117 : l;
 
-        const body = add(
-            rect(p.x, p.z, w, length, p.a),
-            code === 'bench' ? 1 : 3.1,
-            code === 'kiosk' ? 'wall' : 'rail',
-        );
+        const body = add(rect(p.x, p.z, w, length, p.a), code === 'bench' ? 1 : 3.1, 'rail');
 
         if (pole || code === 'sign' || code === 'bench') {
             prop.body = fixture(body, pole ? 'stop' : code, y);
@@ -905,7 +891,9 @@ const roadside = function* (cityData, rnd) {
                 const seed = rnd();
                 const index = k++;
 
+                // пропускаем бывшие места киосков, сохраняя порядок знаков и скамеек
                 if (
+                    kind < 0.087 ||
                     (side > 0 &&
                         (road.id === 1112 ||
                             road.id === 1241 ||
@@ -943,13 +931,8 @@ const roadside = function* (cityData, rnd) {
                     continue;
                 }
 
-                let reach;
-
-                if (kind < 0.087) {
-                    reach = 1.524;
-                } else {
-                    reach = kind < 0.46 ? 0 : 1.425;
-                }
+                const isSign = kind < 0.46;
+                const reach = isSign ? 0 : 1.425;
 
                 if (findDriveway(road, side, q.d, reach + 0.41)) {
                     continue;
@@ -965,15 +948,7 @@ const roadside = function* (cityData, rnd) {
                 }
 
                 if (!occupiedPath) {
-                    let fixtureType;
-
-                    if (kind < 0.087) {
-                        fixtureType = 'kiosk';
-                    } else {
-                        fixtureType = kind < 0.46 ? 'sign' : 'bench';
-                    }
-
-                    place(fixtureType, q, side, index, seed);
+                    place(isSign ? 'sign' : 'bench', q, side, index, seed);
                 }
             }
         }

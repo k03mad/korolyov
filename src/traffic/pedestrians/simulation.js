@@ -906,16 +906,14 @@ export const createPedestrians = (world, cityData) => {
 
     const queue = f => {
         const waiting = [];
-        const count = 1 + (f.k % (f.code === 'kiosk' ? 2 : 5));
+        const count = 1 + (f.k % 5);
 
         for (let i = 0; i < count; i++) {
             const jitter = Math.sin(f.k + i * 4.371);
 
             let reach;
 
-            if (f.code === 'kiosk') {
-                reach = 1.821;
-            } else if (f.code === 'metro') {
+            if (f.code === 'metro') {
                 reach = 1.94;
             } else {
                 reach = f.platform?.single
@@ -936,7 +934,7 @@ export const createPedestrians = (world, cityData) => {
                 continue;
             }
 
-            const a = f.a + f.side * (f.code === 'kiosk' ? 1.541 : -1.511) + 0.894 * jitter;
+            const a = f.a - f.side * 1.511 + 0.894 * jitter;
             const k = (f.k * 19 + i * 11 + Math.floor(f.seed * 181)) % 9703;
             let rest;
 
@@ -1008,7 +1006,7 @@ export const createPedestrians = (world, cityData) => {
         });
 
         cityData.registry.around(x, z, range, 'street', f => {
-            if (f.code !== 'metro' && f.code !== 'bus' && f.code !== 'kiosk') {
+            if (f.code !== 'metro' && f.code !== 'bus') {
                 return;
             }
 

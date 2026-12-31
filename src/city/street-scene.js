@@ -1,5 +1,3 @@
-import * as T from 'three';
-
 import {createCanvasTexture} from '../engine/geometry/primitives.js';
 import {createFallenShadow} from '../engine/lighting/fallen-shadows.js';
 import {createScooterRentals} from '../traffic/cyclists/rentals.js';
@@ -93,15 +91,10 @@ const signs = (plan, cityData) => {
         }
 
         for (const [id, title, bg, ink] of [
-            ['cafe', 'КОФЕ 24', '#072822', '#ffdda3'],
             ['shop', 'МАРКЕТ', '#8b1622', '#fff'],
             ['station', 'КОРОЛЁВ', '#1e2133', '#fdfdfb'],
-            ['flowers', 'ЦВЕТЫ', '#4c2940', '#ffddce'],
-            ['kiosk', 'ПРЕССА', '#0f6da9', '#fff'],
             ['garage', 'ШИНОМОНТАЖ', '#191b20', '#ffb43f'],
             ['riv', 'РЕЧНОЙ ПРИЧАЛ', '#07366a', '#fafafa'],
-            ['food', 'ПЕКАРНЯ', '#461f11', '#ffcc9b'],
-            ['ice', 'МОРОЖЕНОЕ', '#e9e3ce', '#036399'],
             ['stop', 'ОСТАНОВКА', '#1b4979', '#fff'],
             ['way', 'ПЕРЕХОД', '#1441a5', '#fff'],
             ['fuel', 'ТОПЛИВО', '#f56418', '#fff'],
@@ -573,8 +566,6 @@ export const createStreetBuilder = (pool, handles) => {
     return {orient, part, panel, poster, pane, brand};
 };
 
-const warm = new T.Color(2.71, 1.4, 0.51);
-
 const furniture = (draw, world, data) => {
     const scooters = createScooterRentals(draw, world, data);
     const {orient, part, panel} = draw;
@@ -655,57 +646,6 @@ const furniture = (draw, world, data) => {
             }
 
             part('shade', 0xff_ff_ff, 0, 0.055, 0, 3.1, 1, 1.08);
-        } else if (code === 'kiosk') {
-            const n = b.k % 2 ? 0 : 1 + Math.floor(b.seed * 4);
-            const tone = [0x30_48_66, 0xb8_85_61, 0x34_55_53, 0xa8_58_3c, 0x50_57_51][n];
-            part('bulk', tone, 0, 1.475, 0, 3.593, 2.997, 1.887);
-            part('trim', 0x17_1d_24, 0, 1.68, 0.972, 2.97, 1.34, 0.04);
-            panel(['kiosk', 'ice', 'cafe', 'food', 'flowers'][n], 0, 2.706, 1, 3.13, 0.53);
-            part('steel', hardware, 0, 3.052, 0, 4.02, 0.198, 2.47);
-            part('bright', warm, 0, 2.255, 1.01, 2.91, 0.083, 0.061);
-
-            if (m < 170 ** 2) {
-                part('trim', timber, 0, 1.038, 1.182, 3.29, 0.168, 0.583);
-
-                for (const s of [-1, 1]) {
-                    part('trim', 0xd1_cd_c0, s * 1.46, 1.559, 1.017, 0.087, 1.297, 0.113);
-                    part('trim', 0xc7_bc_ab, s * 1.738, 1.541, 0.927, 0.092, 2.861, 0.078);
-                }
-
-                part('trim', tone, 0, 2.353, 1.481, 3.778, 0.102, 1.218);
-
-                for (let i = -4; i <= 4; i++) {
-                    part(
-                        'trim',
-                        i % 2 ? tone : 0xe9_de_bc,
-                        0.419 * i,
-                        2.26,
-                        2.033,
-                        0.419,
-                        0.233,
-                        0.047,
-                    );
-                }
-
-                part('bright', 0x95_86_69, -0.929, 1.642, 1.031, 0.849, 0.881, 0.062);
-                part('trim', 0x62_62_5c, -0.928, 1.868, 1.077, 0.681, 0.094, 0.093);
-
-                for (let j = 0; j < 4; j++) {
-                    part('trim', 0x4f_4a_45, -0.928, 1.673 - 0.115 * j, 1.072, 0.639, 0.044, 0.077);
-                }
-
-                for (let j = 0; j < 6; j++) {
-                    let panelColor;
-
-                    if (j % 3 === 0) {
-                        panelColor = 0xc3_78_4b;
-                    } else {
-                        panelColor = j % 2 ? 0xee_d4_8c : 0x84_a8_c9;
-                    }
-
-                    part('trim', panelColor, 0.188 + j * 0.191, 1.281, 1.132, 0.172, 0.31, 0.16);
-                }
-            }
         }
 
         world.damage.parts.close(b.body);

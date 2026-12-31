@@ -561,12 +561,12 @@ const ribbons = function* (cityData) {
                     continue;
                 }
 
-                if (hasGrassVerge(r, sign, middle)) {
-                    const opening = r.driveways?.some(
-                        yard => yard.side === sign && middle >= yard.start && middle <= yard.end,
-                    );
+                const driveway = r.driveways?.some(
+                    yard => yard.side === sign && middle >= yard.start && middle <= yard.end,
+                );
 
-                    if (!opening && Math.min(da, eb) > 0.262) {
+                if (hasGrassVerge(r, sign, middle)) {
+                    if (!driveway && Math.min(da, eb) > 0.262) {
                         strip(walk, a, b, v, v + sign * 0.028, -0.087, 0.097, shade, 2.77, true);
 
                         strip(
@@ -717,6 +717,22 @@ const ribbons = function* (cityData) {
                         }
                     });
 
+                    // driveways also interrupt the kerb behind a parking bay
+                    if (
+                        driveway &&
+                        !r.shoulders.some(
+                            bay =>
+                                bay.stop &&
+                                bay.side === sign &&
+                                middle >= bay.start &&
+                                middle <= bay.end,
+                        )
+                    ) {
+                        strip(walk, ribbonsStart, ribbonsEnd, v, u, -0.035, -0.041, light, course);
+                        kerbs.add(ribbonsStart, ribbonsEnd, (v + u) * 0.5, sidewalk);
+                        continue;
+                    }
+
                     strip(walk, ribbonsStart, ribbonsEnd, v, u, 0.079, 0.062, light, course);
 
                     strip(
@@ -761,10 +777,6 @@ const ribbons = function* (cityData) {
 
                     continue;
                 }
-
-                const driveway = r.driveways?.some(
-                    yard => yard.side === sign && middle >= yard.start && middle <= yard.end,
-                );
 
                 const cross =
                     (r.id === 861 && Math.abs(middle - FOREST_WALK_CROSSING) < 2.315) ||

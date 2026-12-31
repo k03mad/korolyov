@@ -157,7 +157,7 @@ export const prepareStreetFrontages = function* (cityData) {
             yield;
         }
 
-        if (customBuildingIds.has(building.id)) {
+        if (building.platform || customBuildingIds.has(building.id)) {
             continue;
         }
 

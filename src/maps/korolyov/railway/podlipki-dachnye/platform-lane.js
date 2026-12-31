@@ -234,6 +234,15 @@ const marketWall = (builder, i, w, y, top) => {
         box(metal, charcoal, -end, y + 1.212, 0.181, 0.026, 2.678, 0.043);
         skirt(builder, -end, 5.356, top + 0.042, 0.688, 0.622, fascia, 0.622, 0);
         skirt(builder, 2.678, w - 5.356, top + 0.458, 0.644, 0.478, clay, 0, 0.478);
+        box(metal, rose, 1.96, y + 1.048, 0.08, 0.792, 2.256, 0.091);
+        box(metal, slate, 2.197, y + 1.052, 0.153, 0.081, 0.179, 0.069);
+        box(metal, clay, 1.957, y + 2.173, 0.142, 1.022, 0.068, 0.318);
+
+        for (const x of [0.777, 3.412]) {
+            box(metal, ash, x, y + 2.539, 0.051, 0.641, 0.496, 0.073);
+            box(builder.glass, pane, x, y + 2.539, 0.097, 0.553, 0.409, 0.031);
+        }
+
         box(metal, 0x20_42_6c, w * 0.5 - 0.857, y + 2.32, 0.082, 0.84, 0.385, 0.046);
 
         builder.panel(
@@ -257,6 +266,12 @@ const marketWall = (builder, i, w, y, top) => {
         );
     } else {
         skirt(builder, 0, w, top + 0.458, 0.644, 0.478, clay, 0.478, 0.478);
+
+        for (const x of [-3.881, -0.417, 3.657]) {
+            box(metal, ash, x, y + 2.554, 0.044, 0.772, 0.448, 0.065);
+            box(builder.glass, pane, x, y + 2.554, 0.088, 0.717, 0.384, 0.032);
+        }
+
         box(metal, clay, 0, top + 0.144, -3.361, w + 0.052, 0.616, 6.734);
         box(metal, ash, -1.667, top + 0.736, -3.451, 0.33, 0.706, 0.361);
         box(metal, charcoal, -1.667, top + 1.102, -3.451, 0.465, 0.067, 0.482);

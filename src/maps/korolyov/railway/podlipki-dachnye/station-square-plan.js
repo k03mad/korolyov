@@ -1,5 +1,6 @@
 import {getCourtyardEdgeFrame} from '../../buildings/courtyard-layout.js';
 
+import {addPlatformCarParkPaths, preparePlatformParking, shedHeight} from './east-parking-plan.js';
 import {prepareNorthForecourt} from './north-forecourt-plan.js';
 import {prepareNorthUnderpass} from './north-underpass-plan.js';
 import {
@@ -52,6 +53,7 @@ export const podlipkiArcadeBuildings = [
     [2611, 3.986],
     [15_174, cornerHeight],
     [15_175, platformModuleHeight],
+    [15_176, shedHeight],
 ];
 
 export const grabinaStoreIds = [2556, 2558, 2530];
@@ -84,7 +86,7 @@ export const grabinaPolePositions = [
     [171.719, -63.022, 3.103],
     [194.225, -64.196, 3.11],
     [219.681, -64.177, 3.091],
-    [249.514, -64.935, 3.085],
+    [259.952, -66.154, 3.085],
     [283.4, -67.831, 3.1],
     [317.117, -70.766, 3.106],
     [347.392, -71.705, 3.109],
@@ -250,6 +252,7 @@ export const addPodlipkiStationApproaches = (links, sides) => {
     links[787][2] = 51;
 
     addPlatformLanePaths(sides, {x: X, z: Z});
+    addPlatformCarParkPaths(sides, {x: X, z: Z});
 
     // connect to the bakery side of the covered boarding platform
     sides[780][1].splice(
@@ -683,6 +686,7 @@ export const preparePodlipkiStationGarden = (cityData, helpers) => {
 
     prepareNorthForecourt(f, helpers);
     pavePlatformLane(cityData, f, helpers);
+    preparePlatformParking(cityData, attributes, helpers);
 
     pad(
         f,
@@ -864,16 +868,6 @@ export const preparePodlipkiStationGarden = (cityData, helpers) => {
         [320.103, -81.89, 11.538, 2],
         [326.483, -86.921, 12.628, 0],
         [326.317, -78.661, 10.431, 2],
-        [199.54, -58.327, 11.112, 0],
-        [206.951, -61.4, 14.217, 2],
-        [209.44, -55.89, 12.36, 2],
-        [214.079, -59.07, 8.612, 2],
-        [221.231, -59.241, 16.517, 2],
-        [227.459, -61.302, 14.273, 2],
-        [234.133, -63.287, 16.373, 1],
-        [232.842, -55.129, 12.47, 2],
-        [249.45, -61.34, 7.351, 2],
-        [261.242, -61.179, 16.71, 1],
         [270.559, -57.281, 16.697, 2],
         [278.211, -61.824, 11.472, 2],
         [286.686, -60.683, 15.955, 0],
@@ -939,7 +933,6 @@ export const preparePodlipkiStationGarden = (cityData, helpers) => {
     }
 
     for (const [x, z, l] of [
-        [213.622, -58.477, 21.153],
         [265.703, -60.241, 19.446],
         [199.107, -79.812, 15.224],
         [300.372, -88.23, 27.331],

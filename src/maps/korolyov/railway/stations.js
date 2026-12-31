@@ -65,6 +65,7 @@ import {
 } from './platforms/arched-canopy.js';
 import {buildPlatformRailing, buildPlatformRoof, buildPlatformLamp} from './platforms/fixtures.js';
 import {buildPlatformStair} from './platforms/side-stairs.js';
+import {buildParkingCanopy} from './podlipki-dachnye/east-parking.js';
 import {buildPodlipkiFootbridge} from './podlipki-dachnye/footbridge.js';
 import {buildPodlipkiStationMarket} from './podlipki-dachnye/market.js';
 import {buildNorthStairs, buildStationSeats} from './podlipki-dachnye/north-underpass.js';
@@ -814,6 +815,7 @@ export const buildKorolyovRailwayStations = (site, cityData) => {
     const garage = cityData.architecture[5736];
     site(createSiteFrame(garage.x, garage.z), p => buildBolshevoMarketGarage(p, garage), 880, 53);
     site(cityData.podlipki, buildPodlipkiFootbridge, 984, 42);
+    site(cityData.podlipki, buildParkingCanopy, 616, 243);
 
     for (const entrance of cityData.podlipkiStairs) {
         site(entrance.f, p => buildNorthStairs(p, entrance), 422, 14);

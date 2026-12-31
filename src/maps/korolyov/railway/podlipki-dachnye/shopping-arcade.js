@@ -15,6 +15,7 @@ import {
 import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
 
 import {buildCornerPavilion} from './corner-pavilion.js';
+import {buildPlatformShed} from './east-parking.js';
 import {buildStationBooth} from './north-underpass.js';
 import {buildPlatformLane} from './platform-lane.js';
 import {buildPlatformMarket} from './platform-market.js';
@@ -734,6 +735,11 @@ const makers = new Map([
 ]);
 
 export const buildPodlipkiShoppingArcade = (builder, building) => {
+    if (building.id === 15_176) {
+        buildPlatformShed(builder, building);
+        return;
+    }
+
     if (building.id === 2605 || building.id === 15_175) {
         buildPlatformLane(builder, building);
         return;

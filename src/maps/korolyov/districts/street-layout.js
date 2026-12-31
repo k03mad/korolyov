@@ -23,6 +23,7 @@ import {
 } from '../railway/bolshevo/viaduct-plan.js';
 import {prepareRailCrossingGrounds} from '../railway/crossings/grounds.js';
 import {placePodlipkiMinibuses} from '../railway/podlipki-dachnye/concourse-plan.js';
+import {placePlatformCars} from '../railway/podlipki-dachnye/east-parking-plan.js';
 import {
     addForecourtCrossing,
     placeNorthMinibuses,
@@ -1486,6 +1487,7 @@ const parking = function* (cityData, rnd) {
     placeVestaCars(cityData, park);
     placeOgonyokCars(cityData, park);
     placeNorthMinibuses(cityData, park);
+    placePlatformCars(cityData, park);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

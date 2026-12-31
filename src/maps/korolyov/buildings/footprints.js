@@ -2345,7 +2345,8 @@ export const prepareKorolyovBuildings = createStagedTask(function* () {
         architecture.push(building);
 
         // на Аржакова контур обозначает навес, на Космонавтов два старых павильона уступили место тротуару
-        if (i === 2889 || i === 5252 || i === 5238) {
+        // у Подлипок на месте двух павильонов теперь стоянка и открытый металлический каркас
+        if (i === 2889 || i === 5252 || i === 5238 || i === 2601 || i === 2606) {
             building.platform = true;
             continue;
         }

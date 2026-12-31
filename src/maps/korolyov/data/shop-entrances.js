@@ -590,6 +590,7 @@ export const shopEntranceRecords = new Map([
             ['shoeRepair', -3089.5, -1570.62],
         ],
     ],
+    [2586, [['berries', -3110.75, -1488.18]]],
     [2600, [['fix', -2929.02, -1326.04]]],
     [2604, [['bristol', -3066, -1324]]],
     [2610, [['berries']]],

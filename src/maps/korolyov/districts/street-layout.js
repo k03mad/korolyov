@@ -63,6 +63,7 @@ import {placeSidingCars} from '../streets/prospekt-korolyova/residential/siding-
 import {placeBrickRowCars} from '../streets/sadovaya/brick-row-plan.js';
 import {placeSadovayaCars} from '../streets/sadovaya/courts-plan.js';
 import {placeShopHouseCars, crossingByDixy} from '../streets/sadovaya/shop-house-plan.js';
+import {placeCornerCars} from '../streets/sadovaya/trudovaya-corner-plan.js';
 import {placeElaytParkedCars} from '../streets/tikhonravova/elayt-plan.js';
 
 const {PI} = Math;
@@ -1338,6 +1339,10 @@ const parking = function* (cityData, rnd) {
             park(p.x, p.z, yaw, true, road.walk > 1.412 ? 0.073 : -0.041);
         }
 
+        if (road.id === 777) {
+            placeCornerCars(cityData, park, createSiteFrame, true);
+        }
+
         if (road.id === 798) {
             placeKomitetskaya3Cars(cityData, park);
         }
@@ -1425,6 +1430,7 @@ const parking = function* (cityData, rnd) {
     placeSadovayaCars(cityData, park, createSiteFrame);
     placeShopHouseCars(cityData, park, createSiteFrame);
     placeBrickRowCars(cityData, park, createSiteFrame);
+    placeCornerCars(cityData, park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

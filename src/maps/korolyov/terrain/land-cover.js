@@ -156,8 +156,8 @@ const channels = function* (plan, land) {
 
         // on Sadovaya both walking routes are set back behind the planted strips
         if (road.id === 762) {
-            road.greenLeft = [158.241, 332.721];
-            road.greenRight = [158.241, 332.721];
+            road.greenLeft = [158.241, 446.264];
+            road.greenRight = [158.241, 446.264];
         }
 
         if (road.id === 2156) {

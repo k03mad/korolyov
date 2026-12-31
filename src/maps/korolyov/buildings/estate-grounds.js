@@ -199,6 +199,7 @@ import {prepareSadovayaCourts} from '../streets/sadovaya/courts-plan.js';
 import {prepareSadovayaGardens} from '../streets/sadovaya/housing-plan.js';
 import {prepareShelterBases} from '../streets/sadovaya/shelter-plan.js';
 import {prepareShopHouse} from '../streets/sadovaya/shop-house-plan.js';
+import {prepareTrudovayaCorner} from '../streets/sadovaya/trudovaya-corner-plan.js';
 import {prepareServiceYard} from '../streets/shosseynaya/service-yard-plan.js';
 import {prepareMarketGrounds} from '../streets/sovetskaya/market-plan.js';
 import {prepareRomashka} from '../streets/sovetskaya/romashka-plan.js';
@@ -495,6 +496,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareSadovayaCourts(cityData, helpers);
     prepareShopHouse(cityData, helpers);
     prepareBrickRow(cityData, helpers);
+    prepareTrudovayaCorner(cityData, helpers);
     prepareGymnasium11(cityData, helpers);
     prepareKaruselGrounds(cityData, helpers);
     prepareSchool12(cityData, helpers);

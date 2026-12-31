@@ -3,7 +3,7 @@ import {createPromenadeLayout} from '../../buildings/courtyard-layout.js';
 export const oddHouses = [2584, 2585];
 
 export const sadovayaSteps = b => {
-    const counts = b.id === 2584 ? [3, 3, 2, 2] : [2, 2, 2, 3];
+    const counts = b.id === 2584 ? [3, 3, 2, 2] : [2, 2, 2, b.id === 2586 ? 2 : 3];
     return counts.map((n, i) => [b.w * (i - 1.5) * 0.25, n, 0.872 + (n - 1) * 0.326]);
 };
 

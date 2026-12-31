@@ -279,6 +279,11 @@ export const prepareSportsGrounds = cityData => {
             continue;
         }
 
+        // the smaller playground behind Sadovaya 3 is on grass under the trees
+        if (i === 901) {
+            continue;
+        }
+
         // both courts at school 20 are rendered inside the new running track
         if (i === 1535 || i === 1536) {
             continue;

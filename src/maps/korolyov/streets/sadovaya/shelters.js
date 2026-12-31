@@ -95,7 +95,7 @@ export const buildSadovaya4B = (builder, building) => {
     const r = w * 0.5;
     const d = l * 0.5;
     const h = 6.294;
-    const siding = 0x8c_4d_43;
+    const siding = 0x66_3b_2d;
     const trim = 0x59_2f_2b;
     const frame = 0x60_34_32;
     box(matte, siding, 0, h * 0.5 - 0.187, 0, w, h + 0.346, l);
@@ -182,15 +182,42 @@ export const buildSadovaya4B = (builder, building) => {
         );
     }
 
+    const plaque = buildStoreStrips(builder, 'sadovaya-4b', [
+        ['ул. Садовая   4Б', '144b97', 'ffffff'],
+    ]);
+
+    const sign = builder.graphic('botsman-sauna', 640, 276, ctx => {
+        ctx.fillStyle = '#efe247';
+        ctx.fillRect(0, 0, 640, 276);
+        ctx.strokeStyle = '#bea139';
+        ctx.lineWidth = 7;
+        ctx.strokeRect(4, 4, 632, 268);
+        ctx.fillStyle = '#303c79';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 34px Arial';
+        ctx.fillText('ОЗДОРОВИТЕЛЬНЫЙ', 275, 52, 401);
+        ctx.fillText('ЦЕНТР', 275, 90);
+        ctx.font = '900 110px Arial';
+        ctx.fillText('САУНА', 257, 194, 413);
+        ctx.fillStyle = '#863f27';
+        ctx.strokeStyle = '#b35e2e';
+        ctx.beginPath();
+        ctx.arc(542, 126, 69, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.font = 'bold 69px Arial';
+        ctx.fillText('24', 542, 134);
+        ctx.font = 'bold 26px Arial';
+        ctx.fillText('ЧАСА', 542, 164);
+        ctx.fillText('БОЦМАН', 320, 246);
+    });
+
+    box(metal, 0x68_62_52, 0.234, 4.379, d + 0.163, 4.366, 1.93, 0.074);
+    builder.panel(sign, 0xff_ff_ff, 0.234, 4.379, d + 0.207, 4.346, 1.91);
+    plaque(0, -r + 0.931, 3.358, d + 0.214, 1.326, 0.238, 0.052);
+
     builder.pose(-r, 0, 0.376, half, () => {
         box(metal, frame, 0, 1.166, 0.651, 3.451, 2.673, 1.345);
         buildShutter(builder, 0, 1.359, 2.697, -0.017, 2.279, 0x55_31_2d);
         box(metal, trim, 0, 2.651, 0.716, 3.714, 0.146, 1.718, 0, 0.235);
-
-        const plaque = buildStoreStrips(builder, 'sadovaya-4b', [
-            ['ул. Садовая   4Б', '144b97', 'ffffff'],
-        ]);
-
-        plaque(0, d - 0.999, 2.944, 0.197, 1.211, 0.219, 0.038);
     });
 };

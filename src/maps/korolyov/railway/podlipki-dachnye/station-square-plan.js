@@ -103,12 +103,20 @@ export const podlipkiVestaWalls = [
     [75.417, -86.885],
     [75.416, -68.341],
     [68.811, -62.218],
-    [4.324, -61.464],
+    [35.371, -61.831],
+    [35.345, -64.127],
+    [4.298, -63.764],
     [4.044, -85.11],
     [44.278, -86.026],
     [44.418, -79.997],
     [58.945, -80.231],
 ];
+
+// offsets from the middle of the station, corner and bus stop facades respectively
+export const podlipkiVestaTables = [-14.447, -12.316];
+export const podlipkiVestaTubs = [-13.857, -12.342];
+export const podlipkiVillaTubs = [-2.349, -1.768, -1.187, 1.187, 1.768, 2.349];
+export const podlipkiVestaCanopy = {left: -0.927, right: 8.319, depth: 3.053};
 
 const line = (x, z, u, v, n) =>
     Array.from({length: n + 1}, (_, i) => [x + ((u - x) * i) / n, z + ((v - z) * i) / n]);
@@ -475,6 +483,37 @@ export const preparePodlipkiStationPaving = (cityData, {frame, pave, block, glow
         block(wall(id, i), x, depth * 0.5, width, depth, height);
     }
 
+    const towerEntry = wall(2551, 3);
+    block(towerEntry, 0, 0.928, 4.32, 1.879, 0.413);
+    block(towerEntry, 0, 2.243, 2.975, 0.89, 0.291);
+
+    block(wall(2564, 0), 6.675, 0.848, 3.126, 1.699, 3.241);
+    const terrace = wall(2564, 3);
+
+    for (const x of podlipkiVestaTables) {
+        block(terrace, x, 0.846, 1.971, 0.801, 0.865);
+    }
+
+    for (const x of podlipkiVestaTubs) {
+        block(terrace, x, 2.735, 1.466, 0.441, 0.559);
+    }
+
+    const villa = wall(2564, 2);
+    block(villa, 0, 0.511, 3.975, 1.036, 0.267);
+
+    for (const x of podlipkiVillaTubs) {
+        block(villa, x, 2.361, 0.569, 0.559, 1.931);
+    }
+
+    const bakery = wall(2564, 1);
+    const {left, right, depth} = podlipkiVestaCanopy;
+
+    for (const x of [left, right]) {
+        block(bakery, x, depth, 0.087, 0.088, 2.51, 'rail');
+    }
+
+    block(bakery, 3.112, 0.997, 11.949, 2.006, 0.369);
+
     const [hx, hz, turn] = podlipkiHotelFace;
     const hotel = frame(...south.at(hx, hz), turn);
     const stairs = podlipkiHotelSteps;
@@ -555,6 +594,7 @@ export const preparePodlipkiStationPaving = (cityData, {frame, pave, block, glow
     pave(south, 40, -62, 142, -33);
     pave(south, 75, -89, 108, -48);
     pave(south, 10, -61, 47, -46);
+    pave(south, 6, -64.241, 42, -60.897, 6, cityData.plantingCover);
 
     for (const row of podlipkiVestaPosts) {
         for (const [x, z] of row) {
@@ -699,6 +739,15 @@ export const preparePodlipkiStationGarden = helpers => {
 
         pave(f, u + 8.083 * s, v - 2.591, u + 11.546 * s, v + 2.357);
     }
+
+    // the footpath behind the counter wraps around the tower to the entrance on its west side
+    path(f, 77.926, -86.956, 77.878, -89.389, 1.688);
+    path(f, 78.014, -89.389, 60.574, -89.827, 1.668);
+    // join the existing diagonal between buildings 10 and 8 on both sides of the fork
+    path(f, 60.971, -89.487, 61.8, -103.2, 2.07);
+    path(f, 61.017, -109.799, 40.067, -109.602, 1.956);
+    path(f, 40.343, -110.022, 40.514, -93.84, 1.993);
+    path(f, 40.381, -93.898, 41.516, -93.91, 2.829);
 
     apron(f, 226.18, -130.373, 231.47, -110.379);
     apron(f, 244.075, -112.321, 252.114, -97.42);

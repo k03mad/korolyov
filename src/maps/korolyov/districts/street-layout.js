@@ -1,4 +1,5 @@
 import {fixture, buildLightPost} from '../../../city/furniture/fixtures.js';
+import {hasGrassVerge} from '../../../city/roads/grass-verges.js';
 import {createSpatialBuckets} from '../../../city/roads/network.js';
 import {rect, random, overlap} from '../../../core/planar.js';
 import {createStagedTask} from '../../../core/staged-task.js';
@@ -59,6 +60,7 @@ import {placeNesterenkoOfficeCars} from '../streets/nesterenko/office-plan.js';
 import {placePavlovaWorkshopCars} from '../streets/pavlova/block-plan.js';
 import {placeOverpassCourtCars} from '../streets/prospekt-korolyova/overpass-court-plan.js';
 import {placeSidingCars} from '../streets/prospekt-korolyova/residential/siding-plan.js';
+import {placeBrickRowCars} from '../streets/sadovaya/brick-row-plan.js';
 import {placeSadovayaCars} from '../streets/sadovaya/courts-plan.js';
 import {placeShopHouseCars, crossingByDixy} from '../streets/sadovaya/shop-house-plan.js';
 import {placeElaytParkedCars} from '../streets/tikhonravova/elayt-plan.js';
@@ -933,14 +935,19 @@ const roadside = function* (cityData, rnd) {
                     kind < 0.087 ||
                     road.gravelVerge?.(next, side) ||
                     (side > 0 &&
-                        (road.id === 1112 ||
+                        (road.id === 455 ||
+                            road.id === 637 ||
+                            road.id === 1112 ||
                             road.id === 1241 ||
                             road.id === 1202 ||
                             road.id === 1203 ||
-                            road.id === 1219)) ||
+                            road.id === 1219 ||
+                            road.id === 2156)) ||
                     road.id === 930 ||
-                    road.greenLeft ||
-                    (road.greenRight && side > 0)
+                    road.id === 640 ||
+                    road.id === 1205 ||
+                    road.id === 1229 ||
+                    hasGrassVerge(road, side, next)
                 ) {
                     continue;
                 }
@@ -956,7 +963,6 @@ const roadside = function* (cityData, rnd) {
                 if (
                     (road.id === 1545 && next < 58) ||
                     (road.id === 764 && kind < 0.46) ||
-                    (road.id === 762 && side < 0 && next > 201 && next < 329) ||
                     (road.id === 439 && next < 93 && side < 0)
                 ) {
                     continue;
@@ -1288,13 +1294,7 @@ const parking = function* (cityData, rnd) {
 
             const yaw = p.a + (side < 0 && !road.oneWay ? PI : 0) + (sample() - 0.5) * 0.032;
 
-            if (
-                (road.greenLeft && side < 0) ||
-                (road.greenRight &&
-                    side > 0 &&
-                    d > road.greenRight[0] - 2.7 &&
-                    d < road.greenRight[1] + 2.7)
-            ) {
+            if (hasGrassVerge(road, side, d - 2.7, d + 2.7)) {
                 continue;
             }
 
@@ -1424,6 +1424,7 @@ const parking = function* (cityData, rnd) {
     placeKaruselCars(cityData, park, createSiteFrame);
     placeSadovayaCars(cityData, park, createSiteFrame);
     placeShopHouseCars(cityData, park, createSiteFrame);
+    placeBrickRowCars(cityData, park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

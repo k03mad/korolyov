@@ -284,7 +284,7 @@ export const buildCompactPanelBlock = (
     tint,
     base,
     brick = false,
-    {buildPorches, hasGrilles, endWindows = 0} = {},
+    {buildPorches, hasGrilles, balconyAt, endWindows = 0} = {},
 ) => {
     const {box, matte, metal, pose, level} = builder;
     const rnd = random(12_052 + building.id * 23);
@@ -393,7 +393,7 @@ export const buildCompactPanelBlock = (
                 }
 
                 const panelBalcony = s === 1 ? !side : part !== 2 && side;
-                const hasBalcony = brick ? side : panelBalcony;
+                const hasBalcony = balconyAt?.(s, i) ?? (brick ? side : panelBalcony);
 
                 if (bay) {
                     for (let j = 1; j < 5; j++) {

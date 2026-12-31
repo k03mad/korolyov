@@ -3,8 +3,10 @@ import {random} from '../../../../core/planar.js';
 // on the nursery side the line of precast panels follows the bend of Pavlova
 export const sadovayaPreschoolWalls = [
     [-32.21, -59.36, -4.06, -59.923],
-    [1.613, -60.034, 34.34, -60.68],
-    [34.34, -60.68, 41.917, 16.08],
+    // the service building forms the northern wall beside the parking bay
+    [1.613, -60.034, 2.934, -57.558],
+    [26.628, -57.187, 34.56, -57.078],
+    [34.56, -57.078, 41.917, 16.08],
     [41.917, 16.08, -26.445, 17.503],
     [-26.445, 17.503, -32.21, -59.36],
 ];

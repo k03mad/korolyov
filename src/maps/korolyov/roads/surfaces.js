@@ -6,6 +6,7 @@ import {
 } from '../../../city/infrastructure/fuel-stations/forecourt-paving.js';
 import {buildBusStopPlatforms} from '../../../city/roads/bus-stop-platforms.js';
 import {createDroppedKerbs} from '../../../city/roads/dropped-kerbs.js';
+import {hasGrassVerge} from '../../../city/roads/grass-verges.js';
 import {pavingShaderSource} from '../../../city/roads/paving-shader.js';
 import {
     addSpeedTableMeshes,
@@ -560,13 +561,7 @@ const ribbons = function* (cityData) {
                     continue;
                 }
 
-                if (
-                    (r.greenLeft && sign < 0) ||
-                    (r.greenRight &&
-                        sign > 0 &&
-                        middle >= r.greenRight[0] &&
-                        middle <= r.greenRight[1])
-                ) {
+                if (hasGrassVerge(r, sign, middle)) {
                     const opening = r.driveways?.some(
                         yard => yard.side === sign && middle >= yard.start && middle <= yard.end,
                     );

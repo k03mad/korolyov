@@ -1,3 +1,4 @@
+import {hasGrassVerge} from '../../../city/roads/grass-verges.js';
 import {createSpatialBuckets} from '../../../city/roads/network.js';
 import {clamp} from '../../../core/planar.js';
 import {createStagedTask} from '../../../core/staged-task.js';
@@ -44,13 +45,7 @@ const channelsMargin = (road, cross, d) => {
         return 0.53;
     }
 
-    if (cross > 0 && (road.flowerIsland || road.greenLeft)) {
-        return 0.106;
-    }
-
-    const lawn = road.greenRight;
-
-    if (lawn && cross < 0 && d >= lawn[0] && d <= lawn[1]) {
+    if ((cross > 0 && road.flowerIsland) || hasGrassVerge(road, -cross, d)) {
         return 0.106;
     }
 
@@ -142,7 +137,7 @@ const channels = function* (plan, land) {
         }
 
         if (road.id === 1205 || road.id === 1229 || road.id === 640) {
-            road.greenLeft = true;
+            road.greenLeft = [0, road.length];
         }
 
         // grass reaches the crash barriers on both sides of the approaches to the Bolshevo overpass
@@ -155,8 +150,14 @@ const channels = function* (plan, land) {
             road.id === 2176 ||
             road.id === 2177
         ) {
-            road.greenLeft = true;
+            road.greenLeft = [0, road.length];
             road.greenRight = [0, road.length];
+        }
+
+        // on Sadovaya both walking routes are set back behind the planted strips
+        if (road.id === 762) {
+            road.greenLeft = [158.241, 332.721];
+            road.greenRight = [158.241, 332.721];
         }
 
         if (road.id === 2156) {
@@ -242,6 +243,7 @@ const channels = function* (plan, land) {
             const t = dx * seg.rx + dz * seg.rz;
 
             if (
+                road.layBy ||
                 road.halfAt ||
                 (!ignoreWalk &&
                     (road.greenRight || road.greenLeft || road.flowerIsland || road.gravelVerge))
@@ -251,15 +253,8 @@ const channels = function* (plan, land) {
                 reach =
                     (road.halfAt?.(d) ?? road.half) +
                     m +
-                    (ignoreWalk ? 0 : channelsMargin(road, cross, d));
-
-                if (Math.abs(cross) > reach) {
-                    continue;
-                }
-            }
-
-            if (road.layBy) {
-                reach += road.layBy(seg.p.d + clamp(t, 0, seg.l), -cross);
+                    (ignoreWalk ? 0 : channelsMargin(road, cross, d)) +
+                    (road.layBy?.(d, -cross) ?? 0);
 
                 if (Math.abs(cross) > reach) {
                     continue;

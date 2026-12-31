@@ -9,7 +9,9 @@ export const buildBrickPorches = (builder, b, doors, paint) => {
 
     for (const [index, [x, count, run]] of doors.entries()) {
         const y = builder.ground(x, b.l * 0.5 + run) + count * 0.157;
-        buildStoop(builder, x, 0.012, 2.262, y, count, 0.157, 1.355, 'left');
+        const landing = run - 0.017 - (count - 1) * 0.326;
+        const hasSideWalls = landing >= 1.2;
+        buildStoop(builder, x, 0.012, 2.262, y, count, 0.157, landing, hasSideWalls && 'left');
         box(matte, milk, x, y + 1.195, 0.078, 2.626, 2.515, 0.232);
         box(metal, charcoal, x, y + 1.077, 0.205, 1.481, 2.312, 0.077);
 
@@ -42,17 +44,19 @@ export const buildBrickPorches = (builder, b, doors, paint) => {
             0.114,
         );
 
-        for (const s of [-1, 1]) {
-            box(matte, burgundy, x + s * 1.116, y - 0.148, 0.74, 0.196, 0.754, 1.489);
+        if (hasSideWalls) {
+            for (const s of [-1, 1]) {
+                box(matte, burgundy, x + s * 1.116, y - 0.148, 0.74, 0.196, 0.754, 1.489);
 
-            builder.rod(
-                matte,
-                burgundy,
-                [x + s * 1.116, y + 0.097, 1.419],
-                [x + s * 1.116, y - 0.211, run + 0.078],
-                0.209,
-                0.394,
-            );
+                builder.rod(
+                    matte,
+                    burgundy,
+                    [x + s * 1.116, y + 0.097, 1.419],
+                    [x + s * 1.116, y - 0.211, run + 0.078],
+                    0.209,
+                    0.394,
+                );
+            }
         }
 
         builder.level(127);

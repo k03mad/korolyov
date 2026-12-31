@@ -1,5 +1,6 @@
 import * as T from 'three';
 
+import {hasGrassVerge} from '../../city/roads/grass-verges.js';
 import {mix, random, rect} from '../../core/planar.js';
 import {MIRROR_DETAIL} from '../../engine/camera/visibility.js';
 import {createGeometryBuilder} from '../../engine/geometry/assembly.js';
@@ -851,16 +852,7 @@ export const createPedestrians = (world, cityData) => {
                             continue;
                         }
 
-                        if (road.greenLeft && side < 0) {
-                            continue;
-                        }
-
-                        if (
-                            road.greenRight &&
-                            side > 0 &&
-                            d < road.greenRight[1] &&
-                            d + length > road.greenRight[0]
-                        ) {
+                        if (hasGrassVerge(road, side, d, d + length * 0.812)) {
                             continue;
                         }
 

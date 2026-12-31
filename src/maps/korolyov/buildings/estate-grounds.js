@@ -194,6 +194,7 @@ import {prepareRadialTowerCourt} from '../streets/prospekt-korolyova/residential
 import {prepareSidingGardens} from '../streets/prospekt-korolyova/residential/siding-plan.js';
 import {prepareKorolyova6To12Yards} from '../streets/prospekt-korolyova/yards-6-12-plan.js';
 import {preparePushkinskayaWalkways} from '../streets/pushkinskaya/housing-plan.js';
+import {prepareBrickRow} from '../streets/sadovaya/brick-row-plan.js';
 import {prepareSadovayaCourts} from '../streets/sadovaya/courts-plan.js';
 import {prepareSadovayaGardens} from '../streets/sadovaya/housing-plan.js';
 import {prepareShelterBases} from '../streets/sadovaya/shelter-plan.js';
@@ -493,6 +494,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareSettlementTurns(cityData, helpers);
     prepareSadovayaCourts(cityData, helpers);
     prepareShopHouse(cityData, helpers);
+    prepareBrickRow(cityData, helpers);
     prepareGymnasium11(cityData, helpers);
     prepareKaruselGrounds(cityData, helpers);
     prepareSchool12(cityData, helpers);

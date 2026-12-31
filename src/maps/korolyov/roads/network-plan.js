@@ -56,6 +56,7 @@ import {addGrabinaDrives} from '../streets/grabina/tower-drives.js';
 import {adjustIsaevaDriveways} from '../streets/isaeva/houses-2-10-plan.js';
 import {alignKomitetskayaCourt} from '../streets/komitetskaya/houses-5-plan.js';
 import {prepareKomitetskayaApproach} from '../streets/komitetskaya/sports/approach.js';
+import {prepareKomsomolskayaOval} from '../streets/komsomolskaya/oval-drives.js';
 import {addTableTennisGardenPath} from '../streets/kosmonavtov/public-spaces/table-tennis-plan.js';
 import {addNumberOneArcadePaths} from '../streets/kosmonavtov/residential/number-one-plan.js';
 import {addPrestigeDriveway} from '../streets/kosmonavtov/retail/prestige/grounds.js';
@@ -720,6 +721,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     prepareKomitetskayaApproach(links, sides, furniture);
     alignKomitetskayaCourt(links);
     addGrabinaDrives(links, sides);
+    prepareKomsomolskayaOval(links, sides);
     const streets = [];
 
     for (const [id, [ni, rank, w, lanes, flags, points, stops]] of links.entries()) {

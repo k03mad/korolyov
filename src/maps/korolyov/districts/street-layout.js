@@ -46,6 +46,7 @@ import {deltaOrigin} from '../streets/komitetskaya/garages/cooperatives-plan.js'
 import {placeKomitetskaya3Cars} from '../streets/komitetskaya/house-3-plan.js';
 import {placeKomitetskayaCourtCars} from '../streets/komitetskaya/houses-5-plan.js';
 import {placeGlobusParkingBays} from '../streets/kommunalnaya/globus-plan.js';
+import {placeKomsomolskayaCars} from '../streets/komsomolskaya/square-plan.js';
 import {prepareKosmonavtovRoundaboutParking} from '../streets/kosmonavtov/public-spaces/roundabout-plan.js';
 import {prepareKosmonavtov11Parking} from '../streets/kosmonavtov/residential/house-11-plan.js';
 import {placeTsvetaevoyOfficeCars} from '../streets/mariny-tsvetaevoy/service-plan.js';
@@ -1396,6 +1397,7 @@ const parking = function* (cityData, rnd) {
     placeGrabinaCourtCars(park, createSiteFrame);
     placeGrabinaCornerCars(cityData, park, createSiteFrame);
     placeGrabinaTowerCars(park, createSiteFrame);
+    placeKomsomolskayaCars(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

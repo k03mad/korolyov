@@ -34,6 +34,7 @@ export const wallFinish = {
     render: 25,
     travertine: 27,
     granite: 28,
+    bandedBrick: 29,
 };
 
 export const wallStyle = {
@@ -195,6 +196,8 @@ const surface = `
     texCoord.x+=4.731*fract(decor*17.184);
     texCoord.y=st.y*2.9/stepSize.y;
   }
+  bool bandedBrick=surface==29.;
+  if(bandedBrick)surface=2.;
   bool lime=surface==9.;
   bool paintedBrick=surface==19.;
   if(paintedBrick)surface=12.;
@@ -208,6 +211,12 @@ const surface = `
     wall=vec3(.417,.478,.539)+wall*.44+chipped*.123;
   }
   vec3 tint=vColor.rgb;
+  if(bandedBrick){
+    // pale courses repeat five times per floor and blend into the wall at a distance
+    float course=abs(fract(metres.y/.605)-.5)*.605;
+    float band=mix(lineMask(course,.142,px.y),.469,smoothstep(.082,.246,px.y));
+    tint=mix(tint,vec3(.912,.769,.542),band);
+  }
   vec3 stucco=wall*tint;
   vec3 lintel=vec3(.751,.765,.739);
   float age=fract(seed*18.72);

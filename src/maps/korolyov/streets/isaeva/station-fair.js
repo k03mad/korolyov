@@ -81,7 +81,7 @@ const fabric = builder =>
         ctx.fillText('АРБУЗЫ И ДЫНИ', 507, 292);
     });
 
-const stall = builder => {
+export const buildIsaevaProduceTent = builder => {
     const {box, metal, matte, skin, rod, level} = builder;
     const w = 7.32;
     const d = 5.183;
@@ -203,7 +203,7 @@ export const buildIsaevaStationFair = builder => {
     const [u, v] = isaevaCanvasHall,
         [x, z, a] = isaevaProduceTruck;
 
-    builder.pose(u, builder.ground(u, v), v, 0, () => stall(builder));
+    builder.pose(u, builder.ground(u, v), v, 0, () => buildIsaevaProduceTent(builder));
     const level = t => builder.ground(x - Math.sin(a) * t, z + Math.cos(a) * t);
     const tilt = Math.atan((level(-1.462) - level(1.786)) / 3.248);
     builder.pose(x, level(0) - 0.02, z, a, () => buildBoxVan(builder), 1, tilt);

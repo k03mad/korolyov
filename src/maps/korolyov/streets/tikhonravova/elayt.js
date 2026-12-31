@@ -160,7 +160,7 @@ export const buildElaytShoppingCentre = (builder, building) => {
         box(matte, smoke, doorwayX, base + 1.528, v + 0.123, width, 3.396, 0.38);
 
         buildShopBay(builder, doorwayX, v + 0.364, width - 0.283, base + 0.186, 3.051, {
-            id: 5,
+            id: {0: 16, 11: 16, 12: 16, 13: 2}[key] ?? 5,
             n: 4,
             door: 1,
             leaves: 2,

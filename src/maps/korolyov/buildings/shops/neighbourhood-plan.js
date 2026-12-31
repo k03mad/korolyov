@@ -16,6 +16,7 @@ export const neighbourhoodShopBuildings = [
     [8431, [5, 2, 8.882]],
     [8432, [5, 2, 8.682]],
     [8433, [5, 2, 7.898]],
+    [669, [4, 1, 7.236]],
     [675, [5, 2, 8.043]],
     [3261, [5, 2, 10.177]],
     [2696, [5, 2, 9.392]],
@@ -389,7 +390,10 @@ const kirova = ({estate, apron, tiles, path, block, pad, glow, hedge}) => {
     }
 };
 
-const komitetskaya = (data, {estate, apron, glow, pad, path, tiles, block, entry, hedge}) => {
+const komitetskaya = (
+    data,
+    {estate, apron, glow, pad, path, tiles, tileArea, block, entry, hedge},
+) => {
     const shop = estate(3261),
         {f} = shop;
 
@@ -444,11 +448,30 @@ const komitetskaya = (data, {estate, apron, glow, pad, path, tiles, block, entry
         shop.plantedBed(x, z, 0.985);
     }
 
-    hedge(f, 14.083, -5.382, 14.093, 9.946, 1.025, 11);
+    hedge(f, 14.083, -5.382, 14.093, -3.259, 1.025, 2);
+    hedge(f, 14.083, 3.281, 14.093, 9.946, 1.025, 5);
+    tileArea(f, 13.191, -3.123, 16.912, 3.027);
+    block(f, 14.064, 0.038, 1.66, 5.027, 0.985);
+    block(f, 15.168, 0, 0.567, 1.928, 0.981);
+    path(f, 15.942, 0.957, 17.549, 4.261, 1.579, 2);
+    path(f, 17.549, 4.261, 18.729, 9.592, 1.579, 2);
+    path(f, 18.729, 9.592, 16.072, 14.684, 1.579, 2);
     walk(f, -17.368, 17.847, 16.602, 14.747, 2);
 };
 
-const ordzhonikidze = (cityData, {estate, path, tiles, block, glow, apron}) => {
+export const guardhousePose = [-1057.55, 1154.7, -2.809];
+
+const ordzhonikidze = (cityData, {estate, frame: makeFrame, path, tiles, block, glow, apron}) => {
+    const guard = makeFrame(...guardhousePose);
+    apron(guard, -9.798, -9.61, -4.909, 4.349);
+    apron(guard, -4.989, 1.736, 4.222, 3.849);
+    block(guard, 0, 0, 7.605, 3.723, 3.55);
+    block(guard, 6.598, 1.725, 5.591, 0.149, 2.177);
+    block(guard, -4.562, 1.553, 1.535, 0.162, 2.136, 'wall', 0.368);
+    block(guard, -5.195, -0.263, 3.097, 0.162, 2.13, 'wall', -1.47);
+    block(guard, -11.854, 0.518, 3.731, 0.162, 2.133, 'wall', 0.57);
+    block(guard, 1.164, 3.396, 5.844, 0.405, 0.383);
+    block(guard, -3.955, 3.396, 0.819, 0.405, 0.383);
     const store = estate(675);
     const frame = store.f;
     const walk = createPromenadeLayout(cityData, 113_875);
@@ -465,6 +488,27 @@ const ordzhonikidze = (cityData, {estate, path, tiles, block, glow, apron}) => {
     );
 
     apron(frame, -25.94, -8.544, -14.321, 0.972);
+    apron(frame, -24.018, -18.983, -15.21, -8.495);
+    block(frame, -19.584, -21.154, 8.35, 5.396, 6.527, 'wall', 0.077);
+    block(frame, -24.013, -12.201, 0.186, 13.262, 2.216, 'wall', -0.046);
+    apron(frame, 17.254, -32.841, 26.391, 7.035);
+    apron(frame, 12.611, -50.083, 24.374, -31.92);
+    apron(frame, 17.903, 6.501, 23.211, 10.497);
+
+    for (const [x, z, h] of [
+        [-27.341, -11.421, 12.347],
+        [-25.883, -17.756, 14.355],
+        [-26.432, -23.659, 12.874],
+        [-17.85, -28.602, 11.419],
+        [-10.754, -29.413, 13.489],
+        [-1.661, -28.812, 11.117],
+        [9.447, -28.154, 15.218],
+        [29.154, -16.162, 9.323],
+        [30.215, 0.432, 12.653],
+    ]) {
+        store.tree(x, z, h, 0, true);
+    }
+
     apron(frame, 4.973, 9.198, 16.247, 14.829);
     path(frame, -14.075, 4.511, -5.487, 7.281, 1.521);
     path(frame, -5.487, 7.281, 5.188, 11.672, 1.632);
@@ -475,6 +519,7 @@ const ordzhonikidze = (cityData, {estate, path, tiles, block, glow, apron}) => {
     block(frame, -12.441, 1.812, 6.338, 0.208, 2.247);
     block(frame, -18.284, 0.637, 4.933, 0.226, 2.138, 'wall', 0.334);
     block(frame, -26.985, -2.381, 2.698, 0.227, 2.238, 'wall', 0.334);
+    block(frame, -24.39, -3.96, 0.202, 4.551, 3.89, 'wall', 0.334);
 
     const pair = [
         [-3.753, 5.228, -0.222],

@@ -392,12 +392,13 @@ export const buildTikhonravova44RetailCentre = builder => {
     const sign = buildStoreStrips(builder, 'торговый-дом-44', [
         'ozon',
         'berries',
-        ['SUSHI WOK', '862c32', 'fff0e2'],
+        ['СУШИ WOK', '8c272c', 'ffcb47'],
         ['ЧЕБУРЕЧНАЯ', 'efcf52', '522b19'],
         ['Красное&Белое', 'af2026', 'fff9ef', '', 'bold 91px Georgia'],
         ['ПАРИКМАХЕРСКАЯ', '638345', 'fffef6'],
         ['ОБУВЬ  •  РЕМОНТ', '573c2b', 'eee6ba'],
         ['САЛОН КРАСОТЫ', '6a4678', 'fff7f9'],
+        ['РЕМОНТ ОДЕЖДЫ', '2d3242', 'efeee1'],
     ]);
 
     const loop = [
@@ -427,7 +428,11 @@ export const buildTikhonravova44RetailCentre = builder => {
             }
 
             if (i === 2 || i === 3) {
-                sign(i === 3 ? 4 : 2, 0, 5.17, 1.22, w - 0.134, 0.667);
+                if (i === 3) {
+                    sign(0, -w * 0.105, 5.17, 1.22, w * 0.63, 0.667);
+                    sign(1, w * 0.351, 5.17, 1.22, w * 0.235, 0.667);
+                }
+
                 return;
             }
 
@@ -448,8 +453,10 @@ export const buildTikhonravova44RetailCentre = builder => {
                     sill: 0.026,
                 });
 
-                sign(i === 1 ? 2 : 0, o, 5.189, 1.164, 4.601, 0.77);
-                sign(i === 1 ? 5 : 1, o + 3.278, 5.191, 1.164, 2.111, 0.773);
+                if (i === 1) {
+                    sign(2, o, 5.189, 1.164, 4.601, 0.77);
+                    sign(5, o + 3.278, 5.191, 1.164, 2.111, 0.773);
+                }
 
                 for (const s of sides) {
                     builder.drum(metal, milk, o + s * 2.89, 2.618, 0.399, 0.169, 4.567, 0.159, 10);
@@ -480,8 +487,8 @@ export const buildTikhonravova44RetailCentre = builder => {
         const y = 1.414;
         box(matte, concrete, 0, 1.323, 1.436, 3.161, 0.207, 2.726);
         box(matte, iron, 0, 1.104, 0.201, 3.303, 2.377, 0.271);
-        box(metal, ruby, 0, 1.18, 0.422, 3.244, 0.308, 0.127);
-        sign(4, 0, 1.179, 0.501, 3.116, 0.366);
+        box(metal, ruby, 0, 1.231, 2.798, 3.117, 0.344, 0.113);
+        sign(4, 0, 1.239, 2.877, 2.943, 0.296);
         buildShutter(builder, 0, 0.347, 1.458, -0.843, 2.161, charcoal);
 
         for (const s of sides) {
@@ -510,7 +517,7 @@ export const buildTikhonravova44RetailCentre = builder => {
         sign(4, -4.746, 1.199, 3.489, 1.027, 0.357);
         sign(7, -3.12, 3.632, 0.514, 3.169, 0.482);
         sign(3, -3.12, 3.041, 0.51, 3.169, 0.509);
-        sign(2, -3.12, 2.471, 0.521, 3.169, 0.511);
+        sign(8, -3.12, 2.471, 0.521, 3.169, 0.511);
 
         for (const x of [-5.347, 5.129]) {
             builder.drum(metal, iron, x, 1.557, 3.217, 0.041, 3.382, 0.045, 8);

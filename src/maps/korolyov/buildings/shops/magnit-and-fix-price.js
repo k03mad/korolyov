@@ -14,6 +14,9 @@ import {
 } from '../../../../city/architecture/shopfronts/fixtures.js';
 import {buildStoreStrips} from '../../../../city/architecture/shopfronts/store-strips.js';
 import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
+import {buildTyreWorkshop} from '../../streets/ordzhonikidze/storehouse.js';
+
+import {buildClinicPorch} from './clinic-porch.js';
 
 const {PI} = Math;
 const brown = 0x5d_40_31;
@@ -145,6 +148,23 @@ const fenceDoor = builder => {
         }
 
         addAddressPlate(builder, 'Орджоникидзе', '11А', 0.264, 3.811, 0.239);
+
+        builder.pose(-4.561, 0, -2.253, -PI / 2, () => {
+            buildCladding(builder, 0, 0, 4.551, -0.347, 3.89, 0xb7_bd_be, 4.5, 0.16, 0x99_a2_a3);
+
+            buildChannelLetters(
+                builder,
+                'ШИНОМОНТАЖ',
+                0,
+                2.685,
+                0.096,
+                3.353,
+                0.326,
+                0xb2_1e_1f,
+                0x75_16_16,
+                0.103,
+            );
+        });
     });
 };
 
@@ -292,6 +312,14 @@ export const buildOrdzhonikidze11AMagnit = (builder, building) => {
 
     builder.pose(-1.616, 1.323, 2.035, 0.426, () => blueArch(builder), 0.836);
     fenceDoor(builder);
+
+    builder.pose(-19.79, builder.ground(-19.79, -18.48), -18.48, 0.077, () =>
+        buildTyreWorkshop(builder),
+    );
+
+    builder.pose(-24.013, 0, -12.201, -PI / 2 - 0.046, () => {
+        buildCladding(builder, 0, 0, 13.262, -0.461, 2.216, 0x91_9a_9c, 0.329, 2.694, 0x76_82_89);
+    });
 };
 
 const patternedPane = (builder, x, z, width, lo, h) => {
@@ -382,11 +410,7 @@ const barredSteps = builder => {
     const {box, metal, matte} = builder;
     const x = -2.482;
 
-    const sign = buildStoreStrips(builder, 'coffee-and-beer', [
-        ['РАЗЛИВНОЕ ПИВО', 'd7c6a9', 'bc3430'],
-        ['ГУСЬ КОФЕЙНЫЙ', '24201d', 'ffecdb'],
-        ['WB', 'a32197', 'fffdfa'],
-    ]);
+    const sign = buildStoreStrips(builder, 'komitetskaya-15', [['WB', 'a32197', 'fffdfa']]);
 
     buildStoop(builder, x, 0.247, 4.327, 1.072, 7, 0.152, 1.549, false);
 
@@ -448,9 +472,8 @@ const barredSteps = builder => {
 
     box(matte, 0x21_8b_58, x - 1.321, 2.026, 0.317, 0.491, 1.977, 0.287);
     builder.panel(builder.letters('F'), 0xff_ff_ff, x - 1.324, 2.679, 0.478, 0.318, 0.437);
-    sign(2, x + 1.328, 2.814, 0.456, 0.534, 0.517);
-    sign(0, x, 3.744, 2.649, 4.048, 0.566);
-    sign(1, x - 0.146, 3.863, 0.437, 2.163, 0.371);
+    sign(0, x + 1.328, 2.814, 0.456, 0.534, 0.517);
+    builder.panel(builder.letters('КОФЕЙНЯ'), 0x31_33_39, -9.352, 4.981, 0.381, 2.363, 0.432);
     buildEntryLights(builder, x, 3.991, 1.267, 2.715, 2);
 };
 
@@ -487,7 +510,11 @@ export const buildBolshayaKomitetskaya15 = (builder, building) => {
                 for (let j = 0; j < k; j++) {
                     const x = len * ((j + 0.5) / k - 0.5);
 
-                    if (j === 0 && i !== 1) {
+                    if (i === 3 && j > 0 && j < k - 1) {
+                        if (j === 2) {
+                            buildClinicPorch(builder);
+                        }
+                    } else if (j === 0 && i !== 1) {
                         buildShutter(builder, x, 0.109, 1.594, y + 0.125, 2.534, brown);
                     } else {
                         buildShopBay(builder, x, 0.081, 1.832, 0.578, 2.494, {
@@ -613,7 +640,7 @@ export const buildBolshayaKomitetskaya15 = (builder, building) => {
                 buildChainLetters(builder, 'berries', -4.99, 7.98, 0.716, 2.873, 0.67);
 
                 builder.panel(
-                    builder.letters('НА РАЙОНЕ'),
+                    builder.letters('АНАЛИЗЫ'),
                     0x19_67_44,
                     5.386,
                     3.969,

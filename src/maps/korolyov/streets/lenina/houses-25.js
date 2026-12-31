@@ -290,8 +290,8 @@ export const buildLenina25Auchan = (builder, building) => {
     const silver = 0xab_a8_ac;
 
     const sign = buildStoreStrips(builder, 'ashan25', [
-        ['суши  ◆  роллы  ◆  вок  ◆  пицца', '2e292c', 'f8f6ea', '', 'bold 81px Arial'],
-        ['NEBO', '201d1f', 'fff6e8'],
+        ['суши  ◆  роллы  ◆  вок  ◆  лапша', '2e292c', 'f8f6ea', '', 'bold 81px Arial'],
+        ['NEБО', '201d1f', 'fff6e8'],
         ['к а ф е', '3a3131', 'fcf7ed'],
         ['TAKE & WAKE', '66362f', 'f7e9d4'],
     ]);
@@ -338,8 +338,22 @@ export const buildLenina25Auchan = (builder, building) => {
             }
 
             box(metal, iron, 0, 4.506, 0.517, w, 1.717, 0.606);
-            sign(0, -5.17, 4.538, 0.862, 10.866, 1.146);
-            sign(1, 0.882, 4.554, 0.905, 2.832, 0.965);
+            sign(0, -6.997, 4.538, 0.862, 8.762, 1.146);
+            box(metal, 0x98_26_30, -1.742, 4.511, 0.885, 1.609, 1.593, 0.187);
+
+            for (const [i, text] of ['NE', 'БО'].entries()) {
+                builder.panel(
+                    builder.letters(text),
+                    white,
+                    -1.742,
+                    4.832 - i * 0.643,
+                    0.995,
+                    1.302,
+                    0.61,
+                );
+            }
+
+            sign(2, 0.812, 4.554, 0.905, 3.174, 0.868);
             buildCladding(builder, 6.998, 0.908, 9.117, 3.649, 5.428, silver);
 
             buildChannelLetters(
@@ -365,19 +379,6 @@ export const buildLenina25Auchan = (builder, building) => {
                 3.676,
                 0.295,
                 0xc6_1d_2d,
-            );
-
-            buildChannelLetters(builder, 'АШАН', -8.956, 7.116, 0.61, 3.857, 0.972, 0xb7_28_28);
-
-            buildChannelLetters(
-                builder,
-                'СУПЕРМАРКЕТ',
-                -5.625,
-                7.053,
-                0.613,
-                2.456,
-                0.249,
-                0xba_33_40,
             );
 
             buildShowcaseBay(builder, 5.921, 0.276, 10.417, 0.141, 16, 9, 3, alloy, 3.495, 2);
@@ -409,7 +410,7 @@ export const buildLenina25Auchan = (builder, building) => {
 
             for (let loopOffset = 0; loopOffset < 4; loopOffset++) {
                 builder.panel(
-                    builder.letters('NEBO'[loopOffset]),
+                    builder.letters('NEБО'[loopOffset]),
                     white,
                     1.155,
                     11.061 - loopOffset * 1.227,

@@ -588,6 +588,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
 
     // the canal road continues Proezd Tsiolkovskogo past the boulevard junction
     alignCanalFootway(sides);
+    links[99][0] = links[98][0];
     links[844][0] = links[1045][0];
     links[899][0] = links[1045][0];
     links[1514][0] = links[1527][0];

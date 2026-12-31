@@ -246,7 +246,11 @@ const arcDoors = (builder, x, z, index, sign, w = 5.644, bg = smoke) => {
     box(metal, bg, x, 1.691, z + 0.152, w, 3.696, 0.337);
     buildRecessedEntry(builder, x, 0.172, z + 0.372, 2.698, 2.417, chalk, 2);
     box(metal, bg, x, 2.961, z + 0.517, w + 0.317, 0.749, 1.054);
-    sign(index, x, 3.101, z + 1.104, w - 0.191, 0.962);
+
+    if (index !== null) {
+        sign(index, x, 3.101, z + 1.104, w - 0.191, 0.962);
+    }
+
     box(lamp, light(0xff_eb_cc, 0.885), x, 2.567, z + 0.79, 2.716, 0.062, 0.117);
     box(builder.granite, stone, x, 0.059, z + 1.117, w + 0.147, 0.231, 1.532);
     box(builder.concrete, silver, x, -0.036, z + 2.008, w + 0.274, 0.136, 0.398);
@@ -275,9 +279,7 @@ export const buildTikhonravovaVoentorg = (builder, building) => {
 
     const sign = buildStoreStrips(builder, 'торговая-галерея', [
         'five',
-        ['АПТЕКА «Военторг»', '297b2f', 'eff6ef'],
         ['Военторг', '306b28', 'ebdda5', 'ПРОДОВОЛЬСТВЕННЫЙ МАГАЗИН'],
-        ['БАНК  ПСБ', 'e2e4de', '1a3871'],
         ['ТАШКЕНТ', '252928', '5edd9d'],
         ['Чайхана', '352e2c', 'f8e6d7', '', 'italic bold 96px Georgia'],
         ['Подмосковный', '417642', 'ffebd4'],
@@ -448,16 +450,16 @@ export const buildTikhonravovaVoentorg = (builder, building) => {
 
         pose(0, 0, d * 0.5, 0, () => {
             if (hall) {
-                arcDoors(builder, -21.919, 0.244, 0, sign, 6.507, green);
-                arcDoors(builder, -7.545, 0.235, 1, sign, 6.482, green);
-                arcDoors(builder, 4.244, 0.228, 3, sign, 4.44, bay);
+                arcDoors(builder, -21.919, 0.244, null, sign, 4.441, bay);
+                arcDoors(builder, -7.545, 0.235, null, sign, 6.482, green);
+                arcDoors(builder, 4.244, 0.228, null, sign, 6.507, green);
 
                 buildCladdingSheets(
                     builder,
                     green,
-                    -8.461,
+                    -4.281,
                     0.349,
-                    22.341,
+                    16.237,
                     3.445,
                     1.067,
                     2.632,
@@ -479,16 +481,16 @@ export const buildTikhonravovaVoentorg = (builder, building) => {
                     1.782,
                 );
 
-                sign(2, 1.339, 3.971, 0.484, 6.494, 1.015);
-                sign(0, -21.417, 4.113, 0.476, 7.443, 1.028);
+                sign(1, -0.812, 3.971, 0.484, 5.294, 1.015);
+                sign(0, 6.012, 4.113, 0.476, 7.443, 1.028);
                 buildShopRails(builder, -9.769, -14.885, 0.203, -0.048, 1.466, iron, 4);
                 buildShopRails(builder, -9.769, -14.885, 0.203, -0.048, 2.155, iron, 4);
             } else if (post) {
-                arcDoors(builder, 25.351, 0.296, 7, sign, 5.471, smoke);
-                arcDoors(builder, 12.227, 0.296, 4, sign, 5.491, 0x25_29_28);
-                arcDoors(builder, -14.656, 0.296, 5, sign, 5.998, bark);
-                arcDoors(builder, -32.591, 0.296, 9, sign, 5.837, smoke);
-                sign(6, -1.893, 3.985, 0.322, 5.968, 0.911);
+                arcDoors(builder, 25.351, 0.296, 5, sign, 5.471, smoke);
+                arcDoors(builder, 12.227, 0.296, 2, sign, 5.491, 0x25_29_28);
+                arcDoors(builder, -14.656, 0.296, 3, sign, 5.998, bark);
+                arcDoors(builder, -32.591, 0.296, 7, sign, 5.837, smoke);
+                sign(4, -1.893, 3.985, 0.322, 5.968, 0.911);
 
                 buildChannelLetters(
                     builder,
@@ -504,8 +506,8 @@ export const buildTikhonravovaVoentorg = (builder, building) => {
                     1.124,
                 );
             } else {
-                arcDoors(builder, -19.843, 0.272, 8, sign, 6.617, bark);
-                arcDoors(builder, 11.361, 0.212, 13, sign, 4.588, iron);
+                arcDoors(builder, -19.843, 0.272, 6, sign, 6.617, bark);
+                arcDoors(builder, 11.361, 0.212, 11, sign, 4.588, iron);
 
                 for (let i = 0; i < 3; i++) {
                     buildShowcase(
@@ -590,9 +592,9 @@ export const buildTikhonravovaVoentorg = (builder, building) => {
                 });
             }
 
-            arcDoors(builder, -7.691, 0.245, 11, sign, 5.713, bay);
-            arcDoors(builder, 3.733, 0.216, 12, sign, 5.43, smoke);
-            sign(10, 11.337, 4.14, 0.323, 7.426, 1.018);
+            arcDoors(builder, -7.691, 0.245, 9, sign, 5.713, bay);
+            arcDoors(builder, 3.733, 0.216, 10, sign, 5.43, smoke);
+            sign(8, 11.337, 4.14, 0.323, 7.426, 1.018);
             box(metal, smoke, 0, 6.948, 0.207, 37.682, 0.239, 0.416);
         });
     }

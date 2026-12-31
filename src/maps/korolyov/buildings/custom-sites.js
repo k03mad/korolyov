@@ -507,8 +507,10 @@ import {
 } from '../streets/oktyabrsky-bulvar/school-5.js';
 import {buildSofia} from '../streets/oktyabrsky-bulvar/sofia.js';
 import {registerCanalEntrance} from '../streets/ordzhonikidze/canal-entrance.js';
+import {buildGuardhouse} from '../streets/ordzhonikidze/guardhouse.js';
 import {buildOrdzhonikidze2G} from '../streets/ordzhonikidze/house-2g.js';
 import {buildNeptun} from '../streets/ordzhonikidze/neptun.js';
+import {buildStorehouse} from '../streets/ordzhonikidze/storehouse.js';
 import {pavlovaHouseRow} from '../streets/pavlova/block-plan.js';
 import {buildPavlovaHouse} from '../streets/pavlova/houses.js';
 import {buildPionerskaya30K9} from '../streets/pionerskaya/arches-30k9.js';
@@ -700,6 +702,7 @@ import {
     buildBolshayaKomitetskaya15,
     buildOrdzhonikidze11AMagnit,
 } from './shops/magnit-and-fix-price.js';
+import {guardhousePose} from './shops/neighbourhood-plan.js';
 
 const {PI} = Math;
 
@@ -1415,7 +1418,9 @@ export const registerCustomBuildingSites = (site, cityData) => {
     block(2507, buildFrunzePickupPoint, 0, 587);
     block(2502, buildPodlipkiMall, 0, 1051);
     block(2696, buildOktyabrskiy14AFarmersMarket, 0, 884);
+    block(669, buildStorehouse, 0, 641);
     block(675, buildOrdzhonikidze11AMagnit, 0, 792);
+    site(createSiteFrame(...guardhousePose), buildGuardhouse, 381, 12);
     block(3261, buildBolshayaKomitetskaya15, 0, 937);
     block(1730, buildKirovaChildrensLibrary, 0, 749);
     block(1732, buildKirova3AGrocery, 0, 739);

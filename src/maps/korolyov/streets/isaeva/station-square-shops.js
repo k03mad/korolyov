@@ -26,7 +26,7 @@ const signs = [
     ['Городская База Цветов', '39383d', 'ee2824', '', 'bold 83px Georgia'],
     ['авокадо', '39383d', 'e8ea3e', '', '900 89px Arial'],
     ['Пивная №1', '39383d', 'f7ede0', 'СЕТЬ МАГАЗИНОВ', 'bold 86px Arial'],
-    'fixGreen',
+    ['ТАБАК', '3a3937', 'e6e5e3'],
     ['Сухофрукты', '313630', 'f1c15f', '', 'bold italic 95px Arial'],
     ['ФРУКТОВЫЙ РАЙ', '433735', 'ffeb76'],
     ['Сыр да масло', 'ffe3a2', 'ad3a32', '', 'bold italic 92px Georgia'],
@@ -39,10 +39,10 @@ const signs = [
     ['МАРТЕЛЬ', '553c36', 'ffe4b2'],
     ['КОРОЛЁВСКИЕ ШАШЛЫКИ', '481f1f', 'ffba3f', 'КАФЕ'],
     ['КЛЮЧИ', 'eaac3a', '2b2721'],
-    ['ТАБАК', '3a3937', 'e6e5e3'],
+    ['КАРАВАЙ-СВ', 'aa2922', 'ffecd2', '', 'bold 87px Georgia'],
     ['Кофе с собой', '422835', 'f7deb6', '', 'bold italic 79px Georgia'],
     ['ПРОЕЗДНЫЕ БИЛЕТЫ', '266d41', 'fffdef'],
-    ['САЛОН СВЯЗИ', '3e2436', 'e997f8'],
+    'ozon',
 ];
 
 const flowerOffers = (builder, x, n) => {
@@ -110,7 +110,7 @@ const display = (builder, tag, start, end, key) => {
     const y = builder.ground(x, depth);
 
     builder.pose(x, y, depth, 0, () => {
-        const dark = key === 3 || key === 6 || key === 10;
+        const dark = key === 3 || key === 4 || key === 6;
         let frames;
 
         if (key === 8 || key === 3) {
@@ -426,18 +426,6 @@ export const buildIsaevaSquareShops = builder => {
                     if (j % 6 === 1) {
                         buildRainPipe(builder, x, 3.712);
                     }
-
-                    if (j === 3 || j === 8 || j === 13) {
-                        let selectedSignId;
-
-                        if (j === 3) {
-                            selectedSignId = 7;
-                        } else {
-                            selectedSignId = j === 8 ? 4 : 17;
-                        }
-
-                        tag(selectedSignId, x, 2.894, 0.228, 3.771, 0.657);
-                    }
                 }
             } else if (i === 9 || i === 10 || i === 1) {
                 const length = w / (i === 9 ? 1 : 2);
@@ -472,7 +460,7 @@ export const buildIsaevaSquareShops = builder => {
     ];
 
     for (let i = 0; i < spans.length - 1; i++) {
-        display(builder, tag, spans[i], spans[i + 1], i);
+        display(builder, tag, spans[i], spans[i + 1], i === 12 ? 17 : i);
     }
 
     for (const [i, j, v] of [

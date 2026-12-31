@@ -12,7 +12,8 @@ import {buildShopBay} from '../../../../city/architecture/shopfronts/arcade.js';
 import {buildCladdingSheets} from '../../../../city/architecture/shopfronts/fittings.js';
 import {buildStoreStrips} from '../../../../city/architecture/shopfronts/store-strips.js';
 
-import {isaevaShopDrive, isaevaMarketStalls} from './houses-2-10-plan.js';
+import {isaevaShopDrive} from './houses-2-10-plan.js';
+import {buildIsaevaMarket} from './market-stalls.js';
 
 const {PI} = Math;
 const lead = 0x32_38_37;
@@ -27,10 +28,6 @@ const signs = [
     ['ОРБИТА', '544244', 'fff8db', 'ЭКСПРЕСС  ЦЕНТР'],
     ['ЗОЛОТАЯ РЫБКА', '0d586f', 'f0d484', 'ТУРИСТИЧЕСКОЕ АГЕНТСТВО'],
     ['OZON', '155ec0', 'fbffff', 'ПОСТАМАТ'],
-    ['МТС', 'db2427', 'ffffff'],
-    ['СОЮЗ', '44484b', 'efc656'],
-    ['КАФЕ', '353b42', 'ffeac1'],
-    ['ВЫПЕЧКА', '353b42', 'fffbed'],
 ];
 
 // the low wing beside the flats is open below the second storey
@@ -354,8 +351,6 @@ export const buildIsaevaCornerShops = (builder, building) => {
 };
 
 export const buildIsaevaNewsstands = builder => {
-    const tag = buildStoreStrips(builder, 'corner-on-isaeva', signs);
-
     builder.pose(61.577, builder.ground(61.577, 11.073), 11.073, -0.139, () => {
         const {box, metal} = builder;
         const ochre = 0xc5_8a_31;
@@ -383,71 +378,5 @@ export const buildIsaevaNewsstands = builder => {
         box(metal, iron, 0, 2.284, 0.049, 2.264, 0.058, 0.461, 0, 0.114);
     });
 
-    for (const [x, z, w] of isaevaMarketStalls) {
-        const y = builder.ground(x, z);
-
-        builder.pose(x, y, z, 0, () => {
-            const {box, metal} = builder;
-            box(metal, lead, 0, 1.238, 0, w, 3.604, 3.582);
-            box(metal, 0x48_49_4c, 0, 2.849, 0, w + 0.118, 0.416, 3.794);
-
-            for (const side of [-1, 1]) {
-                const mid = side * w * 0.25;
-
-                let selectedId;
-
-                if (x < 8) {
-                    selectedId = side < 0 ? 11 : 24;
-                } else {
-                    selectedId = side < 0 ? 17 : 4;
-                }
-
-                buildShopBay(builder, mid, 1.851, w * 0.5 - 0.349, 0, 2.609, {
-                    n: 3,
-                    id: selectedId,
-                    door: 2,
-                    sill: 0.294,
-                    frame: lead,
-                });
-
-                let signId;
-
-                if (x < 8) {
-                    signId = side < 0 ? 8 : 6;
-                } else {
-                    signId = side < 0 ? 7 : 9;
-                }
-
-                tag(signId, mid, 2.831, 1.915, w * 0.415, 0.442);
-            }
-
-            for (const u of [-0.5, 0, 0.5]) {
-                box(
-                    metal,
-                    u ? 0xa9_a7_a3 : 0x9a_6b_45,
-                    u * (w - 0.314),
-                    1.324,
-                    1.89,
-                    0.327,
-                    3.342,
-                    0.199,
-                );
-            }
-
-            if (x < 8) {
-                builder.panel(
-                    addNotices(builder, 1),
-                    white,
-                    -w * 0.5 + 0.879,
-                    1.412,
-                    1.967,
-                    1.137,
-                    1.469,
-                );
-
-                box(metal, 0xb5_17_21, 2.698, 1.731, 1.946, 1.013, 1.271, 0.077);
-                tag(6, 2.698, 1.938, 2.016, 0.932, 0.354);
-            }
-        });
-    }
+    buildIsaevaMarket(builder);
 };

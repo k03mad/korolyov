@@ -6,6 +6,7 @@ import {
     buildShutter,
     buildCladdingSheets,
 } from '../../../../city/architecture/shopfronts/fittings.js';
+import {buildChainLetters} from '../../../../city/architecture/shopfronts/fixtures.js';
 import {buildStoreStrips} from '../../../../city/architecture/shopfronts/store-strips.js';
 import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
 
@@ -23,27 +24,20 @@ const blue = 0x17_42_98;
 const white = 0xe6_e1_d8;
 
 const shops = [
-    ['ПРОДУКТЫ', '19171a', 'ffffff', 'ВКУСНЫЙ ВЫБОР'],
-    ['КРАФТ ХАУС', '171517', 'fff9ec', 'БОЛШЕВО'],
+    ['ЧЕБУРЕЧНАЯ', '19171a', 'fff4e4'],
+    ['РЮМОЧНАЯ', '19171a', 'fff4e4'],
     ['КУЛИНАРИЯ', '7d1429', 'fff8f1'],
-    ['ЕРМОЛИНО', 'b52020', 'ffffff', 'НАТУРАЛЬНЫЕ ПРОДУКТЫ'],
+    'chilled',
     ['ОПТИКА', 'f7ede1', '17723e', 'ЧИСТЫЙ ВЗГЛЯД'],
-    ['Золотой жасмин', '453622', 'fae19a', '', 'bold 83px Georgia'],
-    ['КРЕСТЬЯНСКИЙ РЫНОК', '163581', 'ff6677'],
+    ['Гостиница Вилль', '453622', 'fae19a', '', 'bold italic 83px Georgia'],
+    ['УЛЫБКА РАДУГИ', '163581', 'ff8487', 'КОСМЕТИКА  •  БЫТОВАЯ ХИМИЯ'],
     ['ЭКОНОММАРКЕТ', '24409c', 'ffe16a'],
-    ['FIX price', '163d81', 'fffcd7', 'ТОВАРЫ ДЛЯ ДОМА'],
-    ['Familia', 'c61a36', 'ffedee', '', 'italic bold 97px Arial'],
-    ['УЛЫБКА РАДУГИ', 'bd287a', 'fffafe'],
-    'vkus',
-    'ozon',
-    ['АПТЕКА', '17572f', 'fffffd', 'ЗДОРОВЬЕ'],
-    ['ЧАЙ И КОФЕ', '62463d', 'dbe317'],
-    'berries',
-    ['ФОТО', '915690', 'fffbe7'],
-    ['РЕМОНТ ОДЕЖДЫ', '38555a', 'ffffff', 'АТЕЛЬЕ'],
-    ['ЦВЕТЫ', '26572b', 'f6edeb', 'FLORISTEL'],
-    ['FONBET', '342c52', 'ece2ef'],
-    ['КНИГИ', '264e7d', 'fff8e9'],
+    'fix',
+    ['Familia', '4c2b63', 'ffffff', '', 'bold 97px Arial'],
+    ['УЛЫБКА РАДУГИ', 'f7efe1', 'bd2737', 'КОСМЕТИКА  •  БЫТОВАЯ ХИМИЯ'],
+    ['ВкусВилл', '30283f', '7fce41'],
+    ['СТУДИЯ ЦВЕТОВ', '402447', 'f48dbf'],
+    ['МАГАЗИН ПРОДУКТОВ ДЛЯ ЗДОРОВОГО ПИТАНИЯ', '293236', 'f3f5ef'],
 ];
 
 const continuous = (builder, x, z, w, y, h, n, seed, rows = 1, tint = 0xb3_bd_c7) => {
@@ -71,7 +65,7 @@ const street = (builder, w, base, ad) => {
 
         buildShopBay(builder, u, 0.329, unit, base + 0.092, 4.478, {
             n: 5,
-            id: [16, 21, 4, 20, 18, 6][k],
+            id: [0, 0, 16, 20, 18, 12][k],
             door: [-1, -1, 1, -1, 4, 1][k],
             leaves: k === 2 ? 3 : 1,
             sill: k === 2 ? 0.075 : 1.142,
@@ -111,7 +105,7 @@ const street = (builder, w, base, ad) => {
         if (k === 5) {
             buildChannelLetters(
                 builder,
-                'РЫНОК',
+                'ЧИСТЫЙ ВЗГЛЯД',
                 u,
                 8.696,
                 0.317,
@@ -146,13 +140,18 @@ const street = (builder, w, base, ad) => {
         [8, 7.277, 1.681],
     ]) {
         box(metal, blue, corner - 0.419, y, 0.617, width, h + 0.036, 0.123);
-        ad(i, corner - 0.419, y, 0.7, width - 0.032, i === 8 ? 1.063 : 0.702, 0);
+
+        if (i === 8) {
+            buildChainLetters(builder, 'fix', corner - 0.419, y, 0.719, width, 0.865, 'ffffff');
+        } else {
+            ad(i, corner - 0.419, y, 0.7, width - 0.032, 0.702, 0);
+        }
     }
 
     box(metal, blue, corner - 0.419, 14.028, 0.596, width, 0.775, 0.121);
 };
 
-const longSide = (builder, w, base, ad) => {
+const longSide = (builder, w, base) => {
     const {box, metal, lamp, light} = builder;
 
     const n = 6,
@@ -179,10 +178,6 @@ const longSide = (builder, w, base, ad) => {
 
         fanlight(builder, x, 0.312, width, 3.775, 0.878, {id: 5, n: 5, base: 0.149, rail: 0});
         box(lamp, light(0xff_e6_c6, 0.64), x, 4.774, 0.779, 1.124, 0.043, 0.163);
-
-        if (i === n - 1) {
-            ad(13, x, 3.461, 0.586, 4.134, 0.756);
-        }
     }
 
     box(metal, iron, 0, 4.958, 0.64, w, 0.311, 1.39);
@@ -208,19 +203,59 @@ const longSide = (builder, w, base, ad) => {
         }
     }
 
-    box(metal, blue, -w * 0.5 + 2.661, 10.977, 1.311, 5.305, 11.947, 0.303);
+    const start = -w * 0.5;
+    buildChainLetters(builder, 'ozon', start + 2.626, 15.683, 1.269, 3.128, 0.697, 'ffffff');
 
-    for (let j = 0; j < 5; j++) {
-        box(metal, 0x17_37_7b, -w * 0.5 + 2.66, 6.021 + j * 1.99, 1.47, 5.283, 0.028, 0.064);
-    }
+    buildChannelLetters(
+        builder,
+        'НАПЁРСТОК',
+        start + 8.29,
+        15.784,
+        1.271,
+        4.692,
+        0.648,
+        slate,
+        iron,
+        0.108,
+    );
 
-    ad(6, -w * 0.5 + 2.661, 15.845, 1.497, 5.183, 1.093);
-    ad(9, -w * 0.5 + 2.661, 12.727, 1.497, 5.113, 1.213);
-    ad(8, -w * 0.5 + 2.661, 6.125, 1.497, 3.664, 0.815);
+    builder.panel(
+        builder.letters('ВСЁ ДЛЯ ШИТЬЯ И РУКОДЕЛИЯ'),
+        red,
+        start + 8.29,
+        15.319,
+        1.316,
+        4.674,
+        0.196,
+    );
 
-    for (let j = 0; j < 4; j++) {
-        ad([9, 8, 7, 10][j], -w * 0.5 + 10.328 + 7.343 * j, 15.664, 1.221, 5.993, 1.086);
-    }
+    buildChainLetters(builder, 'fix', start + 14.811, 15.683, 1.27, 4.359, 0.948, 'eef2f5');
+
+    buildChannelLetters(
+        builder,
+        'ЭКОНОМ МАРКЕТ',
+        start + 22.978,
+        15.679,
+        1.264,
+        5.872,
+        0.64,
+        0xd7_b1_6f,
+        iron,
+        0.121,
+    );
+
+    buildChannelLetters(
+        builder,
+        'Familia',
+        start + 32.878,
+        15.682,
+        1.264,
+        4.493,
+        0.761,
+        ice,
+        slate,
+        0.126,
+    );
 };
 
 const loading = (builder, w, base, i) => {
@@ -418,6 +453,59 @@ const loading = (builder, w, base, i) => {
     box(metal, iron, 0, 17.136, depth - 0.037, w + 0.097, 0.121, 0.448);
 };
 
+const hotelTower = (builder, w) => {
+    const {box, metal} = builder;
+
+    builder.pose(0, 0, -0.959, 0, () => {
+        box(metal, blue, 0, 10.977, 0.816, w + 0.04, 11.947, 1.298);
+
+        for (let j = 0; j < 5; j++) {
+            box(metal, 0x17_37_7b, 0, 6.021 + j * 1.99, 1.47, w, 0.028, 0.064);
+        }
+
+        box(metal, red, 0, 17.832, -0.61, w + 0.04, 3.407, 4.259);
+
+        for (const x of [-1.724, -0.394, 0.889, 2.139]) {
+            box(metal, 0x1e_36_7a, x, 10.629, 1.479, 0.035, 11.084, 0.027);
+        }
+
+        buildChannelLetters(
+            builder,
+            'ГОСТИНИЦА',
+            0,
+            18.483,
+            1.571,
+            4.584,
+            0.664,
+            white,
+            iron,
+            0.104,
+        );
+
+        buildChainLetters(builder, 'ymarket', 0, 14.903, 1.529, 3.554, 0.684, 'ffffff');
+
+        buildChannelLetters(
+            builder,
+            'WILDBERRIES',
+            0,
+            6.127,
+            1.531,
+            3.742,
+            0.496,
+            ice,
+            slate,
+            0.103,
+        );
+    });
+
+    box(metal, steel, 0, 3.019, 0.206, w, 3.924, 0.16);
+    box(metal, milk, -w * 0.391, 2.569, 0.296, 1.023, 1.944, 0.045);
+
+    for (let i = 0; i < 8; i++) {
+        box(metal, i % 2 ? red : blue, -w * 0.391, 3.312 - i * 0.21, 0.327, 0.881, 0.105, 0.023);
+    }
+};
+
 const tallWindows = (builder, w, base, ad, i) => {
     const {box, metal} = builder;
 
@@ -427,16 +515,31 @@ const tallWindows = (builder, w, base, ad, i) => {
         for (let k = 0; k < 3; k++) {
             const x = l * (k - 1);
 
-            buildShopBay(builder, x, 0.29, l - 0.637, base + 0.073, 3.519, {
-                n: 4,
-                door: k === 2 ? 2 : 1,
-                leaves: k === 2 ? 1 : 2,
-                id: [6, 5, 8][k],
-                transom: 2.677,
-                sill: 0.822,
-                frame: ice,
-                doorFrame: milk,
-            });
+            const span = (l - 0.637) * 0.5;
+
+            for (const j of [0, 1]) {
+                buildShopBay(
+                    builder,
+                    x + (j - 0.5) * span,
+                    0.29,
+                    span - 0.016,
+                    base + 0.073,
+                    3.519,
+                    {
+                        n: 2,
+                        door: k === 1 ? 1 - j : j,
+                        id: [
+                            [6, 8],
+                            [3, 3],
+                            [3, 15],
+                        ][k][j],
+                        transom: 2.677,
+                        sill: 0.822,
+                        frame: ice,
+                        doorFrame: milk,
+                    },
+                );
+            }
 
             fanlight(builder, x, 0.29, l - 0.637, 3.707, 0.926, {
                 n: 4,
@@ -445,7 +548,12 @@ const tallWindows = (builder, w, base, ad, i) => {
                 rail: 0,
             });
 
-            ad([10, 14, 19][k], x, base + 3.121, 0.481, l - 0.587, 0.681);
+            if (k === 1) {
+                ad(13, x, base + 3.121, 0.481, l - 0.587, 0.692);
+            } else {
+                ad(k === 0 ? 10 : 11, x - span * 0.5, base + 3.121, 0.481, span, 0.697);
+                ad(k === 0 ? 12 : 9, x + span * 0.5, base + 3.121, 0.481, span, 0.697);
+            }
         }
     } else if (i === 0) {
         continuous(builder, 0, 0.314, w - 0.778, 1.56, 6.544, 9, 0.571, 3);
@@ -456,9 +564,6 @@ const tallWindows = (builder, w, base, ad, i) => {
             frame: milk,
             id: 3,
         });
-
-        ad(11, -w * 0.317, base + 3.727, 0.737, 4.796, 0.921);
-        ad(18, w * 0.221, base + 3.709, 0.706, 3.931, 0.749);
     }
 
     if (i === 2 || i === 0) {
@@ -493,6 +598,8 @@ const tallWindows = (builder, w, base, ad, i) => {
                 );
             }
         }
+    } else if (i === 6) {
+        hotelTower(builder, w);
     } else if (i === 7) {
         continuous(builder, 0, 0.376, w - 0.318, 5.076, 11.967, 3, 0.771, 5, 0xa7_b9_d1);
 
@@ -619,7 +726,7 @@ export const buildBolshevoFarmersMarket = (builder, building) => {
                     buildShutter(builder, 0, 0.311, 1.134, base + 0.177, 2.698);
                 }
             } else if (i === 4) {
-                longSide(builder, w, base, ad);
+                longSide(builder, w, base);
             } else {
                 tallWindows(builder, w, base, ad, i);
             }

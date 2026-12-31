@@ -140,9 +140,13 @@ const eastArcade = (cityData, {estate, frame, block, glow, tiles}, stroll) => {
 };
 
 export const isaevaMarketStalls = [
-    [1.623, 24.431, 7.248],
-    [9.376, 24.432, 7.594],
-    [17.013, 24.431, 7.472],
+    ['phone', 1.422, 25.926, 4.443, 4.015],
+    ['shoes', 7.813, 25.937, 6.601, 4.014],
+    ['bakery', 14.175, 25.907, 5.914, 4.018],
+    ['fruit', 19.235, 25.949, 3.91, 4.066],
+    ['meat', 24.395, 25.949, 6.251, 4.066],
+    ['press', 30.01, 25.927, 3.231, 3.697],
+    ['tent', 35.82, 24.812, 4.251, 6.006],
 ];
 
 const isaevaShops = ({estate, tiles, block, glow, pad, path}, stroll) => {
@@ -152,25 +156,25 @@ const isaevaShops = ({estate, tiles, block, glow, pad, path}, stroll) => {
         f,
         [
             [-16.41, 19.914],
-            [31.081, 19.737],
-            [30.664, 35.998],
+            [38.268, 19.737],
+            [38.087, 35.998],
             [-16.214, 36.373],
         ],
         1,
         -0.027,
     );
 
-    for (const [x, z, w] of isaevaMarketStalls) {
-        block(f, x, z, w, 3.588, 3.226);
-        glow(f, x, z + 2.546, 2.634, 0xff_d6_97);
+    for (const [, x, z, w, d] of isaevaMarketStalls) {
+        block(f, x, z, w, d, 3.226);
+        glow(f, x, z + d * 0.5 + 0.747, 2.634, 0xff_d6_97);
     }
 
     for (const [x, z] of [
         [-13.059, 25.162],
         [-6.141, 23.591],
-        [-3.137, 30.67],
-        [19.712, 31.024],
-        [29.036, 29.241],
+        [1.052, 21.912],
+        [17.487, 21.537],
+        [28.583, 21.927],
     ]) {
         tree(x, z, 10.736 + (x % 2), 0, true, true);
         plantedBed(x + 0.755, z, 1.56);
@@ -179,9 +183,9 @@ const isaevaShops = ({estate, tiles, block, glow, pad, path}, stroll) => {
     block(f, 61.577, 11.073, 2.088, 0.26, 2.293, 'rail', -0.139);
     tree(64.512, 10.451, 12.167, 2, false, true);
     bench(-10.512, 26.187);
-    stroll(f, -9.613, 28.683, 26.558, 28.623, 5);
-    stroll(f, -9.726, 33.896, 20.603, 33.647, 5);
-    stroll(f, 24.214, 20.816, 24.431, 35.546, 2);
+    stroll(f, -9.613, 30.461, 36.558, 30.647, 5);
+    stroll(f, -9.726, 34.293, 34.603, 34.442, 5);
+    stroll(f, -3.246, 20.816, -3.417, 35.546, 2);
 
     const back = estate(5630),
         g = back.f;
@@ -263,7 +267,6 @@ const isaevaShops = ({estate, tiles, block, glow, pad, path}, stroll) => {
     for (const [x, z] of [
         [57.211, 27.133],
         [42.177, 27.721],
-        [32.533, 27.217],
         [-24.624, 28.028],
         [-33.842, 30.181],
         [-46.785, 27.661],

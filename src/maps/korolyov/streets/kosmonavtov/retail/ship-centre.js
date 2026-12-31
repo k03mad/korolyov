@@ -287,20 +287,46 @@ const entry = (builder, show) => {
             box(metal, red, x, 4.568, 0.498, 0.659, 0.864, 1.183, 0, 0.513);
         }
 
-        for (const [x, w, id] of [
-            [-11.26, 6.145, 2],
-            [4.07, 4.311, 22],
-        ]) {
-            buildShopBay(builder, x, 0.081, w, 0.882, 2.951, {
-                n: 6,
-                door: 2,
-                leaves: 2,
-                id,
-                frame: grey,
-            });
+        buildShopBay(builder, -4.132, 0.081, 4.92, 0.882, 2.214, {
+            n: 4,
+            door: 1,
+            leaves: 2,
+            id: 16,
+            frame: grey,
+        });
+
+        for (const x of [-11.291, 3.456, 10.919]) {
+            box(metal, 0x24_4c_8a, x, 2.051, 0.065, 6.78, 4.128, 0.117);
+
+            for (const y of [0.64, 1.793, 2.946]) {
+                box(metal, 0x1d_37_67, x, y, 0.137, 6.792, 0.027, 0.024);
+            }
         }
 
-        box(metal, 0x3e_45_6b, -5.194, 3.104, 0.126, 3.324, 1.003, 0.224);
+        box(metal, 0xd7_d4_c5, -4.132, 3.616, 0.259, 4.241, 0.936, 0.224);
+
+        for (let i = 0; i < 3; i++) {
+            const y = 3.901 - i * 0.281;
+            builder.panel(builder.letters(String(3 - i)), red, -5.936, y, 0.384, 0.16, 0.228);
+
+            for (let j = 0; j < 3; j++) {
+                const x = -5.687 + 1.148 * j;
+                box(metal, j === i ? red : iron, x + 0.09, y, 0.387, 0.172, 0.133, 0.024);
+
+                for (let k = 0; k < 2; k++) {
+                    box(
+                        metal,
+                        grey,
+                        x + 0.491,
+                        y + 0.042 - k * 0.085,
+                        0.386,
+                        0.523 - k * 0.06,
+                        0.035,
+                        0.018,
+                    );
+                }
+            }
+        }
 
         for (let j = 0; j < 6; j++) {
             const z = 1.179 + j * 0.314;
@@ -349,33 +375,40 @@ const entry = (builder, show) => {
             );
         }
 
-        buildChannelLetters(
-            builder,
-            'БРИСТОЛЬ',
-            7.425,
-            4.627,
-            1.081,
-            5.807,
-            0.643,
-            red,
-            iron,
-            0.126,
-        );
+        buildChannelLetters(builder, 'ристоль', 7.57, 4.557, 1.098, 4.729, 0.71, red, iron, 0.126);
 
-        buildChannelLetters(
-            builder,
-            'БРИСТОЛЬ',
-            -5.114,
-            3.126,
-            0.349,
-            2.852,
-            0.529,
-            red,
-            iron,
-            0.136,
-        );
+        builder.orb(metal, 0xf6_f2_ea, 4.585, 4.67, 1.134, 0.562, 0.562, 0.125, 14);
+        builder.panel(builder.letters('Б'), red, 4.585, 4.668, 1.28, 1.104, 0.842);
+        builder.panel(builder.letters('АЛКОМАРКЕТ У ДОМА'), red, 7.518, 5.038, 1.235, 4.599, 0.169);
 
         box(metal, 0xff_cf_1b, 10.044, 1.163, 1.831, 2.047, 2.301, 1.387);
+        box(metal, 0xa2_2e_21, 10.044, 2.761, 1.856, 2.402, 0.118, 1.779);
+        builder.panel(builder.letters('ГОРЯЧАЯ'), red, 10.044, 0.705, 2.548, 1.638, 0.234);
+        builder.panel(builder.letters('КУКУРУЗА'), red, 10.044, 0.262, 2.549, 1.685, 0.242);
+
+        for (const s of [-1, 1]) {
+            builder.pose(10.044 + s * 1.034, 0, 1.831, (-s * PI) / 2, () => {
+                builder.panel(builder.letters('КВАС'), red, 0, 2.479, 0.113, 1.387, 0.381);
+                builder.orb(matte, 0xe5_8f_13, 0, 1.332, 0.033, 0.255, 0.524, 0.043, 9);
+
+                for (const t of [-1, 1]) {
+                    box(
+                        matte,
+                        0x68_8a_35,
+                        t * 0.221,
+                        1.077,
+                        0.106,
+                        0.196,
+                        0.688,
+                        0.058,
+                        0,
+                        0,
+                        -0.502 * t,
+                    );
+                }
+            });
+        }
+
         buildShutter(builder, 10.065, 2.523, 1.861, 0.899, 1.346, 0xe9_e5_d7, true);
         box(metal, 0xec_a1_1c, 10.044, 2.417, 1.904, 2.254, 0.602, 1.567);
 
@@ -385,8 +418,8 @@ const entry = (builder, show) => {
             10.044,
             2.472,
             2.729,
-            1.467,
-            0.369,
+            1.712,
+            0.384,
             0x9e_21_1c,
             0x66_1e_10,
             0.065,
@@ -422,8 +455,8 @@ const entry = (builder, show) => {
         buildEntryLights(builder, -3.531, 4.133, 0.714, 21.056, 8);
         box(metal, 0xef_e7_d4, 15.868, 7.193, 0.365, 2.666, 14.886, 0.822);
 
-        for (let j = 0; j < 6; j++) {
-            show(10 + (j % 5), 15.874, 12.478 - j * 1.517, 0.932, 2.269, 1.312);
+        for (let j = 0; j < 5; j++) {
+            show(10 + j, 15.874, 12.478 - j * 1.517, 0.932, 2.269, 1.312);
         }
 
         buildChannelLetters(
@@ -481,19 +514,6 @@ const bank = (builder, show) => {
         for (const x of [-5.47, 0.687, 5.434]) {
             box(metal, alum, x, 2.507, 0.179, 0.935, 4.091, 0.687);
         }
-
-        buildChannelLetters(
-            builder,
-            'Альфа Банк',
-            -2.143,
-            3.294,
-            0.282,
-            4.523,
-            0.543,
-            red,
-            brick,
-            0.079,
-        );
 
         box(builder.concrete, marble, -1.482, 0.178, 0.527, 8.031, 1.182, 1.411);
         buildStoop(builder, -3.863, 1.107, 3.137, 0.782, 5, 0.149, 0.246, true);

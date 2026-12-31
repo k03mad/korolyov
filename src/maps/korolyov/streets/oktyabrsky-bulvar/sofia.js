@@ -66,6 +66,27 @@ const sign = (builder, text, x, y, z, w, color, ink = IVORY) => {
     buildChannelLetters(builder, text, x, y, z + 0.11, w - 0.38, 0.49, ink);
 };
 
+const buildRestaurantSign = (builder, x, y, z, w) => {
+    builder.box(builder.metal, 0xc0_64_43, x, y, z, w, 0.89, 0.187);
+
+    for (const s of [-1, 1]) {
+        buildChannelLetters(
+            builder,
+            s < 0 ? 'ЯП' : 'ША',
+            x + s * w * 0.287,
+            y,
+            z + 0.125,
+            w * 0.363,
+            0.632,
+            0xfc_e7_c1,
+            RUBY,
+            0.071,
+        );
+    }
+
+    builder.orb(builder.matte, 0xc1_16_27, x, y, z + 0.171, 0.412, 0.412, 0.077, 20);
+};
+
 const buildSofiaFront = (builder, w, base) => {
     const {box, metal, matte} = builder;
     const step = (w / 2 - 7) / 3;
@@ -144,9 +165,10 @@ const buildSofiaFront = (builder, w, base) => {
     buildChannelLetters(builder, 'СОФИЯ', 0, 14.16, 1.41, 6.67, 1.02, IVORY);
 
     for (const i of [1, 2]) {
-        sign(builder, 'ЯПОША', wing(-1, i), 4.78, 0.51, 4.51, 0xe9_7c_47);
+        buildRestaurantSign(builder, wing(-1, i), 4.78, 0.51, 4.51);
     }
 
+    sign(builder, 'РЕМОНТ ТЕЛЕФОНОВ', wing(-1, 2), 9.02, 0.5, 5.18, BRONZE, 0xd6_37_29);
     sign(builder, 'SAHAR & VOSK', wing(-1, 0), 9.02, 0.5, 5.18, IVORY, BRONZE);
     sign(builder, 'МУЖСКАЯ ОДЕЖДА', wing(1, 1), 9.02, 0.5, 5.21, BRONZE);
     sign(builder, 'БРИСТОЛЬ', wing(1, 2), 4.78, 0.5, 5.19, RUBY);
@@ -182,7 +204,7 @@ export const buildSofia = (builder, building) => {
                     });
                 }
 
-                sign(builder, 'ЯПОША', 0.5, 4.69, 0.64, 5.64, 0xef_72_37);
+                buildRestaurantSign(builder, 0.5, 4.69, 0.64, 5.64);
                 buildStoop(builder, 0.5, 0.54, 4.83, 0.52, 4);
                 sign(builder, 'БАРБЕРШОП', 6.48, 9.09, 0.28, 4.67, BRONZE);
                 box(metal, 0x8b_2a_8e, 6.48, 7.96, 0.31, 4.67, 0.97, 0.27);

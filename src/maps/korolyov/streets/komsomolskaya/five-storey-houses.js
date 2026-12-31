@@ -223,7 +223,7 @@ export const registerKomsomolskayaYards = block => {
                 buildCompactPanelBlock(builder, b, house.tint, house.base, false, {
                     buildPorches: () => buildGardenEntrances(builder, b, house),
                     hasGrilles: (side, i) => (side === 1 ? (i + b.id) % 4 !== 2 : i % 3 === 1),
-                    hasEndWindows: true,
+                    endWindows: 1,
                 });
             },
             house.turn,

@@ -284,7 +284,7 @@ export const buildCompactPanelBlock = (
     tint,
     base,
     brick = false,
-    {buildPorches, hasGrilles, hasEndWindows = false} = {},
+    {buildPorches, hasGrilles, endWindows = 0} = {},
 ) => {
     const {box, matte, metal, pose, level} = builder;
     const rnd = random(12_052 + building.id * 23);
@@ -489,7 +489,19 @@ export const buildCompactPanelBlock = (
         });
 
         pose(s * w * 0.5, 0, 0, -s * PI * 0.5, () => {
-            if (hasEndWindows) {
+            if (endWindows === 2) {
+                buildElevation(builder, {
+                    ...wall,
+                    w: d,
+                    base: lip,
+                    h,
+                    rows: 5,
+                    n: 2,
+                    width: 1.324,
+                    height: 1.559,
+                    seed: s * 3.812,
+                });
+            } else if (endWindows === 1) {
                 for (let i = 0; i < 4; i++) {
                     buildElevation(builder, {
                         ...wall,

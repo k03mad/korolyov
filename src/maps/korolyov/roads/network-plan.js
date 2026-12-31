@@ -52,6 +52,7 @@ import {connectDzerzhinskogoYards} from '../streets/dzerzhinskogo/house-4a-plan.
 import {adjustFrunzeRoads} from '../streets/frunze/block-plan.js';
 import {adjustGorkogoBankLane} from '../streets/gorkogo/market-plan.js';
 import {addPionerAccessRoads} from '../streets/gorkogo/pioner-plan.js';
+import {addGrabinaDrives} from '../streets/grabina/tower-drives.js';
 import {adjustIsaevaDriveways} from '../streets/isaeva/houses-2-10-plan.js';
 import {alignKomitetskayaCourt} from '../streets/komitetskaya/houses-5-plan.js';
 import {prepareKomitetskayaApproach} from '../streets/komitetskaya/sports/approach.js';
@@ -718,6 +719,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     prepareSvobodnayaApproach(links);
     prepareKomitetskayaApproach(links, sides, furniture);
     alignKomitetskayaCourt(links);
+    addGrabinaDrives(links, sides);
     const streets = [];
 
     for (const [id, [ni, rank, w, lanes, flags, points, stops]] of links.entries()) {

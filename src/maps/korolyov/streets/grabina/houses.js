@@ -22,7 +22,6 @@ const cream = 0xe0_d5_bd;
 
 const plinth = [0xa4_47_32, 0xc8_6a_34, 0x96_40_2c, 0x9f_4b_39];
 const small = new Set([2549, 2550, 2551, 2552]);
-const brick = new Set([2616, 2617, 2618]);
 const renovated = new Set([2555, 2557, 2562]);
 
 export const buildGrabina14A = (builder, building) => {
@@ -72,11 +71,10 @@ export const buildGrabinaFlats = (builder, building) => {
     const base = 0.739;
     const top = base + 9 * h;
     const older = small.has(building.id);
-    const silicate = brick.has(building.id);
     const refaced = renovated.has(building.id);
     const tone = plinth[building.id % 4];
     const n = building.number;
-    const side = [2550, 2551, 2554, 2559, 2561, 2617, 2619].includes(building.id) ? -1 : 1;
+    const side = [2550, 2551, 2554, 2559, 2561].includes(building.id) ? -1 : 1;
 
     let tint;
 
@@ -85,23 +83,13 @@ export const buildGrabinaFlats = (builder, building) => {
     } else if (older) {
         tint = 0xd4_c3_a6;
     } else {
-        tint = silicate
-            ? 0xc6_b4_9a
-            : [0xc3_b1_95, 0xcd_bc_a3, 0xd4_c4_ae, 0xc9_ba_a1][building.id % 4];
+        tint = [0xc3_b1_95, 0xcd_bc_a3, 0xd4_c4_ae, 0xc9_ba_a1][building.id % 4];
     }
-
-    const getTile = () => {
-        if (silicate) {
-            return wallFinish.silicate;
-        }
-
-        return older ? wallFinish.whiteBrick : wallFinish.weathered;
-    };
 
     const color = {
         color: tint,
-        kind: older || silicate ? wallStyle.flat : wallStyle.panel,
-        tile: getTile(),
+        kind: older ? wallStyle.flat : wallStyle.panel,
+        tile: older ? wallFinish.whiteBrick : wallFinish.weathered,
     };
 
     box(builder.concrete, refaced ? stone : tone, 0, 0.129, 0, w + 0.123, 1.161, d + 0.126);
@@ -272,31 +260,6 @@ export const buildGrabinaFlats = (builder, building) => {
                 box(metal, 0x79_68_3b, x, 3.426, 0.095, 0.044, 0.252, 0.289);
             }
 
-            if (silicate && building.id % 2 === 0) {
-                level(92);
-
-                for (let j = 0; j < 5; j++) {
-                    for (let i = 0; i < 48; i++) {
-                        if ((i * 3 + j * 5) % 7 < j + 2 || Math.abs(i - 24) < 4) {
-                            continue;
-                        }
-
-                        box(
-                            builder.brick,
-                            tone,
-                            ((i - 23.5) * d) / 48,
-                            0.788 + j * 0.087,
-                            0.056,
-                            d / 48,
-                            0.071,
-                            0.061,
-                        );
-                    }
-                }
-
-                level();
-            }
-
             for (const u of [-1, 1]) {
                 const x = u * (wing * 0.5 + 2.013);
 
@@ -330,7 +293,7 @@ export const buildGrabinaFlats = (builder, building) => {
                 level();
             }
 
-            if (!older && (s !== side || refaced || silicate)) {
+            if (!older && (s !== side || refaced)) {
                 const bw = Math.min(5.278, wing * 0.435);
 
                 for (const x of [-d * 0.244, d * 0.244]) {

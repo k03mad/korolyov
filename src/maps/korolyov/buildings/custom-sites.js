@@ -232,6 +232,7 @@ import {registerGrabinaCorners} from '../streets/grabina/corners.js';
 import {registerGrabinaCourts} from '../streets/grabina/houses-13-17.js';
 import {buildGrabinaFlats, buildGrabina14A} from '../streets/grabina/houses.js';
 import {registerGrabinaMinimarket} from '../streets/grabina/minimarket.js';
+import {registerGrabinaTowers} from '../streets/grabina/towers.js';
 import {buildAlyonka} from '../streets/isaeva/alyonka.js';
 import {buildIsaevaCornerShops, buildIsaevaNewsstands} from '../streets/isaeva/corner-shops.js';
 import {
@@ -1000,6 +1001,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerGrabinaCourts(block, site);
     registerGrabinaMinimarket(site);
     registerGrabinaCorners(block);
+    registerGrabinaTowers(block, site, createSiteFrame);
     registerKostinoPalaceQuarterBuildings(block);
     registerWorkersHouses(block);
     registerSchool2(block);

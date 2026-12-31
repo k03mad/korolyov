@@ -39,6 +39,7 @@ import {placeWestApproachCars} from '../streets/bolshevskoe-shosse/west-approach
 import {placeGrabinaCornerCars} from '../streets/grabina/corners-plan.js';
 import {grabinaCrossings} from '../streets/grabina/crossings.js';
 import {placeGrabinaCourtCars} from '../streets/grabina/houses-13-17-plan.js';
+import {placeGrabinaTowerCars} from '../streets/grabina/tower-courts-plan.js';
 import {placeIsaevaCoveredParking} from '../streets/isaeva/houses-2-10-plan.js';
 import {placeKaliningradskyPassageCars} from '../streets/kaliningradskaya/passage-plan.js';
 import {deltaOrigin} from '../streets/komitetskaya/garages/cooperatives-plan.js';
@@ -1232,6 +1233,9 @@ const parking = function* (cityData, rnd) {
             road.slopes ||
             road.dirt ||
             road.link ||
+            // both new lanes below the galleries have their own parking plan
+            road.id === 3154 ||
+            road.id === 3155 ||
             road.length < 24
         ) {
             continue;
@@ -1391,6 +1395,7 @@ const parking = function* (cityData, rnd) {
     placeKomitetskayaCourtCars(park);
     placeGrabinaCourtCars(park, createSiteFrame);
     placeGrabinaCornerCars(cityData, park, createSiteFrame);
+    placeGrabinaTowerCars(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

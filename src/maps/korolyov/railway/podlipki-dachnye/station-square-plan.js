@@ -4,9 +4,7 @@ const X = -3244.4,
     Z = -1261;
 
 // the pairs have different cladding and street-facing stairwells
-export const grabinaHouseIds = [
-    2549, 2550, 2551, 2552, 2554, 2555, 2557, 2559, 2561, 2562, 2616, 2617, 2618, 2619,
-];
+export const grabinaHouseIds = [2549, 2550, 2551, 2552, 2554, 2555, 2557, 2559, 2561, 2562];
 
 export const podlipkiArcadeBuildings = [
     [2563, 4.812],

@@ -1,3 +1,5 @@
+import {getCourtyardEdgeFrame} from '../../buildings/courtyard-layout.js';
+
 const {PI} = Math;
 
 const X = -3244.4,
@@ -10,12 +12,12 @@ export const podlipkiArcadeBuildings = [
     [2563, 4.812],
     [30, 4.512],
     [31, 5.487],
-    [32, 4.012],
+    [32, 3.481],
     [2602, 4.464],
-    [2603, 4.393],
+    [2603, 2.517],
     [2604, 4.501],
     [2608, 3.396],
-    [2611, 3.317],
+    [2611, 3.986],
 ];
 
 export const grabinaStoreIds = [2556, 2558, 2530];
@@ -266,6 +268,43 @@ export const getPodlipkiEntranceOutline = (i, xy) => {
         ]);
     }
 
+    if (i === 2602) {
+        return outline([
+            [187.237, -50.821],
+            [187.469, -40.85],
+            [128.3, -39.5],
+            [128.1, -49.5],
+        ]);
+    }
+
+    if (i === 2611) {
+        return outline([
+            [162.019, -40.269],
+            [184.381, -40.78],
+            [184.503, -35.413],
+            [162.161, -35.097],
+        ]);
+    }
+
+    if (i === 32) {
+        return outline([
+            [166.015, -61.883],
+            [170.571, -62.023],
+            [170.724, -56.636],
+            [166.265, -56.482],
+        ]);
+    }
+
+    // the service court behind Bristol is open except for a small metal store
+    if (i === 2603) {
+        return outline([
+            [168.347, -56.211],
+            [171.945, -56.293],
+            [172.004, -52.906],
+            [168.421, -52.81],
+        ]);
+    }
+
     if (i === 2604) {
         return outline([
             [189.139, -63.611],
@@ -342,19 +381,53 @@ export const podlipkiStationSigns = [
     [174.716, 52.692, -0.271, 'park'],
 ];
 
-export const preparePodlipkiStationPaving = ({frame, pave, block, glow}) => {
+export const preparePodlipkiStationPaving = (cityData, {frame, pave, block, glow}) => {
     const f = frame(...podlipkiMarketPosition);
     const south = frame(X, Z);
     const mall = frame(...kanyonPosition);
 
-    for (const [x, z, w, d, a = 0] of [
-        [136.763, -62.478, 2.246, 1.986],
-        [145.973, -62.527, 1.757, 2.061, -0.049],
-        [151.111, -62.876, 8.361, 1.963, -0.036],
-        [175.181, -62.467, 1.88, 2.308, -0.805],
-        [119.416, -50.119, 2.242, 2.661, -0.017],
+    const wall = (id, i) => getCourtyardEdgeFrame(frame, cityData.architecture[id], i);
+
+    for (const [id, i, x, depth, width, height] of [
+        [2563, 10, -2.993, 1.427, 2.971, 0.426],
+        [2563, 1, -4.263, 1.136, 1.868, 0.395],
+        [2563, 1, -1.145, 0.735, 2.771, 0.997],
+        [30, 3, -0.976, 2.089, 2.227, 0.609],
+        [30, 3, -2.931, 1.546, 1.622, 3.027],
+        [30, 3, 5.336, 0.711, 2.139, 1.26],
+        [31, 0, 9.021, 1.521, 2.629, 0.642],
+        [31, 0, 9.012, 2.399, 1.721, 0.642],
+        [31, 0, 1.03, 1.571, 13.377, 0.642],
+        [31, 0, -7.653, 1.617, 3.951, 0.642],
+        [31, 0, -10.249, 1.584, 1.252, 0.642],
+        [32, 0, 0.36, 1.538, 2.182, 0.421],
+        [2604, 5, 0, 1.786, 2.046, 0.738],
+        [2608, 1, 0, 1.274, 1.541, 0.159],
+        [2608, 1, -0.997, 0.958, 0.356, 0.721],
+        [2602, 0, 0, 0.893, 2.123, 0.134],
+        [2602, 2, 0.452, 0.996, 3.575, 0.123],
+        [2611, 1, 0, 2.916, 5.313, 1.018],
+        [2611, 1, -3.444, 7.151, 1.442, 1.018],
+        [2611, 1, -6.289, 2.914, 4.126, 1.018],
+        [2611, 2, 0.053, 8.257, 22.823, 1.084],
     ]) {
-        block(south, x, z, w, d, 0.638, 'wall', a);
+        block(wall(id, i), x, depth * 0.5, width, depth, height);
+    }
+
+    // summer scooter racks between the stop on Sadovaya and the fruit stand
+    for (const [k, x, z, n, seed] of [
+        [5, 117.561, -74.229, 4, 0.843],
+        [6, 119.182, -75.692, 7, 0.23],
+        [7, 120.938, -76.11, 4, 0.917],
+    ]) {
+        const pair = Array.from({length: n}, (_, i) => [
+            ...south.at(x + 0.125 * Math.sin(i * 1.89), z - i * 0.677),
+            1.473 + 0.167 * Math.cos(k + i),
+        ]);
+
+        const stand = {x: pair[0][0], z: pair[0][1], a: 0, code: 'rental', k, seed, pair};
+        cityData.rentals.push(stand);
+        cityData.registry.add('street', stand);
     }
 
     for (const [x, z] of [
@@ -410,6 +483,10 @@ export const preparePodlipkiStationPaving = ({frame, pave, block, glow}) => {
 
     pave(south, 102, -80, 159, -57);
     pave(south, 123, -78, 194, -43);
+    pave(south, 168, -58.72, 184, -51.4, 2, cityData.plantingCover);
+    pave(south, 172.5, -63.7, 175.2, -52.39, 6, cityData.plantingCover);
+    pave(south, 189.84, -61.34, 197.41, -39.36, 6, cityData.plantingCover);
+    pave(south, 172.1, -43, 198, -29.77, 6, cityData.plantingCover);
     pave(south, 134, -99, 146, -70, 6);
     pave(south, 168, -99, 184, -70, 6);
     pave(south, 180, -72, 257, -68, 6);

@@ -649,6 +649,10 @@ const ticketHall = (builder, building) => {
             (building.id === 28 && c < 0) ||
             (building.id === 114 && c < 0);
 
+        if (building.id === 28 && s > 0.95) {
+            ground = 1.219;
+        }
+
         const base = platform ? 1.251 : ground;
 
         if (platform && podlipki && building.id !== 27 && length > 16) {

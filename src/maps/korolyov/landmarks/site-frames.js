@@ -333,7 +333,7 @@ export const prepareCivicSites = cityData => {
         pave,
     });
 
-    preparePodlipkiStationPaving({frame: createSiteFrame, pave, block, glow});
+    preparePodlipkiStationPaving(cityData, {frame: createSiteFrame, pave, block, glow});
     pave(park, -2.62, -14.53, 2.62, 13.33);
     pave(park, -7.172, -4.143, 7.212, 4.323);
 

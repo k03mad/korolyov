@@ -767,6 +767,7 @@ const communalStreet = new Set([3191, 5619, 5629]);
 
 const streetNumbers = new Map([
     [2331, '4А'],
+    [2603, ''],
     [2622, '2'],
     [2631, '2 с2'],
     [2726, '90к1'],

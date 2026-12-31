@@ -320,6 +320,7 @@ import {registerKomitetskayaSports} from '../streets/komitetskaya/sports/complex
 import {buildGlobusHypermarket} from '../streets/kommunalnaya/globus.js';
 import {buildSuvorova8A, buildKommunalnaya38} from '../streets/kommunalnaya/houses.js';
 import {registerKomsomolskayaFlats} from '../streets/komsomolskaya/brick-quartet.js';
+import {registerKomsomolskayaYards} from '../streets/komsomolskaya/five-storey-houses.js';
 import {
     buildStrekalovaLab,
     buildStrekalovaBakery,
@@ -1006,6 +1007,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerGrabinaTowers(block, site, createSiteFrame);
     registerGrabinaPreschool(block);
     registerKomsomolskayaFlats(block, site, createSiteFrame);
+    registerKomsomolskayaYards(block);
     registerKostinoPalaceQuarterBuildings(block);
     registerWorkersHouses(block);
     registerSchool2(block);

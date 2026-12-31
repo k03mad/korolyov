@@ -46,6 +46,8 @@ import {deltaOrigin} from '../streets/komitetskaya/garages/cooperatives-plan.js'
 import {placeKomitetskaya3Cars} from '../streets/komitetskaya/house-3-plan.js';
 import {placeKomitetskayaCourtCars} from '../streets/komitetskaya/houses-5-plan.js';
 import {placeGlobusParkingBays} from '../streets/kommunalnaya/globus-plan.js';
+import {placeKomsomolskayaYardCars} from '../streets/komsomolskaya/garden-plan.js';
+import {school12Crossing} from '../streets/komsomolskaya/school-crossings.js';
 import {placeKomsomolskayaCars} from '../streets/komsomolskaya/square-plan.js';
 import {prepareKosmonavtovRoundaboutParking} from '../streets/kosmonavtov/public-spaces/roundabout-plan.js';
 import {prepareKosmonavtov11Parking} from '../streets/kosmonavtov/residential/house-11-plan.js';
@@ -560,6 +562,8 @@ const junctions = (cityData, rnd) => {
     addPedestrianCrossing(cityData, crossings, plan.roads[2234], 450.204);
     addPedestrianCrossing(cityData, crossings, plan.roads[2629], 8.332);
     addPedestrianCrossing(cityData, crossings, plan.roads[861], FOREST_WALK_CROSSING);
+
+    addPedestrianCrossing(cityData, crossings, plan.roads[771], school12Crossing);
 
     for (const d of grabinaCrossings) {
         addPedestrianCrossing(cityData, crossings, plan.roads[574], d, undefined, {yellow: true});
@@ -1398,6 +1402,7 @@ const parking = function* (cityData, rnd) {
     placeGrabinaCornerCars(cityData, park, createSiteFrame);
     placeGrabinaTowerCars(park, createSiteFrame);
     placeKomsomolskayaCars(park, createSiteFrame);
+    placeKomsomolskayaYardCars(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

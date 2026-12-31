@@ -278,7 +278,14 @@ const door = (builder, x, y, v, d, paint, i, brick) => {
     });
 };
 
-export const buildCompactPanelBlock = (builder, building, tint, base, brick = false) => {
+export const buildCompactPanelBlock = (
+    builder,
+    building,
+    tint,
+    base,
+    brick = false,
+    {buildPorches, hasGrilles, hasEndWindows = false} = {},
+) => {
     const {box, matte, metal, pose, level} = builder;
     const rnd = random(12_052 + building.id * 23);
     const {w} = building;
@@ -381,7 +388,7 @@ export const buildCompactPanelBlock = (builder, building, tint, base, brick = fa
                     i > 4 &&
                     i < 15;
 
-                if (brick && building.id === 2574 && s > 0 && i > 6) {
+                if ((brick && building.id === 2574 && s > 0 && i > 6) || hasGrilles?.(s, i)) {
                     lattice(builder, x, side ? 1.814 : 1.632, lip + h * 0.5);
                 }
 
@@ -408,9 +415,13 @@ export const buildCompactPanelBlock = (builder, building, tint, base, brick = fa
             }
 
             if (s > 0) {
-                for (const [i, [x, depth]] of row.entries()) {
-                    const y = builder.ground(x, d * 0.5 + depth);
-                    door(builder, x, y, 0, depth, tint, i + 1, brick);
+                if (buildPorches) {
+                    buildPorches(builder, building);
+                } else {
+                    for (const [i, [x, depth]] of row.entries()) {
+                        const y = builder.ground(x, d * 0.5 + depth);
+                        door(builder, x, y, 0, depth, tint, i + 1, brick);
+                    }
                 }
 
                 addAddressPlate(
@@ -478,7 +489,25 @@ export const buildCompactPanelBlock = (builder, building, tint, base, brick = fa
         });
 
         pose(s * w * 0.5, 0, 0, -s * PI * 0.5, () => {
-            buildElevation(builder, {...wall, w: d, base: lip, h, rows: 5, n: 4, width: 0});
+            if (hasEndWindows) {
+                for (let i = 0; i < 4; i++) {
+                    buildElevation(builder, {
+                        ...wall,
+                        x: (i - 1.5) * d * 0.25,
+                        w: d * 0.25,
+                        base: lip,
+                        h,
+                        rows: 5,
+                        n: 1,
+                        width: i === (s === 1 ? 2 : 1) ? 1.113 : 0,
+                        height: 1.517,
+                        seed: i * 1.729,
+                    });
+                }
+            } else {
+                buildElevation(builder, {...wall, w: d, base: lip, h, rows: 5, n: 4, width: 0});
+            }
+
             box(metal, pipe, 0, lip + h + 0.054, 0.073, d + 0.281, 0.083, 0.074);
 
             for (let i = 0; i < 4; i++) {

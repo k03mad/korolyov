@@ -23,6 +23,10 @@ import {
 } from '../railway/bolshevo/viaduct-plan.js';
 import {prepareRailCrossingGrounds} from '../railway/crossings/grounds.js';
 import {placePodlipkiMinibuses} from '../railway/podlipki-dachnye/concourse-plan.js';
+import {
+    addForecourtCrossing,
+    placeNorthMinibuses,
+} from '../railway/podlipki-dachnye/north-forecourt-plan.js';
 import {prepareKorolyovRailNetwork} from '../railway/tracks/network.js';
 import {prepareBolshevoApproaches} from '../roads/bolshevo-approaches.js';
 import {prepareKorolyovBusRoutes} from '../roads/bus-routes.js';
@@ -572,6 +576,7 @@ const junctions = (cityData, rnd) => {
     }
 
     // a pedestrian crossing links the two boarding shelters on the north station lane
+    addForecourtCrossing(cityData, crossings);
     addPedestrianCrossing(cityData, crossings, plan.roads[743], 6.629);
     // the public footpath next to the repair shop continues to the bridge stairs
     addPedestrianCrossing(cityData, crossings, plan.roads[2234], 450.204);
@@ -1061,10 +1066,13 @@ const parking = function* (cityData, rnd) {
         const k = bays.length,
             kind = k % 3;
 
+        const hasRoute = line !== null && line !== undefined;
         let width;
 
         if (coach) {
             width = 2.489;
+        } else if (hasRoute) {
+            width = 2.206;
         } else {
             width = van ? 2.057 : 1.843;
         }
@@ -1073,6 +1081,8 @@ const parking = function* (cityData, rnd) {
 
         if (coach) {
             length = 11.44;
+        } else if (hasRoute) {
+            length = 6.088;
         } else {
             length = van ? 6.17 : carLengths[kind];
         }
@@ -1146,7 +1156,7 @@ const parking = function* (cityData, rnd) {
             bay.van = true;
         }
 
-        if (line !== null && line !== undefined) {
+        if (hasRoute) {
             bay.line = line;
         }
 
@@ -1157,6 +1167,8 @@ const parking = function* (cityData, rnd) {
 
         if (coach) {
             parkingRadius = 3.263;
+        } else if (hasRoute) {
+            parkingRadius = 2.847;
         } else {
             parkingRadius = van ? 2.65 : [1.482, 1.497, 1.704][kind];
         }
@@ -1473,6 +1485,7 @@ const parking = function* (cityData, rnd) {
     placeChamberCars(park, createSiteFrame);
     placeVestaCars(cityData, park);
     placeOgonyokCars(cityData, park);
+    placeNorthMinibuses(cityData, park);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

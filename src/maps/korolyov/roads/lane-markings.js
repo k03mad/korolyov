@@ -242,6 +242,9 @@ const junctionSpace = plan => {
     roads[1936].arrows = {entry: approach, cells: ['L', 'L', 'SR'], straight: 1842};
     inbound(2157).setback = 5.432;
     inbound(2181).setback = 2.633;
+    // the centre line stops north of the painted bus island at Podlipki
+    roads[762].handPaint = d => roads[762].length - 6.14 - d;
+    roads[786].handPaint = () => 0;
     roads[333].taper = {dir: 1, origin: roads[333].length, length: 32.83, end: 1.482};
     roads[333].handPaint = d => roads[333].length - 40 - d;
     roads[336].handPaint = d => d - 40;

@@ -1,5 +1,6 @@
 import {getCourtyardEdgeFrame} from '../../buildings/courtyard-layout.js';
 
+import {prepareNorthForecourt} from './north-forecourt-plan.js';
 import {prepareNorthUnderpass} from './north-underpass-plan.js';
 
 const {PI} = Math;
@@ -565,9 +566,12 @@ export const preparePodlipkiStationPaving = (cityData, {frame, pave, block, glow
     glow(f, 4.846, -7.521, 2.54, 0xff_de_b7);
 };
 
-export const preparePodlipkiStationGarden = ({estate, pad, pave, apron, path}) => {
+export const preparePodlipkiStationGarden = helpers => {
+    const {estate, pad, pave, apron, path} = helpers;
     const attributes = estate({x: X, z: Z, a: 0});
     const {f, tree, plantedBed, railing} = attributes;
+
+    prepareNorthForecourt(f, helpers);
 
     pad(
         f,

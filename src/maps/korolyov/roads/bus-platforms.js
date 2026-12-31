@@ -240,7 +240,7 @@ export const prepareBusStopPlatforms = (plan, sides, items) => {
         const stop = {
             item,
             name,
-            hasTurnaroundPad: item === 4 || item === 10,
+            hasTurnaroundPad: item === 4 || item === 10 || item === 230,
             road,
             side,
             d,

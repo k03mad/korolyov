@@ -1,4 +1,5 @@
 import {drawMozzhorinaMarkings} from '../landmarks/squares/mozzhorina-plan.js';
+import {drawNorthForecourtMarkings} from '../railway/podlipki-dachnye/north-forecourt-plan.js';
 
 // lines on the short islands where two surveys meet or one road forks
 const chalk = [0.979, 0.954, 0.878];
@@ -43,7 +44,7 @@ const normal = (dx, dz, span, x, z, next) => {
 };
 
 const brush = (markings, strip) => {
-    const stroke = (points, width = 0.147, lift = 0.038) => {
+    const stroke = (points, width = 0.147, lift = 0.038, ink = chalk) => {
         let prev = null;
 
         for (let i = 1; i < points.length; i++) {
@@ -73,7 +74,7 @@ const brush = (markings, strip) => {
                               s: dx / length,
                           };
 
-                strip(markings, a, b, -width * 0.5, width * 0.5, lift, lift, chalk);
+                strip(markings, a, b, -width * 0.5, width * 0.5, lift, lift, ink);
                 a = b;
             }
 
@@ -211,6 +212,7 @@ export const paintJunctionApproaches = (plan, markings, strip) => {
     university(plan.roads, tools);
     chaikovsky(plan.roads, tools);
     drawMozzhorinaMarkings(plan.roads, tools);
+    drawNorthForecourtMarkings(tools);
     // the painted crossing lies between the first two houses, at the end of the forecourt
     const road = plan.roads[520];
     const at = d => road.at(d);

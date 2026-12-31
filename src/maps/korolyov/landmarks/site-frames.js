@@ -142,7 +142,7 @@ export const prepareCivicSites = cityData => {
     }
 
     // the same surface mask determines tyre grip, paving and the edge of planting
-    const pave = (f, left, near, right, far, zone = 7) => {
+    const pave = (f, left, near, right, far, zone = 7, previousCover = null) => {
         const xy = [
             ...f.at(left, near),
             ...f.at(right, near),
@@ -153,7 +153,17 @@ export const prepareCivicSites = cityData => {
         rasterizeLandPolygon(
             xy.map(v => v * 10),
             null,
-            (a, b) => cityData.field.fill(zone, a, b),
+            (a, b) => {
+                if (previousCover) {
+                    for (let i = a; i < b; i++) {
+                        if (!previousCover.has(i)) {
+                            previousCover.set(i, cityData.field[i]);
+                        }
+                    }
+                }
+
+                cityData.field.fill(zone, a, b);
+            },
         );
     };
 

@@ -60,6 +60,7 @@ import {createSiteFrame} from '../landmarks/site-frames.js';
 import {chaikinaBuildingSpecs} from '../parks/chaikina/grounds-plan.js';
 import {buildChaikinaChalet, buildChaikinaGarage} from '../parks/chaikina/houses.js';
 import {buildSchool20, buildSchool20PrimaryWing} from '../parks/chaikina/school-20.js';
+import {registerValveHouses} from '../parks/greenway/valve-houses.js';
 import {buildKraftManorHouse} from '../parks/kraft/manor-house.js';
 import {buildPapaninHouse, buildPapaninParkAnnex} from '../parks/papaninskaya-dacha/buildings.js';
 import {
@@ -982,6 +983,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerGardenHouses(block, site, createSiteFrame, cityData.plan);
     registerStationHouses(block, site, createSiteFrame, cityData);
     registerServiceYard(block);
+    registerValveHouses(block, cityData);
     registerKostinoPalaceQuarterBuildings(block);
     registerWorkersHouses(block);
     registerSchool2(block);

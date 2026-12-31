@@ -32,6 +32,7 @@ import {prepareMozzhorinaSquare} from '../landmarks/squares/mozzhorina-plan.js';
 import {prepareVictorySquareGrounds} from '../landmarks/victory-square/grounds.js';
 import {prepareCentralParkGrounds} from '../parks/central/grounds.js';
 import {prepareChaikinaGrounds} from '../parks/chaikina/grounds-plan.js';
+import {prepareValveHouses} from '../parks/greenway/valve-houses-plan.js';
 import {prepareDamGrounds} from '../parks/klyazma/dam-plan.js';
 import {prepareWakePark} from '../parks/klyazma/wake-park-plan.js';
 import {prepareKostinoParkGrounds} from '../parks/kostino/grounds-plan.js';
@@ -472,6 +473,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareTorfyankaGrounds(helpers);
     prepareTorfMemorial(cityData, helpers);
     prepareSettlementTurns(cityData, helpers);
+    prepareValveHouses(cityData, helpers);
     prepareServiceYard(cityData, helpers);
     prepareDurylinGrounds(cityData, helpers);
     prepareGardenLanes(cityData, helpers);

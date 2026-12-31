@@ -150,11 +150,11 @@ export const createCourtyardLayout = (cityData, pave) => {
 
     cityData.courtSurface = paved;
 
-    const apron = (frame, x, z, u, v, level = -0.024) => {
+    const apron = (frame, x, z, u, v, level = -0.024, previousCover = null) => {
         const box = rect(...frame.at((x + u) * 0.5, (z + v) * 0.5), u - x, v - z, frame.a);
         patches.push({f: frame, x, z, u, v, level, box});
         areas.box(box, 3);
-        pave(frame, x, z, u, v, 6);
+        pave(frame, x, z, u, v, 6, previousCover);
     };
 
     const entry = (id, side, start, end) => {

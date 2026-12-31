@@ -18,6 +18,15 @@ export const isGreenwayClearing = (x, z) => {
         return (u > 18 && u < 33 && d > 1603 && d < 1635) || (u < 21.5 && d > 1617 && d < 1651);
     }
 
+    // open meadow below the paired valve houses on the south side of the railway
+    if (x > -2480 && x < -2411 && z > -1251 && z < -1203) {
+        const [u, d] = getGreenwayRavineCoordinates(x, z);
+
+        if (u > -25.7 && u < 13.4 && d > -589 && d < -554) {
+            return true;
+        }
+    }
+
     if (x < -2758 || x > -2490 || z < -1987 || z > -1552) {
         return false;
     }

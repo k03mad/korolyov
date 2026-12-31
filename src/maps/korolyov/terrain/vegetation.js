@@ -780,8 +780,8 @@ const getEdgeTreeType = edge => {
 
 // seed the citywide scattering pass from the original land parcels so local changes
 // to the waterline and garage paving do not move the trees in other districts
-const getCanalPlantingCover = ({volnaParcel}) => {
-    const cover = new Map();
+const getCanalPlantingCover = ({volnaParcel, canalCover}) => {
+    const cover = new Map(canalCover);
 
     const plot = (outline, kind) =>
         rasterizeLandPolygon(outline, null, (start, end) => {
@@ -1517,7 +1517,7 @@ const nature = function* (cityData) {
 
         for (let x = west + 25; x < 5240; x += 10) {
             const i = index(x, z);
-            const k = x < -2300 && z < -683 ? (plantingCover.get(i) ?? field[i]) : field[i];
+            const k = plantingCover.get(i) ?? field[i];
             const distance = arterial[i] * 2;
             const wild = k === 1 || k === 2;
 

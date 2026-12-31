@@ -20,6 +20,7 @@ import {addKomsomolskayaSheds} from '../streets/komsomolskaya/square-plan.js';
 import {oboldinoCottages} from '../streets/oboldino/cottages.js';
 import {addSchool1PrimaryWingPlot} from '../streets/oktyabrskaya/school-1-plan.js';
 import {addSadovayaSubstation} from '../streets/sadovaya/courts-plan.js';
+import {addSvetlyachokShed} from '../streets/sadovaya/svetlyachok/grounds.js';
 import {addServicePlot} from '../streets/shosseynaya/service-yard-plan.js';
 import {addMarketPlots} from '../streets/sovetskaya/market-plan.js';
 import {addSubstationPlot} from '../streets/sovetskaya/service-plan.js';
@@ -109,5 +110,6 @@ export const addKorolyovBuildingPlots = (structures, individual) => {
     addRitmWorkshop(add);
     addSadovayaSubstation(add);
     addGrabinaServicePlots(add);
+    addSvetlyachokShed(add);
     return plots;
 };

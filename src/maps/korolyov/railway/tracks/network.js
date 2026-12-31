@@ -1,8 +1,10 @@
 import {fixture} from '../../../../city/furniture/fixtures.js';
 import {createSpatialBuckets, line} from '../../../../city/roads/network.js';
 import {rect, clamp} from '../../../../core/planar.js';
-import {addPlatformStairs} from '../../districts/zagoryansky/platform-steps.js';
+import {getChelyuskinskayaTracks} from '../chelyuskinskaya/line.js';
+import {prepareChelyuskinskayaStation} from '../chelyuskinskaya/station-plan.js';
 import {preparePedestrianCrossings} from '../crossings/pedestrian-plan.js';
+import {addPlatformStairs} from '../platforms/side-stairs.js';
 
 import {getRailGantryFrames} from './gantry-plan.js';
 
@@ -176,7 +178,16 @@ const tracks = cityData => {
         return {...path, id, kind, powered: sections.has(id), hangers: []};
     };
 
+    // the atlas and the running surfaces use the same appended axes
+    const throughTracks = getChelyuskinskayaTracks().map(xy => [2, xy]);
+    cityData.rails = [...cityData.rails, ...throughTracks];
     const lines = cityData.rails.map(lineAt);
+    const chelyuskinskaya = lines.slice(-throughTracks.length);
+
+    for (const track of chelyuskinskaya) {
+        track.powered = true;
+        track.hasGantries = true;
+    }
 
     const railAt = (x, z, r = 2.617) => {
         for (const t of index.at(x, z)) {
@@ -209,7 +220,17 @@ const tracks = cityData => {
     };
 
     const local = {arrive: join(terminus), depart: join(depart)};
-    return {lines, railAt, height, routes: [join(east), join(west), join(north)], local};
+    const toPushkino = join([-chelyuskinskaya[3].id]);
+    toPushkino.reverseOf = chelyuskinskaya[3];
+
+    return {
+        lines,
+        chelyuskinskaya,
+        railAt,
+        height,
+        routes: [join(east), join(west), join(north), chelyuskinskaya[0], toPushkino],
+        local,
+    };
 };
 
 const milepost = (path, x, z) => {
@@ -240,7 +261,7 @@ const milepost = (path, x, z) => {
 
 export const prepareKorolyovRailNetwork = cityData => {
     const {add, land, plan, touchRoad, occupied, registry} = cityData;
-    const {lines, railAt, routes, height, local} = tracks(cityData);
+    const {lines, chelyuskinskaya, railAt, routes, height, local} = tracks(cityData);
 
     const platforms = [],
         poles = [];
@@ -394,9 +415,9 @@ export const prepareKorolyovRailNetwork = cityData => {
         }
     }
 
-    const platform = (path, id, side = 1) => {
-        const [name, x, z, length, nominal] = stops[id];
-        const island = (id === 1 && path === routes[0]) || id === 4 || id === 6;
+    const platform = (path, id, side = 1, definition = stops[id]) => {
+        const [name, x, z, length, nominal, isIsland] = definition;
+        const island = isIsland || (id === 1 && path === routes[0]) || id === 4 || id === 6;
 
         const center = milepost(path, x, z),
             edge = 2.026;
@@ -445,7 +466,7 @@ export const prepareKorolyovRailNetwork = cityData => {
             sectionCount,
         };
 
-        if (id === 3) {
+        if (id === 3 || (id === 7 && !island)) {
             entry.sideStairs = addPlatformStairs(entry, add);
         }
 
@@ -487,16 +508,35 @@ export const prepareKorolyovRailNetwork = cityData => {
     const halt = local.arrive.at(local.platform.center);
     local.center = milepost(local.depart, halt.x, halt.z);
 
+    const station = ['Челюскинская', -4197.27, -3754.08, 258.7];
+    platform(chelyuskinskaya[0], 7, 1, [...station, 3.664]);
+    platform(chelyuskinskaya[1], 7, -1, [...station, 6.202, true]);
+    platform(chelyuskinskaya[3], 7, -1, [...station, 4.217]);
+
     // keep every platform and running line clear of random trees, parked cars and fences
     cityData.occupied = (b, d, joining) =>
         (!b.layer && railAt(b.x, b.z, 2.123 + b.r)) || occupied(b, d, joining);
 
     const spans = [];
-    cityData.trains = {lines, routes, local, platforms, poles, railAt, height, crossings, spans};
+
+    cityData.trains = {
+        lines,
+        chelyuskinskaya,
+        routes,
+        local,
+        platforms,
+        poles,
+        railAt,
+        height,
+        crossings,
+        spans,
+    };
+
+    prepareChelyuskinskayaStation(cityData);
     preparePedestrianCrossings(cityData);
 
     for (const track of lines) {
-        if (!track.powered) {
+        if (!track.powered || track.hasGantries) {
             continue;
         }
 

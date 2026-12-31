@@ -151,7 +151,21 @@ export const preparePedestrianCrossings = cityData => {
 
     const paths = [...trains.routes, trains.local.arrive, trains.local.depart];
 
-    trains.walks = decks.map(([name, x, z, a, width, ids, station, approachLength = 2.27]) => {
+    const walks = [
+        ...decks,
+        [
+            'chelyuskinskaya',
+            -4088.52,
+            -4059.75,
+            -1.23,
+            2.658,
+            trains.chelyuskinskaya.map(track => track.id),
+            null,
+            1.435,
+        ],
+    ];
+
+    trains.walks = walks.map(([name, x, z, a, width, ids, station, approachLength = 2.27]) => {
         const f = createSiteFrame(x, z, a);
         const hasLights = ['canal', 'komitetskaya', 'nesterenko', 'valentinovka'].includes(name);
         const hasTimber = name === 'factory' || name === 'chkalovskaya';

@@ -69,7 +69,7 @@ const riverNodes = (heights, shore) => {
 };
 
 // pin touching pools to one plane after the valley and canopy corrections on the 40 m survey
-export const levelWaterGrid = land => {
+export const levelWaterGrid = (land, gradedAreas) => {
     const wet = pondNodes();
     const heights = new Uint16Array(nx * nz);
     const ground = i => land(west + (i % nx) * pitch, north + Math.floor(i / nx) * pitch);
@@ -145,6 +145,21 @@ export const levelWaterGrid = land => {
         }
 
         front = next;
+    }
+
+    // use the same bilinear base as the terrain texture under long engineered slopes
+    for (const [x0, z0, x1, z1] of gradedAreas) {
+        const left = Math.max(0, Math.floor((x0 - west) / pitch));
+        const right = Math.min(nx - 1, Math.ceil((x1 - west) / pitch));
+        const top = Math.max(0, Math.floor((z0 - north) / pitch));
+        const bottom = Math.min(nz - 1, Math.ceil((z1 - north) / pitch));
+
+        for (let j = top; j <= bottom; j++) {
+            for (let i = left; i <= right; i++) {
+                const node = j * nx + i;
+                heights[node] ||= Math.round(ground(node) * 1024);
+            }
+        }
     }
 
     return (x, z) => {

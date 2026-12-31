@@ -64,7 +64,8 @@ const routeBoards = sets => {
             ctx.fillRect(1639, 0, 617, 88);
             ctx.font = '700 63px Arial';
             ctx.fillStyle = old ? '#d8dc9c' : '#f6eddc';
-            ctx.fillText(t.route === 1 ? 'БОЛШЕВО' : 'МОСКВА', 1946, 47, 572);
+            const origin = t.route === 3 ? 'ПУШКИНО' : 'МОСКВА';
+            ctx.fillText(t.route === 1 ? 'БОЛШЕВО' : origin, 1946, 47, 572);
             ctx.fillStyle = '#24282f95';
 
             for (let y = 1; y < 88; y += 5) {

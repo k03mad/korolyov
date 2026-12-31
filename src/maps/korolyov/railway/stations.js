@@ -3,7 +3,6 @@ import * as T from 'three';
 import {random} from '../../../core/planar.js';
 import {createGeometryBuilder} from '../../../engine/geometry/assembly.js';
 import {forEachFootprintEdge} from '../buildings/footprints.js';
-import {buildPlatformStair} from '../districts/zagoryansky/platform-steps.js';
 import {createSiteFrame} from '../landmarks/site-frames.js';
 import {
     buildKanyonShoppingCentre,
@@ -49,6 +48,8 @@ import {buildBolshevoStationHall} from './bolshevo/station-hall.js';
 import {buildBolshevoStationLane} from './bolshevo/station-lane.js';
 import {bolshevoWarehousePosition} from './bolshevo/warehouse-plan.js';
 import {buildBolshevoWarehouseSite} from './bolshevo/warehouse-site.js';
+import {buildChelyuskinskayaSection} from './chelyuskinskaya/platforms.js';
+import {registerChelyuskinskayaStation} from './chelyuskinskaya/station.js';
 import {buildRailGuards} from './crossings/approaches.js';
 import {registerRailCrossingGatehouses} from './crossings/gatehouses.js';
 import {buildPedestrianDeck} from './crossings/pedestrian-decks.js';
@@ -63,6 +64,7 @@ import {
     buildIslandPlatformSeats,
 } from './platforms/arched-canopy.js';
 import {buildPlatformRailing, buildPlatformRoof, buildPlatformLamp} from './platforms/fixtures.js';
+import {buildPlatformStair} from './platforms/side-stairs.js';
 import {buildPodlipkiFootbridge} from './podlipki-dachnye/footbridge.js';
 import {buildPodlipkiStationMarket} from './podlipki-dachnye/market.js';
 import {buildPodlipkiShopGallery} from './podlipki-dachnye/shop-gallery.js';
@@ -313,6 +315,11 @@ const trainsStopHere = (builder, station) => {
 
         const strip = (m, col, u, h, v, l, b, k) =>
             box(m, col, ...pt(u, h, v), l, b, k, a, 0, slope);
+
+        if (id === 7) {
+            buildChelyuskinskayaSection(builder, station, pt, strip, j, span, a);
+            continue;
+        }
 
         const depth = width * 0.5;
 
@@ -745,6 +752,7 @@ const ticketHall = (builder, building) => {
 
 export const buildKorolyovRailwayStations = (site, cityData) => {
     registerStationConcourses(site, cityData);
+    registerChelyuskinskayaStation(site, cityData);
     registerCatenaryGantries(site, cityData);
     site(createSiteFrame(...tsvetaevoyRepairShopPosition), buildTsvetaevoyServiceCentre, 527, 35);
     const tower = cityData.architecture[5973];

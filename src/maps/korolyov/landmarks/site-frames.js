@@ -93,6 +93,7 @@ const getOffset = (side, i, v) => {
 
 export const prepareCivicSites = cityData => {
     const {land, add, registry, touchRoad} = cityData;
+    cityData.plantingCover = new Map();
 
     const block = (f, u, v, w, l, h = 3, material = 'wall', a = 0) => {
         const [x, z] = f.at(u, v);

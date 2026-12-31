@@ -41,9 +41,11 @@ const services = [
         ['ed', '0243'],
         ['ivolga', '071'],
     ],
+    [['ivolga', '084']],
+    [['ed', '0259']],
 ];
 
-const termini = ['МОНИНО', 'МОСКВА', 'ФРЯЗИНО'];
+const termini = ['МОНИНО', 'МОСКВА', 'ФРЯЗИНО', 'МОСКВА', 'ПУШКИНО'];
 
 export const createTrainFormation = (route, departure) => {
     const pool = services[route];

@@ -1,5 +1,3 @@
-import {createSiteFrame} from '../../landmarks/site-frames.js';
-
 const grey = 0x8a_89_85;
 const slate = 0x62_66_64;
 const oxide = 0x52_4f_4d;
@@ -9,8 +7,8 @@ const gantry = (builder, structure) => {
     const {f, ground, box, rod, drum, matte, metal, level, panel, letters} = builder;
     const {left, right, cap, cables} = structure;
 
-    const a = left - f.z,
-        b = right - f.z,
+    const a = left,
+        b = right,
         h = cap - builder.y;
 
     const depth = b - a + 1.272,
@@ -85,7 +83,7 @@ const gantry = (builder, structure) => {
     }
 
     for (const {z, y} of cables) {
-        const v = z - f.z;
+        const v = z;
         const t = y - builder.y + 7.186;
         box(metal, slate, 0, h + 0.058, v, 0.852, 0.13, 0.115);
         box(metal, wire, 0, (t + h) * 0.5, v, 0.073, h - t + 0.191, 0.076);
@@ -117,6 +115,6 @@ const gantry = (builder, structure) => {
 
 export const registerCatenaryGantries = (site, cityData) => {
     for (const q of cityData.trains.portals) {
-        site(createSiteFrame(q.x, q.z), p => gantry(p, q), 546, 21);
+        site(q.f, p => gantry(p, q), 546, 21);
     }
 };

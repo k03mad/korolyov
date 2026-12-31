@@ -176,6 +176,14 @@ const railroad = (world, network) => {
     const lines = routes.map((path, i) => {
         const stations = platforms.filter(p => p.path === path);
 
+        if (path.reverseOf) {
+            for (const p of platforms) {
+                if (p.path === path.reverseOf) {
+                    stations.push({path, id: p.id, center: path.length - p.center, side: -p.side});
+                }
+            }
+        }
+
         if (i === 2) {
             stations.push(platforms.find(p => p.id === 0 && p.path === routes[0]));
         }
@@ -191,7 +199,10 @@ const railroad = (world, network) => {
             i === 2,
         );
 
-        return {path, stations, table, interval: through, half: MAX_TRAIN_HALF_LENGTH};
+        // stagger the opposing local services on the short Yaroslavl section
+        const interval = i >= 3 ? 143.73 : through;
+        const phase = i === 3 ? 5.193 : 66.544;
+        return {path, stations, table, interval, phase, half: MAX_TRAIN_HALF_LENGTH};
     });
 
     // time starts with a train already approaching when setting out near a crossing
@@ -257,7 +268,7 @@ const railroad = (world, network) => {
                 for (const p of stations) {
                     announce(
                         p.id,
-                        route === 1 ? 1 : 0,
+                        route === 1 || route === 3 ? 1 : 0,
                         table.timeAt(p.center) - train.phase,
                         train,
                     );

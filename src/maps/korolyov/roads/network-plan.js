@@ -36,6 +36,7 @@ import {prepareCadetsWalkways} from '../parks/yubileyny/cadets-layout.js';
 import {prepareOfficersWalkways} from '../parks/yubileyny/officers-layout.js';
 import {preparePionerskayaWalkways} from '../parks/yubileyny/pionerskaya-layout.js';
 import {adjustBolshevoMarketLane} from '../railway/bolshevo/station-square-plan.js';
+import {addChelyuskinskayaPaths} from '../railway/chelyuskinskaya/approaches.js';
 import {addRailwayApproaches} from '../railway/crossings/pedestrian-plan.js';
 import {addPodlipkiStationApproaches} from '../railway/podlipki-dachnye/station-square-plan.js';
 import {
@@ -707,6 +708,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     shortenForestDrives(links);
     const greenwayTrails = addGreenwayTrails(sides);
     const outerCanalPaths = addOuterCanalPaths(sides);
+    addChelyuskinskayaPaths(sides);
     prepareSvobodnayaApproach(links);
     const streets = [];
 

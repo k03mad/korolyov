@@ -1,8 +1,7 @@
 import {northernValves, vodoprovodnayaPost} from './northern-plots.js';
 
 export const prepareValveHouses = (cityData, {estate, apron: pave, block}) => {
-    const cover = new Map();
-    cityData.canalCover = cover;
+    const cover = cityData.plantingCover;
     const apron = (f, x, z, u, v) => pave(f, x, z, u, v, -0.024, cover);
 
     const post = estate(

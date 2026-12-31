@@ -3,6 +3,10 @@ import {createSpatialBuckets} from '../../../city/roads/network.js';
 import {clamp} from '../../../core/planar.js';
 import {createStagedTask} from '../../../core/staged-task.js';
 import {prepareGreenwayRavineRelief, greenwayBanks} from '../parks/greenway/ravine-terrain.js';
+import {
+    createChelyuskinskayaBank,
+    chelyuskinskayaBankBounds,
+} from '../railway/chelyuskinskaya/line.js';
 import {bolshevoViaductGrades} from '../roads/bolshevo-viaduct-deck.js';
 import {prepareKorolyovRoadNetwork} from '../roads/network-plan.js';
 import {createKorolyova28Bank} from '../streets/prospekt-korolyova/house-28-bank.js';
@@ -212,7 +216,7 @@ const raised = seg => seg.p.lift || seg.q.lift;
 export const prepareKorolyovElevation = createStagedTask(function* () {
     const plan = yield* prepareKorolyovRoadNetwork.steps();
     yield;
-    const groundLevel = levelWaterGrid(terrain());
+    const groundLevel = levelWaterGrid(terrain(), [chelyuskinskayaBankBounds]);
 
     const baseLand = (x, z) => {
         const ground = groundLevel(x, z);
@@ -224,6 +228,7 @@ export const prepareKorolyovElevation = createStagedTask(function* () {
     const relief = createLocalRelief([
         {bounds: [1623, -1260, 1779, -1204], offset: valentinovkaBank},
         createKorolyova28Bank(plan.roads),
+        createChelyuskinskayaBank(baseLand),
         greenwayBanks,
     ]);
 

@@ -16,6 +16,7 @@ import {northernCanalBeds} from '../parks/greenway/north-channel.js';
 import {getGreenwayRavineCoordinates} from '../parks/greenway/ravine-terrain.js';
 import {isWakeParkClearing} from '../parks/klyazma/wake-park-plan.js';
 import {isBolshevoMedian} from '../railway/bolshevo/viaduct-plan.js';
+import {plantChelyuskinskayaWoods} from '../railway/chelyuskinskaya/woodland.js';
 import {aqueductCrossingFrame, isInsideAqueductExcavation} from '../roads/aqueduct/detour-plan.js';
 import {prepareNoiseBarriers, plantNorthernGroves} from '../roads/noise-barriers.js';
 import {isTorfTurn} from '../roads/settlement-turns.js';
@@ -780,8 +781,8 @@ const getEdgeTreeType = edge => {
 
 // seed the citywide scattering pass from the original land parcels so local changes
 // to the waterline and garage paving do not move the trees in other districts
-const getCanalPlantingCover = ({volnaParcel, canalCover}) => {
-    const cover = new Map(canalCover);
+const getPlantingCover = ({volnaParcel, plantingCover}) => {
+    const cover = new Map(plantingCover);
 
     const plot = (outline, kind) =>
         rasterizeLandPolygon(outline, null, (start, end) => {
@@ -1505,9 +1506,10 @@ const nature = function* (cityData) {
     }
 
     plantGreenwayGroves(cityData, tree);
+    plantChelyuskinskayaWoods(cityData, tree);
     yield;
 
-    const plantingCover = getCanalPlantingCover(cityData);
+    const plantingCover = getPlantingCover(cityData);
 
     // stratified locations are fixed at the edge of the streaming window
     for (let z = north + 21; z < 5690; z += 10) {

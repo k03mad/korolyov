@@ -274,6 +274,32 @@ const rank = road => {
 
 const level = road => (road.dirt ? -0.016 : 0.0028 * road.rank);
 
+// adjacent graded strips meet on the same bisector even at a tight turn
+const gradedPathEdge = (xy, i, c, s) => {
+    if (i === 0 || i + 3 >= xy.length) {
+        return [c, s];
+    }
+
+    const x = xy[i],
+        z = xy[i + 1];
+
+    const p = Math.hypot(x - xy[i - 2], z - xy[i - 1]);
+    const q = Math.hypot(xy[i + 2] - x, xy[i + 3] - z);
+
+    if (Math.min(p, q) < 0.8) {
+        return [c, s];
+    }
+
+    const a = (xy[i - 1] - z) / p,
+        b = (x - xy[i - 2]) / p;
+
+    const u = (z - xy[i + 3]) / q,
+        v = (xy[i + 2] - x) / q;
+
+    const k = 1 + a * u + b * v;
+    return k < 0.559 ? [c, s] : [(a + u) / k, (b + v) / k];
+};
+
 const ribbons = function* (cityData) {
     const {plan, land} = cityData;
     const kerbs = createDroppedKerbs();
@@ -1347,6 +1373,10 @@ const ribbons = function* (cityData) {
         const dirt = plan.greenwayTrails.get(id);
         const woodland = plan.outerCanalPaths.has(id);
 
+        const followsBank = xy.some(
+            (v, i) => i % 2 === 0 && cityData.relief.at(v * 0.1, xy[i + 1] * 0.1) !== 0,
+        );
+
         forEachSurveySegment(xy, (x, z, u, v, len, s, neg, index) => {
             if (dirt && index >= dirt.start && index < dirt.end) {
                 return;
@@ -1363,9 +1393,13 @@ const ribbons = function* (cityData) {
                 !half &&
                 (type === 0 || (type === 1 && Math.abs(cross) < 27 && d > -525 && d < 742));
 
+            // service paths need intermediate elevations on the flanks of a raised track or drive
+            const uneven =
+                !hollow && (followsBank || cityData.relief.at((x + u) * 0.5, (z + v) * 0.5) !== 0);
+
             let spacing;
 
-            if (hollow) {
+            if (hollow || uneven) {
                 spacing = 0.717;
             } else if (woodland) {
                 spacing = 1.821;
@@ -1395,18 +1429,27 @@ const ribbons = function* (cityData) {
                 tint = type === 2 ? shade : light;
             }
 
+            const left = uneven ? gradedPathEdge(xy, index * 2, -neg, s) : null;
+            const right = uneven ? gradedPathEdge(xy, index * 2 + 2, -neg, s) : null;
+
+            const at = k => {
+                const t = k / n;
+                const p = {x: x + (u - x) * t, z: z + (v - z) * t, c: -neg, s};
+
+                if (uneven) {
+                    p.c = left[0] + (right[0] - left[0]) * t;
+                    p.s = left[1] + (right[1] - left[1]) * t;
+                }
+
+                return p;
+            };
+
             for (let k = 0; k < n; k++) {
-                const a = {x: x + ((u - x) * k) / n, z: z + ((v - z) * k) / n, c: -neg, s};
+                const a = at(k),
+                    b = at(k + 1);
 
-                const b = {
-                    x: x + ((u - x) * (k + 1)) / n,
-                    z: z + ((v - z) * (k + 1)) / n,
-                    c: -neg,
-                    s,
-                };
-
-                const levelOnBank = id === 969 ? 0.014 : -0.041;
-                const h = hollow || woodland ? levelOnBank : -0.068 + type * 0.004;
+                const levelOnBank = id === 969 || uneven ? 0.014 : -0.041;
+                const h = hollow || woodland || uneven ? levelOnBank : -0.068 + type * 0.004;
 
                 if (hollow) {
                     b.bank = true;
@@ -1445,17 +1488,21 @@ const ribbons = function* (cityData) {
                     }
                 }
 
-                strip(
-                    walk,
-                    a,
-                    b,
-                    -radius,
-                    radius,
-                    h,
-                    h,
-                    hollow && type === 1 && !innerTrail ? grey : tint,
-                    half && type === 1 ? 0.871 : 2.28,
-                );
+                const bands = uneven ? Math.ceil(radius * 1.524) : 1;
+
+                for (let j = 0; j < bands; j++) {
+                    strip(
+                        walk,
+                        a,
+                        b,
+                        radius * ((j * 2) / bands - 1),
+                        radius * (((j + 1) * 2) / bands - 1),
+                        h,
+                        h,
+                        hollow && type === 1 && !innerTrail ? grey : tint,
+                        half && type === 1 ? 0.871 : 2.28,
+                    );
+                }
             }
         });
     }

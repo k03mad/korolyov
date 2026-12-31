@@ -1,18 +1,26 @@
 import {rect} from '../../../../core/planar.js';
 
-// both platforms have side stairs into the square and to the eastern car park
-const hasPlatformStair = x => Math.abs(x - 2962.858) < 2.943 || Math.abs(x - 3154.142) < 2.237;
+const hasPlatformStair = (platform, i, d) => {
+    if (platform.id === 7) {
+        return platform.side === 1 ? [6, 27, 39].includes(i) : [13, 16, 27].includes(i);
+    }
+
+    // the two flights at Zagoryanskaya face the square and the eastern car park
+    const {x} = platform.offset(d);
+    return Math.abs(x - 2962.858) < 2.943 || Math.abs(x - 3154.142) < 2.237;
+};
 
 const stairRun = 2.923;
 const stairHalfWidth = 1.392;
 
-export const addPlatformStairs = ({length, sectionCount, offset, section}, add) => {
+export const addPlatformStairs = (platform, add) => {
+    const {length, sectionCount, offset, section} = platform;
     const stairs = new Set();
 
     for (let i = 0; i < sectionCount; i++) {
         const d = ((i + 0.5 - sectionCount * 0.5) * length) / sectionCount;
 
-        if (hasPlatformStair(offset(d).x)) {
+        if (hasPlatformStair(platform, i, d)) {
             stairs.add(i);
             const p = offset(d, (section(d) + stairRun) * 0.5);
             add(rect(p.x, p.z, stairRun, stairHalfWidth * 2 + 0.081, p.a), 1.236, 'wall');

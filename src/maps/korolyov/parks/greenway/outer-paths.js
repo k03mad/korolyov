@@ -203,14 +203,14 @@ const yaroslavskoePaths = (sides, path) => {
 };
 
 const vodoprovodnayaPaths = path => {
-    // the two trails end on opposite sides of the railway cutting
+    // the paths meet the approaches to the foot crossing at Vodoprovodnaya
     path(0.593, [
         [-4119, -3890.19],
         [-4122.47, -3920.14],
         [-4108.3, -3946.71],
         [-4101.24, -3980.65],
         [-4083.73, -4020.59],
-        [-4061.66, -4057.98],
+        [-4065.22, -4044.88],
     ]);
 
     path(0.689, [

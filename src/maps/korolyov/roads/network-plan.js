@@ -53,6 +53,7 @@ import {adjustFrunzeRoads} from '../streets/frunze/block-plan.js';
 import {adjustGorkogoBankLane} from '../streets/gorkogo/market-plan.js';
 import {addPionerAccessRoads} from '../streets/gorkogo/pioner-plan.js';
 import {alignStationCourt} from '../streets/grabina/fire-station/forecourt-plan.js';
+import {addStationLane} from '../streets/grabina/station-lane/drive-plan.js';
 import {addGrabinaDrives} from '../streets/grabina/tower-drives.js';
 import {adjustIsaevaDriveways} from '../streets/isaeva/houses-2-10-plan.js';
 import {alignKomitetskayaCourt} from '../streets/komitetskaya/houses-5-plan.js';
@@ -726,6 +727,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     addGrabinaDrives(links, sides);
     const fireKerb = [625, 626].map(id => centreline(links[id][5], links[id][6], 0, false).length);
     alignStationCourt(links);
+    addStationLane(links, sides);
     prepareKomsomolskayaOval(links, sides);
     alignSadovayaShops(sides);
 

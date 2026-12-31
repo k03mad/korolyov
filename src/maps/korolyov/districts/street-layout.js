@@ -48,6 +48,7 @@ import {placeKomitetskayaCourtCars} from '../streets/komitetskaya/houses-5-plan.
 import {placeGlobusParkingBays} from '../streets/kommunalnaya/globus-plan.js';
 import {placeKomsomolskayaYardCars} from '../streets/komsomolskaya/garden-plan.js';
 import {placeGymnasiumCars} from '../streets/komsomolskaya/gymnasium-plan.js';
+import {placeKaruselCars} from '../streets/komsomolskaya/karusel-plan.js';
 import {school12Crossing, gymnasiumCrossing} from '../streets/komsomolskaya/school-crossings.js';
 import {placeKomsomolskayaCars} from '../streets/komsomolskaya/square-plan.js';
 import {prepareKosmonavtovRoundaboutParking} from '../streets/kosmonavtov/public-spaces/roundabout-plan.js';
@@ -1229,7 +1230,14 @@ const parking = function* (cityData, rnd) {
         boundary(b, loop);
     }
 
+    let sample = rnd;
+
     for (const road of plan.roads) {
+        // keep the parking pattern beyond the former kindergarten loop independent of its length
+        if (road.id === 812) {
+            sample = random(1_539_387_411);
+        }
+
         if (road.id % 276 === 0) {
             yield;
         }
@@ -1258,12 +1266,15 @@ const parking = function* (cityData, rnd) {
             density = road.local ? 0.084 : 0.022;
         }
 
-        for (let d = 8.33 + rnd() * 8.2; d < road.length - 7; d += 8.33) {
-            if (rnd() > density || road.crosses.some(j => Math.abs(j.d - d) < j.node.max + 4.3)) {
+        for (let d = 8.33 + sample() * 8.2; d < road.length - 7; d += 8.33) {
+            if (
+                sample() > density ||
+                road.crosses.some(j => Math.abs(j.d - d) < j.node.max + 4.3)
+            ) {
                 continue;
             }
 
-            const side = rnd() < 0.5 ? 1 : -1;
+            const side = sample() < 0.5 ? 1 : -1;
             const p = road.at(d, (road.half + 1.628) * side);
             const type = at(p.x, p.z);
 
@@ -1271,7 +1282,7 @@ const parking = function* (cityData, rnd) {
                 continue;
             }
 
-            const yaw = p.a + (side < 0 && !road.oneWay ? PI : 0) + (rnd() - 0.5) * 0.032;
+            const yaw = p.a + (side < 0 && !road.oneWay ? PI : 0) + (sample() - 0.5) * 0.032;
 
             if (
                 (road.greenLeft && side < 0) ||
@@ -1406,6 +1417,7 @@ const parking = function* (cityData, rnd) {
     placeKomsomolskayaCars(park, createSiteFrame);
     placeKomsomolskayaYardCars(park, createSiteFrame);
     placeGymnasiumCars(park, createSiteFrame);
+    placeKaruselCars(cityData, park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

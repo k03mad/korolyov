@@ -27,7 +27,7 @@ const sport = {
 export const stadiumTurnstileFrame = createSiteFrame(-2653, -318, 1.687);
 
 const getFacadeType = (f, i) => {
-    if (f.w > 50) {
+    if (i === 918 || f.w > 50) {
         return 0;
     }
 

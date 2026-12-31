@@ -6,8 +6,9 @@ import {
 import {buildArcadeShell} from '../../../../city/architecture/shopfronts/arcade.js';
 import {buildStoop} from '../../../../city/architecture/shopfronts/fixtures.js';
 
+import {buildGymnasiumCourt} from './gymnasium-court.js';
 import {buildGymnasiumEntrance, buildGymnasiumGate} from './gymnasium-entrance.js';
-import {gymnasiumEntrance, gymnasiumExits} from './gymnasium-plan.js';
+import {gymnasiumEntrance, gymnasiumExits, gymnasiumPitch} from './gymnasium-plan.js';
 
 const cream = 0xe7_d5_9e;
 const wine = 0x9e_34_32;
@@ -218,4 +219,7 @@ const buildGymnasium = (builder, b) => {
     buildGymnasiumGate(builder);
 };
 
-export const registerGymnasium11 = block => block(2625, buildGymnasium);
+export const registerGymnasium11 = (block, site, frame) => {
+    block(2625, buildGymnasium);
+    site(frame(...gymnasiumPitch), buildGymnasiumCourt, 364, 21);
+};

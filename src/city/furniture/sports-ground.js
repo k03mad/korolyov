@@ -32,6 +32,32 @@ export const mat = (builder, x, z, u, v, tone, lift = 0.034) => {
 export const createFieldLines = (builder, lift) => {
     const point = ([x, z]) => [x, builder.ground(x, z) + lift, z];
 
+    // keep the width on the ground even when the stripe runs across the local X axis
+    const paint = (row, w, col) => {
+        for (let i = 1; i < row.length; i++) {
+            const [x, y, z] = row[i - 1];
+            const [u, h, v] = row[i];
+            const run = Math.hypot(u - x, v - z);
+
+            if (run < 0.001) {
+                continue;
+            }
+
+            builder.box(
+                builder.matte,
+                col,
+                (x + u) * 0.5,
+                (y + h) * 0.5,
+                (z + v) * 0.5,
+                w,
+                0.012,
+                Math.hypot(run, h - y) + 0.008,
+                Math.atan2(x - u, v - z),
+                Math.atan2(y - h, run),
+            );
+        }
+    };
+
     const line = (x, z, u, v, w = 0.084, col = white) => {
         const l = Math.ceil(Math.hypot(u - x, v - z) / 2.21);
 
@@ -39,19 +65,17 @@ export const createFieldLines = (builder, lift) => {
             point([x + ((u - x) * i) / l, z + ((v - z) * i) / l]),
         );
 
-        builder.line(builder.matte, col, row, w, 0.033);
+        paint(row, w, col);
     };
 
     const arc = (x, z, r, a = 0, b = 2 * PI, w = 0.078, col = white) => {
-        builder.line(
-            builder.matte,
-            col,
+        paint(
             Array.from({length: 25}, (_, i) => {
                 const h = a + ((b - a) * i) / 24;
                 return point([x + r * Math.cos(h), z + r * Math.sin(h)]);
             }),
             w,
-            0.038,
+            col,
         );
     };
 

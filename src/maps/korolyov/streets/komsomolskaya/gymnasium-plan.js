@@ -79,6 +79,18 @@ export const placeGymnasiumCars = (park, frame) => {
     }
 };
 
+export const gymnasiumPitch = [-2793.85, -1864, -0.01412335];
+const goalLine = 17.76;
+const touchLine = 8.877;
+
+export const gymnasiumBoards = [
+    [0, -touchLine, goalLine * 2, 0],
+    [goalLine, 0, touchLine * 2, Math.PI * 0.5],
+    [-goalLine, 0, touchLine * 2, Math.PI * 0.5],
+    [-16.59, touchLine, 2.34, 0],
+    [2.508, touchLine, 30.504, 0],
+];
+
 const plantGymnasiumYard = ({plantedBed, tree, bench}) => {
     const x = gymnasiumEntrance;
 
@@ -122,10 +134,15 @@ const plantGymnasiumYard = ({plantedBed, tree, bench}) => {
         const u = -57.938 + i * 8.796;
         const h = 13.021 + Math.sin(i * 1.214) * 4.317;
         const k = i % 3 === 0 ? 6 : 0;
-        tree(u, -40.325 + Math.sin(i) * 2.662, h, k);
-        tree(u + 1.937, -55.746 + Math.cos(i) * 3.519, h + 1.24, k);
-        tree(u, -64.119 + Math.sin(i * 1.774) * 2.604, h + 1.35, 0);
-        tree(u + 4.19, -49.274 + 2.513 * Math.sin(i), h + 2.363, i % 2 ? 0 : 6);
+
+        if (u > -44.3) {
+            tree(u, -40.325 + Math.sin(i) * 2.662, h, k);
+            tree(u + 1.937, -55.746 + Math.cos(i) * 3.519, h + 1.24, k);
+            tree(u, -64.119 + Math.sin(i * 1.774) * 2.604, h + 1.35, 0);
+            tree(u + 4.19, -49.274 + 2.513 * Math.sin(i), h + 2.363, i % 2 ? 0 : 6);
+
+            plantedBed(u, -48.171, 1.824 + 0.251 * Math.sin(i), 2, 4.136);
+        }
 
         if (u > x + 8.8 || u < x - 9.719) {
             tree(u, 68.179 + 3.363 * Math.cos(i), h + 2.835, k);
@@ -136,12 +153,10 @@ const plantGymnasiumYard = ({plantedBed, tree, bench}) => {
         if (u > 12) {
             tree(u + 1.24, 44.484 + Math.sin(i) * 5.427, h + 1.416, k);
         }
-
-        plantedBed(u, -48.171, 1.824 + 0.251 * Math.sin(i), 2, 4.136);
     }
 
     for (let i = 0; i < 12; i++) {
-        const z = -40.141 + 7.714 * i;
+        const z = -29.463 + 6.713 * i;
         tree(-53.794 + 2.344 * Math.cos(i), z, 13.889 + 4.874 * Math.sin(i), i % 3 === 0 ? 6 : 0);
         plantedBed(-56.733, z + 2.962, 1.376, 2, 2.714);
     }
@@ -229,9 +244,16 @@ export const prepareGymnasium11 = (cityData, helpers) => {
 
     walk(f, x + 2.936, 39.61, x + 2.936, 70.488, 2);
     walk(f, x - 5.892, 44.569, -41.114, 44.569, 1);
-    // the western wing and sports hall share a lower roof than the classrooms
-    path(f, -44.663, 9.738, -45.274, -32.873, 1.927);
-    path(f, -45.274, -32.873, 40.092, -32.873, 1.992);
+    const pitch = helpers.frame(...gymnasiumPitch);
+
+    for (const [u, v, w, a] of gymnasiumBoards) {
+        block(pitch, u, v, w, 0.149, 3.519, 'rail', a);
+    }
+
+    path(f, -44.663, 9.738, -42.438, -29.581, 1.927);
+    path(f, -42.438, -29.581, -42.34, -35.261, 1.966);
+    path(f, -42.34, -35.261, -45.671, -35.31, 1.914);
+    path(f, -42.34, -32.873, 40.092, -32.873, 1.992);
     path(f, 40.092, -32.873, 40.092, 9.414, 1.793);
     path(f, 40.092, 9.414, 44.192, 13.245, 1.779);
     path(f, 44.192, 13.245, 44.192, 32.276, 1.882);

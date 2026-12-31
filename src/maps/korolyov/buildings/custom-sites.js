@@ -574,6 +574,7 @@ import {sadovayaHouseRow as sadovayaHomes} from '../streets/sadovaya/housing-pla
 import {buildSadovaya5APreschool} from '../streets/sadovaya/preschool.js';
 import {buildCourtyardAwning, buildSadovaya4B} from '../streets/sadovaya/shelters.js';
 import {buildShosseynayaMarket} from '../streets/shosseynaya/market.js';
+import {registerServiceYard} from '../streets/shosseynaya/service-yard.js';
 import {registerMarketShops} from '../streets/sovetskaya/market-shops.js';
 import {registerPublicServices} from '../streets/sovetskaya/public-services.js';
 import {
@@ -979,6 +980,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerDurylinEstate(block);
     registerGardenHouses(block, site, createSiteFrame, cityData.plan);
     registerStationHouses(block, site, createSiteFrame, cityData);
+    registerServiceYard(block);
     registerKostinoPalaceQuarterBuildings(block);
     registerWorkersHouses(block);
     registerSchool2(block);

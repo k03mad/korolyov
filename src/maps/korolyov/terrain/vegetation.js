@@ -17,6 +17,7 @@ import {isWakeParkClearing} from '../parks/klyazma/wake-park-plan.js';
 import {aqueductCrossingFrame, isInsideAqueductExcavation} from '../roads/aqueduct/detour-plan.js';
 import {prepareNoiseBarriers, plantNorthernGroves} from '../roads/noise-barriers.js';
 import {isTorfTurn} from '../roads/settlement-turns.js';
+import {shosseynayaGardens} from '../streets/shosseynaya/service-yard-plan.js';
 import {gardenHouses} from '../streets/svobodnaya/gardens-plan.js';
 import {hasGardenPlanting} from '../streets/svobodnaya/orchards.js';
 
@@ -335,6 +336,7 @@ const frontGardens = function* (cityData) {
             cityData.chaikaHomes.has(b.id) ||
             cityData.poetsHouses.has(b.id) ||
             gardenHouses.has(b.id) ||
+            shosseynayaGardens.has(b.id) ||
             [4903, 4905, 4906, 5139, 9653, 9657, 15_097].includes(b.id)
         ) {
             continue;
@@ -545,6 +547,7 @@ const orchards = function* (cityData, tree) {
             cityData.chaikaHomes.has(b.id) ||
             cityData.poetsHouses.has(b.id) ||
             gardenHouses.has(b.id) ||
+            shosseynayaGardens.has(b.id) ||
             [4903, 4905, 4906, 5139, 9653, 9657, 15_097].includes(b.id)
         ) {
             continue;

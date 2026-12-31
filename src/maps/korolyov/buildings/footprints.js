@@ -192,6 +192,18 @@ import {tradingCourtBuildings} from './shops/trading-courts-plan.js';
 
 // these buildings supply their own complete volumes as well as detailed street elevations
 export const customBuildingIds = new Set([
+    7411,
+    7282,
+    7382,
+    7278,
+    7283,
+    7275,
+    7274,
+    7285,
+    7300,
+    7404,
+    7284,
+    7279,
     8421,
     8631,
     8445,
@@ -682,6 +694,9 @@ export const customBuildingIds = new Set([
 const communalStreet = new Set([3191, 5619, 5629]);
 
 const streetNumbers = new Map([
+    [7275, '34'],
+    [7382, '24Г'],
+    [7300, '11/31'],
     [8455, '15'],
     [8456, '17'],
     [8457, '13'],
@@ -744,6 +759,18 @@ const streetNumbers = new Map([
 
 // floor schedules for distinctive civic buildings in the local extract
 const exceptions = new Map([
+    [7411, [5, 1, 5.055]],
+    [7282, [2, 2, 6.118]],
+    [7382, [4, 1, 4.677]],
+    [7278, [2, 2, 5.586]],
+    [7283, [5, 1, 3.346]],
+    [7275, [2, 2, 6.167]],
+    [7274, [2, 2, 6.85]],
+    [7285, [2, 2, 6.853]],
+    [7300, [2, 2, 6.551]],
+    [7404, [2, 1, 3.261]],
+    [7284, [2, 2, 6.387]],
+    [7279, [2, 2, 5.896]],
     [8421, [3, 4, 12.842]],
     [8631, [3, 4, 12.842]],
     [8445, [7, 2, 9.451]],
@@ -1715,6 +1742,10 @@ const getRoofType = (type, seed, levels) => {
 };
 
 const getStreet = (i, streets, street) => {
+    if (i === 7275) {
+        return 'Шоссейная улица';
+    }
+
     if ([8455, 8456, 8457, 8465, 8503, 8572, 8574, 8575, 8647].includes(i)) {
         return 'улица Дурылина';
     }

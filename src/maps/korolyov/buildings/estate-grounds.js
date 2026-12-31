@@ -179,6 +179,7 @@ import {prepareKorolyova6To12Yards} from '../streets/prospekt-korolyova/yards-6-
 import {preparePushkinskayaWalkways} from '../streets/pushkinskaya/housing-plan.js';
 import {prepareSadovayaGardens} from '../streets/sadovaya/housing-plan.js';
 import {prepareShelterBases} from '../streets/sadovaya/shelter-plan.js';
+import {prepareServiceYard} from '../streets/shosseynaya/service-yard-plan.js';
 import {prepareMarketGrounds} from '../streets/sovetskaya/market-plan.js';
 import {prepareRomashka} from '../streets/sovetskaya/romashka-plan.js';
 import {prepareServiceGrounds} from '../streets/sovetskaya/service-grounds.js';
@@ -471,6 +472,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareTorfyankaGrounds(helpers);
     prepareTorfMemorial(cityData, helpers);
     prepareSettlementTurns(cityData, helpers);
+    prepareServiceYard(cityData, helpers);
     prepareDurylinGrounds(cityData, helpers);
     prepareGardenLanes(cityData, helpers);
     prepareStationHouses(cityData, helpers);

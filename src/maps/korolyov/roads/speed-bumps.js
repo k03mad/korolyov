@@ -211,6 +211,7 @@ export const prepareKorolyovSpeedBumps = cityData => {
 
     install(-13, plan.roads[861], FOREST_WALK_CROSSING - 12.914, 0);
     install(-14, plan.roads[771], school12Crossing - 12.916, 0);
+    install(-15, plan.roads[771], 194.113, 1);
 
     cityData.ridges = ridges;
     cityData.humpsAt = grid.at;

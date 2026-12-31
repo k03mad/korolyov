@@ -70,6 +70,7 @@ export const wallStyle = {
     anthracite: 29,
     planet: 30,
     planetCourt: 31,
+    classroom: 32,
 };
 
 const header = `
@@ -174,6 +175,7 @@ const surface = `
   bool vacant=layoutId==28.;
   bool graphite=vacant||layoutId==29.;
   bool planet=layoutId==30.||layoutId==31.;
+  bool classroom=layoutId==32.;
   bool newBuild=layoutId==7.||graphite||planet;
   bool empire=layoutId==8.;
   vec2 stepSize=vStorey.xy;
@@ -443,6 +445,11 @@ const surface = `
         frame=vec3(.829,.843,.85);
         rim=.068;
       }
+      if(classroom){
+        n=clamp(floor(.5+apert.x/1.025),2.,6.);
+        frame=vec3(.895,.898,.878);
+        rim=.069;
+      }
       if(layoutId==15.){
         n=apert.x<1.304?1.:2.;
         frame=vec3(.814,.834,.871);
@@ -465,7 +472,7 @@ const surface = `
       float axis=inner.x/apert.x+.5;
       float crossbar=atrium?.681:empire?.747:balcony?.839:.697;
       float hsep=lineMask(abs(inner.y+sizeY*(.5-crossbar)),.037,px.y);
-      if(second>.292&&!atrium&&!empire&&layoutId!=20.)hsep*=step(.831,second)*step(axis,1./n);
+      if(second>.292&&!atrium&&!empire&&!classroom&&layoutId!=20.)hsep*=step(.831,second)*step(axis,1./n);
       if(landing||enclosed||patched||tiled||layoutId==15.||layoutId==27.)hsep=0.;
       if(strip&&second<(folded?.192:.342))hsep=lineMask(abs(inner.y-sizeY*.314),.032,px.y);
       if(planet)hsep=lineMask(abs(inner.y+sizeY*.219),.026,px.y);

@@ -11,6 +11,21 @@ export const getAdjustedBuildingFootprint = (id, xy) => {
     }
 
     switch (id) {
+        // the two short end walls stop at the edge of the courtyards, leaving the drives open
+        case 2628: {
+            return xy.map((v, i) => {
+                if (i === 1 || i === 15) {
+                    return v + 17;
+                }
+
+                return i === 7 || i === 9 ? v + 32 : v;
+            });
+        }
+
+        case 2535: {
+            return xy.map((v, i) => (i === 5 || i === 7 ? v + 19 : v));
+        }
+
         case 2624: {
             return [-27_227, -15_422, -27_359, -15_421, -27_368, -16_160, -27_236, -16_161];
         }

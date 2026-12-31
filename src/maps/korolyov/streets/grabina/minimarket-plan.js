@@ -1,5 +1,6 @@
+import {marketCrossing} from './crossings.js';
+
 export const minimarketOrigin = [-2811.745, -1446.42, -1.586];
-export const marketCrossing = 122.674;
 
 // keep the open north-east porch out of the solid building footprint
 export const addGrabinaMinimarket = add =>
@@ -20,20 +21,7 @@ export const addGrabinaMinimarket = add =>
         entry: [574, marketCrossing - 3.77],
     });
 
-export const prepareGrabinaMinimarket = (
-    cityData,
-    {estate, frame, path, apron, block, glow, entry},
-) => {
-    const road = cityData.plan.roads[574];
-    const p = road.at(marketCrossing);
-    const kerb = frame(p.x, p.z, p.a);
-
-    for (const side of [-1, 1]) {
-        entry(road.id, side, marketCrossing - 1.833, marketCrossing + 1.833);
-        const edge = side * (road.half + road.walk * 0.5);
-        apron(kerb, edge - 1.118, -1.873, edge + 1.118, 1.873, -0.027, cityData.plantingCover);
-    }
-
+export const prepareGrabinaMinimarket = (cityData, {estate, frame, path, apron, block, glow}) => {
     const f = frame(...minimarketOrigin);
     const {tree, plantedBed} = estate(f);
     const pave = (x, z, u, v) => apron(f, x, z, u, v, -0.024, cityData.plantingCover);

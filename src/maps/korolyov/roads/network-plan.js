@@ -419,6 +419,10 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     addPionerAccessRoads(links, sides);
     addNeighbourhoodShopPaths(sides);
     adjustFrunzeRoads(links, sides);
+
+    // one shared turn between the end walls of Grabina 17 and 19/1
+    links[747][5][15] = -14_583;
+    links[805][5][1] = -14_583;
     adjustInstitutskaya26AAccess(links);
     adjustGoldenGatesRoads(links);
     adjustGorkogoBankLane(links);

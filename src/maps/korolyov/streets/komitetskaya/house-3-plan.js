@@ -1,7 +1,7 @@
 export const collectionPoint = [-2701.861, -1483.986, 1.526];
 
 const getCourtyardBays = cityData =>
-    [69.218, 87.173].map(d => cityData.plan.roads[805].at(d, -4.239));
+    [69.258, 87.213].map(d => cityData.plan.roads[805].at(d, -4.239));
 
 export const placeKomitetskaya3Cars = (cityData, park) => {
     for (const [i, p] of getCourtyardBays(cityData).entries()) {

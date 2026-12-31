@@ -192,6 +192,7 @@ import {tradingCourtBuildings} from './shops/trading-courts-plan.js';
 
 // these buildings supply their own complete volumes as well as detailed street elevations
 export const customBuildingIds = new Set([
+    2629,
     2623,
     2624,
     2639,
@@ -781,6 +782,7 @@ const streetNumbers = new Map([
 
 // floor schedules for distinctive civic buildings in the local extract
 const exceptions = new Map([
+    [2629, [3, 4, 14.34]],
     [2623, [3, 5, 15.46]],
     [2624, [3, 5, 15.46]],
     [2639, [1, 1, 3.128]],

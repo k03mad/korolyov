@@ -39,6 +39,7 @@ import {placeWestApproachCars} from '../streets/bolshevskoe-shosse/west-approach
 import {placeIsaevaCoveredParking} from '../streets/isaeva/houses-2-10-plan.js';
 import {placeKaliningradskyPassageCars} from '../streets/kaliningradskaya/passage-plan.js';
 import {deltaOrigin} from '../streets/komitetskaya/garages/cooperatives-plan.js';
+import {placeKomitetskaya3Cars} from '../streets/komitetskaya/house-3-plan.js';
 import {placeKomitetskayaCourtCars} from '../streets/komitetskaya/houses-5-plan.js';
 import {placeGlobusParkingBays} from '../streets/kommunalnaya/globus-plan.js';
 import {prepareKosmonavtovRoundaboutParking} from '../streets/kosmonavtov/public-spaces/roundabout-plan.js';
@@ -1294,6 +1295,7 @@ const parking = function* (cityData, rnd) {
             }
 
             if (
+                (road.id === 798 && side < 0 && d > 50 && d < 102) ||
                 (road.id === 2267 && side > 0 && d > 70 && d < 93) ||
                 (road.id === 1206 && side < 0 && d < 88)
             ) {
@@ -1301,6 +1303,10 @@ const parking = function* (cityData, rnd) {
             }
 
             park(p.x, p.z, yaw, true, road.walk > 1.412 ? 0.073 : -0.041);
+        }
+
+        if (road.id === 798) {
+            placeKomitetskaya3Cars(cityData, park);
         }
 
         // the parking space on the railway side sits in a break between the two garage rows

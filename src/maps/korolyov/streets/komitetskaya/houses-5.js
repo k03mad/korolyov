@@ -6,6 +6,7 @@ import {
 import {buildElevation, wallFinish} from '../../../../city/architecture/apartments/walls.js';
 import {buildHippedRoof} from '../../../../city/architecture/low-rise-houses.js';
 
+import {buildKomitetskayaPlate} from './address-plate.js';
 import {stairAxis} from './houses-5-plan.js';
 import {buildWindowBalcony} from './window-balconies.js';
 
@@ -75,48 +76,6 @@ const doorway = (builder, x, index, depth, isAnnex) => {
         builder.panel(number, 0xff_ff_ff, 0.209, 2.024, 0.216, 0.541, 0.204);
         builder.level();
     });
-};
-
-const houseNumber = (builder, number, x) => {
-    const narrow = number === '5А';
-
-    const plate = builder.graphic(`komitetskaya/plate${number}`, 440, 210, (ctx, w, h) => {
-        ctx.fillStyle = '#e3e3da';
-        ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = '#445368';
-        ctx.lineWidth = 7;
-        ctx.fillStyle = '#223d64';
-        ctx.textAlign = 'center';
-
-        if (narrow) {
-            ctx.strokeRect(4, 4, w - 8, 127);
-            ctx.strokeRect(4, 135, w - 8, 71);
-            ctx.font = 'bold 111px Arial';
-            ctx.fillText(number, w * 0.5, 111);
-            ctx.font = 'bold 35px Arial';
-            ctx.fillText('улица КОМИТЕТСКАЯ', w * 0.5, 180, 411);
-        } else {
-            ctx.strokeRect(4, 4, w - 8, h - 8);
-            ctx.font = 'bold 63px Arial';
-            ctx.fillText('КОМИТЕТСКАЯ', 179, 122, 306);
-            ctx.font = 'bold 128px Arial';
-            ctx.fillText(number, 387, 149);
-        }
-    });
-
-    builder.level(146);
-
-    builder.panel(
-        plate,
-        0xff_ff_ff,
-        x,
-        2.649,
-        0.097,
-        narrow ? 0.96 : 1.199,
-        narrow ? 0.674 : 0.447,
-    );
-
-    builder.level();
 };
 
 const facade = (builder, b, yard, brick) => {
@@ -234,7 +193,11 @@ const facade = (builder, b, yard, brick) => {
     }
 
     if (yard) {
-        houseNumber(builder, b.number, (isAnnex ? -1 : 1) * (w * 0.5 - (isAnnex ? 0.6 : 0.729)));
+        buildKomitetskayaPlate(
+            builder,
+            b.number,
+            (isAnnex ? -1 : 1) * (w * 0.5 - (isAnnex ? 0.6 : 0.729)),
+        );
     } else {
         for (const s of [-1, 1]) {
             buildRainPipe(builder, s * (w * 0.5 - 0.164), b.height, 0.193);

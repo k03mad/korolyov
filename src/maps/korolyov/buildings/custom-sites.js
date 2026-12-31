@@ -309,6 +309,7 @@ import {
     buildVictoriaShop,
 } from '../streets/kominterna/teahouse-and-shops.js';
 import {registerKomitetskayaGarages} from '../streets/komitetskaya/garages/cooperatives.js';
+import {registerKomitetskaya3} from '../streets/komitetskaya/house-3.js';
 import {registerKomitetskayaFlats} from '../streets/komitetskaya/houses-5.js';
 import {registerKomitetskayaSports} from '../streets/komitetskaya/sports/complex.js';
 import {buildGlobusHypermarket} from '../streets/kommunalnaya/globus.js';
@@ -992,6 +993,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerKomitetskayaSports(block, site, cityData.plan.roads[810]);
     registerKomitetskayaGarages(block, site, cityData);
     registerKomitetskayaFlats(block);
+    registerKomitetskaya3(block, site);
     registerKostinoPalaceQuarterBuildings(block);
     registerWorkersHouses(block);
     registerSchool2(block);

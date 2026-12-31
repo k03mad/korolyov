@@ -55,6 +55,7 @@ import {preparePionerskayaGrounds} from '../parks/yubileyny/pionerskaya-plan.js'
 import {prepareBolshevoStationSquare} from '../railway/bolshevo/station-square-plan.js';
 import {prepareBolshevoMarketParking} from '../railway/bolshevo/viaduct-plan.js';
 import {prepareChelyuskinskayaCourt} from '../railway/chelyuskinskaya/forecourt.js';
+import {prepareVodoprovodnayaShops} from '../railway/chelyuskinskaya/vodoprovodnaya-plan.js';
 import {preparePodlipkiStationGarden} from '../railway/podlipki-dachnye/station-square-plan.js';
 import {prepareValentinovkaTicketOfficeGrounds} from '../railway/valentinovka/station.js';
 import {prepareOboldinoTerminus} from '../roads/oboldino.js';
@@ -476,6 +477,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareSettlementTurns(cityData, helpers);
     prepareValveHouses(cityData, helpers);
     prepareChelyuskinskayaCourt(cityData, helpers);
+    prepareVodoprovodnayaShops(cityData, helpers);
     prepareServiceYard(cityData, helpers);
     prepareDurylinGrounds(cityData, helpers);
     prepareGardenLanes(cityData, helpers);

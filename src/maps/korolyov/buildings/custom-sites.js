@@ -92,6 +92,7 @@ import {
     buildTsvetaevaMuseumLodge,
 } from '../parks/tsvetaeva/museum-dacha.js';
 import {buildOmegaHouse, buildUritskogo10} from '../parks/tsvetaeva/omega-houses.js';
+import {registerVodoprovodnayaShops} from '../railway/chelyuskinskaya/vodoprovodnaya.js';
 import {grabinaHouseIds} from '../railway/podlipki-dachnye/station-square-plan.js';
 import {buildValentinovkaTicketOffice} from '../railway/valentinovka/station.js';
 import {registerInstituteBuildings} from '../streets/2-ya-institutskaya/campus-buildings.js';
@@ -984,6 +985,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerStationHouses(block, site, createSiteFrame, cityData);
     registerServiceYard(block);
     registerValveHouses(block, cityData);
+    registerVodoprovodnayaShops(block, cityData);
     registerKostinoPalaceQuarterBuildings(block);
     registerWorkersHouses(block);
     registerSchool2(block);

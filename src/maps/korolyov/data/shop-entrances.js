@@ -1409,4 +1409,11 @@ export const shopEntranceRecords = new Map([
             ['magnit', -656, -2041],
         ],
     ],
+    [
+        15_144,
+        [
+            ['ozon', -4001.05, -3984.68],
+            ['berries', -4002.5, -3986.14],
+        ],
+    ],
 ]);

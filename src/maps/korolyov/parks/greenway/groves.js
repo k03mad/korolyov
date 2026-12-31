@@ -53,10 +53,13 @@ export const isGreenwayClearing = (x, z) => {
 };
 
 // leave the service strip between the two forest edges and the railway cutting clear
-const plantOuterBanks = plant => {
+const plantOuterBanks = createPlanter => {
     const rnd = random(271_586);
 
-    const grow = (points, margin, depth, spacing) => {
+    // keep the tree species and heights on each reach independent of buildings upstream
+    const grow = (points, margin, depth, spacing, seed) => {
+        const plant = createPlanter(random(seed));
+
         for (let i = 1; i < points.length; i++) {
             const [x, z] = points[i - 1];
             const [a, b] = points[i];
@@ -104,6 +107,7 @@ const plantOuterBanks = plant => {
         18.2,
         38,
         5.47,
+        3_905_961_588,
     );
 
     grow(
@@ -119,6 +123,7 @@ const plantOuterBanks = plant => {
         16.9,
         37,
         5.38,
+        2_489_385_150,
     );
 
     grow(
@@ -130,6 +135,7 @@ const plantOuterBanks = plant => {
         25.1,
         43,
         5.92,
+        205_911_028,
     );
 
     grow(
@@ -140,6 +146,7 @@ const plantOuterBanks = plant => {
         27.6,
         42,
         5.44,
+        1_393_940_514,
     );
 
     grow(
@@ -152,6 +159,7 @@ const plantOuterBanks = plant => {
         23.3,
         61,
         4.84,
+        3_837_108_312,
     );
 
     grow(
@@ -164,6 +172,7 @@ const plantOuterBanks = plant => {
         11.9,
         33,
         5.34,
+        1_926_591_930,
     );
 
     grow(
@@ -175,6 +184,7 @@ const plantOuterBanks = plant => {
         14.1,
         36,
         5.49,
+        704_723_578,
     );
 };
 
@@ -254,14 +264,14 @@ export const plantGreenwayGroves = (cityData, tree) => {
     const {lines, timber} = cityData.greenway;
     const rnd = random(83_507);
 
-    const plant = (x, z, dense) => {
+    const createPlanter = source => (x, z, dense) => {
         const patch = cityData.at(x, z);
 
         if (!patch || (patch >= 5 && patch <= 11) || cityData.houseAt(x, z, 2.658)) {
             return;
         }
 
-        const k = rnd();
+        const k = source();
         let kind;
 
         if (dense && k > 0.836) {
@@ -274,8 +284,10 @@ export const plantGreenwayGroves = (cityData, tree) => {
             kind = k > 0.18 ? 0 : 3;
         }
 
-        tree(x, z, 9.336 + rnd() * 10.676, kind, true);
+        tree(x, z, 9.336 + source() * 10.676, kind, true);
     };
+
+    const plant = createPlanter(rnd);
 
     for (const [id, start, end, side, spacing, dense] of [
         [1355, 274, 566, -1, 8.873, false],
@@ -343,6 +355,6 @@ export const plantGreenwayGroves = (cityData, tree) => {
         }
     }
 
-    plantWoodland(tree, plant);
-    plantOuterBanks(plant);
+    plantWoodland(tree, createPlanter(random(141_116)));
+    plantOuterBanks(createPlanter);
 };

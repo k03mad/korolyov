@@ -36,6 +36,7 @@ import {
 import {isTorfTurn} from '../roads/settlement-turns.js';
 import {prepareKorolyovSpeedBumps} from '../roads/speed-bumps.js';
 import {placeWestApproachCars} from '../streets/bolshevskoe-shosse/west-approach-plan.js';
+import {placeGrabinaCourtCars} from '../streets/grabina/houses-13-17-plan.js';
 import {placeIsaevaCoveredParking} from '../streets/isaeva/houses-2-10-plan.js';
 import {placeKaliningradskyPassageCars} from '../streets/kaliningradskaya/passage-plan.js';
 import {deltaOrigin} from '../streets/komitetskaya/garages/cooperatives-plan.js';
@@ -1382,6 +1383,7 @@ const parking = function* (cityData, rnd) {
     placeBolshevoMarketCars(park);
     placeNesterenkoOfficeCars(cityData, park);
     placeKomitetskayaCourtCars(park);
+    placeGrabinaCourtCars(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

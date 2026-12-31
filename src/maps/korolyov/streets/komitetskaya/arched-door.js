@@ -179,6 +179,10 @@ export const buildArchedDoor = (builder, x, y, front, index = 1) => {
         box(metal, 0xb9_89_36, 1.409, 0.635, 0.174, 0.088, 1.376, 0.098);
         box(metal, 0x69_65_66, -0.626, 1.468, 0.42, 0.134, 0.24, 0.055);
 
+        if (!index) {
+            return;
+        }
+
         const number = builder.graphic(`komitetskaya3-entry${index}`, 266, 82, (ctx, w, h) => {
             ctx.fillStyle = '#efe8de';
             ctx.fillRect(0, 0, w, h);

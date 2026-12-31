@@ -9,7 +9,7 @@ import {poolSiteFrames} from '../landmarks/site-frames.js';
 import {getGreenwayRavineShader} from '../parks/greenway/ravine-terrain.js';
 import {buildGreenwayTexture} from '../parks/greenway/trail-mask.js';
 
-import {buildElevationMap} from './local-relief.js';
+import {buildElevationMap, TERRAIN_SURFACE_OFFSET} from './local-relief.js';
 import {groundGrid} from './pond-levels.js';
 import {korolyovLandGrid, rasterizeLandPolygon} from './rasterization.js';
 
@@ -118,7 +118,7 @@ const patch = () =>
         ],
         (x, z) => {
             const fall = Math.min(1, Math.max(0, (Math.max(Math.abs(x), Math.abs(z)) - 421) / 573));
-            return -0.093 - fall * 1.284;
+            return TERRAIN_SURFACE_OFFSET - fall * 1.284;
         },
     );
 
@@ -219,6 +219,20 @@ export const buildTerrain = (world, cityData) => {
     const {elevation, field, greenway} = maps(cityData);
     const {source: reliefSource, pixels, height} = elevation;
     const [wellX, wellZ] = cityData.galleryWell;
+
+    // lower just the near-grid vertices under the stone surrounds of the station stairwells
+    const stairwells = cityData.podlipkiStairs
+        .map(
+            ({f, half, radius}) => `
+        {
+            vec2 p=mapPos-vec2(${f.x.toFixed(5)},${f.z.toFixed(5)});
+            vec2 axis=vec2(${f.c.toFixed(7)},${f.s.toFixed(7)});
+            vec2 q=abs(vec2(dot(p,axis),dot(p,vec2(-axis.y,axis.x))));
+            if(q.x<${(half + 1.168).toFixed(4)}&&q.y<${(radius + 1.168).toFixed(4)}) transformed.y-=4.83;
+        }`,
+        )
+        .join('');
+
     world.terrainShader = reliefSource;
     const terrain = texture(pixels, nx, height);
     const layer = texture(field, columns, rows);
@@ -282,7 +296,10 @@ export const buildTerrain = (world, cityData) => {
         transformed.y+=townHeight(mapPos)-vHollow;
         // the nearest ring has a fixed 1.25 m grid under the stone rim of the entrance
         vec2 well=abs(mapPos-vec2(${wellX.toFixed(4)},${wellZ.toFixed(4)}));
-        if(well.x<2.96&&well.y<5.13&&max(abs(transformed.x),abs(transformed.z))<86.)transformed.y-=3.228;
+        if(max(abs(transformed.x),abs(transformed.z))<86.) {
+            if(well.x<2.96&&well.y<5.13)transformed.y-=3.228;
+            ${stairwells}
+        }
         vMapUv=mapPos*.459;
         vBumpMapUv=mapPos*.342;
       `,

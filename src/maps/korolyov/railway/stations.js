@@ -67,6 +67,7 @@ import {buildPlatformRailing, buildPlatformRoof, buildPlatformLamp} from './plat
 import {buildPlatformStair} from './platforms/side-stairs.js';
 import {buildPodlipkiFootbridge} from './podlipki-dachnye/footbridge.js';
 import {buildPodlipkiStationMarket} from './podlipki-dachnye/market.js';
+import {buildNorthStairs, buildStationSeats} from './podlipki-dachnye/north-underpass.js';
 import {buildPodlipkiShopGallery} from './podlipki-dachnye/shop-gallery.js';
 import {buildPodlipkiShoppingArcade} from './podlipki-dachnye/shopping-arcade.js';
 import {
@@ -812,6 +813,12 @@ export const buildKorolyovRailwayStations = (site, cityData) => {
     const garage = cityData.architecture[5736];
     site(createSiteFrame(garage.x, garage.z), p => buildBolshevoMarketGarage(p, garage), 880, 53);
     site(cityData.podlipki, buildPodlipkiFootbridge, 984, 42);
+
+    for (const entrance of cityData.podlipkiStairs) {
+        site(entrance.f, p => buildNorthStairs(p, entrance), 422, 14);
+    }
+
+    site(cityData.podlipki, p => buildStationSeats(p, cityData.podlipkiSeats), 231, 87);
     site(createSiteFrame(...kanyonPosition), buildKanyonShoppingCentre, 745, 34);
     const annex = cityData.architecture[2610];
     site(createSiteFrame(annex.x, annex.z), p => buildKanyonOfficeAnnex(p, annex), 601, 22);

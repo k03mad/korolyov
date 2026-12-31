@@ -15,6 +15,7 @@ import {
 import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
 
 import {buildCornerPavilion} from './corner-pavilion.js';
+import {buildStationBooth} from './north-underpass.js';
 import {buildPlatformMarket} from './platform-market.js';
 import {buildGrabinaProduceStand} from './produce-stand.js';
 
@@ -726,6 +727,7 @@ const makers = new Map([
     [31, apothecary],
     [2604, bristol],
     [2608, buildGrabinaProduceStand],
+    [2609, buildStationBooth],
     [32, cornerShop],
     [2603, serviceShed],
 ]);

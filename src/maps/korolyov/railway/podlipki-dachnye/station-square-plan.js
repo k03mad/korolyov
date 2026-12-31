@@ -1,5 +1,7 @@
 import {getCourtyardEdgeFrame} from '../../buildings/courtyard-layout.js';
 
+import {prepareNorthUnderpass} from './north-underpass-plan.js';
+
 const {PI} = Math;
 
 const X = -3244.4,
@@ -37,6 +39,7 @@ export const podlipkiArcadeBuildings = [
     [2603, 2.517],
     [2604, 4.501],
     [2608, 3.396],
+    [2609, 2.834],
     [2611, 3.986],
     [15_174, cornerHeight],
 ];
@@ -411,6 +414,7 @@ export const preparePodlipkiStationPaving = (cityData, {frame, pave, block, glow
 
     // the old diagonal sheet partition occupied the footprint of the kiosk
     cityData.replacedFences.add(312);
+    prepareNorthUnderpass(cityData, {frame, block, glow});
 
     for (const [id, i, x, depth, width, height] of [
         [15_174, 0, 0.146, 1.083, 1.412, 0.48],

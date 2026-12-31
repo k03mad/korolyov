@@ -1,6 +1,9 @@
 import {groundGrid} from './pond-levels.js';
 import {korolyovLandGrid} from './rasterization.js';
 
+// leave room for the surfaces of pavements and streets above the terrain mesh
+export const TERRAIN_SURFACE_OFFSET = -0.093;
+
 const {west, north} = korolyovLandGrid;
 const {nx, nz, pitch} = groundGrid;
 

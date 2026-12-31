@@ -556,6 +556,7 @@ const junctions = (cityData, rnd) => {
     addPedestrianCrossing(cityData, crossings, plan.roads[743], 6.629);
     // the public footpath next to the repair shop continues to the bridge stairs
     addPedestrianCrossing(cityData, crossings, plan.roads[2234], 450.204);
+    addPedestrianCrossing(cityData, crossings, plan.roads[2629], 8.332);
 
     for (const {r, d, item} of paint) {
         addPedestrianCrossing(cityData, crossings, r, d, item);

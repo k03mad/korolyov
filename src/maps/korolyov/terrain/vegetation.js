@@ -17,6 +17,8 @@ import {isWakeParkClearing} from '../parks/klyazma/wake-park-plan.js';
 import {aqueductCrossingFrame, isInsideAqueductExcavation} from '../roads/aqueduct/detour-plan.js';
 import {prepareNoiseBarriers, plantNorthernGroves} from '../roads/noise-barriers.js';
 import {isTorfTurn} from '../roads/settlement-turns.js';
+import {gardenHouses} from '../streets/svobodnaya/gardens-plan.js';
+import {hasGardenPlanting} from '../streets/svobodnaya/orchards.js';
 
 import {forEachSurveySegment, korolyovLandGrid} from './rasterization.js';
 import {getWaterCoverage} from './water-mask.js';
@@ -332,7 +334,8 @@ const frontGardens = function* (cityData) {
             b.seed < 0.066 ||
             cityData.chaikaHomes.has(b.id) ||
             cityData.poetsHouses.has(b.id) ||
-            [4903, 4905, 4906, 5139, 8446, 9653, 9657, 15_097].includes(b.id)
+            gardenHouses.has(b.id) ||
+            [4903, 4905, 4906, 5139, 9653, 9657, 15_097].includes(b.id)
         ) {
             continue;
         }
@@ -541,7 +544,8 @@ const orchards = function* (cityData, tree) {
         if (
             cityData.chaikaHomes.has(b.id) ||
             cityData.poetsHouses.has(b.id) ||
-            [4903, 4905, 4906, 5139, 8446, 9653, 9657, 15_097].includes(b.id)
+            gardenHouses.has(b.id) ||
+            [4903, 4905, 4906, 5139, 9653, 9657, 15_097].includes(b.id)
         ) {
             continue;
         }
@@ -1076,7 +1080,7 @@ const nature = function* (cityData) {
             }
         }
 
-        if (x > -532 && x < -505 && Math.abs(z + 2149) < 9.71) {
+        if (!avenue && hasGardenPlanting(x, z)) {
             return;
         }
 

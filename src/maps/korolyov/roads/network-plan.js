@@ -58,6 +58,7 @@ import {adjustGoldenGatesRoads} from '../streets/pionerskaya/golden-gates-13-pla
 import {alignCanalFootway} from '../streets/prospekt-korolyova/residential/canal-houses-plan.js';
 import {addMarketWalks} from '../streets/sovetskaya/market-plan.js';
 import {addServiceDrives} from '../streets/sovetskaya/service-plan.js';
+import {prepareSvobodnayaApproach} from '../streets/svobodnaya/approach.js';
 import {adjustHospitalDriveways} from '../streets/tsiolkovskogo/hospital-plan.js';
 import {adjustHighwayCafeLanes} from '../streets/yaroslavskoe-shosse/drive-through-plan.js';
 
@@ -699,6 +700,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     addRechnayaDrives(links, sides);
     addMillApproaches(links, sides);
     addStationRoads(links, names, sides, furniture);
+    prepareSvobodnayaApproach(links);
     const streets = [];
 
     for (const [id, [ni, rank, w, lanes, flags, points, stops]] of links.entries()) {

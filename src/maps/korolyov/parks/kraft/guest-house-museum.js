@@ -1,3 +1,4 @@
+import {buildLogSiding} from '../../../../city/architecture/log-siding.js';
 import {buildHippedRoof} from '../../../../city/architecture/low-rise-houses.js';
 import {buildShopBay} from '../../../../city/architecture/shopfronts/arcade.js';
 import {gabled} from '../../../../city/architecture/vaulted-porch.js';
@@ -39,39 +40,6 @@ const frameWindow = (builder, x, y, z, w = 1.145, h = 1.747) => {
     }
 
     box(metal, 0x99_88_74, x - 0.086, y - 0.133, z + 0.127, 0.029, 0.145, 0.045);
-    level();
-};
-
-// half-round siding is meshed into one strip per wall
-const logs = (builder, w, h, tone) => {
-    const {skin, matte, level, box} = builder;
-
-    const count = Math.floor((h - 0.591) / 0.294),
-        pitch = (h - 0.591) / count;
-
-    box(matte, tone, 0, h * 0.5 + 0.283, -0.059, w + 0.016, h - 0.524, 0.109);
-    level(382);
-    const rows = [];
-
-    for (let i = 0; i < count; i++) {
-        for (let j = 0; j < 4; j++) {
-            const a = PI * (j * 0.25 - 0.5),
-                y = 0.592 + pitch * (i + 0.5 + Math.sin(a) * 0.5),
-                z = 0.013 + 0.131 * Math.cos(a);
-
-            rows.push([
-                [-w * 0.5, y, z],
-                [w * 0.5, y, z],
-            ]);
-        }
-    }
-
-    rows.push([
-        [-w * 0.5, h, 0.013],
-        [w * 0.5, h, 0.013],
-    ]);
-
-    skin(matte, tone, rows, false, v => 0.71 + v[2] * 2.041);
     level();
 };
 
@@ -162,7 +130,7 @@ const cottage = (builder, w, d, h, small = false) => {
             const length = i % 2 ? d : w;
 
             pose(0, 0, i % 2 ? w * 0.5 : d * 0.5, 0, () => {
-                logs(builder, length, h, small ? 0x47_60_4c : forest);
+                buildLogSiding(builder, length, h, small ? 0x47_60_4c : forest);
 
                 for (const s of sides) {
                     box(

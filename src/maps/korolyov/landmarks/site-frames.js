@@ -73,7 +73,6 @@ export const shuttleExhibitFrame = createSiteFrame(-4232, -810, 0.105);
 export const kostinoPalaceFrame = createSiteFrame(-748.39, -137, -1.509);
 export const officersClubFrame = createSiteFrame(-2089, -2693.55, 0.038);
 export const kostinoManorFrame = createSiteFrame(-751.927, 156.699, Math.PI + 0.051237);
-export const bolshevoPorchFrame = createSiteFrame(-505.4, -2151.05, -0.182);
 export const klyazmaBeachFrame = createSiteFrame(107, -2272, 0.6448);
 
 export const poolSiteFrames = [
@@ -455,7 +454,6 @@ export const prepareCivicSites = cityData => {
     pave(kostinoPalaceFrame, -25, 35, 25, 72);
     pave(kostinoPalaceFrame, -44, 39, 49, 56);
     pave(satelliteMonumentFrame, -7, -9, 7, 10);
-    pave(bolshevoPorchFrame, -24, -3, -5, 2);
 
     for (const [x, z, r] of poolSiteFrames) {
         if (cityData.at(x, z) !== 0) {
@@ -497,7 +495,6 @@ export const prepareCivicSites = cityData => {
     block(kostinoPalaceFrame, 16.067, 44.765, 4.451, 11.538, 1.91, 'rail');
     block(officersClubFrame, 0, 32.39, 20.48, 3.74, 0.879);
     block(officersClubFrame, -14.46, 31.99, 8.53, 1.974, 1.31, 'rail');
-    block(bolshevoPorchFrame, -7.12, -0.14, 1.69, 2.445, 3.52);
 
     for (const [x, z, r] of poolSiteFrames) {
         if (cityData.at(x, z) === 0) {

@@ -586,6 +586,7 @@ import {
     buildSovetskaya36AMarket,
     buildSovetskayaGrill,
 } from '../streets/sovetskaya/shops.js';
+import {registerStationHouses} from '../streets/stantsionnaya/clinic-court.js';
 import {
     buildStantsionnayaCarService,
     buildStantsionnayaBuildersYard,
@@ -615,6 +616,8 @@ import {
     buildSuvorovaYardGarages,
 } from '../streets/suvorova/social-fund.js';
 import {buildSuvorovaTwinTowers, buildSuvorova17B} from '../streets/suvorova/towers.js';
+import {registerGardenHouses} from '../streets/svobodnaya/lane-houses.js';
+import {registerDurylinEstate} from '../streets/svobodnaya/museum-estate.js';
 import {
     buildTarasovskaya25,
     buildTarasovskayaClinic,
@@ -970,6 +973,9 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerPublicServices(block, site);
     registerRomashka(block);
     registerStadium(block, site);
+    registerDurylinEstate(block);
+    registerGardenHouses(block, site, createSiteFrame, cityData.plan);
+    registerStationHouses(block, site, createSiteFrame, cityData);
     registerKostinoPalaceQuarterBuildings(block);
     registerWorkersHouses(block);
     registerSchool2(block);

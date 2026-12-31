@@ -221,10 +221,6 @@ const style = building => {
             return 5;
         }
 
-        if (building.id === 8446) {
-            return 4;
-        }
-
         if (building.flags & 8) {
             if (seed < 0.31) {
                 return 4;

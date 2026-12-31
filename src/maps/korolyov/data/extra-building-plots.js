@@ -14,6 +14,7 @@ import {oboldinoCottages} from '../streets/oboldino/cottages.js';
 import {addSchool1PrimaryWingPlot} from '../streets/oktyabrskaya/school-1-plan.js';
 import {addMarketPlots} from '../streets/sovetskaya/market-plan.js';
 import {addSubstationPlot} from '../streets/sovetskaya/service-plan.js';
+import {addGardenPlots} from '../streets/svobodnaya/gardens-plan.js';
 import {addCanalWorkshop} from '../streets/tsiolkovskogo-proezd/canal-plan.js';
 import {addKompozitPlots} from '../streets/yaroslavskiy-proezd/kompozit-plan.js';
 
@@ -89,5 +90,6 @@ export const addKorolyovBuildingPlots = (structures, individual) => {
     addMillHousePlot(add);
     addDairyShop(add);
     addCottagePlots(add, stationCottages);
+    addGardenPlots(add);
     return plots;
 };

@@ -8,7 +8,6 @@ import {buildKraftGuestHouseMuseum} from '../../parks/kraft/guest-house-museum.j
 import {
     kostinoPalaceFrame,
     officersClubFrame,
-    bolshevoPorchFrame,
     kostinoManorFrame,
     poolSiteFrames,
     createSiteFrame,
@@ -171,117 +170,6 @@ const goldenHall = builder => {
     }
 
     level();
-};
-
-const durylinHouse = (builder, building) => {
-    const {box, level, panel, matte, metal, letters} = builder;
-    const color = 0x72_45_37;
-    const trim = 0x22_72_60;
-    const cap = 0x35_62_57;
-    const window = windowAt(builder);
-    const h = building.height;
-    const W = building.w * 0.5;
-    const L = building.l * 0.5;
-
-    for (const s of [-1, 1]) {
-        box(matte, color, 0, h * 0.433, s * L, 0.242 + building.w, h * 1.153, 0.413);
-        box(matte, color, s * W, h * 0.433, 0, 0.409, h * 1.153, 0.239 + building.l);
-        box(matte, trim, 0, h - 0.136, s * (L + 0.216), building.w + 0.767, 0.422, 0.343);
-        box(matte, trim, 0, 0.488, s * (L + 0.226), building.w + 0.667, 0.784, 0.294);
-        box(matte, trim, s * (W + 0.213), h - 0.148, 0, 0.298, 0.363, building.l + 0.714);
-        box(matte, trim, s * (W + 0.188), 0.314, 0, 0.341, 0.788, building.l + 0.578);
-
-        for (const k of [-1, 1]) {
-            box(matte, trim, k * (W + 0.111), h * 0.5, s * (L + 0.102), 0.424, h + 0.117, 0.438);
-        }
-
-        const n = 4;
-
-        for (let i = 0; i < n; i++) {
-            const x = (i + 0.5 - 0.5 * n) * (building.w / n);
-            window(x, 2.196, s * (L + 0.27), 1.168, 1.933, s < 0 ? PI : 0, true, 2, 3);
-        }
-
-        const count = 2;
-
-        for (let i = 0; i < count; i++) {
-            if (s < 0) {
-                continue;
-            }
-
-            window(
-                s * (W + 0.298),
-                2.235,
-                (i + 0.5 - count * 0.5) * (building.l / count),
-                1.173,
-                1.959,
-                -PI * 0.5 * s,
-                false,
-                2,
-                3,
-            );
-        }
-    }
-
-    {
-        const x = -W - 0.595;
-        box(matte, 0x29_73_63, x, 1.934, 0, 1.618, 4.03, 3.145);
-        box(metal, 0x75_47_33, x - 0.937, 1.638, 0, 0.342, 2.964, 1.378);
-
-        for (let i = 0; i < 4; i++) {
-            const z = 1.044 * (i < 2 ? -1 : 1);
-            window(x - 0.838, 1.616 + 1.111 * (i % 2), z, 0.652, 0.946, PI * 0.5, false, 1, 1);
-        }
-
-        box(matte, trim, x - 0.078, 3.768, 0, 2.1, 0.234, 3.792);
-
-        const gable = [
-            [-W - 0.237, h - 0.171, -L - 0.143],
-            [-W - 0.237, h + 3.031, 0],
-            [-W - 0.237, h - 0.171, L + 0.143],
-        ];
-
-        builder.skin(matte, trim, [gable.map(([pointX, , z]) => [pointX, h - 0.352, z]), gable]);
-        window(-W - 0.339, 5.051, 0, 1.68, 1.119, PI * 0.5, true, 3, 2);
-
-        for (let i = 0; i < 13; i++) {
-            box(matte, 0x50_38_25, -W - 1.583, 4.298, (i - 6) * 0.226, 0.074, 0.948, 0.062);
-        }
-
-        box(matte, 0x59_3e_32, -W - 1.584, 4.767, 0, 0.126, 0.091, 3.313);
-    }
-
-    level(217);
-
-    for (let i = 0; i < 17; i++) {
-        const y = 0.779 + i * 0.174;
-        box(matte, 0x63_43_39, 0, y, L + 0.215, building.w, 0.018, 0.036);
-    }
-
-    const name = 'МУЗЕЙ  С. Н. ДУРЫЛИНА';
-    const x = -W * 0.48;
-    box(matte, 0x31_56_4b, x, 3.477, L + 0.434, 4.341, 0.54, 0.105);
-    panel(letters(name), ivory, x, 3.482, L + 0.495, 4.15, 0.372);
-
-    for (const s of [-1, 1]) {
-        const m = 1.58;
-
-        box(
-            metal,
-            cap,
-            0,
-            h + m - 0.026,
-            s * (L * 0.498 + 0.057),
-            building.w + 0.568,
-            0.237,
-            Math.hypot(L, 2 * m) + 0.634,
-            0,
-            s * Math.atan((2 * m) / L),
-        );
-    }
-
-    box(metal, cap, 2.23, h + 0.934, 1.269, 0.484, 2.971, 0.477);
-    box(matte, iron, 2.23, h + 2.363, 1.269, 0.689, 0.242, 0.674);
 };
 
 const crownCap = (u, v, a) => [u, a, v];
@@ -593,7 +481,6 @@ export const registerCulturalBuildings = (site, cityData) => {
     }
 
     site(kostinoManorFrame, buildKraftGuestHouseMuseum, 783, 21);
-    site(bolshevoPorchFrame, p => durylinHouse(p, cityData.architecture[8446]), 536);
 
     for (const [i, [x, z, r]] of poolSiteFrames.entries()) {
         site(createSiteFrame(x, z), p => buildFountain(p, i, r), 485);

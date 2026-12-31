@@ -602,7 +602,8 @@ export const createSectorPools = (world, signMap) => {
         const scale = crownScale(x, z, narrow, trim);
         const width = crownWidth(type, h, scale);
         const angle = (x * 0.373 + z * 0.631) % Math.PI;
-        const line = washed ? 1.092 + 0.127 * Math.sin(x * 5) : -1024;
+        // keep the limewash below the lowest leaves on short orchard trees
+        const line = washed ? Math.min(h * 0.139, 1.092 + 0.127 * Math.sin(x * 5)) : -1024;
         const base = pool.crowns.plant(x, y, z, angle, h, type, tint, d, line, scale);
         pool.trees.put(tint, x, y + h * 0.482, z, width, h, 1, angle, type, base, line);
 

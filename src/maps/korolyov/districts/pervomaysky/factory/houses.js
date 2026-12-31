@@ -1,10 +1,11 @@
+import {buildYardBins} from '../../../../../city/furniture/covered-bins.js';
 import {createSiteFrame} from '../../../landmarks/site-frames.js';
 import {buildMillTower} from '../mill-quarter.js';
 
 import {buildMillBarrier, buildFactoryPipes, barrier} from './approach-fittings.js';
 import {entranceArch, extension, northWing, hut, tower} from './approach.js';
 import {buildFactoryBarracks} from './barracks.js';
-import {buildMillApartments, buildYardBins, buildYardSlide, bins, slide} from './courtyard.js';
+import {buildMillApartments, buildYardSlide, bins, slide} from './courtyard.js';
 import {buildFactoryOffice, buildKiosk, buildSideAnnex} from './office.js';
 import {buildTrainingCentre, buildFactoryArch} from './training-centre.js';
 import {buildWorkshops, buildFactoryAnnex} from './workshops.js';

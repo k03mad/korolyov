@@ -3,6 +3,7 @@ import {
     getCampusDormitoryFootprint,
     getCampusMainHallFootprint,
 } from '../streets/2-ya-institutskaya/campus-plots.js';
+import {chamberOutline} from '../streets/trudovaya/chamber-plan.js';
 
 // keep the kerb, turning radius and visible street corners consistent with the physical walls
 export const getAdjustedBuildingFootprint = (id, xy) => {
@@ -11,6 +12,10 @@ export const getAdjustedBuildingFootprint = (id, xy) => {
     }
 
     switch (id) {
+        case 2337: {
+            return [...chamberOutline];
+        }
+
         case 2332: {
             return [-33_744, -13_253, -33_743, -13_356, -33_389, -13_354, -33_390, -13_251];
         }

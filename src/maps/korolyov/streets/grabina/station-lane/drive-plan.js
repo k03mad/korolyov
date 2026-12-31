@@ -158,7 +158,7 @@ export const prepareStationLane = (cityData, helpers) => {
     const grabina = cityData.plan.roads[574];
 
     grabina.vergeJunctions = grabina.crosses.filter(
-        cross => !cross.node.edges.some(edge => edge.road.id === 3157),
+        cross => !cross.node.edges.some(edge => edge.road.id === 3157 || edge.road.id === 3159),
     );
 
     surface(-5.238, -83.681, 3.668, -24.268);

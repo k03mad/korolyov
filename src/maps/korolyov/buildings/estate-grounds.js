@@ -219,6 +219,7 @@ import {prepareCosmicQuarterGrounds} from '../streets/tikhonravova/cosmic-quarte
 import {prepareElaytShoppingWalk} from '../streets/tikhonravova/elayt-plan.js';
 import {prepareParkFronts} from '../streets/tikhonravova/park-fronts-plan.js';
 import {prepareTorfShop} from '../streets/torfopredpriyatie/shop-plan.js';
+import {prepareChamber} from '../streets/trudovaya/chamber-plan.js';
 import {prepareTrudovayaHouses} from '../streets/trudovaya/houses-plan.js';
 import {prepareCanalDrive} from '../streets/tsiolkovskogo-proezd/canal-plan.js';
 import {prepareBelochkaYard} from '../streets/tsiolkovskogo/belochka-plan.js';
@@ -500,6 +501,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareTorfyankaGrounds(helpers);
     prepareTorfMemorial(cityData, helpers);
     prepareSettlementTurns(cityData, helpers);
+    prepareChamber(cityData, helpers);
     prepareStationLane(cityData, helpers);
     prepareStationForecourt(cityData, helpers);
     prepareSvetlyachok(cityData, helpers);

@@ -674,6 +674,7 @@ import {
     buildBakeryAndFlowers,
 } from '../streets/tikhonravova/park-fronts.js';
 import {registerTorfShop} from '../streets/torfopredpriyatie/shop.js';
+import {registerChamber} from '../streets/trudovaya/chamber.js';
 import {registerTrudovayaHouses} from '../streets/trudovaya/houses.js';
 import {
     buildOgonyokGarageGate,
@@ -1033,6 +1034,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerSvetlyachok(block);
     registerFireStationQuarter(block, site, createSiteFrame);
     registerStationLane(block, site, createSiteFrame);
+    registerChamber(site, createSiteFrame);
     registerKostinoPalaceQuarterBuildings(block);
     registerWorkersHouses(block);
     registerSchool2(block);

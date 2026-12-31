@@ -30,7 +30,8 @@ const alleys = new Map([
         2345,
         [
             [1, -4, -1],
-            [2, -8, 0],
+            [2, -17, -4],
+            [3, -9, -4],
         ],
     ],
 ]);
@@ -262,85 +263,8 @@ const entrances = (cityData, {estate, block, glow, path, pave, hedge}, id, turn)
     }
 };
 
-// the entrance of the long garage row is approached from Grabina
-const workshopGrounds = (cityData, {estate, frame, block, apron, glow, pave}) => {
-    const r = cityData.plan.roads[631];
-    const gatePosition = r.length - 10.436;
-    const at = r.at(gatePosition);
-    const {f, tree, plantedBed, railing} = estate(frame(at.x, at.z, at.a + Math.PI));
-    cityData.workshopGate = f;
-    apron(f, -3.773, -34.16, 4.987, 6.712);
-    pave(f, -3.993, -88.71, 3.682, -33.95, 6);
-    block(f, -3.129, 0.707, 0.477, 0.581, 1.103, 'rail');
-    block(f, 3.425, 0.707, 0.149, 0.143, 1.079, 'rail');
-    block(f, 3.897, 2.966, 0.102, 0.107, 3.218, 'rail');
-    railing(3.425, 0.697, 5.988, 0.694, 0x41_49_48, 2.085, 12);
-    railing(-3.166, 1.011, -3.166, 4.247, 0x48_52_46, 0.571);
-    glow(f, -3.129, 0.667, 1.239, 0xff_88_26);
-
-    for (const [x, z, h, k] of [
-        [5.083, 2.063, 18.271, 6],
-        [4.249, -2.364, 15.151, 6],
-        [4.152, -6.158, 10.474, 0],
-        [5.612, -27.814, 13.037, 0],
-        [4.055, -36.939, 12.754, 6],
-        [5.572, -61.04, 17.114, 3],
-        [4.758, -64.231, 16.254, 0],
-        [4.354, -69.711, 11.169, 6],
-    ]) {
-        tree(x, z, h, k, true);
-    }
-
-    const rnd = random(18_724);
-
-    for (let i = 0; i < 64; i++) {
-        const z = 4.717 - i * 1.218;
-
-        if (z < -8 && z > -26) {
-            continue;
-        }
-
-        plantedBed(
-            4.642 + rnd() * 0.816,
-            z,
-            (z > -9 ? 0.655 : 0.426) + rnd() * 0.867,
-            i % 3 ? 2 : 3,
-        );
-
-        if (i < 11 || i > 43) {
-            plantedBed(3.146 + rnd() * 0.807, z, 0.407 + 0.287 * rnd(), 3);
-        }
-    }
-
-    for (let i = 0; i < 8; i++) {
-        plantedBed(
-            -3.639 - rnd() * 7.455,
-            1.737 + rnd() * 0.52,
-            0.692 + rnd() * 0.352,
-            i % 2 ? 2 : 3,
-        );
-    }
-
-    const office = estate(2347);
-    const here = office.f;
-    apron(here, -12.945, 11.376, 3.217, 17.373);
-    block(here, -5.731, 11.82, 1.675, 0.612, 0.26);
-    glow(here, -5.745, 11.679, 2.883);
-    office.tree(-10.079, 13.757, 14.875, 6, true);
-    office.tree(-9.618, 15.716, 12.753, 0, true);
-    office.plantedBed(-9.398, 13.092, 1.019, 2);
-    office.plantedBed(-9.977, 13.438, 0.863, 3);
-};
-
-export const placePavlovaWorkshopCars = (cityData, park) => {
-    const frame = cityData.workshopGate;
-    park(...frame.at(4.381, -13.464), frame.a + Math.PI - 0.042, false, -0.024, true, true);
-    park(...frame.at(4.388, -21.874), frame.a + 0.011, false, -0.024, true);
-};
-
 export const preparePavlovaYards = (cityData, kit) => {
     prepareTechnicalCollegeGarden(cityData, kit);
-    workshopGrounds(cityData, kit);
     preparePostOfficeWalk(cityData, kit);
     prepareSadovayaPreschoolGarden(kit);
     prepareSadovayaAdministrationGarden(kit);

@@ -61,7 +61,6 @@ import {prepareKosmonavtov11Parking} from '../streets/kosmonavtov/residential/ho
 import {placeTsvetaevoyOfficeCars} from '../streets/mariny-tsvetaevoy/service-plan.js';
 import {placeMoskovskayaServiceVans} from '../streets/moskovskaya/crossing-plan.js';
 import {placeNesterenkoOfficeCars} from '../streets/nesterenko/office-plan.js';
-import {placePavlovaWorkshopCars} from '../streets/pavlova/block-plan.js';
 import {placePostOfficeCars} from '../streets/pavlova/post-office-plan.js';
 import {placeOverpassCourtCars} from '../streets/prospekt-korolyova/overpass-court-plan.js';
 import {placeSidingCars} from '../streets/prospekt-korolyova/residential/siding-plan.js';
@@ -72,6 +71,8 @@ import {placeCornerCars} from '../streets/sadovaya/trudovaya-corner-plan.js';
 import {placeElaytParkedCars} from '../streets/tikhonravova/elayt-plan.js';
 import {placeChamberCars} from '../streets/trudovaya/chamber-plan.js';
 import {placeTrudovayaCars} from '../streets/trudovaya/houses-plan.js';
+import {placeTrudovayaRoadCars} from '../streets/trudovaya/ogonyok-plan.js';
+import {placeVestaCars} from '../streets/trudovaya/vesta-plan.js';
 
 const {PI} = Math;
 
@@ -908,6 +909,7 @@ const roadside = function* (cityData, rnd) {
                 const localLights =
                     (road.id === 746 && side < 0 && d < 65) ||
                     road.id === 592 ||
+                    (road.id === 631 && side < 0) ||
                     (road.id === 2143 && side > 0) ||
                     road.id === 2147 ||
                     (road.id === 2234 && d > 441 && d < 631) ||
@@ -1434,7 +1436,7 @@ const parking = function* (cityData, rnd) {
     placeGlobusParkingBays(cityData, park, borders);
     placeSidingCars(cityData, park);
     placeAngledParkingSpaces(cityData, park, borders);
-    placePavlovaWorkshopCars(cityData, park);
+    placeTrudovayaRoadCars(cityData, park);
     placeKaliningradskyPassageCars(cityData, park);
     placeFuelStationVehicles(cityData, park);
     placePodlipkiMinibuses(cityData, park);
@@ -1469,6 +1471,7 @@ const parking = function* (cityData, rnd) {
     placeStationCars(cityData, park, createSiteFrame);
     placeStationLaneCars(cityData, park, createSiteFrame);
     placeChamberCars(park, createSiteFrame);
+    placeVestaCars(cityData, park);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

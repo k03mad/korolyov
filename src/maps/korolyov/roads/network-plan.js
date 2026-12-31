@@ -72,6 +72,7 @@ import {addMarketWalks} from '../streets/sovetskaya/market-plan.js';
 import {addServiceDrives} from '../streets/sovetskaya/service-plan.js';
 import {prepareSvobodnayaApproach} from '../streets/svobodnaya/approach.js';
 import {addChamberApproach} from '../streets/trudovaya/chamber-plan.js';
+import {alignVestaLane} from '../streets/trudovaya/vesta-plan.js';
 import {adjustHospitalDriveways} from '../streets/tsiolkovskogo/hospital-plan.js';
 import {adjustHighwayCafeLanes} from '../streets/yaroslavskoe-shosse/drive-through-plan.js';
 
@@ -730,6 +731,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     alignStationCourt(links);
     addStationLane(links, sides);
     addChamberApproach(links, sides);
+    alignVestaLane(links);
     prepareKomsomolskayaOval(links, sides);
     alignSadovayaShops(sides);
 

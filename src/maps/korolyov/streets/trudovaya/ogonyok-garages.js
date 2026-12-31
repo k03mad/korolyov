@@ -60,7 +60,12 @@ const boom = (builder, y) => {
 export const buildOgonyokGarageGate = builder => {
     const y = builder.ground(-3.129, 0.707);
     const h = builder.ground(3.425, 0.707);
-    buildRoadSignGroup(builder, [[3.897, 2.966, -0.036, 'tow']]);
+
+    buildRoadSignGroup(builder, [
+        [3.897, 2.966, -0.036, 'tow'],
+        [-5.431, 2.887, 0.027, 'tow'],
+    ]);
+
     builder.box(builder.metal, oxide, -3.69, y + 1.235, 0.108, 0.103, 2.454, 2.039);
 
     for (let i = 0; i < 12; i++) {

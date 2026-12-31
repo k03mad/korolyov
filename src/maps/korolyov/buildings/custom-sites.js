@@ -680,6 +680,7 @@ import {
     buildOgonyokGarageGate,
     buildTrudovaya4GarageOffice,
 } from '../streets/trudovaya/ogonyok-garages.js';
+import {registerVesta} from '../streets/trudovaya/vesta.js';
 import {buildBrickWorkshop} from '../streets/tsiolkovskogo-proezd/brick-workshops.js';
 import {canalWorkshops, workshopOrigin} from '../streets/tsiolkovskogo-proezd/canal-plan.js';
 import {
@@ -1035,6 +1036,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerFireStationQuarter(block, site, createSiteFrame);
     registerStationLane(block, site, createSiteFrame);
     registerChamber(site, createSiteFrame);
+    registerVesta(block);
     registerKostinoPalaceQuarterBuildings(block);
     registerWorkersHouses(block);
     registerSchool2(block);

@@ -221,6 +221,8 @@ import {prepareParkFronts} from '../streets/tikhonravova/park-fronts-plan.js';
 import {prepareTorfShop} from '../streets/torfopredpriyatie/shop-plan.js';
 import {prepareChamber} from '../streets/trudovaya/chamber-plan.js';
 import {prepareTrudovayaHouses} from '../streets/trudovaya/houses-plan.js';
+import {prepareOgonyok} from '../streets/trudovaya/ogonyok-plan.js';
+import {prepareVesta} from '../streets/trudovaya/vesta-plan.js';
 import {prepareCanalDrive} from '../streets/tsiolkovskogo-proezd/canal-plan.js';
 import {prepareBelochkaYard} from '../streets/tsiolkovskogo/belochka-plan.js';
 import {prepareTsiolkovskogoGrounds} from '../streets/tsiolkovskogo/block-plan.js';
@@ -444,6 +446,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareRadialTowerCourt(cityData, helpers);
     prepareTrudovayaHouses(cityData, helpers);
     preparePavlovaYards(cityData, helpers);
+    prepareOgonyok(cityData, helpers);
     prepareKaliningradskaya17Block2Yard(cityData, helpers);
     prepareKaliningradskaya17Block1Garden(cityData, helpers);
     prepareKaliningradskaya17SharedCourt(cityData, helpers);
@@ -501,6 +504,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareTorfyankaGrounds(helpers);
     prepareTorfMemorial(cityData, helpers);
     prepareSettlementTurns(cityData, helpers);
+    prepareVesta(cityData, helpers);
     prepareChamber(cityData, helpers);
     prepareStationLane(cityData, helpers);
     prepareStationForecourt(cityData, helpers);

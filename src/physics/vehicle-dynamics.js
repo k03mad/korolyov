@@ -1,13 +1,11 @@
 import {clamp, mix, damp} from '../core/planar.js';
 
 import {resolvePlayerCollisions} from './collision.js';
+import {BODY_REBOUND, updateGroundContact, TYRE_DROOP} from './ground-contact.js';
 import {updateRoadShocks} from './road-shocks.js';
+import {getHalfTrack, getHalfWheelbase} from './wheel-layout.js';
 
 export const getSuspensionOffset = (world, car, mount) => {
-    if (car.air) {
-        return -clamp((car.y - car.ground) * 0.27, 0, 0.079);
-    }
-
     const {x, z} = mount;
 
     const p = Math.sin(car.pitch),
@@ -25,8 +23,8 @@ export const getSuspensionOffset = (world, car, mount) => {
     const tx = car.x + u * c - v * s,
         tz = car.z + u * s + v * c;
 
-    const road = world.height(tx, tz) + world.tyreLift(tx, tz, car.y);
-    return clamp((road - car.y - x * b * q + z * p) / (q * d), -0.105, 0.092);
+    const road = world.height(tx, tz, car.ground) + world.tyreLift(tx, tz, car.ground);
+    return clamp((road - car.y - x * b * q + z * p) / (q * d), -TYRE_DROOP, 0.092);
 };
 
 export const createVehicleState = ({x, z, y = 0, a = 0}) => ({
@@ -46,6 +44,9 @@ export const createVehicleState = ({x, z, y = 0, a = 0}) => ({
     slip: 0,
     air: false,
     pitch: 0,
+    pitchRate: 0,
+    frontGround: y,
+    rearGround: y,
     roll: 0,
     squat: 0,
     heave: 0,
@@ -134,7 +135,11 @@ const updateChassis = (car, h3, roughness, ax, ay, normal, dt) => {
         0.036 + car.rise * 0.437,
     );
 
-    car.heave = clamp(car.heave + dt * car.bounce, -0.082, 0.054 + Math.min(0.043, car.rise));
+    car.heave = clamp(
+        car.heave + dt * car.bounce,
+        -0.082,
+        BODY_REBOUND + Math.min(0.043, car.rise),
+    );
 };
 
 // bit order is front left, front right, rear left, rear right
@@ -147,10 +152,11 @@ const getContactMask = (world, car, c, s, axle, road) => {
         return 0;
     }
 
-    const side = world.car ? 0.79 : 0.794;
     let mask = 0;
 
     for (let i = 0; i < 4; i++) {
+        const side = getHalfTrack(world.car === 1, i < 2);
+
         const u = i % 2 ? side : -side,
             v = i < 2 ? axle : -axle;
 
@@ -179,9 +185,9 @@ export const updateVehiclePhysics = (car, input, world, dt) => {
     const c = Math.cos(car.yaw),
         s = Math.sin(car.yaw);
 
-    const wheelbase = h3 ? 2.71 : 2.656;
+    const axle = getHalfWheelbase(world.car);
     // sample each wheel so paved aprons keep their grip
-    const mask = getContactMask(world, car, c, s, wheelbase * 0.5, road);
+    const mask = getContactMask(world, car, c, s, axle, road);
     car.vergeMask = mask;
     const loose = 0.25 * (coverage[mask & 3] + coverage[mask >> 2]);
     const verge = damp(car.shoulder, loose, loose > car.shoulder ? 24 : 12, dt);
@@ -325,7 +331,7 @@ export const updateVehiclePhysics = (car, input, world, dt) => {
     car.forward = car.vx * Math.sin(car.yaw) - car.vz * Math.cos(car.yaw);
 
     if (world.humpsAt) {
-        updateRoadShocks(world, car, dt, wheelbase * 0.5);
+        updateRoadShocks(world, car, dt, axle);
     }
 
     car.slip = Math.atan2(
@@ -339,7 +345,7 @@ export const updateVehiclePhysics = (car, input, world, dt) => {
     } else {
         // blend from direct steering into the direction of travel at the front axle
         const lateral = car.vx * Math.cos(car.yaw) + car.vz * Math.sin(car.yaw);
-        const frontVelocity = lateral + car.turn * wheelbase * 0.5;
+        const frontVelocity = lateral + car.turn * axle;
         const tangent = Math.atan2(frontVelocity, Math.max(1, car.forward));
         const speedMix = clamp((car.forward - 4) / 8, 0, 1);
         const slipMix = clamp((Math.abs(car.slip) - 0.119) / 0.196, 0, 1) * speedMix;
@@ -360,7 +366,7 @@ export const updateVehiclePhysics = (car, input, world, dt) => {
             frontVelocity * Math.cos(car.rack) - car.forward * Math.sin(car.rack),
         );
 
-        const rearScrub = Math.abs(lateral - car.turn * wheelbase * 0.5);
+        const rearScrub = Math.abs(lateral - car.turn * axle);
         car.frontSlip = clamp((Math.max(car.frontSpin, frontScrub * 0.54) - 3.15) / 8, 0, 1);
 
         car.rearSlip = clamp(
@@ -390,9 +396,6 @@ export const updateVehiclePhysics = (car, input, world, dt) => {
 
     if (!car.air) {
         car.turnTravel += dt * car.turn;
-    }
-
-    if (!car.air) {
         const dirt = shoulder * 0.441;
 
         if (dirt || car.film) {
@@ -404,74 +407,7 @@ export const updateVehiclePhysics = (car, input, world, dt) => {
     const longitudinal = ((car.vx - beforeX) * s - (car.vz - beforeZ) * c) / dt;
     const lateral = ((car.vx - beforeX) * c + (car.vz - beforeZ) * s) / dt;
 
-    let floor = 0,
-        incline = 0,
-        normal = 0;
-
-    if (world.height) {
-        const {height} = world;
-        const sy = Math.sin(car.yaw);
-        const cy = Math.cos(car.yaw);
-        floor = height(car.x, car.z);
-        const fore = height(car.x + sy * 1.31, car.z - cy * 1.31);
-        const aft = height(car.x - sy * 1.31, car.z + cy * 1.31);
-        incline = clamp((fore - aft) / 2.62, -0.43, 0.43);
-        normal = clamp((fore + aft - 2 * floor) * (car.forward / 1.31) ** 2, -12, 16);
-
-        // unload the tyres on a convex crest only if the ballistic arc clears the road
-        if (
-            !car.air &&
-            car.forward > 22 &&
-            road < 0.886 &&
-            car.impact < 0.03 &&
-            fore + aft - 2 * floor < -11.6 / (car.speed * car.speed)
-        ) {
-            const range = 2.37 / car.speed;
-            const back = height(car.x - car.vx * range, car.z - car.vz * range);
-            const lift = clamp((floor - back) / range, -5.24, 8.871);
-            const time = 0.164;
-
-            const tx = car.x + car.vx * time,
-                tz = car.z + car.vz * time;
-
-            const clearance = floor + time * (lift - 4.905 * time) - height(tx, tz);
-
-            if (clearance > 0.107 && world.surface(tx, tz) < 1) {
-                car.vy = lift;
-                car.air = true;
-            }
-        }
-
-        car.bank = damp(
-            car.bank,
-            clamp(
-                (height(car.x + cy * 0.815, car.z + sy * 0.815) -
-                    height(car.x - cy * 0.815, car.z - sy * 0.815)) /
-                    1.63,
-                -0.228,
-                0.228,
-            ),
-            18,
-            dt,
-        );
-    }
-
-    car.ground = floor;
-
-    if (car.air) {
-        car.y += dt * (car.vy - 4.905 * dt);
-        car.vy -= 9.81 * dt;
-
-        if (car.y <= floor) {
-            car.landed = Math.max(0, car.forward * incline - car.vy);
-            car.air = false;
-            car.vy = 0;
-        }
-    }
-
-    if (!car.air) {
-        car.y = floor;
-    }
+    const normal = world.height ? updateGroundContact(car, world, dt, axle) : 0;
 
     const texture = 0.004;
     const roughness = texture + shoulder * 0.026;
@@ -483,13 +419,6 @@ export const updateVehiclePhysics = (car, input, world, dt) => {
         longitudinal,
         lateral,
         car.air ? 0 : normal,
-        dt,
-    );
-
-    car.pitch = damp(
-        car.pitch,
-        car.air ? clamp(car.vy * 0.022, -0.24, 0.39) : Math.atan(incline),
-        14,
         dt,
     );
 

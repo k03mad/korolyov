@@ -4,6 +4,7 @@ import {mergeMeshes, standard, basic, glow} from '../engine/geometry/primitives.
 import {createVehicleShadow} from '../engine/lighting/vehicle-shadow.js';
 import {createCarFinish} from '../engine/materials/car-paint.js';
 import {getSuspensionOffset} from '../physics/vehicle-dynamics.js';
+import {getHalfWheelbase} from '../physics/wheel-layout.js';
 
 import {buildBodyShell} from './exterior/bodywork.js';
 import {buildExteriorFittings} from './exterior/fittings.js';
@@ -128,7 +129,7 @@ export const createCar = (model, lightMap) => {
         root,
         body,
         paint,
-        axis: h ? 1.355 : 1.328,
+        axis: getHalfWheelbase(model),
         radius: h ? 0.3636 : 0.36505,
         glass: standard(0x0a_17_20, 0.31, 0.149, {
             transparent: true,

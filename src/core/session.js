@@ -1,6 +1,7 @@
 import * as T from 'three';
 
 import {lensSweep, overFence, reverseSweep, CAMERA_TURN_DURATION} from '../engine/camera/chase.js';
+import {createCameraRide} from '../engine/camera/ride.js';
 import {
     waterVisibility,
     DISTANT_SCENERY,
@@ -16,6 +17,7 @@ import {createOptics} from '../engine/effects/optics.js';
 import {vec, disposeGroup} from '../engine/geometry/primitives.js';
 import {createCarReflections} from '../engine/materials/car-paint.js';
 import {prepareCity} from '../maps/korolyov/index.js';
+import {settleVehicle} from '../physics/ground-contact.js';
 import {createVehicleState, updateVehiclePhysics} from '../physics/vehicle-dynamics.js';
 import {formatDistance} from '../ui/distance.js';
 import {createFreeFlight} from '../ui/flight/free-flight.js';
@@ -301,7 +303,7 @@ export const startSession = async ({
 
     let shake = 0;
 
-    let cameraY = car.y;
+    const followRide = createCameraRide();
 
     const canvas = renderer.domElement;
 
@@ -345,19 +347,7 @@ export const startSession = async ({
         const {film} = car;
         car = spawn.rpm ? spawn : createVehicleState(spawn);
 
-        const c = Math.cos(car.yaw),
-            s = Math.sin(car.yaw);
-
-        const height = (dx, dz) => world.height(car.x + dx, car.z + dz, car.ground);
-        car.ground = height(0, 0);
-        car.y = car.ground;
-        car.pitch = Math.atan((height(s * 1.31, -c * 1.31) - height(-s * 1.31, c * 1.31)) / 2.62);
-
-        car.bank = clamp(
-            (height(c * 0.815, s * 0.815) - height(-c * 0.815, -s * 0.815)) / 1.63,
-            -0.228,
-            0.228,
-        );
+        settleVehicle(car, world);
 
         car.film = film;
         follow = car.yaw;
@@ -378,7 +368,6 @@ export const startSession = async ({
         swap = 0;
         room = portrait ? 12.58 : 6.68;
         reverseView = false;
-        cameraY = car.y;
         fenceLift = 0;
         sightLine = 0;
         clearance = 0;
@@ -406,7 +395,6 @@ export const startSession = async ({
         cameraType = type === 1 ? 1 : 0;
         world.cut = true;
         ui.overlay.classList.toggle('inside', insideView());
-        cameraY = car.y;
         sightLine = 0;
         clearance = 0;
         glance = 0;
@@ -630,6 +618,8 @@ export const startSession = async ({
 
     if (world.startPoint) {
         place(world.spawn, world.startPoint.focus);
+    } else {
+        settleVehicle(car, world);
     }
 
     const release = event => keys.delete(event.code);
@@ -743,7 +733,7 @@ export const startSession = async ({
         }
 
         if (car.landed > 2) {
-            shake = world.motion ? 0.11 : 0;
+            shake = world.motion ? Math.min(0.063, car.landed * 0.0061) : 0;
             sound.effect('hit', 0.4);
         }
 
@@ -942,10 +932,11 @@ export const startSession = async ({
 
         const confined = clamp((5.96 - back) / 3.1, 0, 1);
         rise += confined * 3.23;
-        const lift = clamp((pose.y - pose.ground) / 18, 0, 1);
+        const ride = followRide(world, pose, a, delta);
+        const {lift} = ride;
+        const slope = ride.grade + (world.motion ? pose.squat * 0.073 * Math.cos(reverseAngle) : 0);
         back += lift * 2.7;
         rise += lift * 1.94;
-        cameraY = damp(cameraY, pose.y, 36, delta);
         shake = damp(shake, 0, 7, delta);
 
         const kick =
@@ -958,7 +949,7 @@ export const startSession = async ({
 
         camera.position.set(
             pose.x - s * back - recoil * pose.hitNx,
-            cameraY + rise + hop,
+            ride.y + rise + hop - slope * back,
             pose.z + c * back - recoil * pose.hitNz,
         );
 
@@ -966,7 +957,7 @@ export const startSession = async ({
 
         camera.position.y = Math.max(
             camera.position.y,
-            world.height(camera.position.x, camera.position.z) + 1.08,
+            world.height(camera.position.x, camera.position.z, pose.ground) + 1.08,
         );
 
         if (!inside && world.ceilingAt) {
@@ -978,21 +969,17 @@ export const startSession = async ({
             roofDrop = 0;
         }
 
-        const slope =
-            (Math.sin(pose.pitch) * 0.71 + (world.motion ? pose.squat * 0.119 : 0)) *
-            Math.cos(reverseAngle);
-
         const shift = 0.089 * updateCameraLens * (look + back);
 
         camera.lookAt(
             pose.x + s * look - c * shift,
-            pose.y +
+            ride.focus +
                 1.217 +
                 0.657 * reveal +
                 0.036 * updateCameraLens -
                 confined * 1.22 -
                 lift * 1.92 +
-                slope * (look + back),
+                slope * look,
             pose.z - c * look - s * shift,
         );
 
@@ -1014,12 +1001,12 @@ export const startSession = async ({
 
             camera.lookAt(
                 x + Math.sin(yaw) * 15,
-                y + Math.sin(pose.pitch + pose.squat * response * 0.62) * 14 - 1.963,
+                y + Math.sin(ride.pitch + pose.squat * response * 0.62) * 14 - 1.963,
                 z - Math.cos(yaw) * 15,
             );
 
             camera.rotateX(-glance);
-            camera.rotateZ((pose.bank || 0) * 0.62 + pose.roll * 0.43 * response);
+            camera.rotateZ(ride.bank * 0.62 + pose.roll * 0.43 * response);
         } else if (world.motion) {
             camera.rotateZ(-pose.roll * 0.217);
         }

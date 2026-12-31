@@ -9,6 +9,7 @@ import {
     box,
     mergeMeshes,
 } from '../../engine/geometry/primitives.js';
+import {getHalfTrack} from '../../physics/wheel-layout.js';
 
 import {steps, ease} from './bodywork.js';
 
@@ -678,13 +679,7 @@ export const buildWheelAssembly = c => {
                 }
             }
 
-            let factor;
-
-            if (h) {
-                factor = front ? 0.7915 : 0.7965;
-            } else {
-                factor = 0.794;
-            }
+            const factor = getHalfTrack(h, front);
 
             pivot.position.set(s * factor, radius, axis * (front ? -1 : 1));
 

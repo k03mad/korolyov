@@ -191,6 +191,22 @@ const slopeAt = (r, d) => {
 
 const flat = () => 0;
 
+// both arms of the fork on Kolontsova share the pavement until the splitter island
+const createGrade = road => {
+    if (!road.slopes) {
+        return flat;
+    }
+
+    if (road.id === 13 || road.id === 14 || road.id === 19) {
+        const joint = road.id === 14 ? 0 : road.length;
+        const level = slopeAt(road, joint);
+
+        return d => level + (slopeAt(road, d) - level) * soft((Math.abs(d - joint) - 6.35) / 18.7);
+    }
+
+    return d => slopeAt(road, d);
+};
+
 const raised = seg => seg.p.lift || seg.q.lift;
 
 export const prepareKorolyovElevation = createStagedTask(function* () {
@@ -215,7 +231,7 @@ export const prepareKorolyovElevation = createStagedTask(function* () {
             yield;
         }
 
-        road.lift = road.slopes ? d => slopeAt(road, d) : flat;
+        road.lift = createGrade(road);
 
         road.alt = d => {
             const p = road.at(d);

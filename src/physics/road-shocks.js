@@ -1,6 +1,8 @@
 import {clamp} from '../core/planar.js';
 import {motorcycleSpecs} from '../traffic/motorcycles/dynamics.js';
 
+import {getHalfTrack} from './wheel-layout.js';
+
 export const getRidgeHeight = (r, u, v) => {
     if (Math.abs(u) >= r.half || Math.abs(v) >= r.run) {
         return 0;
@@ -46,13 +48,7 @@ export const updateRoadShocks = (world, vehicle, dt, axle) => {
         const front = i < 2 ? 1 : -1,
             side = i % 2 ? 1 : -1;
 
-        let track;
-
-        if (world.car) {
-            track = front > 0 ? 0.7915 : 0.7965;
-        } else {
-            track = 0.794;
-        }
+        const track = getHalfTrack(world.car === 1, front > 0);
 
         const a = side * track * c + front * axle * s,
             b = side * track * s - front * axle * c;

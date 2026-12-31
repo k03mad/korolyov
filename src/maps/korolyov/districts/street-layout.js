@@ -59,6 +59,7 @@ import {placeNesterenkoOfficeCars} from '../streets/nesterenko/office-plan.js';
 import {placePavlovaWorkshopCars} from '../streets/pavlova/block-plan.js';
 import {placeOverpassCourtCars} from '../streets/prospekt-korolyova/overpass-court-plan.js';
 import {placeSidingCars} from '../streets/prospekt-korolyova/residential/siding-plan.js';
+import {placeSadovayaCars} from '../streets/sadovaya/courts-plan.js';
 import {placeElaytParkedCars} from '../streets/tikhonravova/elayt-plan.js';
 
 const {PI} = Math;
@@ -1418,6 +1419,7 @@ const parking = function* (cityData, rnd) {
     placeKomsomolskayaYardCars(park, createSiteFrame);
     placeGymnasiumCars(park, createSiteFrame);
     placeKaruselCars(cityData, park, createSiteFrame);
+    placeSadovayaCars(cityData, park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

@@ -1,12 +1,15 @@
 import {buildCompactPorches} from '../../../../city/architecture/apartments/compact-porches.js';
 import {createPromenadeLayout} from '../../buildings/courtyard-layout.js';
 
+export const house10ADoors = b =>
+    [4, 4, 4, 3].map((steps, i) => [(i - 1.5) * b.w * 0.25, steps, 1.372 + 0.326 * (steps - 1)]);
+
 export const sadovayaHouseRow = [
     [2583, 0, 0xcc_ab_82, 0x99_39_2a],
     [2582, Math.PI, 0xb8_99_77, 0x97_36_2c],
-    [2581, 0, 0xd1_b3_8c, 0x93_2c_23],
-    [2575, 0, 0xcb_ab_82, 0xa5_2d_20],
-    [2574, 0, 0xc0_a3_7c, 0xa6_34_24],
+    [2581, 0, 0xd4_ca_b4, 0x84_41_39],
+    [2575, 0, 0xce_c3_a8, 0x89_3c_34],
+    [2574, 0, 0xce_c6_b4, 0x99_39_2f],
 ];
 
 export const prepareSadovayaGardens = (cityData, {estate, tiles, path, block, glow, pad}) => {
@@ -19,10 +22,18 @@ export const prepareSadovayaGardens = (cityData, {estate, tiles, path, block, gl
         const r = b.w * 0.5;
         const compact = id === 2575;
 
-        for (const [i, [x, d]] of buildCompactPorches(b).entries()) {
+        const stairs = id === 2581;
+
+        const doors = stairs
+            ? house10ADoors(b).map(([x, , run]) => [x, run])
+            : buildCompactPorches(b);
+
+        for (const [i, [x, d]] of doors.entries()) {
             let z;
 
-            if (compact) {
+            if (stairs) {
+                z = 9.743 + 0.36 * i;
+            } else if (compact) {
                 z = 8.115;
             } else if (id === 2583) {
                 z = 11.321;
@@ -30,7 +41,13 @@ export const prepareSadovayaGardens = (cityData, {estate, tiles, path, block, gl
                 z = id === 2582 ? 10.973 : 9.381;
             }
 
-            block(f, x, v + d * 0.5, 2.073, d, 2.657);
+            if (stairs) {
+                block(f, x, v + 0.681, 2.351, 1.363, 2.879);
+                block(f, x, v + (1.35 + d) * 0.5, 2.361, d - 1.35, 0.458);
+            } else {
+                block(f, x, v + d * 0.5, 2.073, d, 2.657);
+            }
+
             glow(f, x + 0.089, v + d * 0.465, 2.392);
 
             tiles(
@@ -117,7 +134,7 @@ export const prepareSadovayaGardens = (cityData, {estate, tiles, path, block, gl
 
             const row = id === 2582 || id === 2574 || id === 2575;
 
-            if (id === 2574 || id === 2575 || id === 2583) {
+            if (id === 2574 || (id === 2575 && i > 1) || id === 2583) {
                 tree(
                     x + Math.sin(i),
                     v + 10.442 + Math.sin(i * 1.6) * 1.874,

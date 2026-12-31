@@ -587,7 +587,7 @@ import {
     buildPushkinskayaLaneBuilding,
 } from '../streets/pushkinskaya/houses.js';
 import {buildSadovaya7A} from '../streets/sadovaya/administration.js';
-import {sadovayaHouseRow as sadovayaHomes} from '../streets/sadovaya/housing-plan.js';
+import {registerSadovayaCourts} from '../streets/sadovaya/courts.js';
 import {buildSadovaya5APreschool} from '../streets/sadovaya/preschool.js';
 import {buildCourtyardAwning, buildSadovaya4B} from '../streets/sadovaya/shelters.js';
 import {buildShosseynayaMarket} from '../streets/shosseynaya/market.js';
@@ -1014,6 +1014,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerSchool12(block, site, createSiteFrame);
     registerGymnasium11(block, site, createSiteFrame);
     registerGymnasiumPreschool(block);
+    registerSadovayaCourts(block, site, createSiteFrame);
     registerKostinoPalaceQuarterBuildings(block);
     registerWorkersHouses(block);
     registerSchool2(block);
@@ -1605,15 +1606,6 @@ export const registerCustomBuildingSites = (site, cityData) => {
 
     for (const [x, z, a, h, k] of westApproachBillboards) {
         site(createSiteFrame(x, z, a), p => buildWestApproachBillboard(p, h, k), 468, 9);
-    }
-
-    for (const [id, turn, tint, base] of sadovayaHomes) {
-        block(
-            id,
-            (builder, building) => buildCompactPanelBlock(builder, building, tint, base, true),
-            turn,
-            977,
-        );
     }
 
     for (const [id, turn, tint, base] of tikhomirovoyHouseRow) {

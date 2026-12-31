@@ -144,11 +144,25 @@ export const buildKosmonavtovP43Tower = (builder, building) => {
     const ten = building.id === 5097;
     const top = building.height;
     const wash = ten ? [0xe8_e8_da, 0xa7_cd_9a, 0xe3_dc_da] : [0xef_e9_dc, 0xb8_cf_af, 0xe1_e6_e9];
+
+    if (building.id === 5091) {
+        wash[0] = 0xc1_cf_d8;
+        wash[1] = 0xa2_b8_ca;
+        wash[2] = 0xc0_cc_94;
+    }
+
     const trim = ten ? 0xd5_a6_57 : vanilla;
+
+    const outline = corners(building, builder.f);
+
+    // the survey of number 16 starts one corner after the long west face
+    if (building.id === 5091) {
+        outline.unshift(outline.pop());
+    }
 
     buildArcadeShell(
         builder,
-        corners(building, builder.f),
+        outline,
         top,
         ice,
         (i, w, y) => {
@@ -323,7 +337,7 @@ export const buildKosmonavtovP43Tower = (builder, building) => {
                 }
 
                 pier(-l + 0.036, 0.347, ice, 0.468, 0.376);
-                vestibule(builder, y, ten ? '10' : '4Б');
+                vestibule(builder, y, building.number);
             } else if (i === 4 || i === 8) {
                 if (i === 4) {
                     ribbon(l - 1.871, 3.742, 1, 0.955);

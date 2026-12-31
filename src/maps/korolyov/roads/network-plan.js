@@ -20,7 +20,7 @@ import {connectDzerzhinskogoYards} from '../streets/dzerzhinskogo/house-4a-plan.
 import {adjustFrunzeRoads} from '../streets/frunze/block-plan.js';
 import {adjustGorkogoBankLane} from '../streets/gorkogo/market-plan.js';
 import {addPionerAccessRoads} from '../streets/gorkogo/pioner-plan.js';
-import {adjustIsaevaDriveways} from '../streets/isaeva/houses-2-4-plan.js';
+import {adjustIsaevaDriveways} from '../streets/isaeva/houses-2-10-plan.js';
 import {addTableTennisGardenPath} from '../streets/kosmonavtov/public-spaces/table-tennis-plan.js';
 import {addNumberOneArcadePaths} from '../streets/kosmonavtov/residential/number-one-plan.js';
 import {addPrestigeDriveway} from '../streets/kosmonavtov/retail/prestige/grounds.js';
@@ -538,6 +538,18 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     ]);
 
     addPrestigeDriveway(links, sides);
+
+    // the canal road continues Proezd Tsiolkovskogo past the boulevard junction
+    links[844][0] = links[1045][0];
+    links[899][0] = links[1045][0];
+
+    // on Tsiolkovskogo the second running lane starts at Oktyabrsky Boulevard
+    for (const id of [580, 644, 692, 691, 754, 740]) {
+        links[id][2] = 83;
+        links[id][3] = 2;
+        links[id][4] = (links[id][4] & 255) | 256;
+    }
+
     // a broken centre stripe separates two running lanes between parking bays on Oktyabrskaya
     links[571][2] = 68;
     links[571][3] = 2;

@@ -12,7 +12,7 @@ import {buildShopBay} from '../../../../city/architecture/shopfronts/arcade.js';
 import {buildCladdingSheets} from '../../../../city/architecture/shopfronts/fittings.js';
 import {buildStoreStrips} from '../../../../city/architecture/shopfronts/store-strips.js';
 
-import {isaevaShopDrive, isaevaMarketStalls} from './houses-2-4-plan.js';
+import {isaevaShopDrive, isaevaMarketStalls} from './houses-2-10-plan.js';
 
 const {PI} = Math;
 const lead = 0x32_38_37;

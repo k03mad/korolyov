@@ -25,6 +25,7 @@ import {registerKostinoPalaceQuarterBuildings} from '../districts/kostino/palace
 import {registerKostinoPondHouses} from '../districts/kostino/pond-houses.js';
 import {registerKostinoPondWestBuildings} from '../districts/kostino/strela-factory.js';
 import {buildYubileynyDocumentsCentre} from '../districts/yubileyny/central-square.js';
+import {buildPionerskaya6} from '../districts/yubileyny/pionerskaya-6.js';
 import {
     buildPionerskayaFruitStalls,
     buildTikhonravovaOffices,
@@ -181,6 +182,7 @@ import {
     buildGorkogoServiceShed,
     buildRomashkaShop,
 } from '../streets/gorkogo/atrium-and-shops.js';
+import {buildGorkogo64} from '../streets/gorkogo/house-64.js';
 import {
     buildGorkogo3,
     buildGorkogo4,
@@ -188,6 +190,7 @@ import {
     buildGorkogo4G,
     buildGorkogo25,
 } from '../streets/gorkogo/houses.js';
+import {buildKometa} from '../streets/gorkogo/kometa.js';
 import {buildGorkogo14GMarket, buildGorkogo14VAutoPaintShop} from '../streets/gorkogo/market.js';
 import {ATRIUM_FRONT_ANGLE} from '../streets/gorkogo/pioner-plan.js';
 import {
@@ -203,14 +206,17 @@ import {
     buildGorkogo6EHealthShops,
 } from '../streets/gorkogo/vesna.js';
 import {buildGrabinaFlats, buildGrabina14A} from '../streets/grabina/houses.js';
+import {buildAlyonka} from '../streets/isaeva/alyonka.js';
 import {buildIsaevaCornerShops, buildIsaevaNewsstands} from '../streets/isaeva/corner-shops.js';
 import {
     buildIsaeva2AFurHouse,
     buildIsaevaRedArcade,
     buildIsaeva2BDepot,
 } from '../streets/isaeva/fur-house.js';
-import {isaevaEastRow} from '../streets/isaeva/houses-2-4-plan.js';
-import {buildIsaeva2And4} from '../streets/isaeva/houses-2-4.js';
+import {isaevaEastRow} from '../streets/isaeva/houses-2-10-plan.js';
+import {buildIsaevaPanelHouses} from '../streets/isaeva/houses-2-10.js';
+import {buildIsaeva3B, buildIsaeva7} from '../streets/isaeva/north-side.js';
+import {buildIsaeva5, buildIsaeva6A} from '../streets/isaeva/polevoy-shops.js';
 import {buildKalininaFlats} from '../streets/kalinina/houses.js';
 import {buildMegalitComplex} from '../streets/kalinina/megalit.js';
 import {buildNovayaZarya} from '../streets/kalinina/novaya-zarya.js';
@@ -218,11 +224,13 @@ import {registerPostOfficeBlock} from '../streets/kalinina/post-office-block.js'
 import {buildSigmaBusinessCenter} from '../streets/kalinina/sigma-center.js';
 import {buildKalininaTower} from '../streets/kalinina/towers.js';
 import {buildKaliningradskayaYardFixtures} from '../streets/kaliningradskaya/courtyard-lighting.js';
+import {buildHardwareStore} from '../streets/kaliningradskaya/hardware-store.js';
 import {buildKaliningradskaya17Block1} from '../streets/kaliningradskaya/house-17-1.js';
 import {buildKaliningradskaya17Block2} from '../streets/kaliningradskaya/house-17-2.js';
 import {buildKaliningradskaya17Block4} from '../streets/kaliningradskaya/house-17-4.js';
 import {registerKaliningradskaya9Sites} from '../streets/kaliningradskaya/houses-9.js';
 import {buildKaliningradskyPassage2} from '../streets/kaliningradskaya/kaliningradsky-passage-2.js';
+import {buildKaliningradskaya15} from '../streets/kaliningradskaya/medical-centre.js';
 import {
     buildKaliningradskyPassageLights,
     buildKaliningradskyHeatingPipe,
@@ -352,6 +360,11 @@ import {
     buildKosmonavtov13,
 } from '../streets/kosmonavtov/residential/staggered-houses.js';
 import {
+    buildKosmonavtov16V,
+    buildKosmonavtov48,
+    buildKosmonavtov50,
+} from '../streets/kosmonavtov/retail/avenue-services.js';
+import {
     buildKosmonavtov26BDa,
     buildKosmonavtov26AMeatMarket,
     buildDaMarketFlorists,
@@ -469,7 +482,9 @@ import {
     buildMashenkaPreschool,
     buildOrbitaYouthClub,
 } from '../streets/oktyabrsky-bulvar/school-5.js';
+import {buildSofia} from '../streets/oktyabrsky-bulvar/sofia.js';
 import {buildOrdzhonikidze2G} from '../streets/ordzhonikidze/house-2g.js';
+import {buildNeptun} from '../streets/ordzhonikidze/neptun.js';
 import {pavlovaHouseRow} from '../streets/pavlova/block-plan.js';
 import {buildPavlovaHouse} from '../streets/pavlova/houses.js';
 import {buildPionerskaya30K9} from '../streets/pionerskaya/arches-30k9.js';
@@ -489,6 +504,7 @@ import {
 import {buildPionerskayaGoldenGallery} from '../streets/pionerskaya/golden-galleries.js';
 import {buildPionerskaya13Tower} from '../streets/pionerskaya/golden-gates-13.js';
 import {buildPionerskaya17And19Tower} from '../streets/pionerskaya/golden-gates-17-19.js';
+import {buildLawInstitute} from '../streets/pionerskaya/law-institute.js';
 import {buildSkazkaStores, buildSkazkaOffices} from '../streets/pionerskaya/skazka.js';
 import {buildTsniimashEntrance, buildTsniimashOffice} from '../streets/pionerskaya/tsniimash.js';
 import {buildLeonovTechnologyUniversity} from '../streets/pionerskaya/university.js';
@@ -503,6 +519,7 @@ import {
     buildProspektSlabBlock,
     buildProspektPointTower,
 } from '../streets/prospekt-korolyova/even-side-houses.js';
+import {getKorolyova28Wings} from '../streets/prospekt-korolyova/house-28-plan.js';
 import {buildKrupskayaLibrary} from '../streets/prospekt-korolyova/krupskaya-library.js';
 import {
     buildKorolyovaLowRise,
@@ -593,6 +610,14 @@ import {
     buildOgonyokGarageGate,
     buildTrudovaya4GarageOffice,
 } from '../streets/trudovaya/ogonyok-garages.js';
+import {buildBrickWorkshop} from '../streets/tsiolkovskogo-proezd/brick-workshops.js';
+import {canalWorkshops, workshopOrigin} from '../streets/tsiolkovskogo-proezd/canal-plan.js';
+import {
+    buildCanalFence,
+    buildCanalWorkshop,
+    buildCanalGarage,
+    buildWorkshopGatehouse,
+} from '../streets/tsiolkovskogo-proezd/workshops.js';
 import {buildTsiolkovskogoArtilleryHouse} from '../streets/tsiolkovskogo/artillery-designers-house.js';
 import {buildBelochkaPreschool, buildOktyabrskaya17A} from '../streets/tsiolkovskogo/belochka.js';
 import {buildTsiolkovskogo29} from '../streets/tsiolkovskogo/brick-house-29.js';
@@ -601,6 +626,8 @@ import {
     buildTsiolkovskogoOldClinic,
     buildTsiolkovskogoChildrenWard,
 } from '../streets/tsiolkovskogo/clinic-wards.js';
+import {tsiolkovskogoCorners} from '../streets/tsiolkovskogo/corner-houses-plan.js';
+import {buildTsiolkovskogoCorner} from '../streets/tsiolkovskogo/corner-houses.js';
 import {
     buildInfectiousDiseasesWard,
     buildHospitalServiceWard,
@@ -1003,6 +1030,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     block(2510, buildOrionApartments, PI, 1627);
     block(4004, buildLesnaya20Pizzeria, 0, 877);
     block(400, buildYaroslavskoe101DriveThrough, 0, 873);
+    block(2847, buildSofia, 0, 1158);
     block(55, buildOktyabrskiy26Constellation, CONSTELLATION_ROTATION, 2103);
     block(4011, buildLesnaya14ShoppingCentre, 0, 1248);
     block(4010, buildLesnaya14Pavilion, 0, 744);
@@ -1095,10 +1123,21 @@ export const registerCustomBuildingSites = (site, cityData) => {
     block(5371, buildKosmonavtov11QuarterFlats, 0, 1824);
     block(5400, buildKosmonavtov11QuarterFlats, 0, 1718);
     block(5981, buildKosmonavtovBank, 0, 1319);
+    block(5414, buildGorkogo64, 0, 721);
+    block(1743, buildLawInstitute, 0, 864);
+    block(3999, buildPionerskaya6, 0, 1441);
+    block(2837, buildKaliningradskaya15, 0, 957);
+    block(2714, buildHardwareStore, 0, 904);
+    block(5423, buildKometa, 0, 816);
+    block(5992, buildAlyonka, 0, 885);
+    block(2810, buildNeptun, 0, 915);
+    block(5390, buildKosmonavtov16V, 0, 617);
+    block(5055, buildKosmonavtov48, 0, 1137);
+    block(5054, buildKosmonavtov50, 0, 813);
     block(5096, buildKosmonavtov6, 0, 1718);
     block(5655, buildHeatingStation5, 0, 671);
 
-    for (const id of [5097, 5982]) {
+    for (const id of [5097, 5982, 5091]) {
         block(id, buildKosmonavtovP43Tower, 0, 1829);
     }
 
@@ -1475,6 +1514,12 @@ export const registerCustomBuildingSites = (site, cityData) => {
         block(id, buildGrabinaFlats, cityData.architecture[id].a > 0 ? -PI * 0.5 : PI * 0.5, 1109);
     }
 
+    const bend = cityData.architecture[5592];
+
+    for (const wing of getKorolyova28Wings(createSiteFrame, bend)) {
+        site(wing.f, builder => buildIsaevaPanelHouses(builder, bend, wing), 1260, wing.w * 0.45);
+    }
+
     block(5643, buildIsaeva2AFurHouse, 0, 782);
 
     const fur = cityData.architecture[5643],
@@ -1490,9 +1535,16 @@ export const registerCustomBuildingSites = (site, cityData) => {
     block(5642, buildIsaeva2BDepot, 0, 427);
     block(5630, buildIsaevaCornerShops, 0, 611);
     block(115, buildIsaevaNewsstands, 0, 438);
-    block(115, buildIsaeva2And4, 0, 1260);
-    block(116, buildIsaeva2And4, PI, 1260);
-    block(5644, buildIsaeva2And4, PI, 1260);
+    block(115, buildIsaevaPanelHouses, 0, 1260);
+    block(116, buildIsaevaPanelHouses, PI, 1260);
+    block(5644, buildIsaevaPanelHouses, PI, 1260);
+    block(5645, buildIsaeva6A, 0, 787);
+    block(5646, buildIsaeva5, 0, 636);
+    block(5647, buildIsaeva3B, 0, 1710);
+    block(5706, buildIsaeva7, 0, 1720);
+    block(5678, buildIsaevaPanelHouses, 0, 1260);
+    block(5705, buildIsaevaPanelHouses, 0, 1260);
+    block(15_004, buildIsaevaPanelHouses, PI, 1260);
     block(2615, buildGrabina14A, 0, 824);
     block(23, buildMegalitComplex, 0, 2091);
     block(2091, buildOktyabrskaya6ArtsSchool, PI, 1357);
@@ -1525,6 +1577,15 @@ export const registerCustomBuildingSites = (site, cityData) => {
     block(15_001, buildKompozitEntrance, PI / 2, 954);
     block(15_002, buildKompozitShop, -PI / 2, 792);
     block(15_003, buildKompozitWorkshop, 0, 1572);
+
+    for (const [id] of canalWorkshops) {
+        block(id, buildBrickWorkshop, 0, 966);
+    }
+
+    block(15_005, buildCanalWorkshop, PI, 923);
+    block(2732, buildWorkshopGatehouse, 0, 661);
+    block(2739, buildCanalGarage, 0, 644);
+    site(createSiteFrame(...workshopOrigin), buildCanalFence, 840, 182);
     block(599, buildKompozitParking, PI, 1517);
     block(1736, buildLeonovUniversityBuilding2, 0, 1419);
     block(1726, buildTereshkovoy4, 0, 1288);
@@ -1565,6 +1626,11 @@ export const registerCustomBuildingSites = (site, cityData) => {
     block(2240, buildOktyabrskaya5Dentistry, Math.PI, 1527);
     registerPostOfficeBlock(block);
     block(2420, buildBelochkaPreschool, 0, 981);
+
+    for (const id of tsiolkovskogoCorners.keys()) {
+        block(id, buildTsiolkovskogoCorner, 0, 1324);
+    }
+
     block(2423, buildTsiolkovskogo10, 0, 1331);
     block(2424, buildTsiolkovskogo14A, 0, 1475);
     block(2425, buildTsiolkovskogo14, 0, 1332);

@@ -26,7 +26,32 @@ export const isaevaWindowLayouts = new Map([
     [115, [-56.773, -30.419, -4.065, 22.289, 48.643]],
     [116, [-26.261, 0.093, 26.447]],
     [5644, [-52.708, -26.354, 0, 26.354, 52.708]],
+    [5678, [-26.354, 0, 26.354]],
+    [5705, [-39.531, -13.177, 13.177, 39.531]],
+    [15_004, [0]],
 ]);
+
+// the easternmost staircase belongs to a separate building across a narrow gap
+export const addIsaeva10Plot = add => {
+    add({
+        origin: [-12.44, -872.25, 0.086],
+        loop: [
+            [-13.48, -6.43],
+            [13.48, -6.43],
+            [13.48, 6.43],
+            [-13.48, 6.43],
+        ],
+        street: 'улица Исаева',
+        number: '10',
+        entry: [2232, 130.3],
+        focus: [0, -9.5],
+        kind: 3,
+        levels: 12,
+        height: 36.332,
+    });
+};
+
+export const hasShortIsaevaPorch = id => id === 5592 || id === 5644 || id === 5705 || id === 15_004;
 
 // a footpath under the flats and a full drive under the shops have different clear widths
 export const addIsaevaPassageColliders = (b, add) => {
@@ -383,7 +408,7 @@ export const placeIsaevaCoveredParking = (cityData, park) => {
     }
 };
 
-export const prepareIsaeva2And4Grounds = (cityData, helpers) => {
+export const prepareIsaevaPanelHousesGrounds = (cityData, helpers) => {
     const {estate, tiles, path, block, glow} = helpers;
     const stroll = createPromenadeLayout(cityData, 115_116);
     isaevaShops(helpers, stroll);
@@ -391,12 +416,15 @@ export const prepareIsaeva2And4Grounds = (cityData, helpers) => {
     eastArcade(cityData, helpers, stroll);
 
     for (const [id, xs] of isaevaWindowLayouts) {
-        const {f, tree, plantedBed, bench} = estate(id, id === 115 ? 0 : Math.PI);
+        const {f, tree, plantedBed, bench} = estate(
+            id,
+            id === 115 || id === 5678 || id === 5705 ? 0 : Math.PI,
+        );
 
         const b = cityData.architecture[id],
             v = b.l * 0.5;
 
-        const close = id === 5644;
+        const close = hasShortIsaevaPorch(id);
         const edge = close ? 12.847 : 13.373;
         const right = b.w * 0.5;
 
@@ -473,6 +501,39 @@ export const prepareIsaeva2And4Grounds = (cityData, helpers) => {
 
             for (let x = l + 3; x < r - 1; x += 8.852) {
                 tree(x, -11.609 + Math.sin(x) * 2.617, 9.18 + Math.cos(x) * 3.58, x > 1 ? 2 : 0);
+            }
+        }
+
+        if (id === 5678) {
+            helpers.apron(f, -31.4, 13.42, 31.52, 23.03);
+            helpers.entry(2248, 1, 583.6, 590.8);
+            helpers.entry(2248, 1, 626.1, 633.4);
+
+            // leave breaks in the parking row for the paths to the three porches
+            for (const x of [-13.177, 13.177]) {
+                helpers.pad(f, x, 17.4, 0, [true, true, false, true, false, true, true], 2.71);
+            }
+
+            path(f, -39.3, 22.1, 39.8, 21.1, 3.94, 1);
+
+            for (const x of xs) {
+                path(f, x, edge, x, 22.1, 2.6, 1);
+            }
+
+            for (let x = -31; x < 36; x += 8.3) {
+                if (Math.abs(x) < 16 || Math.abs(x) > 27) {
+                    plantedBed(x, 24.62 - x * 0.028, 1.22);
+                }
+            }
+        }
+
+        if (id === 5705 || id === 15_004) {
+            path(f, -right, 13.55, right, 13.55, 1.71, 1);
+
+            for (const [i, x] of xs.entries()) {
+                bench(x + 4.12, 12.21);
+                tree(x - 5.38, -11.92, 12.17 + i * 0.63, 0);
+                tree(x + 6.82, -14.32, 9.46 + i * 0.72, 2);
             }
         }
 

@@ -164,6 +164,7 @@ export const buildGuletskayaEaves = (builder, w, h, ceramic = cream) => {
 export const buildGuletskayaBrickFacade = (builder, w, n, rows, settings = {}) => {
     const {
         tone = wall,
+        tile = wallFinish.whiteBrick,
         balconies = [],
         entries = [],
         seed = 0.719,
@@ -188,7 +189,7 @@ export const buildGuletskayaBrickFacade = (builder, w, n, rows, settings = {}) =
         n,
         z: 0.048,
         h: GULETSKAYA_FLOOR_HEIGHT,
-        tile: wallFinish.whiteBrick,
+        tile,
         kind: wallStyle.classical,
         width: sash,
         height: opening,

@@ -54,7 +54,8 @@ import {
     getGorkogoMarketOutline,
 } from '../streets/gorkogo/market-plan.js';
 import {pionerBlockBuildings} from '../streets/gorkogo/pioner-plan.js';
-import {addIsaevaPassageColliders} from '../streets/isaeva/houses-2-4-plan.js';
+import {addIsaevaPassageColliders} from '../streets/isaeva/houses-2-10-plan.js';
+import {addIsaeva3BWalls} from '../streets/isaeva/north-side-plan.js';
 import {getIsaevaSquareOutline, isaevaPassageShops} from '../streets/isaeva/station-square-plan.js';
 import {MEGALIT_TOTAL_HEIGHT as megalitHigh} from '../streets/kalinina/megalit-plan.js';
 import {postOfficeBlockBuildings} from '../streets/kalinina/post-office-plan.js';
@@ -102,6 +103,7 @@ import {
     getSolarHomeCornerOutline,
 } from '../streets/kosmonavtov/residential/solar-homes-plan.js';
 import {staggeredHouseBuildings} from '../streets/kosmonavtov/residential/staggered-houses-plan.js';
+import {avenueServiceBuildings} from '../streets/kosmonavtov/retail/avenue-services-plan.js';
 import {
     daMarketBuildingSpecs,
     getDaStoreFootprint,
@@ -174,7 +176,9 @@ import {
     cosmicQuarterSite,
 } from '../streets/tikhonravova/cosmic-quarter-plan.js';
 import {tikhonravovaTowerPlots} from '../streets/tikhonravova/elayt-plan.js';
+import {canalWorkshops} from '../streets/tsiolkovskogo-proezd/canal-plan.js';
 import {belochkaWingHeights} from '../streets/tsiolkovskogo/belochka-plan.js';
+import {tsiolkovskogoCorners} from '../streets/tsiolkovskogo/corner-houses-plan.js';
 import {tsiolkovskogoLyceumPlots} from '../streets/tsiolkovskogo/lyceum-quarter-plan.js';
 import {highwayCafeBuildingSpecs} from '../streets/yaroslavskoe-shosse/drive-through-plan.js';
 import {prepareKorolyovLandCover} from '../terrain/land-cover.js';
@@ -189,6 +193,7 @@ import {tradingCourtBuildings} from './shops/trading-courts-plan.js';
 export const customBuildingIds = new Set([
     ...school1CampusBuildings.map(t => t[0]),
     ...sigmaQuarterBuildings.map(t => t[0]),
+    ...tsiolkovskogoCorners.keys(),
     ...tsiolkovskogoLyceumPlots.map(t => t[0]),
     ...veteransQuarterBuildings.map(t => t[0]),
     ...councilBuildingSpecs.map(t => t[0]),
@@ -309,7 +314,14 @@ export const customBuildingIds = new Set([
     5630,
     5642,
     5643,
+    5592,
     5644,
+    5645,
+    5646,
+    5647,
+    5706,
+    5678,
+    5705,
     5602,
     5603,
     5636,
@@ -373,6 +385,19 @@ export const customBuildingIds = new Set([
     ...kominternaBuildingSpecs.map(v => v[0]),
     ...boldyrevaBuildingSpecs.map(v => v[0]),
     ...bankLots.map(v => v[0]),
+    2847,
+    5414,
+    1743,
+    3999,
+    2837,
+    2714,
+    2732,
+    2739,
+    ...canalWorkshops.map(([id]) => id),
+    5423,
+    5992,
+    2810,
+    ...avenueServiceBuildings.map(([id]) => id),
     ...kosmonavtovBankQuarterBuildings.map(v => v[0]),
     ...kosmonavtov7To9Buildings.map(v => v[0]),
     ...kosmonavtovRoundaboutBuildings.map(v => v[0]),
@@ -560,6 +585,20 @@ const exceptions = new Map([
     ...kominternaBuildingSpecs,
     ...boldyrevaBuildingSpecs,
     ...bankLots,
+    [2847, [5, 3, 14.91]],
+    [5414, [5, 1, 6.45]],
+    [1743, [7, 3, 11.02]],
+    [3999, [3, 9, 27.41]],
+    [2837, [6, 2, 8.31]],
+    [2714, [5, 2, 11.92]],
+    [2732, [4, 1, 4.07]],
+    [2741, [4, 2, 7.61]],
+    [2739, [5, 1, 5.48]],
+    ...canalWorkshops,
+    [5423, [5, 3, 12.18]],
+    [5992, [5, 2, 10.64]],
+    [2810, [5, 3, 12.96]],
+    ...avenueServiceBuildings,
     ...kosmonavtovBankQuarterBuildings,
     ...kosmonavtov7To9Buildings,
     ...kosmonavtovRoundaboutBuildings,
@@ -618,7 +657,15 @@ const exceptions = new Map([
     [5630, [5, 2, 7.772]],
     [115, [3, 12, 36.332]],
     [116, [3, 12, 36.332]],
+    [5592, [3, 12, 36.332]],
     [5644, [3, 12, 36.332]],
+    [5645, [5, 2, 7.79]],
+    [5646, [5, 1, 4.54]],
+    [5647, [3, 15, 47.15]],
+    [5706, [3, 17, 51.62]],
+    [5678, [3, 12, 36.332]],
+    [5705, [3, 12, 36.332]],
+    [15_004, [3, 12, 36.332]],
     [5636, [5, 1, 4.259]],
     [5602, [5, 2, 9.614]],
     [5603, [5, 1, 4.478]],
@@ -794,6 +841,11 @@ const exceptions = new Map([
     [3133, [5, 1, 5.924]],
     ...school1CampusBuildings,
     ...sigmaQuarterBuildings,
+    [2403, [3, 5, 19.09]],
+    [2419, [3, 4, 15.94]],
+    [2434, [3, 4, 15.94]],
+    [2454, [3, 4, 15.94]],
+    [2484, [3, 4, 15.94]],
     ...tsiolkovskogoLyceumPlots,
     ...veteransQuarterBuildings,
     ...councilBuildingSpecs,
@@ -1214,6 +1266,10 @@ const walls = (building, site, add) => {
         return addParadPlanetWalls(building, add);
     }
 
+    if (building.id === 5647) {
+        return addIsaeva3BWalls(building, add);
+    }
+
     if (building.id === 115 || building.id === 5630) {
         return addIsaevaPassageColliders(building, add);
     }
@@ -1380,7 +1436,9 @@ export const prepareKorolyovBuildings = createStagedTask(function* () {
             ...dimensions(kind, h, seed, y, plot),
         ];
 
+        // the recessed corner of Pionerskaya 13 k3 wraps around the separate 13 k4
         const simple =
+            i !== 4 &&
             i !== 2095 &&
             i !== 2091 &&
             i !== 2167 &&

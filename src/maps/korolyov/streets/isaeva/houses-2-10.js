@@ -10,7 +10,7 @@ import {
     wallFinish,
 } from '../../../../city/architecture/apartments/walls.js';
 
-import {isaevaWindowLayouts, isaevaWestWalk} from './houses-2-4-plan.js';
+import {isaevaWindowLayouts, isaevaWestWalk, hasShortIsaevaPorch} from './houses-2-10-plan.js';
 
 const {PI} = Math,
     h = 2.812;
@@ -188,16 +188,14 @@ const passage = (builder, d) => {
 };
 
 // each bay sits on its own level plinth as the street falls to the west
-export const buildIsaeva2And4 = (builder, building) => {
+export const buildIsaevaPanelHouses = (builder, building, wing = building) => {
     const {pose, metal, matte, box, concrete, level} = builder;
     const west = building.id === 115;
     const short = building.id === 116;
-    const close = building.id === 5644;
-    const d = building.l;
-    const {w} = building;
+    const close = hasShortIsaevaPorch(building.id);
+    const {w, l: d, first = 1, centers = isaevaWindowLayouts.get(building.id)} = wing;
     const v = d * 0.5;
     const edge = w * 0.5;
-    const centers = isaevaWindowLayouts.get(building.id);
     const {left, right, cap} = isaevaWestWalk;
     const roof = 12 * h;
 
@@ -378,12 +376,12 @@ export const buildIsaeva2And4 = (builder, building) => {
             });
         }
 
-        lobby(builder, x, base - 0.12, v - (close ? 1.44 : 0.389), k + 1);
+        lobby(builder, x, base - 0.12, v - (close ? 1.44 : 0.389), k + first);
 
-        if (!k) {
+        if (!k && (first === 1 || first === 6)) {
             addAddressPlate(
                 builder,
-                'улица Исаева',
+                building.street,
                 building.number,
                 a + 2.715,
                 base + 2.216,
@@ -391,8 +389,10 @@ export const buildIsaeva2And4 = (builder, building) => {
             );
         }
 
-        if (!k || k === centers.length - 1) {
-            const s = k ? 1 : -1;
+        for (const s of two) {
+            if (s < 0 ? k !== 0 : k !== centers.length - 1) {
+                continue;
+            }
 
             pose(edge * s, 0, 0, -s * PI * 0.5, () => {
                 for (const j of two) {

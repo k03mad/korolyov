@@ -5,6 +5,7 @@ export const kosmonavtovBankQuarterBuildings = [
     [5096, [3, 12, 35.347]],
     [5655, [5, 1, 5.195]],
     [5097, [3, 16, 47.621]],
+    [5091, [3, 16, 47.621]],
     [5982, [3, 16, 47.628]],
 ];
 
@@ -114,13 +115,45 @@ const blueHouse = (cityData, {estate, frame, block, path, tiles, apron, glow, pa
 
 const towerYard = (cityData, {estate, frame, block, glow, path, tiles, pad}, id) => {
     const b = cityData.architecture[id];
-    const front = estate(getCourtyardEdgeFrame(frame, b, 6));
+    const front = estate(getCourtyardEdgeFrame(frame, b, id === 5091 ? 5 : 6));
     const {f, tree, bench, plantedBed, railing} = front;
     const walk = createPromenadeLayout(cityData, id * 3991);
     const ten = id === 5097;
     block(f, 0.34, 1.519, 6.246, 3.165, 3.443);
     block(f, 0.34, 3.502, 5.194, 1.237, 0.383);
     glow(f, 0.34, 2.988, 3.11);
+
+    if (id === 5091) {
+        // the lane bends around the porch only seven metres from the east wall
+        tiles(
+            f,
+            [
+                [-3.54, 0],
+                [3.58, 0],
+                [3.58, 4.77],
+                [-3.54, 4.77],
+            ],
+            1,
+        );
+
+        path(f, -10.52, 4.28, 16.92, 4.43, 1.46, 1);
+        bench(-5.41, 2.95);
+
+        for (const x of [-14.14, -9.83, 7.42, 13.57]) {
+            plantedBed(x, 2.36, 1.37);
+            tree(x, 1.42, 9.23 + Math.sin(x), 0);
+        }
+
+        const lawn = estate(id);
+        lawn.railing(-17.72, 10.36, -4.43, 10.36, 0x47_61_50, 0.6, 15);
+
+        for (const x of [-13.51, -7.86, 2.81, 11.42, 16.57]) {
+            lawn.tree(x, x < 0 ? 8.44 : 16.41, 10.17 + Math.cos(x), 0);
+        }
+
+        return;
+    }
+
     const end = ten ? 16.293 : 12.597;
 
     tiles(
@@ -230,7 +263,7 @@ const towerYard = (cityData, {estate, frame, block, glow, path, tiles, pad}, id)
 export const prepareKosmonavtovBankQuarter = (data, helpers) => {
     blueHouse(data, helpers);
 
-    for (const id of [5097, 5982]) {
+    for (const id of [5097, 5982, 5091]) {
         towerYard(data, helpers, id);
     }
 };

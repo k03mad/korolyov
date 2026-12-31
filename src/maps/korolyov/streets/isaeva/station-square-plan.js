@@ -95,6 +95,10 @@ export const isaevaTicketBooths = [
 ];
 
 export const getIsaevaSquareOutline = (i, xy) => {
+    if (i === 5705) {
+        return [-1334, -8892, -265, -8800, -276, -8671, -1345, -8764];
+    }
+
     if (i === 5602) {
         return onMap(zodiacBuildingPose, zodiacFloorOutline);
     }

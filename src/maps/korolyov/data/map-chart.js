@@ -1,4 +1,5 @@
 import {createFeatureIndex} from '../../../city/spatial-index.js';
+import {forEachFootprintEdge} from '../buildings/footprints.js';
 import {
     energiaWalks,
     ENERGIA_CIRCLE_X,
@@ -454,12 +455,51 @@ export const getKorolyovMapChart = cityData => {
         ctx.drawImage(layer, box.left, box.top, box.width, layer.height / range);
     };
 
+    // keep the number clickable when the bounding box is centred in a courtyard or an arch
+    const houseLabels = new Map();
+
+    const placeNumber = building => {
+        if (cityData.houseAt(building.x, building.z) === building) {
+            return building;
+        }
+
+        let label;
+        let longest = 0;
+
+        forEachFootprintEdge(building.loops[0], (x, z, u, v, length, c, s) => {
+            if (length <= longest) {
+                return;
+            }
+
+            for (const inset of [5.5, -5.5, 2.5, -2.5]) {
+                const px = (x + u) / 2 - s * inset;
+                const pz = (z + v) / 2 + c * inset;
+
+                if (cityData.houseAt(px, pz) === building) {
+                    label = {x: px, z: pz, number: building.number, id: building.id};
+                    longest = length;
+                    break;
+                }
+            }
+        });
+
+        return label;
+    };
+
     const labels = (focus, width, height, scale, show) => {
         const d = (Math.hypot(width, height) * 0.5) / scale;
 
         registry.around(focus.x, focus.z, d, 'facade', b => {
             if (b.number && b.l * scale > 7 && b.w * scale > 11) {
-                show(b);
+                if (!houseLabels.has(b.id)) {
+                    houseLabels.set(b.id, placeNumber(b));
+                }
+
+                const label = houseLabels.get(b.id);
+
+                if (label) {
+                    show(label);
+                }
             }
         });
     };

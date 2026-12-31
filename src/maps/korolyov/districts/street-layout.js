@@ -41,6 +41,7 @@ import {placeGrabinaCornerCars} from '../streets/grabina/corners-plan.js';
 import {grabinaCrossings} from '../streets/grabina/crossings.js';
 import {placeGrabinaCourtCars} from '../streets/grabina/houses-13-17-plan.js';
 import {placeGrabinaTowerCars} from '../streets/grabina/tower-courts-plan.js';
+import {placeUyutCars} from '../streets/grabina/uyut/grounds.js';
 import {placeIsaevaCoveredParking} from '../streets/isaeva/houses-2-10-plan.js';
 import {placeKaliningradskyPassageCars} from '../streets/kaliningradskaya/passage-plan.js';
 import {deltaOrigin} from '../streets/komitetskaya/garages/cooperatives-plan.js';
@@ -1438,6 +1439,7 @@ const parking = function* (cityData, rnd) {
     placeBrickRowCars(cityData, park, createSiteFrame);
     placeCornerCars(cityData, park, createSiteFrame);
     placeTrudovayaCars(cityData, park, createSiteFrame);
+    placeUyutCars(cityData, park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

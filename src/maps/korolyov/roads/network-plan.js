@@ -65,6 +65,7 @@ import {adjustLermontovaRoads} from '../streets/lermontova/red-and-blue-towers-p
 import {addLesnyePolyanyPaths} from '../streets/lesnye-polyany/terminal-plan.js';
 import {adjustGoldenGatesRoads} from '../streets/pionerskaya/golden-gates-13-plan.js';
 import {alignCanalFootway} from '../streets/prospekt-korolyova/residential/canal-houses-plan.js';
+import {alignSadovayaShops} from '../streets/sadovaya/shop-house-plan.js';
 import {addMarketWalks} from '../streets/sovetskaya/market-plan.js';
 import {addServiceDrives} from '../streets/sovetskaya/service-plan.js';
 import {prepareSvobodnayaApproach} from '../streets/svobodnaya/approach.js';
@@ -723,6 +724,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     alignKomitetskayaCourt(links);
     addGrabinaDrives(links, sides);
     prepareKomsomolskayaOval(links, sides);
+    alignSadovayaShops(sides);
     prepareKaruselDrive(links);
     const streets = [];
 

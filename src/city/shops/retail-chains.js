@@ -99,4 +99,6 @@ export const retailChains = {
     drivingCourse: [5, 'Авто-Курс', '277442', 'fcf55c', 'У'],
     flavour: [11, 'Вкусно и сочно', '3f302c', 'f8f6e1', 'В'],
     clothingWork: [15, 'Спецодежда', 'f5bc21', '252525', 'С'],
+    beerHere: [17, 'ПИВО ЗДЕСЬ', '32262a', 'f0b644', ''],
+    shoeRepair: [28, 'РЕМОНТ ОБУВИ', 'edb743', '472d25', ''],
 };

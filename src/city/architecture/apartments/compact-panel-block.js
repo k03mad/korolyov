@@ -21,7 +21,7 @@ const fronts = [
 ];
 
 // many owners have kept the open railing or replaced just one side of the original frame
-const slabBalcony = (builder, x, y, w, h, rnd) => {
+export const buildSlabBalcony = (builder, x, y, w, h, rnd) => {
     const {box, metal, matte, pose, level} = builder;
     const depth = 0.914 + rnd() * 0.187;
     const lip = 1.026 + rnd() * 0.139;
@@ -178,7 +178,7 @@ const bayLite = (builder, x, y, w, height, seed) => {
     builder.level();
 };
 
-const lattice = (builder, x, w, base) => {
+export const buildWindowGrille = (builder, x, w, base) => {
     const {metal, box, rod} = builder;
     builder.level(82);
     const low = base - 0.768;
@@ -389,7 +389,7 @@ export const buildCompactPanelBlock = (
                     i < 15;
 
                 if ((brick && building.id === 2574 && s > 0 && i > 6) || hasGrilles?.(s, i)) {
-                    lattice(builder, x, side ? 1.814 : 1.632, lip + h * 0.5);
+                    buildWindowGrille(builder, x, side ? 1.814 : 1.632, lip + h * 0.5);
                 }
 
                 const panelBalcony = s === 1 ? !side : part !== 2 && side;
@@ -403,7 +403,7 @@ export const buildCompactPanelBlock = (
                     const width = Math.min(2.612, step - 0.367);
 
                     for (let j = 1; j < 5; j++) {
-                        slabBalcony(builder, x, lip + j * h, width, h, rnd);
+                        buildSlabBalcony(builder, x, lip + j * h, width, h, rnd);
                     }
                 } else if (rnd() < 0.231) {
                     buildCondenser(builder, x - 0.498, lip + (1 + Math.floor(rnd() * 4)) * h);

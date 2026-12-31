@@ -60,6 +60,7 @@ import {placePavlovaWorkshopCars} from '../streets/pavlova/block-plan.js';
 import {placeOverpassCourtCars} from '../streets/prospekt-korolyova/overpass-court-plan.js';
 import {placeSidingCars} from '../streets/prospekt-korolyova/residential/siding-plan.js';
 import {placeSadovayaCars} from '../streets/sadovaya/courts-plan.js';
+import {placeShopHouseCars, crossingByDixy} from '../streets/sadovaya/shop-house-plan.js';
 import {placeElaytParkedCars} from '../streets/tikhonravova/elayt-plan.js';
 
 const {PI} = Math;
@@ -566,6 +567,7 @@ const junctions = (cityData, rnd) => {
     addPedestrianCrossing(cityData, crossings, plan.roads[2629], 8.332);
     addPedestrianCrossing(cityData, crossings, plan.roads[861], FOREST_WALK_CROSSING);
 
+    addPedestrianCrossing(cityData, crossings, plan.roads[762], crossingByDixy);
     addPedestrianCrossing(cityData, crossings, plan.roads[771], school12Crossing);
     addPedestrianCrossing(cityData, crossings, plan.roads[771], gymnasiumCrossing);
 
@@ -954,6 +956,7 @@ const roadside = function* (cityData, rnd) {
                 if (
                     (road.id === 1545 && next < 58) ||
                     (road.id === 764 && kind < 0.46) ||
+                    (road.id === 762 && side < 0 && next > 201 && next < 329) ||
                     (road.id === 439 && next < 93 && side < 0)
                 ) {
                     continue;
@@ -1420,6 +1423,7 @@ const parking = function* (cityData, rnd) {
     placeGymnasiumCars(park, createSiteFrame);
     placeKaruselCars(cityData, park, createSiteFrame);
     placeSadovayaCars(cityData, park, createSiteFrame);
+    placeShopHouseCars(cityData, park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

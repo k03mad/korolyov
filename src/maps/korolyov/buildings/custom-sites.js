@@ -590,6 +590,7 @@ import {buildSadovaya7A} from '../streets/sadovaya/administration.js';
 import {registerSadovayaCourts} from '../streets/sadovaya/courts.js';
 import {buildSadovaya5APreschool} from '../streets/sadovaya/preschool.js';
 import {buildCourtyardAwning, buildSadovaya4B} from '../streets/sadovaya/shelters.js';
+import {registerShopHouse} from '../streets/sadovaya/shop-house.js';
 import {buildShosseynayaMarket} from '../streets/shosseynaya/market.js';
 import {registerServiceYard} from '../streets/shosseynaya/service-yard.js';
 import {registerMarketShops} from '../streets/sovetskaya/market-shops.js';
@@ -1015,6 +1016,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerGymnasium11(block, site, createSiteFrame);
     registerGymnasiumPreschool(block);
     registerSadovayaCourts(block, site, createSiteFrame);
+    registerShopHouse(block);
     registerKostinoPalaceQuarterBuildings(block);
     registerWorkersHouses(block);
     registerSchool2(block);

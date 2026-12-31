@@ -1153,12 +1153,6 @@ export const buildStreetDetails = (world, cityData, pool, handles, lights) => {
                     workshops(building, side, d);
                 }
 
-                if (type === 4 && front && l > 17 && side.near > 2 && h > base + 4.707) {
-                    const y = Math.min(h - 0.781, base + 4.806);
-                    part('trim', 0x37_3c_42, l * 0.293, y, 0.093, 5.535, 1.286, 0.243);
-                    panel('garage', l * 0.293, y, 0.229, 5.464, 1.248);
-                }
-
                 continue;
             }
 

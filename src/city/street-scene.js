@@ -93,7 +93,6 @@ const signs = (plan, cityData) => {
         for (const [id, title, bg, ink] of [
             ['shop', 'МАРКЕТ', '#8b1622', '#fff'],
             ['station', 'КОРОЛЁВ', '#1e2133', '#fdfdfb'],
-            ['garage', 'ШИНОМОНТАЖ', '#191b20', '#ffb43f'],
             ['riv', 'РЕЧНОЙ ПРИЧАЛ', '#07366a', '#fafafa'],
             ['stop', 'ОСТАНОВКА', '#1b4979', '#fff'],
             ['way', 'ПЕРЕХОД', '#1441a5', '#fff'],

@@ -19,6 +19,11 @@ export const getGreenwayRavineCoordinates = (x, z) => {
     return [u * c - v * s - offset(d), d];
 };
 
+export const getGreenwayPoint = (u, d) => {
+    const across = u + offset(d);
+    return [west + across * c + d * s, north - across * s + d * c];
+};
+
 const ease = t => {
     if (t <= 0) {
         return 0;
@@ -44,6 +49,19 @@ const shoulder = t => {
     }
 
     return edge / (1 - k);
+};
+
+// the asphalt walk follows the high strip between the two stairheads at Komitetsky Les
+export const greenwayBanks = {
+    bounds: [-2635, -1680, -2533, -1548],
+    offset: (x, z) => {
+        const [u, d] = getGreenwayRavineCoordinates(x, z);
+        const ridge = shoulder((u - 0.16) / 3.498) * shoulder((16.727 - u) / 2.485);
+        const ramp = shoulder((u + 27.738) / 1.974) * shoulder((-14.21 - u) / 11.972);
+        const approach = 0.795 * ramp * ease((6.82 - Math.abs(d + 974.9)) / 4.41);
+        const crest = 1.48 - 0.34 * ease((u - 5.31) / 7);
+        return approach + crest * ridge * ease((38 - Math.abs(d + 980)) / 26);
+    },
 };
 
 // left rim, foot of slope, opposite foot, right rim and depth in metres
@@ -111,23 +129,31 @@ export const prepareGreenwayRavineRelief = function* () {
             const bend = ease((-1098 - d) * 0.0117);
             const u = 2.77 * bend;
 
+            // north of the bridges the path follows a broad flat ridge between the ditches
+            const ridge = ease((-1090 - d) / 118);
+            const middle = (-d - 1310) * 0.0137 - 24 * ease((-d - 2350) / 170);
+            // leave a full earthen seat under both staircases, including their bottom platforms
+            const left = 5.29 * ease((13.26 - Math.abs(d + 975.12)) / 9.8);
+            const right = 5.17 * ease((13.26 - Math.abs(d + 984.09)) / 9.8);
+            const slope = (bridge, forest) => bridge + (middle + forest - bridge) * ridge;
+
             carve(
                 pixels,
                 i,
-                u - 14.08 + a,
-                u - 8.311 + b,
-                u - 1.153 + a,
-                u + 4.18 + b,
+                slope(u - 14.08, -23.18) + a,
+                slope(u - 8.311, -18.68) + b,
+                slope(u - 1.153 - left, -15.27) + a,
+                slope(u + 4.18 - left, -8.87) + b,
                 (2.765 + 0.43 * bend - 0.36 * a) * height,
             );
 
             carve(
                 pixels,
                 i,
-                13.397 - a - u,
-                18.469 + a - u,
-                23.938 + b - u,
-                29.262 + b - u,
+                slope(13.397 - u + right, 8.56) - a,
+                slope(18.469 - u + right * 0.74, 14.93) + a,
+                slope(23.938 - u, 18.119) + b,
+                slope(29.262 - u, 22.633) - b,
                 (3.258 - 0.881 * bend + b) * height,
             );
 
@@ -205,18 +231,27 @@ export const prepareGreenwayRavineRelief = function* () {
         return (l + (r - l) * h) * (SCALE / 255);
     };
 
-    return {pixels, depth, columns, rows};
+    return {pixels, depth, columns, rows, first, step};
 };
 
-export const greenwayRavineShader = `
+export const greenwayAxisShader = `
   uniform sampler2D parkCut;
-  float greenDepth(vec2 p){
+  vec2 greenwayPosition(vec2 p){
     vec2 shift=p+vec2(${-west},${-north});
     vec2 axis=vec2(${s},${c});
     float d=dot(shift,axis);
     float u=dot(shift,vec2(axis.y,-axis.x))-.1372*min(0.,d+1207.);
+    return vec2(u,d);
+  }
+`;
+
+export const getGreenwayRavineShader = width => `
+  ${greenwayAxisShader}
+  float greenDepth(vec2 p){
+    vec2 local=greenwayPosition(p);
+    float u=local.x,d=local.y;
     if(abs(u)>59.8||d< -2550.||d>2100.)return 0.;
     vec2 uv=vec2(2.*u+${columns / 2 + 0.5},(d+${-first}.)/${step}+.5);
-    return texture2D(parkCut,uv/vec2(${columns}.,${rows}.)).r*${SCALE};
+    return texture2D(parkCut,uv/vec2(${width}.,${rows}.)).r*${SCALE};
   }
 `;

@@ -11,7 +11,8 @@ import {
     kostinoWoodArchFrame,
     kostinoWaveGateFrame,
 } from '../landmarks/site-frames.js';
-import {plantGreenwayGroves} from '../parks/greenway/path-plan.js';
+import {plantGreenwayGroves, isGreenwayClearing} from '../parks/greenway/groves.js';
+import {northernCanalBeds} from '../parks/greenway/north-channel.js';
 import {getGreenwayRavineCoordinates} from '../parks/greenway/ravine-terrain.js';
 import {isWakeParkClearing} from '../parks/klyazma/wake-park-plan.js';
 import {isBolshevoMedian} from '../railway/bolshevo/viaduct-plan.js';
@@ -22,7 +23,7 @@ import {shosseynayaGardens} from '../streets/shosseynaya/service-yard-plan.js';
 import {gardenHouses} from '../streets/svobodnaya/gardens-plan.js';
 import {hasGardenPlanting} from '../streets/svobodnaya/orchards.js';
 
-import {forEachSurveySegment, korolyovLandGrid} from './rasterization.js';
+import {forEachSurveySegment, korolyovLandGrid, rasterizeLandPolygon} from './rasterization.js';
 import {getWaterCoverage} from './water-mask.js';
 
 const {west, north, step, columns, rows} = korolyovLandGrid;
@@ -777,6 +778,27 @@ const getEdgeTreeType = edge => {
     return edge() > 0.37 ? 0 : 2;
 };
 
+// seed the citywide scattering pass from the original land parcels so local changes
+// to the waterline and garage paving do not move the trees in other districts
+const getCanalPlantingCover = ({volnaParcel}) => {
+    const cover = new Map();
+
+    const plot = (outline, kind) =>
+        rasterizeLandPolygon(outline, null, (start, end) => {
+            for (let i = start; i < end; i++) {
+                cover.set(i, kind);
+            }
+        });
+
+    plot(volnaParcel, 11);
+
+    for (const bed of northernCanalBeds) {
+        plot(bed, 255);
+    }
+
+    return cover;
+};
+
 const nature = function* (cityData) {
     const {plan, land, at, occupied, field, registry, add, street, foot, corridors} = cityData;
 
@@ -890,7 +912,7 @@ const nature = function* (cityData) {
             return;
         }
 
-        if (isWakeParkClearing(x, z) || isBolshevoMedian(x, z)) {
+        if (isWakeParkClearing(x, z) || isBolshevoMedian(x, z) || isGreenwayClearing(x, z)) {
             return;
         }
 
@@ -1207,8 +1229,12 @@ const nature = function* (cityData) {
 
         const cut = cityData.valley.depth(x, z);
 
-        if (cut > 0.67 && getGreenwayRavineCoordinates(x, z)[1] > -700) {
-            return;
+        if (cut > 0.67) {
+            const [, d] = getGreenwayRavineCoordinates(x, z);
+
+            if (d > -700 && d < 868) {
+                return;
+            }
         }
 
         const b = {
@@ -1481,6 +1507,8 @@ const nature = function* (cityData) {
     plantGreenwayGroves(cityData, tree);
     yield;
 
+    const plantingCover = getCanalPlantingCover(cityData);
+
     // stratified locations are fixed at the edge of the streaming window
     for (let z = north + 21; z < 5690; z += 10) {
         if ((z - north - 21) % 70 === 0) {
@@ -1489,7 +1517,7 @@ const nature = function* (cityData) {
 
         for (let x = west + 25; x < 5240; x += 10) {
             const i = index(x, z);
-            const k = field[i];
+            const k = x < -2300 && z < -683 ? (plantingCover.get(i) ?? field[i]) : field[i];
             const distance = arterial[i] * 2;
             const wild = k === 1 || k === 2;
 
@@ -1862,7 +1890,8 @@ const nature = function* (cityData) {
             const i = j * columns + k;
             const d = water[i];
 
-            if (d < 2 || d > 18) {
+            // both sides of the open canal are planted along their service paths
+            if (d < 2 || d > 18 || (north + j * step < -5290 && west + k * step < -5500)) {
                 continue;
             }
 

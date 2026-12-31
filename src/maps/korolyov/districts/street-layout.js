@@ -13,6 +13,7 @@ import {prepareStreetFrontages} from '../buildings/street-frontages.js';
 import {prepareKorolyovPowerLines} from '../infrastructure/power-lines.js';
 import {prepareCivicSites, createSiteFrame} from '../landmarks/site-frames.js';
 import {prepareSportsGrounds} from '../landmarks/sports/grounds.js';
+import {FOREST_WALK_CROSSING} from '../parks/greenway/crossing-access.js';
 import {placeBolshevoMarketCars} from '../railway/bolshevo/north-market-plan.js';
 import {placeBolshevoCoaches} from '../railway/bolshevo/station-hall-plan.js';
 import {
@@ -550,6 +551,7 @@ const junctions = (cityData, rnd) => {
     // the public footpath next to the repair shop continues to the bridge stairs
     addPedestrianCrossing(cityData, crossings, plan.roads[2234], 450.204);
     addPedestrianCrossing(cityData, crossings, plan.roads[2629], 8.332);
+    addPedestrianCrossing(cityData, crossings, plan.roads[861], FOREST_WALK_CROSSING);
 
     for (const {r, d, item} of paint) {
         addPedestrianCrossing(cityData, crossings, r, d, item);
@@ -787,6 +789,10 @@ const roadside = function* (cityData, rnd) {
                     vergeOffset = road.bridge ? 0.54 : 0.89;
                 }
 
+                if (road.id === 59 && d > road.length - 59 && d < road.length - 18) {
+                    vergeOffset = 2.75;
+                }
+
                 const verge = (road.half + shift + vergeOffset) * side;
 
                 // leave the boarding pavement at Kosmonavtov 9 and the stadium signs clear
@@ -903,6 +909,7 @@ const roadside = function* (cityData, rnd) {
                 // пропускаем бывшие места киосков, сохраняя порядок знаков и скамеек
                 if (
                     kind < 0.087 ||
+                    road.gravelVerge?.(next, side) ||
                     (side > 0 &&
                         (road.id === 1112 ||
                             road.id === 1241 ||

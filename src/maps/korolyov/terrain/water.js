@@ -1,6 +1,7 @@
 import townData from '../../../../assets/maps/korolyov/town.txt';
 import {clamp} from '../../../core/planar.js';
 import {getStreetDetails, getOrAddStreetNameIndex} from '../data/street-details.js';
+import {northernCanalBeds} from '../parks/greenway/north-channel.js';
 import {addRybkhozBackwaters} from '../parks/klyazma/rybkhoz.js';
 import {addSmallPonds} from '../parks/pond-paths.js';
 import {addTorfyankaSand} from '../parks/torfyanka-plan.js';
@@ -23,6 +24,40 @@ export const getKorolyovSurveyData = () => {
         5,
         [24_921, 25_696, 24_965, 25_588, 25_021, 25_543, 25_077, 25_555, 24_982, 25_682],
     ]);
+
+    for (const bed of northernCanalBeds) {
+        survey.zones.push([0, bed]);
+    }
+
+    // at Volna the paved apron ends at the rear wall, before the dirt track
+    survey.volnaParcel = [...survey.zones[881][1]];
+
+    survey.zones[881][1].splice(
+        4,
+        10,
+        -23_226,
+        -7033,
+        -23_237,
+        -7090,
+        -23_687,
+        -8344,
+        -23_874,
+        -8882,
+        -24_197,
+        -9781,
+        -24_279,
+        -10_023,
+        -24_378,
+        -10_342,
+        -24_471,
+        -10_676,
+        -24_508,
+        -10_844,
+        -24_545,
+        -11_047,
+        -24_561,
+        -11_209,
+    );
 
     // the west bank runs just inside the boardwalk on Trofimova
     survey.zones[1195][1].splice(0, 4, -19_581, -29_288, -18_821, -30_304);
@@ -241,6 +276,8 @@ export const levelPondSurfaces = (grid, {left, top, pitch, width, height}) => {
     const closest = new Float32Array(grid.length).fill(limit);
     const target = new Float32Array(grid.length);
 
+    let canalLevel;
+
     for (const [zoneId, [type, xy]] of getKorolyovSurveyData().zones.entries()) {
         if (type !== 0) {
             continue;
@@ -286,7 +323,12 @@ export const levelPondSurfaces = (grid, {left, top, pitch, width, height}) => {
 
         floor.sort((a, b) => a - b);
         // the fishpond is impounded at the upstream end of the parallel channel
-        const level = zoneId === 176 ? 8.354 : floor[Math.floor((floor.length - 1) * 0.243)];
+        let level = zoneId === 176 ? 8.354 : floor[Math.floor((floor.length - 1) * 0.243)];
+
+        if (northernCanalBeds.includes(xy)) {
+            canalLevel ??= level;
+            level = canalLevel;
+        }
 
         const a = Math.max(0, Math.ceil(x0 - reach)),
             b = Math.min(width - 1, Math.floor(x1 + reach));

@@ -2,7 +2,7 @@ import reliefData from '../../../../assets/maps/korolyov/relief.txt';
 import {createSpatialBuckets} from '../../../city/roads/network.js';
 import {clamp} from '../../../core/planar.js';
 import {createStagedTask} from '../../../core/staged-task.js';
-import {prepareGreenwayRavineRelief} from '../parks/greenway/ravine-terrain.js';
+import {prepareGreenwayRavineRelief, greenwayBanks} from '../parks/greenway/ravine-terrain.js';
 import {bolshevoViaductGrades} from '../roads/bolshevo-viaduct-deck.js';
 import {prepareKorolyovRoadNetwork} from '../roads/network-plan.js';
 import {createKorolyova28Bank} from '../streets/prospekt-korolyova/house-28-bank.js';
@@ -224,6 +224,7 @@ export const prepareKorolyovElevation = createStagedTask(function* () {
     const relief = createLocalRelief([
         {bounds: [1623, -1260, 1779, -1204], offset: valentinovkaBank},
         createKorolyova28Bank(plan.roads),
+        greenwayBanks,
     ]);
 
     const land = (x, z) => baseLand(x, z) + relief.at(x, z);

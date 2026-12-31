@@ -3,6 +3,7 @@ import {line, spline} from '../../../../city/roads/network.js';
 import {rect, random} from '../../../../core/planar.js';
 
 import {prepareGreenwayStairs} from './bank-steps.js';
+import {prepareGreenwayAccess} from './crossing-access.js';
 
 // common centre lines for the footway, the verge, posts, people and cycle markings
 export const adjustGreenwayWidths = sides => {
@@ -614,132 +615,62 @@ export const prepareGreenwayPaths = (cityData, {frame, glow, block}) => {
         walkers: [{seed: 23_868, speed: 1.364, pair: 1, offset: 12.316, s: 0}],
     });
 
-    for (const id of [968, 965, 966, 975]) {
-        const r = path(plan.sides, id);
-        const cut = id === 975 ? 1.787 : 0;
-        const l = r.length - cut;
-        const f = position(r, r.length - l * 0.5, 0);
-        block(f, 0, 0, 2 * r.r - 0.021, l, 1.141, 'rail');
-        footbridges.set(id, null);
-        steps.push({id, f, w: r.r * 2, l});
-    }
-
-    // the steps in the survey connect two raised approaches to the lower centre span
-    for (const [id, bridge, dir] of [
-        [967, 965, -1],
-        [976, 966, 1],
-    ]) {
-        const side = path(plan.sides, id);
-        const cross = path(plan.sides, bridge);
-
-        const p = cross.at(dir < 0 ? 0 : cross.length),
-            q = side.at(dir < 0 ? side.length : 0);
-
-        const l = Math.hypot(p.x - q.x, p.z - q.z);
-        const f = frame((p.x + q.x) * 0.5, (p.z + q.z) * 0.5, Math.atan2(q.x - p.x, p.z - q.z));
-        block(f, 0, 0, side.r * 2, l, 1.457, 'rail');
-        const ramp = id === 976 ? 3.929 : side.length;
-        const g = position(side, ramp * 0.5, 0);
-        block(g, 0, 0, side.r * 2, ramp, 1.16, 'rail');
-        footbridges.set(id, null);
-        steps.push({id, f, w: side.r * 2, l, g, dir, ramp});
-    }
-
-    const flights = prepareGreenwayStairs(cityData, frame, block);
-    cityData.greenway = {lines, rest, signs, steps, booths, timber, pads, stands, decals, flights};
-};
-
-// groups of birches and maples on the banks, interspersed with open views along the pipes
-export const plantGreenwayGroves = (cityData, tree) => {
-    const {lines, timber} = cityData.greenway;
-    const rnd = random(83_507);
-
-    const plant = (x, z, dense) => {
-        const patch = cityData.at(x, z);
-
-        if (!patch || (patch >= 5 && patch <= 11) || cityData.houseAt(x, z, 2.658)) {
-            return;
-        }
-
-        const k = rnd();
-        let kind;
-
-        if (dense && k > 0.836) {
-            kind = 1;
-        } else if (k > 0.545) {
-            kind = 6;
-        } else if (k > 0.36) {
-            kind = 2;
-        } else {
-            kind = k > 0.18 ? 0 : 3;
-        }
-
-        tree(x, z, 9.336 + rnd() * 10.676, kind, true);
+    // three sets of steps lead up from the culvert and the two long decks
+    const node = (id, d = 0) => {
+        const road = path(plan.sides, id);
+        const point = road.at(d < 0 ? road.length + d : d);
+        return {...point, y: land(point.x, point.z) - 0.024};
     };
 
-    for (const [id, start, end, side, spacing, dense] of [
-        [1355, 274, 566, -1, 8.873, false],
-        [861, 6, 638, 1, 6.11, true],
-        [861, 7, 633, -1, 6.553, false],
-        [872, 13, 258, 1, 7.21, true],
-        [872, 18, 953, -1, 6.381, true],
-        [872, 646, 941, 1, 7.99, true],
-        [872, 1003, 1165, 1, 7.523, true],
-    ]) {
-        const r = lines.get(id);
+    const segment = (id, p, q, kind, count = 0, side = 1) => {
+        const l = Math.hypot(p.x - q.x, p.z - q.z);
+        const w = 2 * plan.sides[id][2];
+        const f = frame((p.x + q.x) * 0.5, (p.z + q.z) * 0.5, Math.atan2(q.x - p.x, p.z - q.z));
 
-        for (let d = start; d < end; d += spacing * (0.649 + 0.671 * rnd())) {
-            const p = r.at(d, side * (3.92 + rnd() * 1.97));
-            plant(p.x, p.z, dense);
+        const start = p.y;
+        const end = q.y;
 
-            if (!dense || rnd() < 0.17) {
-                continue;
-            }
+        steps.push({id, f, w, l, start, end, kind, count, side});
 
-            const q = r.at(d + 3.121, side * (8.07 + rnd() * 6.651));
-            plant(q.x, q.z, true);
+        if (kind !== 'approach') {
+            block(f, 0, 0, w - 0.021, l, 1.121, 'rail');
         }
-    }
 
-    // the small clearing opens at the outside of the bend by Bolshevskoye Highway
-    for (const [start, end, side, margin, spacing] of [
-        [1, 41, -1, 4.92, 4.289],
-        [2, 29, 1, 5.08, 4.223],
-        [1, 24, 1, 10.64, 4.577],
-        [3, 20, 1, 18.75, 4.543],
-        [1, 48, -1, 8.53, 4.594],
-    ]) {
-        for (let d = start; d < end; d += spacing) {
-            const p = timber.at(d, side * (margin + 3.11 * rnd()));
-            plant(p.x, p.z, false);
-        }
-    }
+        footbridges.set(id, null);
+    };
 
-    for (const [x, z, width, depth, n] of [
-        [-2465, -1416, 44, 148, 62],
-        [-2537, -1597, 43, 76, 45],
-        [-2569, -1648, 79, 59, 53],
-        [-2591, -1620, 96, 55, 43],
-        [-2626, -1613, 47, 38, 21],
-        [-2578, -1612, 65, 56, 38],
-        [-2556, -1676, 36, 81, 48],
-        [-2613, -1821, 46, 87, 51],
-        [-2644, -1918, 45, 63, 38],
-        [-2665, -1938, 36, 31, 20],
-        [-2651, -1977, 54, 31, 24],
-        [-2588, -1969, 59, 49, 32],
-        [-2625, -1936, 28, 47, 17],
-        [-2554, -2019, 46, 58, 27],
-    ]) {
-        for (let i = 0; i < n; i++) {
-            const u = x + (rnd() - 0.5) * width,
-                v = z + (rnd() - 0.5) * depth;
+    const west = node(967);
+    const crest = node(967, 3.04);
+    const near = node(965);
+    const left = node(965, -4.76);
+    const east = node(976);
+    const right = node(966, 4.23);
+    const far = node(966, -0.001);
+    segment(968, node(968), west, 'culvert');
+    segment(967, west, crest, 'stairs', 5);
+    segment(967, crest, near, 'approach');
+    segment(965, near, left, 'bridge');
+    segment(965, left, node(965, -0.001), 'stairs', 10, -1);
+    segment(966, right, node(966), 'stairs', 7, 1);
+    segment(966, right, far, 'bridge');
+    segment(976, far, east, 'approach');
+    segment(976, east, node(976, 5.63), 'approach');
+    segment(975, node(975, 1.01), node(975, -0.001), 'bridge');
 
-            if (u > -2648 && u < -2602 && v < -1944 && v > -1983) {
-                continue;
-            }
+    const flights = prepareGreenwayStairs(cityData, frame, block);
+    const access = prepareGreenwayAccess(cityData, frame, block);
 
-            plant(u, v, false);
-        }
-    }
+    cityData.greenway = {
+        access,
+        lines,
+        rest,
+        signs,
+        steps,
+        booths,
+        timber,
+        pads,
+        stands,
+        decals,
+        flights,
+    };
 };

@@ -2,6 +2,7 @@ import {createSpatialBuckets} from '../../../city/roads/network.js';
 import {clamp} from '../../../core/planar.js';
 import {createStagedTask} from '../../../core/staged-task.js';
 import {prepareCentralParkFootpaths} from '../parks/central/layout.js';
+import {isForestShoulder} from '../parks/greenway/crossing-access.js';
 import {isOboldinoRoad} from '../roads/oboldino.js';
 
 import {prepareKorolyovElevation} from './elevation.js';
@@ -39,6 +40,10 @@ const cover = function* () {
 };
 
 const channelsMargin = (road, cross, d) => {
+    if (road.gravelVerge?.(d, -cross)) {
+        return 0.53;
+    }
+
     if (cross > 0 && (road.flowerIsland || road.greenLeft)) {
         return 0.106;
     }
@@ -115,6 +120,15 @@ const channels = function* (plan, land) {
             road.walk = 0.921;
         }
 
+        if (road.id === 59) {
+            road.gravelVerge = () => true;
+        }
+
+        if (road.id === 861) {
+            road.walk = 2.073;
+            road.gravelVerge = isForestShoulder;
+        }
+
         if (road.id === 333) {
             road.walk = 0.277;
         }
@@ -162,17 +176,21 @@ const channels = function* (plan, land) {
         }
     }
 
-    for (const [type, xy, half] of plan.sides) {
+    for (const [id, [type, xy, half]] of plan.sides.entries()) {
         if (++count % 857 === 0) {
             yield;
         }
 
-        forEachSurveySegment(xy, (x, z, u, v, l, s, c) => {
-            const r = getRoadVergeWidth(type, half),
+        const trail = plan.greenwayTrails.get(id);
+
+        forEachSurveySegment(xy, (x, z, u, v, l, s, c, index) => {
+            const dirt = trail && index >= trail.start && index < trail.end;
+
+            const r = dirt ? trail.radius : getRoadVergeWidth(type, half),
                 range = Math.max(3, r + 1.6);
 
             paths.add(
-                {x, z, s, c, l, r, type},
+                {x, z, s, c, l, r, type: dirt ? 0 : type},
                 (x + u) * 0.5,
                 (z + v) * 0.5,
                 Math.abs(u - x) * 0.5 + range,
@@ -225,7 +243,8 @@ const channels = function* (plan, land) {
 
             if (
                 road.halfAt ||
-                (!ignoreWalk && (road.greenRight || road.greenLeft || road.flowerIsland))
+                (!ignoreWalk &&
+                    (road.greenRight || road.greenLeft || road.flowerIsland || road.gravelVerge))
             ) {
                 const d = seg.p.d + clamp(t, 0, seg.l);
 

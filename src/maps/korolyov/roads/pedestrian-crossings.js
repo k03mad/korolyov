@@ -161,7 +161,10 @@ export const addPedestrianCrossing = (cityData, crossings, road, d, item) => {
                 margin = item === 158 && edge > 0 ? 0.533 : 0;
             }
 
-            const marker = road.at(d - delta * side, edge * (road.half + 0.709 + margin));
+            // the forest zebra starts on a new road ID, the posts stand on the incoming link
+            const approach = road.id === 861 && d < 1 ? cityData.plan.roads[59] : road;
+            const station = approach === road ? d : approach.length;
+            const marker = approach.at(station - delta * side, edge * (road.half + 0.709 + margin));
 
             if (!active && !overhead && !turnOnly) {
                 // a sign in front of the lantern can hide red and green from the driver
@@ -208,7 +211,7 @@ export const addPedestrianCrossing = (cityData, crossings, road, d, item) => {
                 side,
                 overhead,
                 left: edge !== side,
-                y: land(marker.x, marker.z) + road.lift(marker.d),
+                y: land(marker.x, marker.z) + approach.lift(marker.d),
             };
 
             if (active) {

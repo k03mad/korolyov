@@ -3,6 +3,7 @@ import {createSpatialBuckets} from '../../../city/roads/network.js';
 import {rect} from '../../../core/planar.js';
 import {getRidgeHeight} from '../../../physics/road-shocks.js';
 import {getStreetDetails} from '../data/street-details.js';
+import {FOREST_WALK_CROSSING} from '../parks/greenway/crossing-access.js';
 
 const roadsideSign = (cityData, h, dir, advance) => {
     const {plan, land, touchRoad, occupied, registry, add} = cityData;
@@ -206,6 +207,8 @@ export const prepareKorolyovSpeedBumps = cityData => {
     // the two raised strips at the gates on Sovetskaya
     install(-11, plan.roads[2683], 906.126, 1);
     install(-12, plan.roads[2683], 993.832, 2);
+
+    install(-13, plan.roads[861], FOREST_WALK_CROSSING - 12.914, 0);
 
     cityData.ridges = ridges;
     cityData.humpsAt = grid.at;

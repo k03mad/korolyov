@@ -2,6 +2,53 @@
 export const prepareGreenwayStairs = (cityData, frame, block) => {
     const flights = [];
 
+    const addFlight = (x, z, dx, dz, w, timber, side) => {
+        const l = Math.hypot(dx, dz);
+        const f = frame(x + dx * 0.5, z + dz * 0.5, Math.atan2(-dx, dz));
+        const h = (u, t) => cityData.parkGround(...f.at(u, l * (t - 0.5)));
+        const sill = t => Math.max(h(w * 0.5, t), h(-w * 0.5, t), h(0, t));
+        const bottom = sill(0) + 0.012;
+        const top = sill(1) + 0.012;
+        const count = Math.ceil((top - bottom) / 0.162);
+        const rise = (top - bottom) / count;
+        const steps = [{z: -l * 0.5, y: bottom}];
+
+        // keep every riser the same height and extend the treads over the rounded shoulders
+        for (let i = 0; i < count; i++) {
+            const lower = bottom + rise * i;
+            let a = 0;
+            let b = 1;
+
+            for (let j = 0; j < 12; j++) {
+                const t = (a + b) * 0.5;
+
+                if (sill(t) < lower + rise * 0.29) {
+                    a = t;
+                } else {
+                    b = t;
+                }
+            }
+
+            steps.push({z: l * ((a + b) * 0.5 - 0.5), y: lower + rise});
+        }
+
+        steps.push({z: l * 0.5, y: top});
+        flights.push({f, w, steps, timber, side});
+
+        for (const s of [-1, 1]) {
+            for (let i = 0; i < 5; i++) {
+                const innerX = s * (w * 0.5 - 0.028),
+                    innerZ = l * (0.2 * i - 0.4);
+
+                const b = block(f, innerX, innerZ, 0.103, l * 0.2 + 0.026, 1.052, 'rail');
+
+                if (b) {
+                    b.layer = -cityData.valley.depth(b.x, b.z);
+                }
+            }
+        }
+    };
+
     for (const [id, left, right, w, timber] of [
         [1282, 1280, 1283, 2.38, false],
         [1284, 1079, 1285, 2.27, true],
@@ -22,36 +69,30 @@ export const prepareGreenwayStairs = (cityData, frame, block) => {
             const dx = path[high === left ? path.length - 2 : 0] * 0.1 - x,
                 dz = path[high === left ? path.length - 1 : 1] * 0.1 - z;
 
-            const l = Math.hypot(dx, dz);
-            const f = frame(x + dx * 0.5, z + dz * 0.5, Math.atan2(-dx, dz));
-            const h = (u, t) => cityData.parkGround(...f.at(u, l * (t - 0.5)));
-            const sill = t => Math.max(h(w * 0.5, t), h(-w * 0.5, t), h(0, t));
-            const count = Math.ceil((sill(1) - sill(0)) / 0.162);
-            // the rails follow the local bank instead of projecting the steps through the ground
-            const steps = [{z: -l * 0.5, y: sill(0) + 0.004}];
-            const ledge = 0.053;
+            addFlight(x, z, dx, dz, w, timber, high === left ? 1 : -1);
+        }
+    }
 
-            for (let i = 0; i < count; i++) {
-                const t = ledge + ((1 - 2 * ledge) * i) / count;
-                const next = t + (1 - 2 * ledge) / count;
-                steps.push({z: l * (t - 0.5), y: sill(next) + 0.016});
-            }
+    for (const [id, trail] of cityData.plan.greenwayTrails) {
+        if (!trail.flights) {
+            continue;
+        }
 
-            steps.push({z: l * 0.5, y: sill(1)});
-            flights.push({f, w, steps, timber, side: high === left ? 1 : -1});
+        const row = cityData.plan.sides[id][1];
 
-            for (const s of [-1, 1]) {
-                for (let i = 0; i < 5; i++) {
-                    const innerX = s * (w * 0.5 - 0.028),
-                        innerZ = l * (0.2 * i - 0.4);
+        for (const [low, high] of trail.flights) {
+            const x = row[2 * low] * 0.1;
+            const z = row[2 * low + 1] * 0.1;
 
-                    const b = block(f, innerX, innerZ, 0.103, l * 0.2 + 0.026, 1.052, 'rail');
-
-                    if (b) {
-                        b.layer = -cityData.valley.depth(b.x, b.z);
-                    }
-                }
-            }
+            addFlight(
+                x,
+                z,
+                row[2 * high] * 0.1 - x,
+                row[2 * high + 1] * 0.1 - z,
+                trail.radius * 2,
+                true,
+                0,
+            );
         }
     }
 

@@ -14,7 +14,7 @@ export const forEachSurveySegment = (flat, action) => {
         const l = Math.hypot(u - x, v - z);
 
         if (l > 0.08) {
-            action(x, z, u, v, l, (u - x) / l, (v - z) / l);
+            action(x, z, u, v, l, (u - x) / l, (v - z) / l, k / 2 - 1);
         }
 
         x = u;

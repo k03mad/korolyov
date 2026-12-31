@@ -18,7 +18,10 @@ import {addStadiumPaths} from '../districts/pervomaysky/stadium-plan.js';
 import {addWorkersDrives} from '../districts/pervomaysky/workers-houses-plan.js';
 import {addStationRoads} from '../districts/zagoryansky/station-roads.js';
 import {prepareChaikinaWalkways} from '../parks/chaikina/layout.js';
+import {shortenForestDrives} from '../parks/greenway/crossing-access.js';
+import {addOuterCanalPaths} from '../parks/greenway/outer-paths.js';
 import {adjustGreenwayWidths} from '../parks/greenway/path-plan.js';
+import {addGreenwayTrails} from '../parks/greenway/trails-plan.js';
 import {prepareRybkhozBanks} from '../parks/klyazma/rybkhoz.js';
 import {addWakeParkPaths} from '../parks/klyazma/wake-park-plan.js';
 import {adjustCosmonautGardenPaths} from '../parks/pokoriteley-kosmosa/garden-plan.js';
@@ -701,6 +704,9 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     addRechnayaDrives(links, sides);
     addMillApproaches(links, sides);
     addStationRoads(links, names, sides, furniture);
+    shortenForestDrives(links);
+    const greenwayTrails = addGreenwayTrails(sides);
+    const outerCanalPaths = addOuterCanalPaths(sides);
     prepareSvobodnayaApproach(links);
     const streets = [];
 
@@ -809,5 +815,5 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     configureSlipLaneTurns(plan);
     prepareParkingLayBys(plan, sides);
     plan.platforms = prepareBusStopPlatforms(plan, sides, furniture);
-    return {...plan, names, sides, furniture};
+    return {...plan, names, sides, furniture, greenwayTrails, outerCanalPaths};
 });

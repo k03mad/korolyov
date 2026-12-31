@@ -844,6 +844,13 @@ export const createPedestrians = (world, cityData) => {
                             });
                         }
 
+                        if (
+                            road.gravelVerge?.(d, side) ||
+                            road.gravelVerge?.(d + length * 0.812, side)
+                        ) {
+                            continue;
+                        }
+
                         if (road.greenLeft && side < 0) {
                             continue;
                         }

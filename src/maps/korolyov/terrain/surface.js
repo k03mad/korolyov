@@ -6,7 +6,8 @@ import {buildTerrainRings} from '../../../engine/geometry/terrain-rings.js';
 import {applyCityLighting} from '../../../engine/lighting/materials.js';
 import {getWaveLightingShader, createWaveUniforms} from '../../../engine/materials/waves.js';
 import {poolSiteFrames} from '../landmarks/site-frames.js';
-import {greenwayRavineShader} from '../parks/greenway/ravine-terrain.js';
+import {getGreenwayRavineShader} from '../parks/greenway/ravine-terrain.js';
+import {buildGreenwayTexture} from '../parks/greenway/trail-mask.js';
 
 import {buildElevationMap} from './local-relief.js';
 import {groundGrid} from './pond-levels.js';
@@ -91,7 +92,8 @@ const maps = cityData => {
         }
     }
 
-    return (atlas = {elevation, field});
+    const greenway = buildGreenwayTexture(cityData);
+    return (atlas = {elevation, field, greenway});
 };
 
 const texture = (data, w, h) => {
@@ -190,7 +192,7 @@ const ripples = `
     vec3 shine=openWater(vRoadWorld,bank,ring,spray);
     shine+=highlights*(.056+.122*bank);
     float film=smoothstep(.517,.817,turf.g)*smoothstep(.691,.958,turf.r);
-    if((bank>.03||film>.01)&&radius>14.){
+    if((bank>.03||film>.01)&&radius>14.&&(p.x> -5500.||p.y> -5290.)){
       // small rafts of duckweed collect in quiet pockets along the river and in marshes
       float cover=.268+.279*sin(p.x*1.072+p.y*1.63)+.417*sin(.932*p.y-.717*p.x);
       float matting=clamp(cover+grain*.93+.36*bank-.337,.0,1.);
@@ -214,7 +216,7 @@ const ripples = `
 `;
 
 export const buildTerrain = (world, cityData) => {
-    const {elevation, field} = maps(cityData);
+    const {elevation, field, greenway} = maps(cityData);
     const {source: reliefSource, pixels, height} = elevation;
     const [wellX, wellZ] = cityData.galleryWell;
     world.terrainShader = reliefSource;
@@ -223,8 +225,8 @@ export const buildTerrain = (world, cityData) => {
     world.uniforms.townGround = {value: terrain};
 
     const park = new T.DataTexture(
-        cityData.valley.pixels,
-        cityData.valley.columns,
+        greenway.pixels,
+        greenway.width,
         cityData.valley.rows,
         T.RedFormat,
     );
@@ -270,7 +272,7 @@ export const buildTerrain = (world, cityData) => {
         );
 
         shader.vertexShader = `${
-            reliefSource + greenwayRavineShader
+            reliefSource + getGreenwayRavineShader(greenway.width)
         }varying float vHollow;\n${shader.vertexShader.replace(
             '#include <begin_vertex>',
             `
@@ -288,7 +290,7 @@ export const buildTerrain = (world, cityData) => {
 
         shader.fragmentShader =
             `${
-                pavingShaderSource + getWaveLightingShader(world)
+                pavingShaderSource + getWaveLightingShader(world) + greenway.trailShader
             }\nuniform float wake; uniform vec2 fountainA,fountainB; uniform vec4 pondWake[5];\n` +
             `varying float vHollow; uniform sampler2D layer,meadow,yardAsphalt;\n${
                 shader.fragmentShader
@@ -306,6 +308,7 @@ export const buildTerrain = (world, cityData) => {
       float texture2=texture2D(meadow,tex*.147).g;
       float grain=texture2D(meadow,tex*4.716).g;
       float paving=texture2D(cityField,fieldCoords).r;
+      vec2 greenway=greenwayPosition(vRoadWorld.xz);
       float skirt=smoothstep(.036,.636,vHollow);
       paving*=1.-skirt;
       float yard=smoothstep(.28,.65,paving+.88*loam.g-.39*texture2)*(1.-skirt);
@@ -327,6 +330,15 @@ export const buildTerrain = (world, cityData) => {
         vec3 lot=texture2D(yardAsphalt,vRoadWorld.xz*.119).rgb;
         float oil=smoothstep(.011,.089,dirt*.5+grain*.39);
         diffuseColor.rgb=mix(diffuseColor.rgb,lot*(.336+oil*.317+texture2*.48),smoothstep(.939,.987,turf.g)*(1.-skirt));
+
+      float wear=greenwayTrail(greenway);
+      if(wear>.05){
+        float edge=wear+1.23*(grain-.087)+.98*(texture2-loam.g);
+        float compact=smoothstep(.48,1.08,edge+.923*(texture2-.095));
+        vec3 soil=mix(vec3(.121,.083,.045),vec3(.358,.248,.133),compact);
+        soil*=.503+2.01*grain+1.34*dirt+1.42*texture2;
+        diffuseColor.rgb=mix(diffuseColor.rgb,soil,smoothstep(.272,.761,edge));
+      }
 
       // darken the bed independently of the asphalt on the deck overhead
       vec2 bridge=mat2(.960113,.279612,-.279612,.960113)*(vRoadWorld.xz+vec2(2244.65,699.85));

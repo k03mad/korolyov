@@ -18,6 +18,7 @@ import {createSectors, createSectorDisplay} from '../../../engine/geometry/secto
 import {applyCityLighting} from '../../../engine/lighting/materials.js';
 import {getRoadGrainShader, applyRoadWear} from '../../../engine/materials/road-wear.js';
 import {buildDrivewaySurfaces, buildCourtyardPaving} from '../buildings/courtyard-layout.js';
+import {FOREST_WALK_CROSSING} from '../parks/greenway/crossing-access.js';
 import {getGreenwayRavineCoordinates} from '../parks/greenway/ravine-terrain.js';
 import {getRoadVergeWidth} from '../terrain/land-cover.js';
 import {forEachSurveySegment} from '../terrain/rasterization.js';
@@ -517,6 +518,22 @@ const ribbons = function* (cityData) {
             for (const sign of [-1, 1]) {
                 const v = sign * edge;
 
+                if (r.gravelVerge?.(middle, sign)) {
+                    strip(
+                        walk,
+                        a,
+                        b,
+                        v,
+                        v + sign * 0.523,
+                        -0.02,
+                        -0.076,
+                        [0.738, 0.632, 0.519],
+                        1.926,
+                    );
+
+                    continue;
+                }
+
                 if (
                     (r.greenLeft && sign < 0) ||
                     (r.greenRight &&
@@ -729,6 +746,7 @@ const ribbons = function* (cityData) {
                 );
 
                 const cross =
+                    (r.id === 861 && Math.abs(middle - FOREST_WALK_CROSSING) < 2.315) ||
                     driveway ||
                     (r.gate && Math.abs(middle - r.gate.d) < r.gate.stop + 5.73) ||
                     Math.min(da, eb) < 0.61 ||
@@ -1326,7 +1344,14 @@ const ribbons = function* (cityData) {
             yield;
         }
 
-        forEachSurveySegment(xy, (x, z, u, v, len, s, neg) => {
+        const dirt = plan.greenwayTrails.get(id);
+        const woodland = plan.outerCanalPaths.has(id);
+
+        forEachSurveySegment(xy, (x, z, u, v, len, s, neg, index) => {
+            if (dirt && index >= dirt.start && index < dirt.end) {
+                return;
+            }
+
             const bank =
                 cityData.waterDistance(x, z) < len + 4 || cityData.waterDistance(u, v) < len + 4;
 
@@ -1342,6 +1367,8 @@ const ribbons = function* (cityData) {
 
             if (hollow) {
                 spacing = 0.717;
+            } else if (woodland) {
+                spacing = 1.821;
             } else {
                 spacing = bank ? 3.29 : 9.81;
             }
@@ -1378,14 +1405,15 @@ const ribbons = function* (cityData) {
                     s,
                 };
 
-                const h = hollow ? -0.041 : -0.068 + type * 0.004;
+                const levelOnBank = id === 969 ? 0.014 : -0.041;
+                const h = hollow || woodland ? levelOnBank : -0.068 + type * 0.004;
 
                 if (hollow) {
                     b.bank = true;
                     a.bank = true;
                 }
 
-                if (innerTrail) {
+                if (innerTrail || woodland) {
                     b.path = radius;
                     a.path = radius;
                 }

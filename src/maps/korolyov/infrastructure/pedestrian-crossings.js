@@ -3,6 +3,7 @@ import * as T from 'three';
 import {getPavingMaterial} from '../../../engine/materials/paving.js';
 import {createSiteFrame} from '../landmarks/site-frames.js';
 import {buildGreenwayStairFlight} from '../parks/greenway/bank-steps.js';
+import {buildGreenwayAccess} from '../parks/greenway/crossing-access.js';
 
 const iron = 0x42_44_42,
     steel = 0x77_7e_7b;
@@ -123,166 +124,206 @@ const boardwalk = (builder, r) => {
     }
 };
 
-const railing = (builder, x, l, start = 0.001, end = 0.001) => {
-    const {rod, box, matte} = builder;
-    const n = Math.max(2, Math.round(l / 2.826));
-    const y = k => start + (end - start) * k;
-
-    for (const [h, w] of [
-        [1.117, 0.054],
-        [0.775, 0.021],
-        [0.389, 0.023],
-    ]) {
-        rod(matte, iron, [x, start + h, l * 0.5 + 0.02], [x, end + h, -l * 0.5 - 0.02], w, w);
-    }
-
-    for (let j = 0; j <= n; j++) {
-        box(matte, iron, x, y(j / n) + 0.522, l * (0.5 - j / n), 0.048, 1.173, 0.049);
-    }
-};
-
 const span = (builder, b) => {
-    const {w, l} = b;
-    const {matte, box} = builder;
+    const {w, l, kind} = b;
+    const {matte, box, concrete, metal} = builder;
+    const start = b.start - builder.y;
+    const end = b.end - builder.y;
+    const pitch = Math.atan2(end - start, l);
+    const length = Math.hypot(l, end - start);
+    const height = (start + end) * 0.5;
+    const crossing = kind !== 'approach';
+    const pipe = kind === 'culvert';
 
-    const height = d => {
-        if (d === 0) {
-            return 0.054;
-        }
-
-        return (d > 0 && b.id === 965) || (d < 0 && b.id === 966) ? 0.157 : -0.039;
-    };
-
-    const coat = 0x94_8f_88;
-    const section = [l * 0.5, l * 0.5 - 1.11, 1.1 - l * 0.5, -l * 0.5];
-    const h = [height(1), height(0), height(0), height(-1)];
-
-    const deck = section.map((z, i) =>
-        [-w * 0.5, w * 0.5].map(x => [x, h[i] + builder.ground(x, z), z, x, z]),
+    box(
+        concrete,
+        pipe ? 0xb7_b1_a0 : 0x86_84_7d,
+        0,
+        height - 0.106,
+        0,
+        w,
+        0.208,
+        length + 0.041,
+        0,
+        pitch,
     );
 
-    builder.skin(builder.concrete, coat, deck);
-    box(matte, 0x5b_55_50, 0, -0.153, 0, w, 0.314, l - 0.889);
+    if (!crossing) {
+        for (const s of [-1, 1]) {
+            const a = s * w * 0.5;
+            const face = [];
 
-    for (const x of [-w * 0.5, w * 0.5]) {
-        const y = [height(1), height(-1)];
+            for (let i = 0; i <= 12; i++) {
+                const t = i / 12;
+                const z = l * (0.5 - t);
+                const x = a + 0.41 * s;
+                const level = builder.data.parkGround(...b.f.at(x, z)) - builder.y - 0.16;
 
-        for (let i = 1; i < 4; i++) {
-            builder.rod(
-                matte,
-                steel,
-                [x, h[i - 1] - 0.061, section[i - 1]],
-                [x, h[i] - 0.061, section[i]],
-                0.062,
-                0.129,
-            );
+                face.push([
+                    [a, start + (end - start) * t - 0.024, z],
+                    [x, level, z],
+                ]);
+            }
+
+            builder.skin(builder.gravel, 0x81_72_60, face, s < 0);
         }
 
-        railing(builder, x, l - 0.133, (y[0] + 0.052) * 0.5, (y[1] + 0.052) * 0.5);
-        box(matte, iron, x * 0.966, -0.052, 0, 0.112, 0.205, l);
+        return;
     }
 
-    builder.level(119);
+    for (const s of [-1, 1]) {
+        const x = s * (w * 0.5 - 0.057);
+        const point = (h, t) => [x, start + h + (end - start) * t, l * (0.5 - t)];
+        const n = Math.max(2, Math.round(l / 2.26));
 
-    for (let z = 1.647 - l * 0.5; z < l * 0.5 - 0.12; z += 2.97) {
-        box(matte, 0x4d_46_40, 0, 0.055, z, w, 0.012, 0.025);
+        for (const [h, size, tint] of [
+            [1.09, 0.053, iron],
+            [0.497, 0.033, 0x68_53_43],
+        ]) {
+            builder.rod(metal, tint, point(h, 0), point(h, 1), size, size);
+        }
+
+        for (let i = 0; i <= n; i++) {
+            const t = i / n;
+            builder.rod(metal, iron, point(-0.086, t), point(1.11, t), 0.047, 0.047);
+            box(metal, steel, ...point(0.012, t), 0.106, 0.02, 0.104);
+        }
+
+        if (!pipe) {
+            box(matte, 0x65_58_4f, x * 0.935, height - 0.231, 0, 0.131, 0.32, length, 0, pitch);
+            box(metal, 0xb0_b0_a7, x, height - 0.018, 0, 0.08, 0.063, length, 0, pitch);
+        }
+    }
+
+    // the short western crossing carries the path over a concrete drainage pipe
+    if (pipe) {
+        const y = height - 1.036;
+        box(concrete, 0x91_8b_80, 0, y, 0, w - 0.06, 1.827, 3.55);
+
+        builder.pose(
+            0,
+            y,
+            0,
+            0,
+            () => {
+                builder.drum(concrete, 0xa9_a7_9e, 0, 0, 0, 0.842, w + 0.688, 0.842, 25);
+                builder.drum(matte, 0x25_25_21, 0, 0, 0, 0.723, w + 0.706, 0.723, 25);
+                builder.drum(matte, 0x13_15_10, 0, 0, 0, 0.62, w + 0.72, 0.62, 25);
+            },
+            1,
+            0,
+            Math.PI * 0.5,
+        );
     }
 };
 
 const stairway = (builder, b) => {
-    const {l, w} = b;
+    const {l, w, count, side} = b;
     const {box, matte} = builder;
-    const top = 1.244;
-    const foot = 0.157;
-    const count = 7;
+    const top = b.end - builder.y;
+    const foot = b.start - builder.y;
+    const rise = (top - foot) / count;
+    const tread = count === 5 ? 0.377 : 0.329;
+    const first = count * tread * 0.5;
+    const last = -first;
+    const boards = count > 5;
+    const tint = boards ? 0x9e_98_90 : 0xb3_b1_a6;
+    const coat = boards ? 0x57_51_4b : 0x94_91_86;
 
-    const rise = (top - foot) / count,
-        tread = 0.332;
+    const platform = (y, s) => {
+        const run = l * 0.5 - first;
 
-    const first = 1.16,
-        last = first - count * tread;
+        box(
+            builder.concrete,
+            0x76_70_64,
+            0,
+            y - 0.205,
+            s * (first + run * 0.5),
+            w,
+            0.41,
+            run + 0.055,
+        );
+    };
 
-    const tint = 0xc2_bd_b2;
-
-    box(
-        matte,
-        0x77_75_70,
-        0,
-        foot - 0.269,
-        (l * 0.5 + first) * 0.5,
-        w,
-        0.535,
-        l * 0.5 - first + 0.139,
-    );
-
-    box(
-        matte,
-        0x95_8a_79,
-        0,
-        top * 0.5 - 0.132,
-        (last - l * 0.5) * 0.5,
-        w,
-        top + 0.248,
-        l * 0.5 + last + 0.191,
-    );
-
-    box(matte, tint, 0, top - 0.037, (last - l * 0.5) * 0.5, w, 0.074, l * 0.5 + last + 0.169);
+    platform(foot, 1);
+    platform(top, -1);
 
     for (let i = 0; i < count; i++) {
         const h = foot + rise * (i + 1),
             z = first - tread * (i + 0.5);
 
-        box(matte, 0x91_8c_84, 0, h * 0.5 - 0.153, z, w, h + 0.304, tread + 0.008);
-        box(matte, tint, 0, h - 0.024, z, w + 0.023, 0.048, tread + 0.021);
-        box(matte, 0x60_61_5c, 0, h - 0.074, z + tread * 0.5, w, 0.029, 0.012);
+        const base = foot - 0.783;
+        box(matte, coat, 0, (h + base) * 0.5, z, w, h - base, tread + 0.008);
+        box(matte, tint, 0, h - 0.021, z, w + 0.023, 0.042, tread + 0.012);
+        box(matte, 0x53_51_4d, 0, h - 0.059, z + tread * 0.5, w, 0.019, 0.012);
+
+        if (boards) {
+            builder.level(72);
+
+            for (let k = 1; k < 6; k++) {
+                box(matte, 0x6a_64_5e, 0, h + 0.002, z + tread * (k / 6 - 0.5), w, 0.005, 0.009);
+            }
+
+            for (const sign of [-1, 1]) {
+                const x = sign * (w * 0.5 - 0.077);
+
+                for (const offset of [-0.092, 0.092]) {
+                    builder.drum(matte, steel, x, h + 0.006, z + offset, 0.014, 0.006, 0.014, 6);
+                }
+            }
+
+            builder.level();
+        }
     }
 
     for (const s of [-1, 1]) {
-        const x = (w * 0.5 - 0.062) * s;
+        const x = (w * 0.5 - 0.047) * s;
 
-        for (const [height, size] of [
-            [1.131, 0.054],
-            [0.801, 0.031],
-            [0.422, 0.031],
+        for (const [h, size] of [
+            [1.085, 0.06],
+            [0.658, 0.025],
+            [0.317, 0.024],
         ]) {
-            const a = foot + height,
-                k = top + height;
-
             builder.line(
                 matte,
                 iron,
                 [
-                    [x, a, l * 0.5],
-                    [x, a, first + 0.15],
-                    [x, k, last + 0.065],
-                    [x, k, -l * 0.5],
+                    [x, foot + h, l * 0.5],
+                    [x, foot + h, first + 0.12],
+                    [x, top + h, last + 0.11],
+                    [x, top + h, -l * 0.5],
                 ],
                 size,
             );
         }
 
         for (const [z, y] of [
-            [l * 0.5 - 0.106, foot],
-            [first + 0.133, foot],
-            [last + 0.079, top],
-            [0.122 - l * 0.5, top],
+            [l * 0.5 - 0.092, foot],
+            [first + 0.128, foot],
+            [last + 0.097, top],
+            [0.094 - l * 0.5, top],
         ]) {
-            box(matte, iron, x, y + 0.514, z, 0.051, 1.207, 0.052);
+            box(matte, iron, x, y + 0.488, z, 0.052, 1.21, 0.049);
         }
+
+        // short vertical returns on the rectangular handrails
+        box(matte, iron, x, top + 0.971, -l * 0.5, 0.059, 0.285, 0.059);
+        box(matte, iron, x, foot + 0.971, l * 0.5, 0.059, 0.285, 0.059);
     }
 
     // two steel channels for pushchairs with a lip on each side and raised treads
-    for (const x of [-0.977, -0.399]) {
+    for (const offset of [0.956, 0.374]) {
+        const x = offset * side;
         const a = first + tread;
         const stairwayB = last + tread;
         const length = a - stairwayB;
 
         const pitch = Math.atan2(top - foot, length);
         const stairwaySpan = Math.hypot(length, top - foot);
-        box(matte, steel, x, top + 0.035, stairwayB - 0.389, 0.212, 0.037, 0.79);
+        box(matte, iron, x, top + 0.035, stairwayB - 0.389, 0.212, 0.037, 0.79);
 
-        for (const side of [-1, 1]) {
-            box(matte, iron, x + 0.101 * side, top + 0.041, stairwayB - 0.389, 0.014, 0.078, 0.79);
+        for (const sign of [-1, 1]) {
+            box(matte, iron, x + 0.101 * sign, top + 0.041, stairwayB - 0.389, 0.014, 0.078, 0.79);
         }
 
         builder.pose(
@@ -291,19 +332,23 @@ const stairway = (builder, b) => {
             (a + stairwayB) * 0.5,
             0,
             () => {
-                box(matte, steel, 0, 0, 0, 0.21, 0.038, stairwaySpan);
+                box(matte, iron, 0, 0, 0, 0.21, 0.038, stairwaySpan);
 
                 for (const s of [-1, 1]) {
                     box(matte, iron, 0.102 * s, 0.014, 0, 0.014, 0.078, stairwaySpan);
                 }
 
+                builder.level(87);
+
                 for (let j = 0; j < 49; j++) {
                     const z = stairwaySpan * ((j + 0.5) / 49 - 0.5);
 
                     for (const s of [-1, 1]) {
-                        box(matte, iron, 0.043 * s, 0.021, z, 0.056, 0.008, 0.036, 0.34 * s);
+                        box(matte, 0x20_23_23, 0.043 * s, 0.021, z, 0.056, 0.008, 0.036, 0.34 * s);
                     }
                 }
+
+                builder.level();
             },
             1,
             pitch,
@@ -311,48 +356,9 @@ const stairway = (builder, b) => {
     }
 };
 
-const localSkin = (x, z, h) => [x, h, z, x, z];
-
-const incline = (builder, b) => {
-    const {ramp: l, w, dir} = b;
-    const top = 1.244;
-
-    builder.pose(0, 0, 0, dir > 0 ? Math.PI : 0, () => {
-        const rows = [l * 0.5, l * 0.5 - 0.772, 0.871 - l * 0.5, -l * 0.5];
-        const y = [-0.041, 0.107, top - 0.102, top];
-
-        builder.skin(
-            builder.concrete,
-            0xa6_9b_90,
-            rows.map((z, i) => [localSkin(-w * 0.5, z, y[i]), localSkin(w * 0.5, z, y[i])]),
-        );
-
-        for (const s of [-1, 1]) {
-            const x = w * 0.5 * s;
-
-            builder.skin(
-                builder.gravel,
-                0x69_60_51,
-                rows.map((z, i) => [localSkin(x, z, y[i]), localSkin(x + s * 0.398, z, -0.276)]),
-                s < 0,
-            );
-        }
-
-        builder.box(
-            builder.matte,
-            0x70_6c_60,
-            0,
-            top * 0.5 - 0.154,
-            -l * 0.5,
-            w,
-            0.273 + top,
-            0.155,
-        );
-    });
-};
-
 export const buildPedestrianBridgesAndStairs = (site, cityData) => {
     const {timber, steps, flights} = cityData.greenway;
+    buildGreenwayAccess(site, cityData.greenway.access);
 
     for (const b of flights) {
         site(b.f, p => buildGreenwayStairFlight(p, b), 255);
@@ -362,10 +368,6 @@ export const buildPedestrianBridgesAndStairs = (site, cityData) => {
     site(createSiteFrame(mid.x, mid.z), p => boardwalk(p, timber), 363, 27);
 
     for (const b of steps) {
-        site(b.f, p => (b.g ? stairway(p, b) : span(p, b)), 299);
-
-        if (b.g) {
-            site(b.g, p => incline(p, b), 241);
-        }
+        site(b.f, p => (b.kind === 'stairs' ? stairway(p, b) : span(p, b)), 299);
     }
 };

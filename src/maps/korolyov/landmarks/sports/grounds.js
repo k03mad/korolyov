@@ -274,6 +274,11 @@ export const prepareSportsGrounds = cityData => {
             continue;
         }
 
+        // the former field and the dual-use rink on Komitetskaya have their own layout
+        if (i === 909 || i === 914) {
+            continue;
+        }
+
         // both courts at school 20 are rendered inside the new running track
         if (i === 1535 || i === 1536) {
             continue;

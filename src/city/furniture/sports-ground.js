@@ -29,7 +29,7 @@ export const mat = (builder, x, z, u, v, tone, lift = 0.034) => {
     builder.skin(builder.matte, tone, rows);
 };
 
-const drawing = (builder, lift) => {
+export const createFieldLines = (builder, lift) => {
     const point = ([x, z]) => [x, builder.ground(x, z) + lift, z];
 
     const line = (x, z, u, v, w = 0.084, col = white) => {
@@ -107,7 +107,7 @@ const football = (builder, x, z, w, d) => {
         builder.level();
     }
 
-    const {line, arc} = drawing(builder, 0.102);
+    const {line, arc} = createFieldLines(builder, 0.102);
 
     for (const s of sides) {
         line(x - edge, z + end * s, x + edge, z + end * s);
@@ -123,9 +123,43 @@ const football = (builder, x, z, w, d) => {
     arc(x, z, 2.887);
 };
 
-const basketball = (builder, x, z, w, d) => {
+export const buildBasketballHoop = (builder, x, v, s, lift = 0) => {
     const {box, rod, metal} = builder;
+    const y = builder.ground(x, v) + lift;
+    box(metal, iron, x, y + 1.788, v, 0.155, 3.872, 0.152);
+    rod(metal, iron, [x, y + 3.103, v], [x, y + 3.344, v - 1.025 * s], 0.131, 0.084);
+    box(metal, white, x, y + 3.354, v - 1.101 * s, 1.783, 1.128, 0.104);
 
+    for (const j of sides) {
+        box(metal, 0xb6_3c_1d, x + 0.331 * j, y + 3.304, v - 1.179 * s, 0.033, 0.506, 0.039);
+    }
+
+    for (const j of [3.053, 3.562]) {
+        box(metal, 0xb6_3c_1d, x, y + j, v - 1.179 * s, 0.679, 0.033, 0.04);
+    }
+
+    const ring = (r, h) =>
+        Array.from({length: 14}, (_, j) => [
+            x + r * Math.cos((2 * PI * j) / 13),
+            y + h,
+            v - 1.441 * s + r * Math.sin((2 * PI * j) / 13),
+        ]);
+
+    builder.line(metal, 0xc0_4c_24, ring(0.232, 3.045), 0.036, 0.036);
+
+    const a = ring(0.223, 3.021),
+        b = ring(0.156, 2.725);
+
+    builder.level(125);
+
+    for (let i = 0; i < 13; i++) {
+        rod(builder.matte, white, a[i], b[i + 1], 0.012);
+    }
+
+    builder.level();
+};
+
+const basketball = (builder, x, z, w, d) => {
     mat(
         builder,
         x - w * 0.5 - 0.654,
@@ -137,43 +171,10 @@ const basketball = (builder, x, z, w, d) => {
     );
 
     for (const s of sides) {
-        const v = z + s * (d * 0.5 + 0.684),
-            y = builder.ground(x, v);
-
-        box(metal, iron, x, y + 1.788, v, 0.155, 3.872, 0.152);
-        rod(metal, iron, [x, y + 3.103, v], [x, y + 3.344, v - 1.025 * s], 0.131, 0.084);
-        box(metal, white, x, y + 3.354, v - 1.101 * s, 1.783, 1.128, 0.104);
-
-        for (const j of sides) {
-            box(metal, 0xb6_3c_1d, x + 0.331 * j, y + 3.304, v - 1.179 * s, 0.033, 0.506, 0.039);
-        }
-
-        for (const j of [3.053, 3.562]) {
-            box(metal, 0xb6_3c_1d, x, y + j, v - 1.179 * s, 0.679, 0.033, 0.04);
-        }
-
-        const ring = (r, h) =>
-            Array.from({length: 14}, (_, j) => [
-                x + r * Math.cos((2 * PI * j) / 13),
-                y + h,
-                v - 1.441 * s + r * Math.sin((2 * PI * j) / 13),
-            ]);
-
-        builder.line(metal, 0xc0_4c_24, ring(0.232, 3.045), 0.036, 0.036);
-
-        const a = ring(0.223, 3.021),
-            b = ring(0.156, 2.725);
-
-        builder.level(125);
-
-        for (let i = 0; i < 13; i++) {
-            rod(builder.matte, white, a[i], b[i + 1], 0.012);
-        }
-
-        builder.level();
+        buildBasketballHoop(builder, x, z + s * (d * 0.5 + 0.684), s);
     }
 
-    const {line, arc} = drawing(builder, 0.113);
+    const {line, arc} = createFieldLines(builder, 0.113);
 
     for (const s of sides) {
         const v = z + s * d * 0.5;
@@ -275,7 +276,7 @@ export const buildSchoolTrack = builder => {
     }
 
     builder.level(295);
-    const {arc, line} = drawing(builder, 0.076);
+    const {arc, line} = createFieldLines(builder, 0.076);
 
     for (let j = 0; j < 4; j++) {
         const r = 7.513 + j * 0.998;

@@ -320,12 +320,19 @@ export const buildSchoolRoof = (builder, x, z, w, d, y, vents = 4) => {
     }
 };
 
-export const buildCampusFlag = (builder, x, z, y = 0, h = 7.232) => {
+export const buildCampusFlag = (
+    builder,
+    x,
+    z,
+    y = 0,
+    h = 7.232,
+    bands = [0xe9_ec_ea, 0x19_40_87, 0xbe_35_39],
+) => {
     const {metal, matte} = builder;
     builder.drum(metal, 0x89_86_87, x, y + h * 0.439, z, 0.067, h * 1.126, 0.037, 8);
     builder.orb(metal, 0xcc_aa_60, x, y + h + 0.032, z, 0.079, 0.114, 0.079, 6);
 
-    for (const [i, tint] of [0xe9_ec_ea, 0x19_40_87, 0xbe_35_39].entries()) {
+    for (const [i, tint] of bands.entries()) {
         const bottom = y + h - 0.509 - 0.378 * i;
 
         const rows = [0, 0.381].map(k =>

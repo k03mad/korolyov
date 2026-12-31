@@ -829,6 +829,7 @@ const nature = function* (cityData) {
 
     // keep sightlines open along entrances, garden paths and the water's edge
     const clearings = [
+        [-2678, -1491, -2631, -1394],
         [-4646, -1689, -4629, -1657],
         [-4644, -1589, -4616, -1553],
         [2903.5, 2213, 2917.1, 2225.75],

@@ -9,6 +9,7 @@ import {
 } from '../railway/chelyuskinskaya/line.js';
 import {bolshevoViaductGrades} from '../roads/bolshevo-viaduct-deck.js';
 import {prepareKorolyovRoadNetwork} from '../roads/network-plan.js';
+import {createKomitetskayaBank} from '../streets/komitetskaya/sports/approach.js';
 import {createKorolyova28Bank} from '../streets/prospekt-korolyova/house-28-bank.js';
 
 import {createLocalRelief} from './local-relief.js';
@@ -228,6 +229,7 @@ export const prepareKorolyovElevation = createStagedTask(function* () {
     const relief = createLocalRelief([
         {bounds: [1623, -1260, 1779, -1204], offset: valentinovkaBank},
         createKorolyova28Bank(plan.roads),
+        createKomitetskayaBank(plan.roads),
         createChelyuskinskayaBank(baseLand),
         greenwayBanks,
     ]);

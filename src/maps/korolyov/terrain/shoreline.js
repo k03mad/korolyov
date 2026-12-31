@@ -5,7 +5,7 @@ import {DRIVER_DETAIL} from '../../../engine/camera/visibility.js';
 import {basic, mesh, updateInstances} from '../../../engine/geometry/primitives.js';
 import {applyCityLighting} from '../../../engine/lighting/materials.js';
 
-import {getWaterCoverage} from './land-cover.js';
+import {getWaterCoverage} from './water-mask.js';
 
 // sample the same shoreline interpolated by the terrain shader, including partly wet cells
 export const populateReedBed = (cityData, cell, pitch) => {
@@ -21,7 +21,7 @@ export const populateReedBed = (cityData, cell, pitch) => {
         return;
     }
 
-    const {field, foot, street, houseAt} = cityData;
+    const {foot, street, houseAt} = cityData;
     const rnd = random(Math.imul(cx, 93_103) ^ Math.imul(cz, 66_763) ^ 0xa_58_bc);
     const n = 19;
 
@@ -30,7 +30,7 @@ export const populateReedBed = (cityData, cell, pitch) => {
             const x = x0 + ((i + rnd()) * pitch) / n,
                 z = z0 + ((j + rnd()) * pitch) / n;
 
-            const wet = getWaterCoverage(field, x, z, true);
+            const wet = getWaterCoverage(cityData, x, z, true);
 
             if (wet < 0.11 || wet > 0.975) {
                 continue;

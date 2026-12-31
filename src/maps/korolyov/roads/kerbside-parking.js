@@ -164,8 +164,18 @@ const bendWalk = (points, road, {side, start, end, ramp: bendWalkRamp}) => {
 export const addParkingShoulder = (road, bay, footway) => {
     if (!road.shoulders) {
         road.shoulders = [];
+        const mergeWidth = road.layBy;
 
         road.layBy = (d, sign) => {
+            // a query without a side only concerns the running lanes at a merge
+            if (mergeWidth) {
+                const width = mergeWidth(d);
+
+                if (width || sign === undefined) {
+                    return width;
+                }
+            }
+
             for (const shouldersBay of road.shoulders) {
                 if (
                     sign * shouldersBay.side <= 0 ||

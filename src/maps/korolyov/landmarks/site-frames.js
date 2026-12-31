@@ -4,6 +4,9 @@ import {prepareKorolyovEstateGrounds, addGardenRailing} from '../buildings/estat
 import {createCentralParkFrame, centralParkCarouselPosition} from '../parks/central/layout.js';
 import {prepareGreenwayPaths} from '../parks/greenway/path-plan.js';
 import {cosmonautBenchPose} from '../parks/pokoriteley-kosmosa/garden-plan.js';
+import {prepareWoodlandCrossings} from '../parks/woodland-crossings.js';
+import {bruyFountain} from '../parks/yubileyny/bruy-layout.js';
+import {pionerskayaFountain} from '../parks/yubileyny/pionerskaya-layout.js';
 import {prepareBolshevoFootbridgeFootings} from '../railway/bolshevo/footbridge-plan.js';
 import {
     preparePodlipkiConstructionSite,
@@ -76,9 +79,8 @@ export const klyazmaBeachFrame = createSiteFrame(107, -2272, 0.6448);
 export const poolSiteFrames = [
     [-3085.8, -414.9, 5.384],
     [-886.9, 237.9, 2.218],
-    [-2089.1, -2637.3, 5.455],
-    [-1471.7, -2425.1, 4.569],
-    [-1583.9, -2966.3, 3.717],
+    [pionerskayaFountain.x, pionerskayaFountain.z, 2.795],
+    [bruyFountain.x, bruyFountain.z, 3.717],
     [881.9, -1021.2, 2.371],
 ];
 
@@ -116,6 +118,8 @@ export const prepareCivicSites = cityData => {
         [2410, null],
         [2412, null],
     ]);
+
+    prepareWoodlandCrossings(cityData, createSiteFrame);
 
     for (const [id, width, span, style] of [
         [1804, 1.81, 31.48, 'truss'],
@@ -447,8 +451,7 @@ export const prepareCivicSites = cityData => {
         }
     }
 
-    pave(officersClubFrame, -22, 25, 22, 69);
-    pave(officersClubFrame, -43, 32, 41, 46);
+    pave(officersClubFrame, -20.6, 30, 21, 40.2);
     pave(kostinoPalaceFrame, -25, 35, 25, 72);
     pave(kostinoPalaceFrame, -44, 39, 49, 56);
     pave(satelliteMonumentFrame, -7, -9, 7, 10);
@@ -492,7 +495,8 @@ export const prepareCivicSites = cityData => {
     block(trinity, -24.68, -0.871, 2.844, 4.84, 5);
     block(kostinoPalaceFrame, 0, 42.079, 26.721, 5.483, 2.4);
     block(kostinoPalaceFrame, 16.067, 44.765, 4.451, 11.538, 1.91, 'rail');
-    block(officersClubFrame, 0, 31.158, 21.88, 1.594, 4.13);
+    block(officersClubFrame, 0, 32.39, 20.48, 3.74, 0.879);
+    block(officersClubFrame, -14.46, 31.99, 8.53, 1.974, 1.31, 'rail');
     block(bolshevoPorchFrame, -7.12, -0.14, 1.69, 2.445, 3.52);
 
     for (const [x, z, r] of poolSiteFrames) {
@@ -534,7 +538,7 @@ export const prepareCivicSites = cityData => {
         );
     }
 
-    for (const id of [9632, 9652, 9653]) {
+    for (const id of [9632, 9652]) {
         const b = cityData.architecture[id];
         const f = createSiteFrame(b.x, b.z, b.a);
         const n = Math.round(b.w / 3.473);
@@ -554,7 +558,6 @@ export const prepareCivicSites = cityData => {
 
     block(bolshevoHallFrame, 0, 11.976, 5.888, 3.349, 4.411);
     glow(bolshevoHallFrame, 0, 12.737, 4.247);
-    glow(createSiteFrame(200.77, -3404.1), 0, 0, 4.663);
     block(cityEntranceSpireFrame, 0, 0, 3.54, 3.54, 31);
     block(dockingCapsuleFrame, 0, 0, 2.926, 2.926, 0.539);
     block(dockingCapsuleFrame, 0, 0, 1.819, 1.801, 5.706);
@@ -755,7 +758,7 @@ export const prepareCivicSites = cityData => {
         furnish(bolshevoHallFrame, u + 3.508, 11.128, 1);
     }
 
-    const mill = createSiteFrame(200.655, -3404.94, 1.679);
+    const mill = createSiteFrame(202.892, -3405.118, 1.671);
 
     for (const d of [-1, 1]) {
         furnish(mill, d * 12.911, 1.73, 1);

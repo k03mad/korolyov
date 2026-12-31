@@ -10,7 +10,7 @@ const white = 0xf0_f0_ee;
 const signed = (a, n) => Math.sign(a) * Math.abs(a) ** n;
 
 // measured as horizontal sections of the fixed stone figure
-const liftedCoat = builder => {
+export const buildMarbleLenin = (builder, isAtClub = false) => {
     const {matte: concrete, rod, line, orb, skin} = builder;
 
     const lobes = (rows, col = stone, m = 14, crease = 0) => {
@@ -227,47 +227,81 @@ const liftedCoat = builder => {
         );
     };
 
-    arm(
-        [-0.215, 1.357, 0.012],
-        [-0.475, 1.437, 0.172],
-        [-0.621, 1.589, 0.294],
-        [-0.644, 1.612, 0.314],
-        -1,
-    );
-
-    arm(
-        [0.237, 1.369, 0.036],
-        [0.348, 1.096, 0.076],
-        [0.219, 1.162, 0.226],
-        [0.195, 1.175, 0.242],
-        1,
-    );
-
-    // hand resting on the lapel and the open palm above the circle
-    orb(concrete, pale, 0.143, 1.199, 0.236, 0.078, 0.059, 0.042, 11);
-
-    for (let j = 0; j < 4; j++) {
-        rod(
-            concrete,
-            pale,
-            [0.158, 1.155 + j * 0.021, 0.26],
-            [0.076, 1.181 + j * 0.021, 0.236],
-            0.023,
-            0.024,
-            7,
+    if (isAtClub) {
+        arm(
+            [-0.215, 1.357, 0.012],
+            [-0.348, 1.106, 0.136],
+            [-0.226, 1.223, 0.241],
+            [-0.204, 1.24, 0.242],
+            -1,
         );
+
+        arm(
+            [0.237, 1.369, 0.036],
+            [0.326, 1.102, 0.012],
+            [0.295, 0.846, 0.078],
+            [0.283, 0.82, 0.087],
+            1,
+        );
+
+        orb(concrete, pale, -0.162, 1.26, 0.243, 0.079, 0.062, 0.048, 10);
+        orb(concrete, stone, 0.291, 0.765, 0.083, 0.059, 0.092, 0.051, 10);
+
+        for (let j = 0; j < 4; j++) {
+            rod(
+                concrete,
+                pale,
+                [-0.18, 1.224 + j * 0.021, 0.268],
+                [-0.103, 1.241 + j * 0.021, 0.246],
+                0.022,
+                0.024,
+                7,
+            );
+        }
+    } else {
+        arm(
+            [-0.215, 1.357, 0.012],
+            [-0.475, 1.437, 0.172],
+            [-0.621, 1.589, 0.294],
+            [-0.644, 1.612, 0.314],
+            -1,
+        );
+
+        arm(
+            [0.237, 1.369, 0.036],
+            [0.348, 1.096, 0.076],
+            [0.219, 1.162, 0.226],
+            [0.195, 1.175, 0.242],
+            1,
+        );
+
+        // hand resting on the lapel and the open palm above the circle
+        orb(concrete, pale, 0.143, 1.199, 0.236, 0.078, 0.059, 0.042, 11);
+
+        for (let j = 0; j < 4; j++) {
+            rod(
+                concrete,
+                pale,
+                [0.158, 1.155 + j * 0.021, 0.26],
+                [0.076, 1.181 + j * 0.021, 0.236],
+                0.023,
+                0.024,
+                7,
+            );
+        }
+
+        orb(concrete, pale, -0.669, 1.643, 0.342, 0.061, 0.059, 0.054, 10);
+
+        for (let j = 0; j < 4; j++) {
+            const a = [-0.686 - 0.021 * j, 1.625 + 0.016 * j, 0.374 - j * 0.017];
+            const b = [-0.736 - 0.018 * j, 1.657 + j * 0.019, 0.416 - j * 0.022];
+            rod(concrete, pale, a, b, 0.025, 0.024, 7);
+            rod(concrete, stone, b, [b[0] - 0.021, b[1] + 0.027, b[2] + 0.012], 0.02, 0.022, 6);
+        }
+
+        rod(concrete, pale, [-0.65, 1.661, 0.348], [-0.649, 1.727, 0.343], 0.033, 0.032, 8);
     }
 
-    orb(concrete, pale, -0.669, 1.643, 0.342, 0.061, 0.059, 0.054, 10);
-
-    for (let j = 0; j < 4; j++) {
-        const a = [-0.686 - 0.021 * j, 1.625 + 0.016 * j, 0.374 - j * 0.017];
-        const b = [-0.736 - 0.018 * j, 1.657 + j * 0.019, 0.416 - j * 0.022];
-        rod(concrete, pale, a, b, 0.025, 0.024, 7);
-        rod(concrete, stone, b, [b[0] - 0.021, b[1] + 0.027, b[2] + 0.012], 0.02, 0.022, 6);
-    }
-
-    rod(concrete, pale, [-0.65, 1.661, 0.348], [-0.649, 1.727, 0.343], 0.033, 0.032, 8);
     builder.drum(concrete, cold, -0.004, 1.513, 0.051, 0.081, 0.138, 0.074, 10);
 
     builder.pose(
@@ -383,7 +417,7 @@ export const buildMarbleMonument = builder => {
     ]);
 
     builder.skin(granite, stone, [rock, shoulder, rock.map(() => [-0.311, 1.711, 1.304])]);
-    builder.pose(0, 4.821, 0, -0.084, () => liftedCoat(builder), 1.779);
+    builder.pose(0, 4.821, 0, -0.084, () => buildMarbleLenin(builder), 1.779);
 
     builder.panel(
         builder.letters('Л Е Н И Н'),

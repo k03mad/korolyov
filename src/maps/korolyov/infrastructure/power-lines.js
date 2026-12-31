@@ -32,7 +32,9 @@ export const prepareKorolyovPowerLines = cityData => {
         return true;
     };
 
-    for (const [id, [kind, u, v, rise]] of cityData.towers.entries()) {
+    const towers = [...cityData.towers, ['tower', 1412, -41_031, 39.526]];
+
+    for (const [id, [kind, u, v, rise]] of towers.entries()) {
         if (id === 2) {
             continue;
         }

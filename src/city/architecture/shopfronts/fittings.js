@@ -128,3 +128,28 @@ export const buildBladeSign = (builder, x, y, z, w, h, color, face) => {
         pose(x + 0.094 * d, y, z + w * 0.5 + 0.231, -Math.PI * 0.5 * d, () => face(w, h));
     }
 };
+
+export const buildArchedAwning = (builder, x, y, w, d, h, color) => {
+    const trim = 0x44_42_43;
+    const n = 14;
+
+    const curve = (z, k) =>
+        Array.from({length: n + 1}, (_, i) => {
+            const u = (i * 2) / n - 1;
+            return [x + u * w * 0.5, y + h * (1 - u * u) + k, z];
+        });
+
+    const edge = curve(d, 0);
+    builder.skin(builder.metal, color, [curve(0.186, 0), edge], true);
+    builder.line(builder.metal, trim, edge, 0.067, 0.078, 6);
+    builder.skin(builder.matte, color, [edge.map(([a, , v]) => [a, y - 0.083, v]), edge], true);
+    builder.level(208);
+
+    for (const s of [-1, 1]) {
+        const u = x + w * s * 0.499;
+        builder.rod(builder.metal, trim, [u, y, 0.14], [u, y, d], 0.062);
+        builder.rod(builder.metal, trim, [u, y - 0.841, 0.144], [u, y, d - 0.341], 0.043);
+    }
+
+    builder.level();
+};

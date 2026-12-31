@@ -1,6 +1,8 @@
 import {fixture} from '../../../../city/furniture/fixtures.js';
 import {createSpatialBuckets, line} from '../../../../city/roads/network.js';
 import {rect, clamp} from '../../../../core/planar.js';
+import {addPlatformStairs} from '../../districts/zagoryansky/platform-steps.js';
+import {preparePedestrianCrossings} from '../crossings/pedestrian-plan.js';
 
 import {getRailGantryFrames} from './gantry-plan.js';
 
@@ -21,9 +23,9 @@ const stops = [
     ['Подлипки-Дачные', -3161, -1274, 256, 4.03],
     ['Болшево', -360, -1353, 256, 4.064],
     ['Валентиновка', 1555, -1217, 256, 3.271],
-    ['Загорянская', 3068, -1389, 256, 3.248],
+    ['Загорянская', 3060, -1389, 256, 3.248],
     ['Болшево', -594, -1852, 256, 7.353],
-    ['Фабрика 1 Мая', -353, -3619, 256, 3.707],
+    ['Фабрика 1 Мая', -365, -3649, 256, 3.707],
     ['Болшево', -686.28, -1357.37, 249.858, 8.314],
 ];
 
@@ -427,7 +429,26 @@ export const prepareKorolyovRailNetwork = cityData => {
 
         const width = section(0);
         const offset = (d, u = 0) => path.at(center + d, side * (edge + section(d) * 0.5 + u));
-        const entry = {path, name, id, side, length, width, center, offset, island, section};
+        const sectionCount = Math.ceil(length / 6.213);
+
+        const entry = {
+            path,
+            name,
+            id,
+            side,
+            length,
+            width,
+            center,
+            offset,
+            island,
+            section,
+            sectionCount,
+        };
+
+        if (id === 3) {
+            entry.sideStairs = addPlatformStairs(entry, add);
+        }
+
         platforms.push(entry);
 
         const n = Math.ceil(length / 8),
@@ -469,6 +490,10 @@ export const prepareKorolyovRailNetwork = cityData => {
     // keep every platform and running line clear of random trees, parked cars and fences
     cityData.occupied = (b, d, joining) =>
         (!b.layer && railAt(b.x, b.z, 2.123 + b.r)) || occupied(b, d, joining);
+
+    const spans = [];
+    cityData.trains = {lines, routes, local, platforms, poles, railAt, height, crossings, spans};
+    preparePedestrianCrossings(cityData);
 
     for (const track of lines) {
         if (!track.powered) {
@@ -529,8 +554,7 @@ export const prepareKorolyovRailNetwork = cityData => {
 
     const high = routes[1];
 
-    const mid = milepost(high, -2055, -1337),
-        spans = [];
+    const mid = milepost(high, -2055, -1337);
 
     for (let i = -54; i < 54; i++) {
         const a = high.at(mid + 6 * i),
@@ -576,6 +600,5 @@ export const prepareKorolyovRailNetwork = cityData => {
         spans.push({p, ya, yb, rise, over, edge: Math.abs(6 * i + 3) === 51});
     }
 
-    cityData.trains = {lines, routes, local, platforms, poles, railAt, height, crossings, spans};
     cityData.trains.portals = getRailGantryFrames(cityData);
 };

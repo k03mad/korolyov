@@ -20,9 +20,9 @@ import {paintSportsGrounds} from './landmarks/sports/grounds.js';
 import {createRailwayTrackRenderer} from './railway/tracks.js';
 import {getSafeDetourSpawn} from './roads/aqueduct/detour-plan.js';
 import {buildRoads, prepareRoadGeometry} from './roads/surfaces.js';
-import {getWaterCoverage} from './terrain/land-cover.js';
 import {buildTerrain} from './terrain/surface.js';
 import {prepareCityData} from './terrain/vegetation.js';
+import {getWaterCoverage} from './terrain/water-mask.js';
 
 // prepare the city between garage frames
 const prepareCitySteps = function* () {
@@ -147,7 +147,7 @@ export const buildKorolyov = world => {
     world.waterDistance = cityData.waterDistance;
 
     world.splashAt = (x, z, y) =>
-        getWaterCoverage(cityData.field, x, z) > 0.422 && y - land(x, z) < 0.292;
+        getWaterCoverage(cityData, x, z) > 0.422 && y - land(x, z) < 0.292;
 
     world.offMap = cityData.offMap;
     world.outside = car => cityData.offMap(car.x, car.z) || cityData.submerged(car.x, car.z, car.y);
@@ -158,6 +158,7 @@ export const buildKorolyov = world => {
     const trains = createTrainSimulation(world, cityData);
     world.trainStep = trains.move;
     world.arrivals = trains.arrivals;
+    world.isTrainApproaching = trains.isTrainApproaching;
     world.nearby = buildStreetObstacles(solids, world.sceneryBlocks, world.blocks, trains.near);
 
     world.surface = (x, z) => {

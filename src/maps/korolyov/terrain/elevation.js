@@ -6,6 +6,7 @@ import {prepareGreenwayRavineRelief} from '../parks/greenway/ravine-terrain.js';
 import {bolshevoViaductGrades} from '../roads/bolshevo-viaduct-deck.js';
 import {prepareKorolyovRoadNetwork} from '../roads/network-plan.js';
 
+import {levelWaterGrid} from './pond-levels.js';
 import {shapeRiverBed, levelPondSurfaces} from './water.js';
 
 const soft = t => {
@@ -14,6 +15,14 @@ const soft = t => {
     }
 
     return t >= 1 ? 1 : t * t * (3 - 2 * t);
+};
+
+// the eastern platform exit descends to Chkalovskaya over a slope narrower than a terrain texel
+export const valentinovkaBank = (x, z) => {
+    const along = x - 1701;
+    const cross = z + 1232.7 + along * 0.106;
+    const profile = soft((cross + 12.02) / 4.2) * soft((15 - cross) / 10.7);
+    return 1.062 * profile * soft((78 - Math.abs(along)) / 66);
 };
 
 // the low bank on the survey rises under the new courtyards along Kirova
@@ -28,6 +37,16 @@ const filmQuarter = (x, z, original) => {
 
     const terrace = 13.787 + 0.0026 * u + 2.831 * soft((v - 31) / 274);
     return original + (terrace - original) * edge;
+};
+
+// the old estate and its two retaining walls stand on the high side of the bend
+const lapinoBank = (x, z, ground) => {
+    const bank = 344.1 + clamp((-3771 - z) * 0.27, -13, 15) + 3.62 * soft((-3802 - z) / 24);
+    const east = soft((bank - x) / 15.653);
+    const west = soft((x - 210) / 67);
+    const end = soft((z + 3916) / 71) * soft((-3707 - z) / 49);
+    const top = 13.22 - 0.0038 * (x - 286) + 0.33 * soft((-3812 - z) / 37);
+    return ground + (top - ground) * east * west * end;
 };
 
 const curve = (a, b, c, d, t) =>
@@ -58,6 +77,20 @@ const terrain = () => {
             v - j,
         );
 
+        if (x > 119 && x < 236 && z > -3836 && z < -3722) {
+            const platform =
+                soft((x - 119) / 23) *
+                soft((236 - x) / 48) *
+                soft((z + 3836) / 25) *
+                soft((-3722 - z) / 21);
+
+            return y + (16.976 - 0.0071 * (x - 158) - y) * platform;
+        }
+
+        if (x > 1623 && x < 1779 && z > -1260 && z < -1204) {
+            return y + valentinovkaBank(x, z);
+        }
+
         return x > 315 && x < 627 && z > -3274 && z < -2757 ? filmQuarter(x, z, y) : y;
     };
 };
@@ -85,10 +118,11 @@ const spans = [
     [1043, 2, 27.7, 1.127, 42.7],
     [1367, 4, 8, 0.64, 32],
     [1679, 12, 24, 1.17, 51],
-    [1727, 18, 62, 1.64, 76],
-    [1728, 17, 60, 1.64, 76],
-    [1757, 16, 92, 2.1, 95],
-    [1761, 14, 92, 2.1, 95],
+    // leave headroom on the banks beneath the Tarasovka bridges
+    [1727, 4, 72, 4.112, 78],
+    [1728, 4, 75, 4.112, 78],
+    [1757, 6, 92, 4.265, 87],
+    [1761, 14, 108, 4.265, 87],
     [2627, 2, 6, 0.41, 28],
     [2707, 12, 51, 2.939, 88],
     [2796, 6, 26, 0.99, 49],
@@ -162,7 +196,13 @@ const raised = seg => seg.p.lift || seg.q.lift;
 export const prepareKorolyovElevation = createStagedTask(function* () {
     const plan = yield* prepareKorolyovRoadNetwork.steps();
     yield;
-    const land = terrain();
+    const groundLevel = levelWaterGrid(terrain());
+
+    const land = (x, z) => {
+        const ground = groundLevel(x, z);
+        return x > 210 && x < 366 && z > -3916 && z < -3707 ? lapinoBank(x, z, ground) : ground;
+    };
+
     yield;
     const valley = yield* prepareGreenwayRavineRelief();
     const parkGround = (x, z) => land(x, z) - valley.depth(x, z);

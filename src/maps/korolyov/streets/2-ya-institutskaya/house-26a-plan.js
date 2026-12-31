@@ -1,4 +1,4 @@
-import {createPromenadeLayout} from '../../buildings/courtyard-layout.js';
+import {getCourtyardEdgeFrame, createPromenadeLayout} from '../../buildings/courtyard-layout.js';
 
 export const institutskaya26ABuildingSpecs = [[1463, [3, 17, 52.791]]];
 
@@ -8,9 +8,23 @@ export const adjustInstitutskaya26AAccess = links => {
     links[304][6].push(7);
 };
 
-export const prepareInstitutskaya26AGrounds = (cityData, {estate, apron, glow, pad, tiles}) => {
+export const prepareInstitutskaya26AGrounds = (
+    cityData,
+    {estate, frame, block, apron, glow, pad, tiles},
+) => {
     const area = estate(1463),
         {f} = area;
+
+    for (const [side, x, w] of [
+        [4, -0.109, 4.102],
+        [6, -5.459, 2.866],
+        [7, 0, 3.247],
+        [8, 0, 3.247],
+        [10, 3.764, 4.021],
+    ]) {
+        const face = getCourtyardEdgeFrame(frame, cityData.architecture[1463], side);
+        block(face, x, 0.92, w, 1.83, 0.548);
+    }
 
     const walk = createPromenadeLayout(cityData, 58_186);
 
@@ -96,6 +110,7 @@ export const prepareInstitutskaya26AGrounds = (cityData, {estate, apron, glow, p
 
     for (const [x, z] of [
         [-33.359, 15.683],
+        [-31.231, -9.077],
         [-29.116, -20.214],
         [-22.911, -24.053],
         [-7.518, -24.882],

@@ -244,7 +244,19 @@ export const createCourtyardLayout = (cityData, pave) => {
         cityData.walkEdges.push({rows, width});
     };
 
-    return {apron, entry, lot, path, tiles, kerb};
+    const tileArea = (f, x, z, u, v, pattern = 2) =>
+        tiles(
+            f,
+            [
+                [x, z],
+                [u, z],
+                [u, v],
+                [x, v],
+            ],
+            pattern,
+        );
+
+    return {apron, entry, lot, path, tiles, tileArea, kerb};
 };
 
 // small patches follow the measured slope from the road to the entrance

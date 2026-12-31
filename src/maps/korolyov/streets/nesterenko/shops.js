@@ -112,7 +112,6 @@ const shopStreet = (builder, building, bird) => {
 
         buildEntryLights(builder, -13.528, 3.758, 1.826, 7.236, 3);
         buildChizhikSign(builder, -4.132, 3.837, 0.277, 6.43, 0.782);
-        buildChizhikSign(builder, 10.219, 3.851, 0.274, 4.572, 0.714, false);
 
         const plate = buildStoreStrips(builder, 'nesterenko15', [
             ['ПРОДУКТЫ', 'f0ede4', '296248', 'магазин у дома'],

@@ -1,6 +1,7 @@
 import {rect, random} from '../../../../core/planar.js';
 import {createSiteFrame} from '../../landmarks/site-frames.js';
 import {rasterizeLandPolygon} from '../../terrain/rasterization.js';
+import {leonidovkaFrame} from '../footbridges/leonidovka-plan.js';
 
 // positions are in the frame of the crossing, positive Z toward the first approach
 const sites = [
@@ -75,11 +76,7 @@ const sites = [
             [-14, -36, -8, -14, 6],
             [9, 9, 21, 28, 6],
         ],
-        fencing: [
-            [-29.8, -12.15, -147.6, -14, 1.823, 3, 0x67_7e_78],
-            [-111.6, -28.3, -111.5, -15, 2.197, 3],
-            [-44, 38, -16.77, 41.25, 1.994, 3],
-        ],
+        fencing: [[-44, 38, -16.77, 41.25, 1.994, 3]],
     },
 ];
 
@@ -88,6 +85,16 @@ export const prepareRailCrossingGrounds = cityData => {
     const {linedTrees, land, add, registry, touchRoad, occupied, trains} = cityData;
 
     const plant = (x, z, h) => {
+        if (
+            x > 2814 &&
+            x < 3241 &&
+            z > -1475 &&
+            z < -1254 &&
+            (cityData.foot(x, z, 1.21) || cityData.street(x, z, 2.1) || cityData.at(x, z) === 6)
+        ) {
+            return;
+        }
+
         if (trains.railAt(x, z, 9.483)) {
             return;
         }
@@ -177,7 +184,9 @@ export const prepareRailCrossingGrounds = cityData => {
     }
 
     // leafy entrances to the neighbouring holiday-home streets
-    for (const road of cityData.plan.roads.slice(cityData.plan.accessStart)) {
+    const {roads, accessStart, accessEnd} = cityData.plan;
+
+    for (const road of roads.slice(accessStart, accessEnd)) {
         for (let d = 9.226; d < road.length; d += 4.927 + rnd() * 6.496) {
             if (road.gate && Math.abs(d - road.gate.d) < 147) {
                 continue;
@@ -188,4 +197,43 @@ export const prepareRailCrossingGrounds = cityData => {
             plant(p.x, p.z, 6.838 + rnd() * 8.337);
         }
     }
+
+    const trees = (x, z, u, v, count) => {
+        for (let i = 0; i < count; i++) {
+            const a = x + (u - x) * rnd();
+            const b = z + (v - z) * rnd();
+            const [dx, dz] = leonidovkaFrame.local(a, b);
+
+            if (dx > -34 && dx < 6 && dz > -7 && dz < 64) {
+                continue;
+            }
+
+            if (
+                trains.walks.some(walk => {
+                    const [sx, sz] = walk.f.local(a, b);
+                    return Math.abs(sx) < 21 && Math.abs(sz) < 13;
+                })
+            ) {
+                continue;
+            }
+
+            if (cityData.foot(a, b, 1.31) || cityData.street(a, b, 2.1)) {
+                continue;
+            }
+
+            plant(a, b, 5.63 + 9.84 * rnd());
+        }
+    };
+
+    trees(-5032, -1370, -4872, -1244, 315);
+    trees(-4889, -1330, -4760, -1246, 113);
+    trees(-4941, -1420, -4803, -1367, 72);
+    trees(-5008, -1248, -4732, -1196, 136);
+    trees(-4814, -1392, -4571, -1268, 153);
+    trees(1647, -1260, 1758, -1239, 51);
+    trees(1677, -1226, 1742, -1206, 37);
+    trees(1351, -1195, 1402, -1151, 42);
+    trees(2937, -1411, 3093, -1395, 45);
+    trees(3000, -1360, 3239, -1340, 100);
+    trees(-367, -3555, -300, -3514, 33);
 };

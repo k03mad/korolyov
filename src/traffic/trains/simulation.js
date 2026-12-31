@@ -528,5 +528,22 @@ export const createTrainSimulation = (world, cityData) => {
         gates.show(t, car);
     };
 
-    return {move, draw, near, trains, arrivals};
+    // include the local's own path when it changes direction at Bolshevo
+    const isTrainApproaching = passages =>
+        trains.some(train => {
+            if (!train.active) {
+                return false;
+            }
+
+            const center = passages.get(train.path);
+
+            if (center === undefined) {
+                return false;
+            }
+
+            const distance = center - train.d;
+            return distance > -train.half - 4.5 && distance < train.half + 19 + train.speed * 10;
+        });
+
+    return {move, draw, near, trains, arrivals, isTrainApproaching};
 };

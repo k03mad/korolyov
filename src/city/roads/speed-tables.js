@@ -1,5 +1,8 @@
 import {getRidgeHeight} from '../../physics/road-shocks.js';
 
+export const hasRaisedCrossing = (ridge, crossing) =>
+    ridge.type === 2 && Math.abs(crossing.d - ridge.d) < 0.237;
+
 // use the road marking pages so a neighbourhood full of speed tables costs no extra draw calls
 export const addSpeedTableMeshes = (cityData, markings) => {
     for (const r of cityData.ridges) {
@@ -36,13 +39,13 @@ export const addSpeedTableMeshes = (cityData, markings) => {
             across.push(half);
             across.unshift(-half);
             const fading = id < 0 ? 1 : 0.426 + 0.432 * (0.5 + 0.5 * Math.cos(id * 0.1941));
-            // pack the five profiles with lane pitch and road station
+            // pack the profiles with lane pitch and road station
             let style;
 
             if (rubber) {
                 style = run < 0.4 ? 0 : 1;
             } else if (type === 2) {
-                style = 4;
+                style = r.r.zebras?.some(p => hasRaisedCrossing(r, p)) ? 5 : 4;
             } else {
                 style = run > 2 ? 3 : 2;
             }
@@ -167,6 +170,13 @@ export const speedTableShaderSource = `
       vec3 grey=vec3(.091,.091,.092)*tar*(1.079-.227*age)*lightness*(1.-.151*streak-.336*joint);
       float ink=.97-.138*streak-.493*(1.-age);
       vec3 tint=mix(grey,vec3(.85,.854,.844)*lightness,checked*ink*(.511+.489*broken));
+      if(style>4.5){
+        float band=abs(mod(uv.x+.253,1.012)-.506);
+        float white=1.-smoothstep(.259-aa,.259+aa,band);
+        vec3 paint=mix(vec3(1.,.693,.084),vec3(.973,.961,.946),white);
+        float mask=(1.-smoothstep(1.386-aa,1.386+aa,v))*smoothstep(.082,.156+aa,edge);
+        tint=mix(tint,paint*lightness,mask*ink*(.783+.217*broken));
+      }
       diffuseColor.rgb=tint;
     }
   }`;

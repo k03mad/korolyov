@@ -18,12 +18,22 @@ import {buildKosmonavtov7Square} from '../streets/kosmonavtov/residential/houses
 import {createCentralParkFrame, centralParkWestEntrance} from './central/layout.js';
 import {buildCentralPark} from './central/park.js';
 import {buildChaikinaPark} from './chaikina/park.js';
+import {buildRybkhozDam} from './klyazma/dam.js';
+import {buildWakePark} from './klyazma/wake-park.js';
 import {buildKostinoPark} from './kostino/park.js';
 import {buildKraftParkShore} from './kraft/shore.js';
 import {buildPapaninPark} from './papanin/park.js';
+import {buildPondFixtures} from './pond-fixtures.js';
+import {buildSamarovskoeLake} from './samarovskoe/lake.js';
 import {buildTenistyPark} from './tenisty/park.js';
+import {buildTorfyanka} from './torfyanka.js';
 import {buildTsvetaevaServiceYard} from './tsvetaeva/garages.js';
 import {buildTsvetaevaPark} from './tsvetaeva/park.js';
+import {buildWoodlandCrossings} from './woodland-crossings.js';
+import {buildBruySquare} from './yubileyny/bruy-square.js';
+import {buildCadetsSquare} from './yubileyny/cadets-square.js';
+import {buildOfficersSquare} from './yubileyny/officers-square.js';
+import {buildPionerskayaSquare} from './yubileyny/pionerskaya-square.js';
 
 const ivory = 0xff_f6_df;
 const black = 0x26_28_34;
@@ -667,12 +677,22 @@ const carousel = builder => {
     };
 };
 
-export const registerKorolyovParkSites = site => {
+export const registerKorolyovParkSites = (site, cityData) => {
     buildCentralPark(site);
     buildPapaninPark(site);
     buildTenistyPark(site);
     buildTsvetaevaPark(site);
     buildChaikinaPark(site);
+    buildPionerskayaSquare(site);
+    buildSamarovskoeLake(site);
+    buildRybkhozDam(site, cityData);
+    buildWakePark(site);
+    buildPondFixtures(site);
+    buildTorfyanka(site);
+    buildWoodlandCrossings(site, cityData);
+    buildCadetsSquare(site, cityData);
+    buildOfficersSquare(site);
+    buildBruySquare(site);
     buildCastleKindergartenYard(site);
     buildKosmonavtovUtilities(site);
     buildKosmonavtov7Square(site);

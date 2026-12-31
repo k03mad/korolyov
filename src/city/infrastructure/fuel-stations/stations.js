@@ -60,6 +60,34 @@ const rim = (builder, art, width, side) => {
             box(metal, white, x, 0.45, 0.127, logoWidth + 0.136, 0.737, 0.107);
             face(logo, x, 0.455, 0.185, logoWidth, 0.703, light(0xff_ff_ff, 0.967));
         }
+    } else if (i === 1) {
+        box(metal, 0x4e_aa_37, 0, 0.56, 0.122, width + 0.191, 0.671, 0.183);
+        box(metal, grey, 0, 0.138, 0.119, width + 0.21, 0.217, 0.229);
+
+        if (side === 0) {
+            for (const [x, y, tint] of [
+                [-0.279, 2.746, 0x16_82_4a],
+                [0.159, 2.246, 0xc0_26_3c],
+            ]) {
+                const flame = (u, v) => [
+                    x + 0.45 * Math.sin(u * 4.876 - 2.614) + v,
+                    y + u * 1.832,
+                    0.011,
+                ];
+
+                builder.skin(
+                    metal,
+                    tint,
+                    Array.from({length: 11}, (_, j) => {
+                        const u = j * 0.1;
+                        const widthAt = 0.327 * Math.sin(Math.PI * u);
+                        return [flame(u, -widthAt), flame(u, widthAt)];
+                    }),
+                );
+            }
+
+            box(metal, grey, 0, 1.754, 0, 0.071, 1.849, 0.076);
+        }
     } else if (i === 2) {
         let shift;
 

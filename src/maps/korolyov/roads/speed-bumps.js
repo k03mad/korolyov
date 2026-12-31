@@ -57,7 +57,11 @@ const roadsideSign = (cityData, h, dir, advance) => {
         const p = base.at(d, side * (base.half + 0.759));
         const b = rect(p.x, p.z, 0.093, 0.093, p.a);
 
-        if (touchRoad(b) || occupied(rect(b.x, b.z, 0.819, 0.741, p.a))) {
+        if (
+            touchRoad(b) ||
+            cityData.foot(p.x, p.z, 0.387) ||
+            occupied(rect(b.x, b.z, 0.819, 0.741, p.a))
+        ) {
             continue;
         }
 
@@ -73,7 +77,16 @@ const roadsideSign = (cityData, h, dir, advance) => {
             front: 0.103,
         });
 
-        registry.add('humpSign', {x: p.x, z: p.z, a, y, body, advance, slow: h.type === 0});
+        registry.add('humpSign', {
+            x: p.x,
+            z: p.z,
+            a,
+            y,
+            body,
+            advance,
+            slow: h.type === 0 || h.r.id === 2683,
+        });
+
         return;
     }
 };
@@ -189,6 +202,10 @@ export const prepareKorolyovSpeedBumps = cityData => {
     // asphalt between the birches and the metal gates, then a rubber strip by the school
     install(-9, plan.roads[2318], 412.92, 1);
     install(-10, plan.roads[2318], 495.337, 0);
+
+    // the two raised strips at the gates on Sovetskaya
+    install(-11, plan.roads[2683], 906.126, 1);
+    install(-12, plan.roads[2683], 993.832, 2);
 
     cityData.ridges = ridges;
     cityData.humpsAt = grid.at;

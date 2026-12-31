@@ -1,5 +1,7 @@
 import {rect} from '../../../core/planar.js';
 
+import {addTarasovkaScreens} from './tarasovka.js';
+
 // short bays on the service road leave three private drives open
 const northern = [
     [-34_543, -19_065, -34_171, -19_081],
@@ -103,6 +105,8 @@ export const prepareNoiseBarriers = function* (cityData) {
             }
         }
     };
+
+    addTarasovkaScreens(screen, cityData);
 
     for (const [id, [kind, xy, style]] of corridors.entries()) {
         if (kind !== 4 || style !== 'noise_barrier' || replacedFences.has(id)) {

@@ -9,7 +9,12 @@ export const buildBusStopPlatforms = (stops, strip, walk, marks) => {
     for (const stop of stops) {
         const {road, d, side, depth, bay, offset} = stop;
 
-        if (road.slopes || road.dirt || road.taper?.works) {
+        if (
+            stop.hasTurnaroundPad ||
+            (road.slopes && road.lift(d) > 0.11) ||
+            road.dirt ||
+            road.taper?.works
+        ) {
             continue;
         }
 
@@ -50,7 +55,7 @@ export const buildBusStopPlatforms = (stops, strip, walk, marks) => {
             const b = Math.min(road.length, Math.max(d + size, Math.min(d + 8.622, end)));
             const n = Math.max(Math.round((b - a) / 1.246), 2);
             const width = (b - a) / n;
-            const first = offset > 4 ? side * (edge + offset - 2.061) : kerb;
+            const first = offset > 4 && !bay ? side * (edge + offset - 2.061) : kerb;
 
             for (let j = 0; j < n; j++) {
                 const s = a + j * width,
@@ -84,7 +89,7 @@ export const buildBusStopPlatforms = (stops, strip, walk, marks) => {
                     true,
                 );
 
-                if (road.local || offset > 4 || road.rim) {
+                if (road.local || (offset > 4 && !bay) || (road.rim && !bay)) {
                     continue;
                 }
 
@@ -107,7 +112,13 @@ export const buildBusStopPlatforms = (stops, strip, walk, marks) => {
             }
         }
 
-        if (!road.rank || road.rim || d - start < 0.31 || end - d < 0.31 || end - start < 7.8) {
+        if (
+            !road.rank ||
+            (road.rim && !bay) ||
+            d - start < 0.31 ||
+            end - d < 0.31 ||
+            end - start < 7.8
+        ) {
             continue;
         }
 

@@ -1,13 +1,23 @@
 import {addNesterenkoShopPlot} from '../buildings/shops/neighbourhood-plan.js';
 import {addKinokvartalPlots} from '../districts/kinokvartal/site-plan.js';
+import {addMillHousePlot} from '../districts/pervomaysky/mill-houses-plan.js';
+import {addDairyShop} from '../districts/pervomaysky/rechnaya/junction.js';
+import {addSchool2Plot} from '../districts/pervomaysky/school-2-plan.js';
+import {addWorkersHouse} from '../districts/pervomaysky/workers-houses-plan.js';
+import {stationCottages} from '../districts/zagoryansky/cottages.js';
 import {addBolshevoMarketPlot} from '../railway/bolshevo/warehouse-plan.js';
 import {addFrunzePlots} from '../streets/frunze/block-plan.js';
 import {addIsaeva10Plot} from '../streets/isaeva/houses-2-10-plan.js';
 import {addKaliningradskaya9Plots} from '../streets/kaliningradskaya/houses-9-plan.js';
 import {addPokoleniePlots} from '../streets/kaliningradskaya/pokolenie-pervykh-plan.js';
+import {oboldinoCottages} from '../streets/oboldino/cottages.js';
 import {addSchool1PrimaryWingPlot} from '../streets/oktyabrskaya/school-1-plan.js';
+import {addMarketPlots} from '../streets/sovetskaya/market-plan.js';
+import {addSubstationPlot} from '../streets/sovetskaya/service-plan.js';
 import {addCanalWorkshop} from '../streets/tsiolkovskogo-proezd/canal-plan.js';
 import {addKompozitPlots} from '../streets/yaroslavskiy-proezd/kompozit-plan.js';
+
+import {addCottagePlots} from './cottage-plots.js';
 
 // add hand-drawn footprints after the surveyed buildings to keep the IDs of all existing addresses stable
 export const addKorolyovBuildingPlots = (structures, individual) => {
@@ -24,6 +34,7 @@ export const addKorolyovBuildingPlots = (structures, individual) => {
         number,
         street,
         entry,
+        isCustom = true,
     }) => {
         const id = structures.length;
 
@@ -41,9 +52,13 @@ export const addKorolyovBuildingPlots = (structures, individual) => {
             number || '',
             ring(loop),
             holes?.map(points => ring(points)),
-            1,
+            isCustom ? 1 : 0,
             height * 10,
         ]);
+
+        if (!isCustom) {
+            return;
+        }
 
         individual.add(id);
         const place = {street, entry};
@@ -66,5 +81,13 @@ export const addKorolyovBuildingPlots = (structures, individual) => {
     addKompozitPlots(add);
     addIsaeva10Plot(add);
     addCanalWorkshop(add);
+    addCottagePlots(add, oboldinoCottages);
+    addMarketPlots(add);
+    addSubstationPlot(add);
+    addWorkersHouse(add);
+    addSchool2Plot(add);
+    addMillHousePlot(add);
+    addDairyShop(add);
+    addCottagePlots(add, stationCottages);
     return plots;
 };

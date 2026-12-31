@@ -3,6 +3,7 @@ import {standard, createCanvasTexture} from '../../../../engine/geometry/primiti
 import {createSectors, createSectorDisplay} from '../../../../engine/geometry/sectors.js';
 import {applyCityLighting} from '../../../../engine/lighting/materials.js';
 import {getFootprintBounds} from '../../buildings/footprints.js';
+import {addStadiumFields} from '../../districts/pervomaysky/stadium-plan.js';
 import {goldenGatesRoofCourtIds} from '../../streets/pionerskaya/golden-gates-13-plan.js';
 import {createSiteFrame} from '../site-frames.js';
 
@@ -252,6 +253,27 @@ export const prepareSportsGrounds = cityData => {
             continue;
         }
 
+        if (i === 1744) {
+            area(createSiteFrame(214.879, -3804.33, 1.646), i, 35.437, 18.603, 4);
+            area(createSiteFrame(257.775, -3745.86, 1.693), 7421, 19.588, 10.226, 0);
+            continue;
+        }
+
+        if (i === 1726) {
+            addStadiumFields(area, createSiteFrame);
+            continue;
+        }
+
+        // the preschool has separate play areas either side of the entrance
+        if (i === 698) {
+            continue;
+        }
+
+        // replaced by parking near the music school and a custom play area on the lake
+        if (i === 1174 || i === 487) {
+            continue;
+        }
+
         // both courts at school 20 are rendered inside the new running track
         if (i === 1535 || i === 1536) {
             continue;
@@ -286,6 +308,8 @@ export const prepareSportsGrounds = cityData => {
 
     area(cityData.korolyova11APlayground, 7413, 25.2, 14.46, 6);
 
+    area(createSiteFrame(-4441.824, -1739.348, 0.011), 7414, 24.332, 15.275, 6);
+    area(createSiteFrame(-4224.711, -1739.814, Math.PI * 0.5), 7415, 24.418, 21.896, 6);
     const pitch = stadiums.find(s => s.i === 1186);
     area(pitch, -1, 155.3, 79.8, 5);
 

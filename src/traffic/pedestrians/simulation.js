@@ -963,7 +963,7 @@ export const createPedestrians = (world, cityData) => {
 
         if (f.code === 'bus' && !f.platform?.single && f.k % 5 !== 1) {
             const offset = -1.071 + 1.822 * ((f.k * 7.18) % 1);
-            const t = f.side * 0.088;
+            const t = f.side * (f.platform.seatDepth - 0.081);
             const k = f.k * 37 + 3;
 
             const x = f.x + offset * f.s + f.c * t,

@@ -101,21 +101,55 @@ const red = '#ff341b';
 const amber = '#ffad25';
 const green = '#16ff91';
 
+const signalBrushes = ctx => {
+    const dot = (x, y, r, col) => {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, 2 * PI);
+        ctx.fillStyle = col;
+        ctx.fill();
+    };
+
+    const line = (x, y, u, v) => {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(u, v);
+        ctx.stroke();
+    };
+
+    return {dot, line};
+};
+
+export const drawPedestrianSignal = (ctx, go) => {
+    const {dot, line} = signalBrushes(ctx);
+    const y = 48;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 6.5;
+    ctx.strokeStyle = go ? green : red;
+
+    if (go) {
+        dot(52, y - 22, 5.5, green);
+        line(51, y - 13, 44, y + 4);
+        line(50, y - 13, 40, y - 10);
+        line(40, y - 10, 32, y - 1);
+        line(51, y - 12, 54, y - 4);
+        line(54, y - 4, 63, y);
+        line(44, y + 4, 32, y + 23);
+        line(44, y + 4, 55, y + 12);
+        line(55, y + 12, 57, y + 23);
+    } else {
+        dot(48, y - 22, 5.5, red);
+
+        for (const s of [-1, 1]) {
+            line(48, y - 12, 48 + s * 11, y - 11);
+            line(48 + s * 11, y - 11, 48 + s * 12, y + 4);
+            line(48 + s * 3.4, y - 8, 48 + s * 3.4, y + 23);
+        }
+    }
+};
+
 const lightsMap = () =>
     createCanvasTexture(960, 768, ctx => {
-        const dot = (x, y, r, col) => {
-            ctx.beginPath();
-            ctx.arc(x, y, r, 0, 2 * PI);
-            ctx.fillStyle = col;
-            ctx.fill();
-        };
-
-        const line = (x, y, u, v) => {
-            ctx.beginPath();
-            ctx.moveTo(x, y);
-            ctx.lineTo(u, v);
-            ctx.stroke();
-        };
+        const {dot, line} = signalBrushes(ctx);
 
         const number = (y, count, hue) => {
             ctx.lineCap = 'round';
@@ -130,32 +164,6 @@ const lightsMap = () =>
                         const [a, b, u, v] = digits[j];
                         line(x + a, y + b, x + u, y + v);
                     }
-                }
-            }
-        };
-
-        const symbol = (y, go) => {
-            ctx.lineCap = 'round';
-            ctx.lineWidth = 6.5;
-            ctx.strokeStyle = go ? green : red;
-
-            if (go) {
-                dot(52, y - 22, 5.5, green);
-                line(51, y - 13, 44, y + 4);
-                line(50, y - 13, 40, y - 10);
-                line(40, y - 10, 32, y - 1);
-                line(51, y - 12, 54, y - 4);
-                line(54, y - 4, 63, y);
-                line(44, y + 4, 32, y + 23);
-                line(44, y + 4, 55, y + 12);
-                line(55, y + 12, 57, y + 23);
-            } else {
-                dot(48, y - 22, 5.5, red);
-
-                for (const s of [-1, 1]) {
-                    line(48, y - 12, 48 + s * 11, y - 11);
-                    line(48 + s * 11, y - 11, 48 + s * 12, y + 4);
-                    line(48 + s * 3.4, y - 8, 48 + s * 3.4, y + 23);
                 }
             }
         };
@@ -206,7 +214,7 @@ const lightsMap = () =>
                 panel(48, [null, green, amber, red][i], true);
             } else if (i < 6) {
                 panel(48, i === 4 ? green : red);
-                symbol(48, i === 4);
+                drawPedestrianSignal(ctx, i === 4);
             } else if (i < 8) {
                 panel(48, i === 7 ? green : null);
                 ctx.lineJoin = 'round';

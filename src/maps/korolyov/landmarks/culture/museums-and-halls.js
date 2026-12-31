@@ -14,6 +14,8 @@ import {
     createSiteFrame,
 } from '../site-frames.js';
 
+import {buildYubileynyEntrance} from './yubileyny-entrance.js';
+
 const {PI} = Math;
 const ivory = 0xff_f6_e1;
 const navy = 0x20_39_49;
@@ -134,7 +136,7 @@ const wings = (builder, depth, height, paint) => {
 };
 
 const goldenHall = builder => {
-    const {box, metal, matte, cream, panel, level, letters} = builder;
+    const {box, metal, cream, level} = builder;
     const window = windowAt(builder);
     wings(builder, 30.479, 13.4, 0xe6_bb_83);
     box(cream, 0xf5_c5_8a, 0, 6.463, 30.527, 37.761, 14.137, 0.32);
@@ -146,16 +148,13 @@ const goldenHall = builder => {
         box(metal, 0x51_61_6a, x, 8, 30.711, 4.842, 9.487, 0.228);
         window(x, 10.404, 30.928, 4.847, 3.175, 0, false, 3, 1);
         window(x, 6.018, 30.928, 4.846, 2.849, 0, false, 4, 1);
-        window(x, 2.265, 30.949, 4.547, 2.922, 0, false, 4, 1);
+
+        if (i !== 1) {
+            window(x, 2.487, 30.949, 4.547, 2.587, 0, false, 4, 1);
+        }
     }
 
-    box(cream, ivory, 0, 4.118, 31.623, 22.728, 0.589, 2.463);
-    box(matte, iron, 0, 4.415, 31.623, 22.988, 0.163, 2.474);
-    panel(letters('ДК  «ЮБИЛЕЙНЫЙ»'), navy, 0, 4.106, 32.87, 8.35, 0.598);
-
-    for (const x of [-10.49, -4.65, 4.65, 10.49]) {
-        builder.drum(metal, ivory, x, 1.941, 31.965, 0.167, 4.23, 0.154, 9);
-    }
+    buildYubileynyEntrance(builder);
 
     for (const x of [-15.281, -13.056, 13.056, 15.281]) {
         for (let j = 0; j < 3; j++) {
@@ -163,12 +162,15 @@ const goldenHall = builder => {
         }
     }
 
-    level(371);
+    box(cream, 0xf5_d5_a9, 0, 13.916, 30.796, 38.12, 0.813, 0.61);
+    box(metal, iron, 0, 14.39, 30.767, 38.359, 0.138, 0.791);
+    level(194);
 
-    for (const s of [-1, 1]) {
-        box(cream, 0xf5_d5_a9, 9.396 * s, 13.97, 30.796, 19.12, 0.813, 0.61, 0, 0, -s * 0.0582);
-        box(metal, iron, 9.412 * s, 14.39, 30.767, 19.359, 0.138, 0.791, 0, 0, -s * 0.0582);
+    for (let i = -18; i <= 18; i++) {
+        box(cream, 0xbb_82_50, i, 13.952, 31.123, 0.38, 0.283, 0.075);
     }
+
+    level();
 };
 
 const durylinHouse = (builder, building) => {

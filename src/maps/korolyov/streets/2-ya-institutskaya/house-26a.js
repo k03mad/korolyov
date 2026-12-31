@@ -8,7 +8,6 @@ import {buildGlassRoof} from '../../../../city/architecture/curtain-wall.js';
 import {buildArcadeShell, buildShopBay} from '../../../../city/architecture/shopfronts/arcade.js';
 import {
     buildAirConditioner,
-    buildCargoDoor,
     buildCladding,
     buildChainLetters,
     buildEntryLights,
@@ -46,13 +45,14 @@ const names = [
     'ozon',
     'wine',
     ['ПРОДУКТЫ', 'fbd01a', '22251c'],
-    ['Яндекс Маркет', 'ffca10', '352721'],
-    ['ФОКУС НА КОФЕ', '463533', 'f6e5bb'],
+    'ymarket',
+    ['SUNSET COFFEE WAVE', '463533', 'f6e5bb'],
     ['ДЕВЧАТА', '703744', 'f5dec5'],
     ['ЛИЛИЯ', '674248', 'f5efe5', 'АТЕЛЬЕ'],
     ['ЛАПКИ В ПОРЯДКЕ', '36688c', 'fff0e3'],
-    ['ТЕХНОМАСТЕРСКАЯ', '293443', 'f18d32'],
+    ['СУВЕНИР-ГРАД', '473230', 'ee3832'],
     ['BIG WASH', '283345', 'fbefcc'],
+    'berries',
 ];
 
 const porch = (builder, x, y) => {
@@ -158,31 +158,106 @@ export const buildInstitutskaya26A = (builder, building) => {
             buildShopBay(builder, 0, 0.162, w - 0.37, base, 3.016, {
                 n: 4,
                 id: 6,
-                door: i === 7 ? 1 : -1,
+                door: 1,
                 leaves: 2,
                 frame: tin,
             });
 
-            sign(i === 7 ? 0 : 3, 0, 3.925, 0.22, w * 0.849, 0.819);
+            sign(i === 7 ? 3 : 10, 0, 3.925, 0.22, w * 0.849, 0.819);
 
-            if (i === 7) {
-                buildStoop(builder, 0, 0.196, 3.247, base, 3);
+            buildStoop(builder, 0, 0.196, 3.247, base, 3);
+        } else if (i === 6) {
+            for (const [x, door] of [
+                [-9.508, false],
+                [-5.459, true],
+            ]) {
+                box(metal, 0x93_3e_89, x, base + 1.489, 0.158, 2.184, 2.956, 0.092);
+
+                buildShopBay(builder, x, 0.216, 2.044, base + 0.086, 2.777, {
+                    n: 2,
+                    door: door ? 0 : -1,
+                    leaves: 2,
+                    frame: tin,
+                    id: 17,
+                });
+            }
+
+            sign(1, -5.852, 3.966, 0.241, 5.542, 0.883);
+
+            builder.panel(
+                builder.letters('СУПЕРМАРКЕТ'),
+                0x8c_c6_46,
+                -10.141,
+                4.099,
+                0.237,
+                2.439,
+                0.247,
+            );
+
+            builder.panel(
+                builder.letters('НАПИТКОВ'),
+                0x8c_c6_46,
+                -9.873,
+                3.808,
+                0.237,
+                1.916,
+                0.247,
+            );
+
+            buildStoop(builder, -5.459, 0.25, 2.866, base + 0.058, 3, 0.136, 0.575);
+
+            for (let j = 0; j < 3; j++) {
+                buildAirConditioner(builder, -3.381, 1.011 + 1.031 * j, 0.152);
+            }
+
+            for (const x of [-1.241, 2.672, 6.077, 9.544]) {
+                buildShopBay(builder, x, 0.155, 1.946, base + 0.761, 2.136, {
+                    n: 2,
+                    frame: white,
+                    id: 17,
+                });
+
+                for (const u of [-0.562, -0.226, 0.295, 0.635]) {
+                    for (const v of [1.046, 1.695]) {
+                        builder.pose(
+                            x + u,
+                            base + v,
+                            0.296,
+                            0,
+                            () => {
+                                builder.drum(
+                                    builder.matte,
+                                    0xf5_c4_14,
+                                    0,
+                                    0,
+                                    0,
+                                    0.085,
+                                    0.014,
+                                    0.085,
+                                    10,
+                                );
+                            },
+                            1,
+                            Math.PI * 0.5,
+                        );
+                    }
+                }
             }
         } else if (i === 9) {
             for (const [x, k] of [
                 [-17.16, 9],
-                [-11.566, 1],
+                [-11.566, 6],
                 [-3.845, 7],
                 [7.784, 5],
                 [14.58, 8],
-                [21.089, 6],
+                [21.784, 0],
             ]) {
                 const arcadeShellY = builder.ground(x, 0.25) + 0.397;
 
                 buildShopBay(builder, x, 0.177, 4.61, arcadeShellY, 2.491, {
                     n: 4,
                     door: 0,
-                    id: k === 1 ? 17 : 6,
+                    id: k === 0 ? 24 : 6,
                     sill: 0.332,
                     frame: white,
                 });
@@ -202,8 +277,6 @@ export const buildInstitutskaya26A = (builder, building) => {
 
                 if ((i === 0 && j === 5) || (i === 1 && j === 1)) {
                     porch(builder, x, base);
-                } else if (i === 6 && j === 1) {
-                    buildCargoDoor(builder, x, 0.177, 1.381, base, 2.867, tin, false);
                 } else {
                     buildShopBay(builder, x, 0.156, 1.721, base + 0.965, 1.896, {
                         n: 2,

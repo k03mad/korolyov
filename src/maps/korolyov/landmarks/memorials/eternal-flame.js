@@ -363,7 +363,7 @@ export const buildGloryMemorial = p => {
 };
 
 // an upright sheet follows the view while the three tongues of fire curl in the wind
-export const buildEternalFlame = builder => {
+export const buildMemorialFlame = (builder, z, y) => {
     const {w: world} = builder;
 
     const fire = new T.ShaderMaterial({
@@ -424,15 +424,11 @@ export const buildEternalFlame = builder => {
     `,
     });
 
-    const item = mesh(
-        builder.g,
-        new T.PlaneGeometry(1.146, 1.461),
-        fire,
-        0,
-        builder.ground(0, 15.047) + 0.312,
-        15.047,
-    );
+    const item = mesh(builder.g, new T.PlaneGeometry(1.146, 1.461), fire, 0, y, z);
 
     item.renderOrder = 4;
     item.frustumCulled = false;
 };
+
+export const buildEternalFlame = builder =>
+    buildMemorialFlame(builder, 15.047, builder.ground(0, 15.047) + 0.312);

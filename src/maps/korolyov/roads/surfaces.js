@@ -7,7 +7,11 @@ import {
 import {buildBusStopPlatforms} from '../../../city/roads/bus-stop-platforms.js';
 import {createDroppedKerbs} from '../../../city/roads/dropped-kerbs.js';
 import {pavingShaderSource} from '../../../city/roads/paving-shader.js';
-import {addSpeedTableMeshes, speedTableShaderSource} from '../../../city/roads/speed-tables.js';
+import {
+    addSpeedTableMeshes,
+    hasRaisedCrossing,
+    speedTableShaderSource,
+} from '../../../city/roads/speed-tables.js';
 import {createStagedTask} from '../../../core/staged-task.js';
 import {standard} from '../../../engine/geometry/primitives.js';
 import {createSectors, createSectorDisplay} from '../../../engine/geometry/sectors.js';
@@ -602,8 +606,8 @@ const ribbons = function* (cityData) {
 
                 const u = sign * (edge + Math.max(0.09, sidewalk));
 
-                const sa = r.merge ? 0 : r.layBy?.(a.d, sign) || 0,
-                    sb = r.merge ? 0 : r.layBy?.(b.d, sign) || 0;
+                const sa = r.shoulders ? r.layBy(a.d, sign) - (r.merge ? r.layBy(a.d) : 0) : 0;
+                const sb = r.shoulders ? r.layBy(b.d, sign) - (r.merge ? r.layBy(b.d) : 0) : 0;
 
                 // broad shop pavements run level from the parking bays to the door thresholds
                 const forecourt =
@@ -864,6 +868,11 @@ const ribbons = function* (cityData) {
         }
 
         for (const p of r.zebras || []) {
+            // paint on the raised deck follows the ramps instead of cutting through them
+            if (r.ridges?.some(h => hasRaisedCrossing(h, p))) {
+                continue;
+            }
+
             if (r.diversion) {
                 const end = d => ({...r.at(d), lift: r.lift(d)});
 

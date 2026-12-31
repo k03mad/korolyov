@@ -25,11 +25,13 @@ import {prepareKorolyovRailNetwork} from '../railway/tracks/network.js';
 import {prepareKorolyovBusRoutes} from '../roads/bus-routes.js';
 import {prepareInterchangeApproaches} from '../roads/highway-interchanges.js';
 import {placeAngledParkingSpaces} from '../roads/kerbside-parking.js';
+import {isOboldinoRoad} from '../roads/oboldino.js';
 import {
     addPedestrianCrossing,
     prepareCrossingMarkings,
     placeJunctionSigns,
 } from '../roads/pedestrian-crossings.js';
+import {isTorfTurn} from '../roads/settlement-turns.js';
 import {prepareKorolyovSpeedBumps} from '../roads/speed-bumps.js';
 import {placeWestApproachCars} from '../streets/bolshevskoe-shosse/west-approach-plan.js';
 import {placeIsaevaCoveredParking} from '../streets/isaeva/houses-2-10-plan.js';
@@ -252,6 +254,14 @@ const bridges = cityData => {
             }
 
             for (const side of [-1, 1]) {
+                if (
+                    road.shoulders?.some(
+                        bay => bay.stop && side === bay.side && p.d < bay.end && q.d > bay.start,
+                    )
+                ) {
+                    continue;
+                }
+
                 let footpathOffset;
 
                 if (road.id === 2707) {
@@ -288,7 +298,7 @@ const bridges = cityData => {
 
                 add(b, road.id === 2707 ? 0.82 : 1.08, 'rail');
 
-                if (road.id === 2707) {
+                if (road.id === 2707 || road.id === 2851) {
                     continue;
                 }
 
@@ -519,7 +529,29 @@ const junctions = (cityData, rnd) => {
     }
 
     // signal heads take precedence over separate crossing posts on the same approach
+    addPedestrianCrossing(cityData, crossings, plan.roads[151], 349.46);
+    addPedestrianCrossing(cityData, crossings, plan.roads[152], 329.86);
+    addPedestrianCrossing(cityData, crossings, plan.roads[157], 5.779);
     addPedestrianCrossing(cityData, crossings, plan.roads[331], 116.354);
+    addPedestrianCrossing(cityData, crossings, plan.roads[2687], 113.856);
+    addPedestrianCrossing(cityData, crossings, plan.roads[2780], 133.918);
+    addPedestrianCrossing(cityData, crossings, plan.roads[2780], 12.739);
+    addPedestrianCrossing(cityData, crossings, plan.roads[2683], 612.612);
+    addPedestrianCrossing(cityData, crossings, plan.roads[2683], 679.173);
+    addPedestrianCrossing(cityData, crossings, plan.roads[2683], 993.832);
+    addPedestrianCrossing(cityData, crossings, plan.roads[2731], 18.927);
+
+    // narrow drives on the school block have their own painted crossings
+    for (const [id, d] of [
+        [3088, 5.27],
+        [3087, 5.919],
+        [3093, 13.314],
+        [3098, 16.001],
+        [3101, 16.202],
+    ]) {
+        addPedestrianCrossing(cityData, crossings, plan.roads[id], d);
+    }
+
     // a pedestrian crossing links the two boarding shelters on the north station lane
     addPedestrianCrossing(cityData, crossings, plan.roads[743], 6.629);
     // the public footpath next to the repair shop continues to the bridge stairs
@@ -561,6 +593,47 @@ const getBuildingHeight = (classic, tallBow, road) => {
     return road.rank > 1 ? 9.24 : 7.63;
 };
 
+const findDriveway = (road, side, d, clearance) =>
+    road.driveways?.find(
+        b => b.side === side && d >= b.start - clearance && d <= b.end + clearance,
+    );
+
+// slide a lamp to the nearest end of the dropped kerb without blocking a second exit
+const clearDriveway = (cityData, road, side, p, vergeOffset) => {
+    const drive = findDriveway(road, side, p.d, 0.72);
+
+    if (!drive) {
+        return p;
+    }
+
+    const ends = [drive.start - 1.11, drive.end + 1.11];
+
+    if (p.d - drive.start > drive.end - p.d) {
+        ends.reverse();
+    }
+
+    for (const d of ends) {
+        if (
+            d < 2 ||
+            d > road.length - 2 ||
+            Math.abs(d - p.d) > 8.62 ||
+            findDriveway(road, side, d, 0.72) ||
+            road.crosses.some(e => Math.abs(e.d - d) < e.node.max + 3.89)
+        ) {
+            continue;
+        }
+
+        const shift = road.layBy?.(d, side) || 0;
+        const q = road.at(d, side * (road.half + shift + vergeOffset));
+
+        if (!cityData.foot(q.x, q.z, 0.272)) {
+            return q;
+        }
+    }
+
+    return p;
+};
+
 const roadside = function* (cityData, rnd) {
     const {plan, land, registry, touchRoad, occupied, at, place, add} = cityData;
     const lamps = [];
@@ -583,7 +656,14 @@ const roadside = function* (cityData, rnd) {
             continue;
         }
 
-        if (road.id === 2707 || road.bolshevo || road.diversion || road.taper?.works) {
+        if (
+            isOboldinoRoad(road.id) ||
+            road.id === 2707 ||
+            road.id === 2851 ||
+            road.bolshevo ||
+            road.diversion ||
+            road.taper?.works
+        ) {
             continue;
         }
 
@@ -715,11 +795,16 @@ const roadside = function* (cityData, rnd) {
 
                 const verge = (road.half + shift + vergeOffset) * side;
 
-                // keep the boarding pavement at Kosmonavtov 9 clear of the lamp standard
-                let p = road.at(
-                    road.id === 2018 && side > 0 && Math.abs(d - 508) < 2 ? d + 6.156 : d,
-                    verge,
-                );
+                // leave the boarding pavement at Kosmonavtov 9 and the stadium signs clear
+                let position = d;
+
+                if (road.id === 2018 && side > 0 && Math.abs(d - 508) < 2) {
+                    position += 6.156;
+                } else if (road.id === 2683 && side < 0 && Math.abs(d - 824) < 2) {
+                    position -= 3.155;
+                }
+
+                let p = road.at(position, verge);
 
                 if (!road.bridge && cityData.foot(p.x, p.z, 0.272)?.type === 3) {
                     const shifted = d < road.length * 0.5 ? d + 5.73 : d - 5.73;
@@ -735,10 +820,16 @@ const roadside = function* (cityData, rnd) {
                     }
                 }
 
+                p = clearDriveway(cityData, road, side, p, vergeOffset);
                 const b = rect(p.x, p.z, 0.43, 0.43, p.a);
-                b.layer = road.lift(d);
+                b.layer = road.lift(p.d);
 
-                if (touchRoad(b, road) || occupied(b)) {
+                if (
+                    isTorfTurn(p.x, p.z) ||
+                    ((road.id === 3083 || road.id === 3084) && cityData.foot(p.x, p.z, 0.395)) ||
+                    touchRoad(b, road) ||
+                    occupied(b)
+                ) {
                     continue;
                 }
 
@@ -788,7 +879,7 @@ const roadside = function* (cityData, rnd) {
                     (road.id === 2234 && d > 441 && d < 631) ||
                     (side > 0 && (road.id === 2267 || (road.id === 2268 && d < 83)));
 
-                if (!localLights) {
+                if (!localLights && !findDriveway(road, side, p.d, 0.72)) {
                     lamps.push(light);
                     light.body = buildLightPost(add(b, light.h, 'rail'), light.y, light);
                     registry.add('light', light);
@@ -857,6 +948,10 @@ const roadside = function* (cityData, rnd) {
                     reach = 1.524;
                 } else {
                     reach = kind < 0.46 ? 0 : 1.425;
+                }
+
+                if (findDriveway(road, side, q.d, reach + 0.41)) {
+                    continue;
                 }
 
                 let occupiedPath = false;
@@ -980,6 +1075,37 @@ const parking = function* (cityData, rnd) {
         }
 
         const bay = rect(x, z, width, length, a);
+
+        // a car can straddle the footway even when its centre is clear
+        for (const p of cityData.paths.at(x, z)) {
+            const dx = x - p.x,
+                dz = z - p.z;
+
+            const margin = Math.min(0.536, p.r);
+
+            if (Math.abs(dx * p.c - dz * p.s) > bay.r + margin) {
+                continue;
+            }
+
+            const t = dx * p.s + dz * p.c;
+
+            if (t < -bay.r - margin || t > p.l + bay.r + margin) {
+                continue;
+            }
+
+            const strip = {
+                x: p.x + p.s * p.l * 0.5,
+                z: p.z + p.c * p.l * 0.5,
+                c: p.c,
+                s: -p.s,
+                w: 2 * margin,
+                l: p.l + 2 * margin,
+            };
+
+            if (overlap(bay, strip)) {
+                return;
+            }
+        }
 
         if (coach) {
             bay.coach = true;
@@ -1150,11 +1276,7 @@ const parking = function* (cityData, rnd) {
                 continue;
             }
 
-            if (
-                road.driveways?.some(
-                    b => b.side === side && d >= b.start - 2.74 && d < b.end + 2.74,
-                )
-            ) {
+            if (findDriveway(road, side, d, 2.74)) {
                 continue;
             }
 
@@ -1256,11 +1378,7 @@ const parking = function* (cityData, rnd) {
     cityData.bays = bays;
     const {hard} = cityData;
 
-    cityData.hard = (x, z) => {
-        if (hard(x, z) || cityData.courtSurface(x, z)) {
-            return true;
-        }
-
+    cityData.onParkingPad = (x, z) => {
         for (const b of court.at(x, z)) {
             const dx = x - b.x,
                 dz = z - b.z;
@@ -1275,6 +1393,9 @@ const parking = function* (cityData, rnd) {
 
         return false;
     };
+
+    cityData.hard = (x, z) =>
+        hard(x, z) || cityData.courtSurface(x, z) || cityData.onParkingPad(x, z);
 };
 
 export const prepareKorolyovDistricts = createStagedTask(function* () {

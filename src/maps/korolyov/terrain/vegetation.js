@@ -13,10 +13,13 @@ import {
 } from '../landmarks/site-frames.js';
 import {plantGreenwayGroves} from '../parks/greenway/path-plan.js';
 import {getGreenwayRavineCoordinates} from '../parks/greenway/ravine-terrain.js';
+import {isWakeParkClearing} from '../parks/klyazma/wake-park-plan.js';
 import {aqueductCrossingFrame, isInsideAqueductExcavation} from '../roads/aqueduct/detour-plan.js';
 import {prepareNoiseBarriers, plantNorthernGroves} from '../roads/noise-barriers.js';
+import {isTorfTurn} from '../roads/settlement-turns.js';
 
 import {forEachSurveySegment, korolyovLandGrid} from './rasterization.js';
+import {getWaterCoverage} from './water-mask.js';
 
 const {west, north, step, columns, rows} = korolyovLandGrid;
 const index = (x, z) => Math.floor((z - north) / step) * columns + Math.floor((x - west) / step);
@@ -123,7 +126,9 @@ const obstacles = function* (cityData) {
 
             let style;
 
-            if (id === 227 || concreteBoundary) {
+            if (id === 653 && k === 2) {
+                style = 7;
+            } else if (id === 227 || concreteBoundary) {
                 style = 2;
             } else if (id === 526) {
                 style = 13;
@@ -148,6 +153,11 @@ const obstacles = function* (cityData) {
 
                 const cx = x + (u - x) * m,
                     cz = z + (v - z) * m;
+
+                // the bridge carries its own guardrails above the path along the river
+                if (id === 464 && cz > -4719.2 && cz < -4643.8) {
+                    continue;
+                }
 
                 // площадь перед «Композитом» и поворот вдоль цеха
                 if (id === 21 && ((k >= 22 && k <= 28) || (k === 30 && cx > -4474))) {
@@ -246,6 +256,10 @@ const obstacles = function* (cityData) {
                     });
                 } else {
                     const getTint = () => {
+                        if (style === 7) {
+                            return 1;
+                        }
+
                         if (concreteBoundary) {
                             return 0xc2_bd_b6;
                         }
@@ -318,7 +332,7 @@ const frontGardens = function* (cityData) {
             b.seed < 0.066 ||
             cityData.chaikaHomes.has(b.id) ||
             cityData.poetsHouses.has(b.id) ||
-            [4903, 4905, 4906, 5139, 8446, 9653].includes(b.id)
+            [4903, 4905, 4906, 5139, 8446, 9653, 9657, 15_097].includes(b.id)
         ) {
             continue;
         }
@@ -527,7 +541,7 @@ const orchards = function* (cityData, tree) {
         if (
             cityData.chaikaHomes.has(b.id) ||
             cityData.poetsHouses.has(b.id) ||
-            [4903, 4905, 4906, 5139, 8446, 9653].includes(b.id)
+            [4903, 4905, 4906, 5139, 8446, 9653, 9657, 15_097].includes(b.id)
         ) {
             continue;
         }
@@ -653,6 +667,72 @@ const getWetlandTreeType = (tall, wet) => {
     return wet() < 0.46 ? 3 : 2;
 };
 
+// wooded banks below the forest tracks and the dacha lanes continue beyond the driving map
+const plantPondWoods = (cityData, tree) => {
+    const rnd = random(32_818);
+    const {at, houseAt, street, foot} = cityData;
+
+    for (const [cx, cz, rx, rz, spacing] of [
+        [2911, 1399, 171, 182, 5.38],
+        [2426, 2116, 151, 154, 5.78],
+        [2243, 2381, 192, 189, 6.161],
+        [2508, 1892, 199, 235, 6.217],
+        [1894, 1083, 138, 178, 5.317],
+        [-3180, 1203, 189, 146, 5.773],
+        [-1054, 1788, 124, 141, 5.84],
+        [3138, 184, 121, 94, 5.183],
+        [4178, 43, 157, 127, 7.68],
+        [137, -4424, 152, 91, 5.367],
+        [-2800, -2972, 139, 112, 5.873],
+        [-2716, -2093, 61, 64, 5.534],
+        [1448, 703, 108, 49, 6.183],
+        [1657, -354, 72, 78, 5.69],
+        [668, 1002, 51, 53, 5.12],
+        [1436, -4595, 241, 192, 6.26],
+        [-1935, 3641, 268, 152, 5.374],
+        [-1776, 3554, 239, 134, 5.811],
+        [-2013, 3790, 131, 197, 5.613],
+        [-1813, 3925, 191, 39, 5.413],
+        [-1536, 3928, 193, 81, 5.615],
+    ]) {
+        for (let i = -rx; i < rx; i += spacing) {
+            for (let j = -rz; j < rz; j += spacing) {
+                if ((i / rx) ** 2 + (j / rz) ** 2 > 0.634 + rnd() * 0.497) {
+                    continue;
+                }
+
+                const x = cx + i + (rnd() - 0.5) * spacing;
+                const z = cz + j + (rnd() - 0.5) * spacing;
+
+                // leave the long strip of grass between the forest track and the north shore open
+                if (
+                    z > 3480 &&
+                    z < 3850 &&
+                    x > -1908 &&
+                    x < -1628 &&
+                    z > 3747.2 - 0.617 * (x + 1868)
+                ) {
+                    continue;
+                }
+
+                const kind = at(x, z);
+
+                if (!kind || (kind > 4 && kind !== 255 && kind !== 12 && kind !== 14)) {
+                    continue;
+                }
+
+                if (street(x, z, 2.411) || foot(x, z, 1.141) || houseAt(x, z, 2.125)) {
+                    continue;
+                }
+
+                const high = kind === 1 || kind === 2;
+                const h = high ? 12.385 + rnd() * 8.633 : 6.113 + 9.711 * rnd();
+                tree(x, z, h, getWetlandTreeType(high, rnd));
+            }
+        }
+    }
+};
+
 const getAvenueTreeType = i => {
     if (i % 4 === 0) {
         return 6;
@@ -718,6 +798,10 @@ const nature = function* (cityData) {
 
     // keep sightlines open along entrances, garden paths and the water's edge
     const clearings = [
+        [-4646, -1689, -4629, -1657],
+        [-4644, -1589, -4616, -1553],
+        [2903.5, 2213, 2917.1, 2225.75],
+        [1904.3, 2305.9, 1910.3, 2313.3],
         [-2082, -751, -2054, -711],
         [-3223, -623, -3208, -569],
         [-2114, -2654, -2084, -2591],
@@ -770,6 +854,74 @@ const nature = function* (cityData) {
     const tree = (x, z, h, initialType, avenue = false, planted = false, washed = false) => {
         let type = initialType;
 
+        if (water[index(x, z)] <= 3 && getWaterCoverage(cityData, x, z) > 0.437) {
+            return;
+        }
+
+        if (x > 1829 && x < 1973 && z > -2445 && z < -2301) {
+            const u = 0.94515 * (x - 1860.6) + 0.32664 * (z + 2448);
+            const v = 0.94515 * (z + 2448) - 0.32664 * (x - 1860.6);
+
+            if (u > 5 && u < 121 && v > Math.max(12, 0.384 * u + 0.3) && v < 102) {
+                return;
+            }
+        }
+
+        if (
+            x > 307 &&
+            x < 370 &&
+            z > -3828 &&
+            z < -3747 &&
+            ((x - 329.494) ** 2 + (z + 3766.161) ** 2 < (x > 329 ? 14.79 : 4.778) ** 2 ||
+                (x - 354.314) ** 2 + (z + 3813.81) ** 2 < 5.193 ** 2)
+        ) {
+            return;
+        }
+
+        if (!planted && x > 249 && x < 264 && z > -3849 && z < -3824) {
+            return;
+        }
+
+        if (isWakeParkClearing(x, z)) {
+            return;
+        }
+
+        if (
+            !planted &&
+            ((x > -239 && x < -133 && z > -3618 && z < -3501) ||
+                (x > -134 && x < 95 && z > -3739 && z < -3611))
+        ) {
+            return;
+        }
+
+        if (
+            !planted &&
+            x > 198 &&
+            x < 270 &&
+            z > -3832 &&
+            z < -3730 &&
+            ((x < 230 && z < -3783) || (x > 245 && z > -3760))
+        ) {
+            return;
+        }
+
+        // classrooms, gates and the sports grounds on Legostaeva have their own planting
+        if (
+            !planted &&
+            x > -268 &&
+            x < -119 &&
+            z > 904 &&
+            z < 1218 &&
+            ((z < 1010 && x > -218) || (z > 1010 && x > -227 - Math.max(0, z - 1091) * 0.39))
+        ) {
+            return;
+        }
+
+        // the steps leading up the railway bank are visible from Chkalovskaya
+        if (x > 1694 && x < 1708 && z > -1254 && z < -1242) {
+            return;
+        }
+
         if (x > -679 && x < -471 && z > -1753 && z < -1169) {
             const deck = plan.near(x, z, t => Boolean(t.bolshevo));
 
@@ -780,6 +932,14 @@ const nature = function* (cityData) {
 
         if (!avenue && !planted && Math.abs(x + 957.702) < 4.782 && z > 193 && z < 244) {
             return;
+        }
+
+        if (!avenue && x > -1982 && x < -1868 && z > -3051 && z < -2917) {
+            const [u, v] = cityData.cadetsPond[0].f.local(x, z);
+
+            if (u > -2 && u < 127 && v > -10.184 && v < 1.971) {
+                return;
+            }
         }
 
         // chapel forecourt, parking and the view across the water
@@ -861,6 +1021,12 @@ const nature = function* (cityData) {
             cityData.poetsClearing(x, z, planted) ||
             cityData.tenistyClearing(x, z) ||
             isInsideAqueductExcavation(x, z) ||
+            isTorfTurn(x, z) ||
+            cityData.onParkingPad(x, z) ||
+            (x + 1813.51) ** 2 + (z - 3777.92) ** 2 < 3.41 ** 2 ||
+            (!planted &&
+                ((x + 1465.06) ** 2 + (z + 2526.14) ** 2 < 2.71 ** 2 ||
+                    (x + 1478.23) ** 2 + (z + 2335.69) ** 2 < 3.141 ** 2)) ||
             (!planted && cityData.courtSurface(x, z, 0.277))
         ) {
             return;
@@ -1484,9 +1650,9 @@ const nature = function* (cityData) {
     const grove = random(180_814);
 
     for (const [x, z, w, l, density] of [
-        [133, -3417, 39, 19, 17],
-        [133, -3384, 17, 14, 9],
-        [227, -3448, 79, 31, 16],
+        [120, -3436, 24, 21, 14],
+        [127, -3383, 5, 10, 4],
+        [209, -3450, 35, 29, 13],
         [243, -3362, 42, 19, 9],
         [169, -3502, 67, 103, 56],
         [198, -3637, 126, 150, 129],
@@ -1513,7 +1679,10 @@ const nature = function* (cityData) {
     for (const side of [-1, 1]) {
         for (let i = 0; i < 6; i++) {
             const p = plan.roads[2731].at(11.13 + i * 11.772, side * (7.41 + 1.681 * grove()));
-            tree(p.x, p.z, 10.844 + 4.525 * grove(), i % 3 === 1 ? 2 : 0);
+
+            if (i === 0) {
+                tree(p.x, p.z - 14.881, 10.844 + 4.525 * grove(), 2);
+            }
         }
 
         for (let i = 0; i < 18; i++) {
@@ -1673,6 +1842,65 @@ const nature = function* (cityData) {
         }
     }
 
+    // keep the forest continuous at distant oxbows where ordinary tree density follows roads
+    const thicket = random(68_231);
+
+    for (let j = 3; j < rows - 2; j += 2) {
+        if (j % 144 === 3) {
+            yield;
+        }
+
+        for (let k = 3; k < columns - 2; k += 2) {
+            const i = j * columns + k;
+            const d = water[i];
+
+            if (d < 2 || d > 18) {
+                continue;
+            }
+
+            const x = west + (k + 0.5) * step + (thicket() - 0.5) * 6.37,
+                z = north + (j + 0.5) * step + (thicket() - 0.5) * 6.37;
+
+            const lakeside =
+                (x > -300 && x < 27 && z > 1318 && z < 1568) ||
+                (z > 321 && x > 1727 && x < 3459) ||
+                (x > 4000 && x < 4340 && z > -84 && z < 201) ||
+                (z < -2917 && x < -2643);
+
+            if ((!lakeside && arterial[i] < 83) || offMap(x, z)) {
+                continue;
+            }
+
+            const kind = at(x, z);
+
+            if (!kind || (kind > 4 && kind !== 255 && kind !== 14 && kind !== 12)) {
+                continue;
+            }
+
+            const wood = kind === 1 || kind === 2;
+            const canopy = Math.sin(0.046 * x - 0.078 * z) + Math.cos(0.036 * z + 0.113 * x);
+            const density = (wood ? 0.71 : 0.468) + 0.246 * canopy - 0.018 * d;
+
+            if (thicket() > density || cityData.houseAt(x, z, 2.77) || street(x, z, 2.961)) {
+                continue;
+            }
+
+            if (d <= 5 && thicket() < 0.61) {
+                tree(x, z, 5.42 + thicket() * 6.67, thicket() < 0.63 ? 8 : 9);
+            } else {
+                const tall = wood || thicket() < 0.37;
+
+                tree(
+                    x,
+                    z,
+                    (tall ? 11.8 : 6.25) + 9.29 * thicket(),
+                    getWetlandTreeType(tall, thicket),
+                );
+            }
+        }
+    }
+
+    plantPondWoods(cityData, tree);
     yield* orchards(cityData, tree);
     const waterDistance = (x, z) => 2 * (water[index(x, z)] ?? 255);
 

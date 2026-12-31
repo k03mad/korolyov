@@ -1,5 +1,6 @@
-import {forEachFootprintEdge} from '../../buildings/footprints.js';
-import {createSiteFrame, bolshevoHallFrame} from '../../landmarks/site-frames.js';
+import {addAddressPlate} from '../../../../city/architecture/apartments/fixtures.js';
+import {buildGabledRoof} from '../../../../city/architecture/gabled-facades.js';
+import {bolshevoHallFrame} from '../../landmarks/site-frames.js';
 
 const {PI} = Math;
 const ochre = 0xca_b0_92;
@@ -8,7 +9,7 @@ const steel = 0x57_61_6a;
 const limestone = 0xff_f4_df;
 const iron = 0x34_38_3b;
 
-const window = builder => {
+export const createMillWindow = builder => {
     const {box, orb, matte, metal} = builder;
 
     return (x, y, z, width, height, a, paint, n = 2, bow = 0.073) => {
@@ -53,7 +54,7 @@ const hall = builder => {
     const side = 22.663;
     const d = 10.283;
     const top = 9.953;
-    const open = window(builder);
+    const open = createMillWindow(builder);
     const base = 0xe0_cd_bd;
     const walnut = 0x46_37_33;
 
@@ -207,12 +208,12 @@ const hall = builder => {
     builder.panel(builder.letters(name), light(limestone), 0, 4.304, d + 3.391, 4.521, 0.392);
 };
 
-const spinner = builder => {
+export const buildMillTower = builder => {
     const {box, matte, brick, metal, drum, rod} = builder;
-    const port = window(builder);
+    const port = createMillWindow(builder);
     const slate = 0x42_4e_5b;
     const masonry = 0xe0_af_a4;
-    box(brick, masonry, 0, 15.731, 0, 6.759, 14.211, 6.779);
+    box(brick, masonry, 0, 10.722, 0, 6.759, 24.229, 6.779);
 
     for (const h of [10.462, 14.705, 18.999, 22.758]) {
         box(brick, 0xa4_76_63, 0, h, 0, 7.23, 0.259, 7.21);
@@ -261,122 +262,11 @@ const spinner = builder => {
     drum(metal, dark, 0, 28.207, 0, 0.063, 1.279, 0.044, 6);
 };
 
-const mill = (builder, building) => {
-    const {box, brick, metal, matte, level, light, panel, letters} = builder;
-    const windowAt = window(builder);
-    const office = building.id === 9183;
-    const shade = 0xe3_b7_a3;
-    const h = building.height;
-
-    forEachFootprintEdge(building.loops[0], (x, z, u, v, length, c, s) => {
-        if (length < 2) {
-            return;
-        }
-
-        const a = Math.atan2(-s, -c);
-
-        const at = (l, y, d) => [
-            (x + u) * 0.5 - building.x - c * l + s * d,
-            y,
-            (z + v) * 0.5 - building.z - s * l - c * d,
-        ];
-
-        const strip = (m, col, l, y, d, b, stripHeight, w) =>
-            box(m, col, ...at(l, y, d), b, stripHeight, w, a);
-
-        const front = s < -0.67;
-        const main = office && front && length > 31;
-        strip(metal, steel, 0, h + 0.102, 0, length + 0.24, 0.226, 0.418);
-
-        if ((!office && s > 0.61) || length < 4.2) {
-            return;
-        }
-
-        strip(brick, shade, 0, h * 0.48, 0.051, length + 0.082, h * 1.096, 0.172);
-        strip(matte, 0x7b_58_4a, 0, h - 0.291, 0.085, length + 0.216, 0.288, 0.387);
-        strip(matte, 0x71_52_49, 0, h * 0.529, 0.151, length + 0.177, 0.136, 0.328);
-        strip(matte, 0x9b_76_62, 0, h * 0.489, 0.161, length + 0.089, 0.077, 0.326);
-        strip(builder.granite, 0xbf_b5_ac, 0, 0.441, 0.122, length + 0.12, 1.267, 0.286);
-        const n = Math.max(1, Math.round(length / 4.207));
-        const step = length / n;
-        level(364);
-
-        for (let i = 0; i < n; i++) {
-            const r = (i + 0.5 - n * 0.5) * step;
-            strip(matte, 0x81_4b_38, r - step * 0.5, 5.14, 0.176, 0.436, h - 0.445, 0.189);
-            strip(matte, 0xaa_65_4e, r - step * 0.5, 9.441, 0.246, 0.712, 0.432, 0.167);
-
-            if (!front && !office) {
-                continue;
-            }
-
-            const post = main && Math.abs(r) < 3.83;
-
-            if (post) {
-                strip(metal, dark, r, 2.284, 0.208, step - 0.532, 4.412, 0.223);
-                strip(builder.glass, 0x28_37_45, r, 2.784, 0.341, step - 0.821, 2.761, 0.139);
-                strip(metal, iron, r, 2.784, 0.499, 0.114, 3.227, 0.128);
-                strip(metal, iron, r, 2.368, 0.511, step - 0.844, 0.119, 0.162);
-            } else if (office || i % 3 !== 1) {
-                windowAt(...at(r, 3.257, 0.209), 1.806, 2.419, a, 0xca_c0_b4);
-            }
-
-            windowAt(
-                ...at(r, 7.452, 0.202),
-                office ? 2.176 : 2.377,
-                2.774,
-                a,
-                0xd1_c9_b8,
-                office ? 2 : 3,
-            );
-        }
-
-        if (main) {
-            strip(metal, iron, 0, 4.619, 1.414, 10.81, 0.236, 2.586);
-            strip(metal, 0x45_37_31, 0, 5.167, 1.049, 13.271, 1.243, 0.185);
-            strip(builder.lamp, light(0xff_e6_d3), 0, 4.441, 1.953, 8.314, 0.069, 0.209);
-
-            panel(
-                letters('ПЕРВОМАЙСКИЙ'),
-                light(limestone),
-                ...at(0, 5.19, 1.157),
-                11.427,
-                0.886,
-                a,
-            );
-
-            strip(brick, shade, 0, 10.329, 0.236, 6.239, 2.994, 0.857);
-            strip(matte, 0x80_49_3a, 0, 11.947, 0.256, 6.533, 0.332, 1.152);
-
-            for (const d of [-1, 1]) {
-                strip(matte, 0x91_50_3e, d * 2.983, 10.161, 0.612, 0.673, 4.371, 0.574);
-                strip(matte, 0x78_41_32, d * 2.983, 12.389, 0.622, 0.897, 0.254, 0.821);
-            }
-
-            panel(
-                letters('1 9 1 1'),
-                light(0xd9_c6_99, 0.751),
-                ...at(0, 10.675, 0.699),
-                3.928,
-                1.38,
-                a,
-            );
-        }
-
-        level();
-    });
-};
-
-const barracks = (builder, building) => {
+export const buildMillBarracks = (builder, building) => {
     const {box, metal, matte, level} = builder;
-    const open = window(builder);
-    let moss;
-
-    if (building.id === 9632) {
-        moss = 0x8e_97_6a;
-    } else {
-        moss = building.id === 9652 ? 0xa3_8b_64 : 0x91_a1_80;
-    }
+    const open = createMillWindow(builder);
+    const long = building.id === 9632;
+    const moss = long ? 0x74_6e_57 : 0x88_78_61;
 
     const d = building.l * 0.5,
         h = building.height,
@@ -385,25 +275,39 @@ const barracks = (builder, building) => {
 
     const white = 0xeb_e0_cb;
 
+    buildGabledRoof(
+        builder,
+        building.w + 1.246,
+        building.l + 0.892,
+        h + 0.103,
+        h + (long ? 2.945 : 2.398),
+        0x83_83_79,
+        0x5e_5d_51,
+    );
+
+    builder.pose(0, 0, 0, long ? PI : 0, () =>
+        addAddressPlate(
+            builder,
+            'Советская',
+            building.number,
+            -building.w * 0.5 + 1.958,
+            3.719,
+            d + 0.369,
+        ),
+    );
+
     for (const s of [-1, 1]) {
         box(matte, moss, 0, h * 0.461, d * s, building.w + 0.21, h * 1.231, 0.154);
         box(matte, moss, building.w * 0.5 * s, h * 0.461, 0, 0.151, h * 1.213, building.l + 0.281);
         box(matte, 0x59_40_36, 0, 0.319, (d + 0.104) * s, building.w + 0.38, 1.65, 0.208);
         box(matte, 0x53_46_3f, 0, h, (d + 0.154) * s, building.w + 0.51, 0.212, 0.46);
 
-        if (!building.roof) {
-            box(
-                metal,
-                0x4c_57_56,
-                0,
-                h + 0.571,
-                d * 0.5 * s,
-                building.w + 0.42,
-                0.193,
-                d * 1.158,
-                0,
-                s * 0.231,
-            );
+        for (let i = 0; i < (long ? 3 : 2); i++) {
+            const u = long ? (i - 1) * 21.396 : (i - 0.5) * 13.36;
+            const y = h + 0.782;
+            box(matte, moss, u, y, s * (d - 1.026), 1.964, 1.237, 2.081);
+            box(metal, 0x67_68_63, u, y + 0.622, s * (d - 1.036), 2.231, 0.12, 2.453, 0, s * 0.061);
+            open(u, y + 0.064, s * (d + 0.051), 1.208, 0.784, s > 0 ? 0 : PI, white, 2, 0.012);
         }
 
         box(
@@ -486,18 +390,6 @@ const barracks = (builder, building) => {
     }
 };
 
-export const buildMillQuarter = (site, cityData) => {
-    const house = i => cityData.architecture[i];
+export const buildMillQuarter = site => {
     site(bolshevoHallFrame, hall, 585);
-    site(createSiteFrame(254.15, -3418.733, 1.565), spinner, 714);
-
-    for (const i of [9150, 9183]) {
-        const b = house(i);
-        site(createSiteFrame(b.x, b.z), p => mill(p, b), 547);
-    }
-
-    for (const i of [9632, 9652, 9653]) {
-        const b = house(i);
-        site(createSiteFrame(b.x, b.z, b.a), p => barracks(p, b), 371);
-    }
 };

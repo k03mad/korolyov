@@ -1,4 +1,5 @@
 import {streetPart} from '../../../../city/furniture/fixture-parts.js';
+import {buildCrossingCabin} from '../../districts/zagoryansky/crossing-cabin.js';
 import {createSiteFrame} from '../../landmarks/site-frames.js';
 
 const {PI} = Math;
@@ -19,7 +20,7 @@ const gatehouse = (builder, building, key) => {
         short = key === 1;
 
     const h = short ? 2.894 : 3.076;
-    const blue = key === 2 ? 0x5e_71_80 : 0x5a_6c_85;
+    const blue = 0x5a_6c_85;
     let siding;
 
     if (short) {
@@ -349,8 +350,8 @@ const lineSide = (builder, gate) => {
 
         level(182);
 
-        for (const side of [-1, 1]) {
-            const lead = width + (key === 2 ? 1.816 : 1.381);
+        for (const side of key === 2 ? [-Math.sign(axis.s)] : [-1, 1]) {
+            const lead = key === 2 ? 8.512 : width + 1.381;
 
             for (let j = 0; j < 20; j++) {
                 const along = axis.s * lead * side;
@@ -571,7 +572,8 @@ export const registerRailCrossingGatehouses = (site, cityData) => {
 
         site(
             createSiteFrame(b.x, b.z, b.a + (gate.key === 1 ? 0 : PI)),
-            parts => gatehouse(parts, b, gate.key),
+            parts =>
+                gate.key === 2 ? buildCrossingCabin(parts, b) : gatehouse(parts, b, gate.key),
             638,
         );
 

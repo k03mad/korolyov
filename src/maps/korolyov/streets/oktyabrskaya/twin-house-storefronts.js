@@ -1,6 +1,7 @@
 import {buildCondenser} from '../../../../city/architecture/apartments/fixtures.js';
 import {buildElevation, wallFinish} from '../../../../city/architecture/apartments/walls.js';
 import {buildShopBay} from '../../../../city/architecture/shopfronts/arcade.js';
+import {buildArchedAwning} from '../../../../city/architecture/shopfronts/fittings.js';
 import {buildStoreStrips} from '../../../../city/architecture/shopfronts/store-strips.js';
 import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
 
@@ -31,30 +32,6 @@ const row = [
     ['9–21', 'bd3a25', 'fffffe'],
     ['OZON', 'cb3b8c', 'fff7fc'],
 ];
-
-const awning = (builder, x, y, w, d, h, color) => {
-    const n = 14;
-
-    const curve = (z, k) =>
-        Array.from({length: n + 1}, (_, i) => {
-            const u = (i * 2) / n - 1;
-            return [x + u * w * 0.5, y + h * (1 - u * u) + k, z];
-        });
-
-    const edge = curve(d, 0);
-    builder.skin(builder.metal, color, [curve(0.186, 0), edge], true);
-    builder.line(builder.metal, iron, edge, 0.067, 0.078, 6);
-    builder.skin(builder.matte, color, [edge.map(([a, , v]) => [a, y - 0.083, v]), edge], true);
-    builder.level(208);
-
-    for (const s of sides) {
-        const u = x + w * s * 0.499;
-        builder.rod(builder.metal, iron, [u, y, 0.14], [u, y, d], 0.062);
-        builder.rod(builder.metal, iron, [u, y - 0.841, 0.144], [u, y, d - 0.341], 0.043);
-    }
-
-    builder.level();
-};
 
 const shopPorch = (builder, sign, x, w, id) => {
     const {box, metal, matte} = builder;
@@ -185,7 +162,15 @@ const shopPorch = (builder, sign, x, w, id) => {
             awningColor = id === 7 ? 0x5b_47_44 : iron;
         }
 
-        awning(builder, x, 3.521, w + 0.263, 2.123, id === 2 ? 0.416 : 0.37, awningColor);
+        buildArchedAwning(
+            builder,
+            x,
+            3.521,
+            w + 0.263,
+            2.123,
+            id === 2 ? 0.416 : 0.37,
+            awningColor,
+        );
 
         let signScale;
 
@@ -218,7 +203,7 @@ const shopPorch = (builder, sign, x, w, id) => {
 const orthopaedics = (builder, sign) => {
     const x = 2.137;
     const {box, metal} = builder;
-    awning(builder, x, 3.759, 3.776, 2.726, 1.522, 0x27_3b_5f);
+    buildArchedAwning(builder, x, 3.759, 3.776, 2.726, 1.522, 0x27_3b_5f);
 
     for (const s of sides) {
         const u = x + 1.469 * s;

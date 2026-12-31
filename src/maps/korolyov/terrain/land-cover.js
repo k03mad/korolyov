@@ -2,53 +2,17 @@ import {createSpatialBuckets} from '../../../city/roads/network.js';
 import {clamp} from '../../../core/planar.js';
 import {createStagedTask} from '../../../core/staged-task.js';
 import {prepareCentralParkFootpaths} from '../parks/central/layout.js';
+import {isOboldinoRoad} from '../roads/oboldino.js';
 
 import {prepareKorolyovElevation} from './elevation.js';
 import {forEachSurveySegment, korolyovLandGrid, rasterizeLandPolygon} from './rasterization.js';
-import {getKorolyovSurveyData, rasterizeWaterways} from './water.js';
+import {createWaterLayer} from './water-mask.js';
+import {getKorolyovSurveyData} from './water.js';
 
 const {west, north, step, columns, rows} = korolyovLandGrid;
 const order = [12, 10, 11, 14, 13, 15, 4, 1, 2, 3, 5, 16, 8, 9, 7, 6, 17, 0];
 const radius = [0.77, 1.05, 2.11, 1.34];
 export const getRoadVergeWidth = (type, half) => half ?? radius[type];
-
-// the texture on the ground uses bilinear interpolation between the four cell centres
-export const getWaterCoverage = (field, x, z, planting = false) => {
-    const u = (x - west) / step - 0.5,
-        v = (z - north) / step - 0.5;
-
-    const i = Math.floor(u),
-        j = Math.floor(v);
-
-    const dx = u - i,
-        dz = v - j,
-        k = columns * j + i;
-
-    const a = field[k],
-        b = field[k + 1],
-        c = field[k + columns],
-        d = field[k + columns + 1];
-
-    if (a && b && c && d) {
-        return 0;
-    }
-
-    if (!a && !b && !c && !d) {
-        return 1;
-    }
-
-    if (
-        planting &&
-        (a === 5 || b === 5 || c === 5 || d === 5 || a === 7 || b === 7 || c === 7 || d === 7)
-    ) {
-        return 0;
-    }
-
-    const n = (a ? 0 : 1 - dx) + (b ? 0 : dx),
-        s = (c ? 0 : 1 - dx) + (d ? 0 : dx);
-
-    return n * (1 - dz) + s * dz;
-};
 
 const cover = function* () {
     const raw = getKorolyovSurveyData();
@@ -116,6 +80,15 @@ const channels = function* (plan, land) {
 
         if (
             road.dirt ||
+            isOboldinoRoad(road.id) ||
+            road.id === 63 ||
+            road.id === 109 ||
+            road.id === 115 ||
+            road.id === 3081 ||
+            road.id === 3082 ||
+            road.id === 2798 ||
+            road.id === 2797 ||
+            road.id === 2801 ||
             road.rim ||
             road.link ||
             road.turnback ||
@@ -310,6 +283,6 @@ export const prepareKorolyovLandCover = createStagedTask(function* () {
     const paths = yield* channels(base.plan, covering);
     const cityData = {...base, domain: korolyovLandGrid, ...paths, ...covering};
     yield;
-    rasterizeWaterways(cityData.field, korolyovLandGrid, cityData.street);
+    cityData.groundLayer = createWaterLayer(cityData);
     return cityData;
 });

@@ -24,6 +24,18 @@ import {
 import {registerKostinoPalaceQuarterBuildings} from '../districts/kostino/palace-quarter-buildings.js';
 import {registerKostinoPondHouses} from '../districts/kostino/pond-houses.js';
 import {registerKostinoPondWestBuildings} from '../districts/kostino/strela-factory.js';
+import {registerFactory} from '../districts/pervomaysky/factory/houses.js';
+import {registerPervomayskyHospital} from '../districts/pervomaysky/hospital.js';
+import {registerStadium} from '../districts/pervomaysky/kosmos.js';
+import {registerKarusel} from '../districts/pervomaysky/lapino/karusel.js';
+import {registerOldSchool} from '../districts/pervomaysky/lapino/old-school.js';
+import {registerShkolnyHouses} from '../districts/pervomaysky/lapino/shkolny-houses.js';
+import {registerLapinoManor} from '../districts/pervomaysky/lapino/terraces.js';
+import {registerMillCorner} from '../districts/pervomaysky/mill-corner.js';
+import {registerMillHouses} from '../districts/pervomaysky/mill-houses.js';
+import {registerRechnaya} from '../districts/pervomaysky/rechnaya/houses.js';
+import {registerSchool2} from '../districts/pervomaysky/school-2.js';
+import {registerWorkersHouses} from '../districts/pervomaysky/workers-houses.js';
 import {buildYubileynyDocumentsCentre} from '../districts/yubileyny/central-square.js';
 import {buildPionerskaya6} from '../districts/yubileyny/pionerskaya-6.js';
 import {
@@ -39,6 +51,7 @@ import {
     buildTikhonravovaCoffeeOffice,
     buildTikhonravova21Offices,
 } from '../districts/yubileyny/shops.js';
+import {registerZagoryansky} from '../districts/zagoryansky/station-square.js';
 import {buildEnergiaSquareKiosk} from '../landmarks/energia/entrance.js';
 import {buildFireStation20} from '../landmarks/energia/fire-station-20.js';
 import {buildGrabinaEntrance, buildGrabinaWing} from '../landmarks/energia/grabina-entrance.js';
@@ -79,7 +92,12 @@ import {
 import {buildOmegaHouse, buildUritskogo10} from '../parks/tsvetaeva/omega-houses.js';
 import {grabinaHouseIds} from '../railway/podlipki-dachnye/station-square-plan.js';
 import {buildValentinovkaTicketOffice} from '../railway/valentinovka/station.js';
+import {registerInstituteBuildings} from '../streets/2-ya-institutskaya/campus-buildings.js';
+import {registerCampusHouses} from '../streets/2-ya-institutskaya/campus-houses.js';
+import {registerCampusShops} from '../streets/2-ya-institutskaya/campus-shops.js';
 import {buildInstitutskaya26A} from '../streets/2-ya-institutskaya/house-26a.js';
+import {registerInstitutskayaYards} from '../streets/2-ya-institutskaya/housing-yards.js';
+import {registerLukomorye} from '../streets/2-ya-institutskaya/lukomorye.js';
 import {angledBlockIds} from '../streets/50-letiya-vlksm/angled-blocks-plan.js';
 import {buildAssortidaBakery} from '../streets/50-letiya-vlksm/assortida.js';
 import {buildVlksm13VChizhik} from '../streets/50-letiya-vlksm/chizhik.js';
@@ -98,11 +116,13 @@ import {
     buildVlksmServiceCourt,
 } from '../streets/50-letiya-vlksm/youth-court.js';
 import {buildVlksmPlayground} from '../streets/50-letiya-vlksm/youth-playground.js';
+import {buildGymnasium18} from '../streets/akademika-legostaeva/gymnasium.js';
 import {
     buildParadPlanetApartments,
     buildParadPlanetGarage,
     buildParadPlanetSubstation,
 } from '../streets/akademika-legostaeva/parad-planet.js';
+import {buildLegostaevaPreschool} from '../streets/akademika-legostaeva/preschool.js';
 import {buildIsaevBureau} from '../streets/bogomolova/isaev.js';
 import {
     buildBoldyrevaOffice,
@@ -182,7 +202,7 @@ import {
     buildGorkogoServiceShed,
     buildRomashkaShop,
 } from '../streets/gorkogo/atrium-and-shops.js';
-import {buildGorkogo64} from '../streets/gorkogo/house-64.js';
+import {buildGorkogo64, registerGorkogoCorner} from '../streets/gorkogo/house-64.js';
 import {
     buildGorkogo3,
     buildGorkogo4,
@@ -253,6 +273,7 @@ import {
     buildKirova3AGrocery,
     buildKirovaBrickTower,
 } from '../streets/kirova/brick-houses.js';
+import {registerShapkinFronts} from '../streets/kirova/shapkin-fronts.js';
 import {buildKirova1Market, buildKirova7Shops} from '../streets/kirova/shops-1-7.js';
 import {
     buildLenina17,
@@ -431,6 +452,7 @@ import {
     buildLesnaya14ACafe,
     buildAmberHouse,
 } from '../streets/lesnaya/vertikal.js';
+import {registerTerminal} from '../streets/lesnye-polyany/terminal.js';
 import {
     buildStroiteleyApartments,
     buildStroiteley15,
@@ -453,6 +475,7 @@ import {
     buildNesterenkoVeteransOffice,
     buildNesterenkoDrivingSchool,
 } from '../streets/nesterenko/shops.js';
+import {registerOboldinoBoard} from '../streets/oboldino/association.js';
 import {buildOktyabrskaya6ArtsSchool} from '../streets/oktyabrskaya/arts-school.js';
 import {buildOktyabrskayaCornerHouse} from '../streets/oktyabrskaya/corner-houses.js';
 import {
@@ -483,6 +506,7 @@ import {
     buildOrbitaYouthClub,
 } from '../streets/oktyabrsky-bulvar/school-5.js';
 import {buildSofia} from '../streets/oktyabrsky-bulvar/sofia.js';
+import {registerCanalEntrance} from '../streets/ordzhonikidze/canal-entrance.js';
 import {buildOrdzhonikidze2G} from '../streets/ordzhonikidze/house-2g.js';
 import {buildNeptun} from '../streets/ordzhonikidze/neptun.js';
 import {pavlovaHouseRow} from '../streets/pavlova/block-plan.js';
@@ -527,6 +551,9 @@ import {
 } from '../streets/prospekt-korolyova/low-rise-and-offices.js';
 import {buildOrbitaSportsCentre} from '../streets/prospekt-korolyova/orbita.js';
 import {buildPalychMeatShop} from '../streets/prospekt-korolyova/palych.js';
+import {registerPreschool4B} from '../streets/prospekt-korolyova/preschool-4b.js';
+import {canalSlabs} from '../streets/prospekt-korolyova/residential/canal-houses-plan.js';
+import {buildCanalHouse} from '../streets/prospekt-korolyova/residential/canal-houses.js';
 import {buildKorolyova11A} from '../streets/prospekt-korolyova/residential/house-11a.js';
 import {buildProspektKorolyova28A} from '../streets/prospekt-korolyova/residential/house-28a.js';
 import {buildSidingStreetFixtures} from '../streets/prospekt-korolyova/residential/siding-strip.js';
@@ -545,11 +572,14 @@ import {sadovayaHouseRow as sadovayaHomes} from '../streets/sadovaya/housing-pla
 import {buildSadovaya5APreschool} from '../streets/sadovaya/preschool.js';
 import {buildCourtyardAwning, buildSadovaya4B} from '../streets/sadovaya/shelters.js';
 import {buildShosseynayaMarket} from '../streets/shosseynaya/market.js';
+import {registerMarketShops} from '../streets/sovetskaya/market-shops.js';
+import {registerPublicServices} from '../streets/sovetskaya/public-services.js';
 import {
     buildRiverParkApartments,
     buildSovetskayaAnnexes,
 } from '../streets/sovetskaya/river-park-houses.js';
 import {buildRiverParkMall} from '../streets/sovetskaya/river-park-mall.js';
+import {registerRomashka} from '../streets/sovetskaya/romashka.js';
 import {
     buildBurkovsky52A,
     buildRusskayaIzbaMarket,
@@ -605,7 +635,14 @@ import {
 } from '../streets/tikhonravova/elayt-gallery.js';
 import {elaytCentreBlocks, tikhonravovaTowerPlots} from '../streets/tikhonravova/elayt-plan.js';
 import {buildElaytShoppingCentre} from '../streets/tikhonravova/elayt.js';
+import {buildTikhonravova27, buildTikhonravovaAnnex} from '../streets/tikhonravova/house-27.js';
 import {buildTikhonravova35Block} from '../streets/tikhonravova/houses-35.js';
+import {
+    buildMusicSchool,
+    buildDistrictMuseum,
+    buildBakeryAndFlowers,
+} from '../streets/tikhonravova/park-fronts.js';
+import {registerTorfShop} from '../streets/torfopredpriyatie/shop.js';
 import {
     buildOgonyokGarageGate,
     buildTrudovaya4GarageOffice,
@@ -920,7 +957,32 @@ export const registerCustomBuildingSites = (site, cityData) => {
         site(createSiteFrame(b.x, b.z, b.a + rotation), p => fn(p, b), range, b.w * 0.45);
     };
 
+    registerCanalEntrance(block, site);
+    registerCampusShops(block);
+    registerCampusHouses(block);
+    registerInstitutskayaYards(site, createSiteFrame);
+    registerInstituteBuildings(block);
+    registerTorfShop(block);
+    registerOboldinoBoard(block);
+    registerLukomorye(block);
+    registerTerminal(block, site);
+    registerMarketShops(block, site);
+    registerPublicServices(block, site);
+    registerRomashka(block);
+    registerStadium(block, site);
     registerKostinoPalaceQuarterBuildings(block);
+    registerWorkersHouses(block);
+    registerSchool2(block);
+    registerPervomayskyHospital(block);
+    registerMillHouses(block);
+    registerMillCorner(block, site);
+    registerKarusel(block, site);
+    registerOldSchool(block);
+    registerLapinoManor(site);
+    registerShkolnyHouses(block, site);
+    registerRechnaya(block);
+    registerFactory(block, site);
+    registerZagoryansky(block, site);
     registerKostinoPondHouses(block);
     registerKostinoPondWestBuildings(block);
     registerDzerzhinskogoClassicalHouses(block);
@@ -1124,6 +1186,8 @@ export const registerCustomBuildingSites = (site, cityData) => {
     block(5400, buildKosmonavtov11QuarterFlats, 0, 1718);
     block(5981, buildKosmonavtovBank, 0, 1319);
     block(5414, buildGorkogo64, 0, 721);
+    registerGorkogoCorner(site);
+    registerShapkinFronts(block, site);
     block(1743, buildLawInstitute, 0, 864);
     block(3999, buildPionerskaya6, 0, 1441);
     block(2837, buildKaliningradskaya15, 0, 957);
@@ -1456,6 +1520,11 @@ export const registerCustomBuildingSites = (site, cityData) => {
 
     block(3818, buildCherryGardenHall, 0, 714);
     block(3867, buildTikhonravova21Offices, 0, 668);
+    block(3979, buildMusicSchool, Math.PI * 0.5, 977);
+    block(3970, buildDistrictMuseum, 0, 554);
+    block(3872, buildBakeryAndFlowers, 0, 544);
+    block(3895, buildTikhonravova27, 0, 1275);
+    block(3966, buildTikhonravovaAnnex, 0, 833);
     block(3852, buildTikhonravovaBrewHouse, 0, 841);
     block(3861, buildTikhonravovaCoffeeOffice, PI, 617);
     block(3863, buildTikhonravovaCornerStores, 0, 719);
@@ -1513,6 +1582,14 @@ export const registerCustomBuildingSites = (site, cityData) => {
     for (const id of grabinaHouseIds) {
         block(id, buildGrabinaFlats, cityData.architecture[id].a > 0 ? -PI * 0.5 : PI * 0.5, 1109);
     }
+
+    for (const [id] of canalSlabs) {
+        block(id, buildCanalHouse, 0, 1315);
+    }
+
+    block(771, buildLegostaevaPreschool, -PI * 0.5, 782);
+    block(803, buildGymnasium18, PI * 0.5, 994);
+    registerPreschool4B(block, site, cityData.architecture[2669]);
 
     const bend = cityData.architecture[5592];
 

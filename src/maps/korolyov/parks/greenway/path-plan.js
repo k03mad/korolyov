@@ -30,10 +30,6 @@ export const adjustGreenwayWidths = sides => {
     ]) {
         sides[id][2] = r;
     }
-
-    // keep both strips on dry ground at the coarse four-metre shoreline of the pond
-    sides[872][1].splice(-16, 2, -18_814, -28_814, -17_982, -30_018);
-    sides[1646][1].splice(0, 2, -18_814, -28_814);
 };
 
 const path = (sides, id) => {
@@ -463,7 +459,7 @@ export const prepareGreenwayPaths = (cityData, {frame, glow, block}) => {
 
     // two bollards at the rail crossing, one at the lowered kerb beyond the timber deck
     for (const [id, d] of [
-        [1355, 597.69],
+        [1355, 594.44],
         [861, 0.572],
         [1594, 5.51],
     ]) {

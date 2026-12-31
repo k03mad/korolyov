@@ -34,13 +34,15 @@ export const prepareVictorySquareGrounds = (cityData, {frame, tiles, block, glow
     const gun = along(-13.861, 153.316, -PI * 0.5);
     const scout = along(14.448, 136.716, PI * 0.5);
     const bust = along(-15.084, 177.124, -PI * 0.5);
+    const honourStar = along(-28.529, 26.466, -PI * 0.5);
     const lamps = [];
     const benches = [];
-    const list = {f, tank, gun, scout, bust, lamps, benches};
+    const list = {f, tank, gun, scout, bust, honourStar, lamps, benches};
     cityData.victory = list;
     // keep the long side courses in register with the bands running out from the star
     strip(-27.553, 10.554, 27.331, 52.151);
     strip(-17.31, 52.151, 17.146, 63.431);
+    strip(-29.62, 24.205, -27.553, 28.727);
     strip(-47.307, 10.554, -27.553, 15.976);
     strip(-47.311, 15.976, -37.305, 39.981);
     strip(-37.305, 36.191, -27.553, 39.981);
@@ -105,11 +107,12 @@ export const prepareVictorySquareGrounds = (cityData, {frame, tiles, block, glow
     }
 
     glow(f, 0, 15.069, 0.524, 0xff_98_3d);
+    block(honourStar, 0, 0, 2.431, 0.744, 2.842);
     block(tank, 0, 0, 4.175, 8.611, 3.937);
     block(gun, 0, 0, 5.668, 8.76, 2.82);
     block(scout, 0, 0, 4.172, 7.826, 3.298);
-    block(bust, 0, 0, 3.144, 3.136, 4.127);
-    block(bust, 0, 0.786, 5.58, 3.461, 0.393);
+    block(bust, 0, 0, 1.217, 1.225, 4.248);
+    block(bust, 0, 0.137, 5.917, 4.568, 0.393);
 
     for (const s of [-1, 1]) {
         block(bust, s * 5.99, 0.22, 5.971, 6.724, 2.534);

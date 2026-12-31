@@ -5,14 +5,42 @@ import {createStagedTask} from '../../../core/staged-task.js';
 import {addNeighbourhoodShopPaths} from '../buildings/shops/neighbourhood-plan.js';
 import {addShosseynayaMarketLane} from '../buildings/shops/trading-courts-plan.js';
 import {getStreetDetails, getOrAddStreetNameIndex} from '../data/street-details.js';
+import {addMillApproaches} from '../districts/pervomaysky/factory/approach.js';
+import {addHospitalDrives} from '../districts/pervomaysky/hospital-plan.js';
+import {addLapinoDrives} from '../districts/pervomaysky/lapino/estate-drives.js';
+import {addManorPaths} from '../districts/pervomaysky/lapino/manor-plan.js';
+import {addOldSchoolPaths} from '../districts/pervomaysky/lapino/school-yard.js';
+import {addShkolnyDrives} from '../districts/pervomaysky/lapino/shkolny-drives.js';
+import {addMillHouseDrives} from '../districts/pervomaysky/mill-houses-plan.js';
+import {addRechnayaDrives} from '../districts/pervomaysky/rechnaya/junction.js';
+import {addSchool2Paths} from '../districts/pervomaysky/school-2-plan.js';
+import {addStadiumPaths} from '../districts/pervomaysky/stadium-plan.js';
+import {addWorkersDrives} from '../districts/pervomaysky/workers-houses-plan.js';
+import {addStationRoads} from '../districts/zagoryansky/station-roads.js';
 import {prepareChaikinaWalkways} from '../parks/chaikina/layout.js';
 import {adjustGreenwayWidths} from '../parks/greenway/path-plan.js';
+import {prepareRybkhozBanks} from '../parks/klyazma/rybkhoz.js';
+import {addWakeParkPaths} from '../parks/klyazma/wake-park-plan.js';
 import {adjustCosmonautGardenPaths} from '../parks/pokoriteley-kosmosa/garden-plan.js';
+import {preparePondPaths} from '../parks/pond-paths.js';
+import {prepareSamarovskoeWalkways} from '../parks/samarovskoe/layout.js';
 import {prepareTenistyWalkways} from '../parks/tenisty/layout.js';
+import {prepareTorfyankaPaths} from '../parks/torfyanka-plan.js';
 import {prepareTsvetaevaWalkways} from '../parks/tsvetaeva/layout.js';
 import {prepareVeteransGardenWalkways} from '../parks/veterans/grounds-plan.js';
+import {prepareBruyWalkways} from '../parks/yubileyny/bruy-layout.js';
+import {prepareCadetsWalkways} from '../parks/yubileyny/cadets-layout.js';
+import {prepareOfficersWalkways} from '../parks/yubileyny/officers-layout.js';
+import {preparePionerskayaWalkways} from '../parks/yubileyny/pionerskaya-layout.js';
 import {adjustBolshevoMarketLane} from '../railway/bolshevo/station-square-plan.js';
+import {addRailwayApproaches} from '../railway/crossings/pedestrian-plan.js';
 import {addPodlipkiStationApproaches} from '../railway/podlipki-dachnye/station-square-plan.js';
+import {
+    addCampusRoads,
+    addCampusDrives,
+    addCampusPaths,
+    addInstitutskayaCourts,
+} from '../streets/2-ya-institutskaya/campus-roads.js';
 import {adjustInstitutskaya26AAccess} from '../streets/2-ya-institutskaya/house-26a-plan.js';
 import {addVlksmShopApproach} from '../streets/50-letiya-vlksm/north-plan.js';
 import {adjustChaykovskogoJunction} from '../streets/chaykovskogo/pionerskaya-junction.js';
@@ -25,7 +53,11 @@ import {addTableTennisGardenPath} from '../streets/kosmonavtov/public-spaces/tab
 import {addNumberOneArcadePaths} from '../streets/kosmonavtov/residential/number-one-plan.js';
 import {addPrestigeDriveway} from '../streets/kosmonavtov/retail/prestige/grounds.js';
 import {adjustLermontovaRoads} from '../streets/lermontova/red-and-blue-towers-plan.js';
+import {addLesnyePolyanyPaths} from '../streets/lesnye-polyany/terminal-plan.js';
 import {adjustGoldenGatesRoads} from '../streets/pionerskaya/golden-gates-13-plan.js';
+import {alignCanalFootway} from '../streets/prospekt-korolyova/residential/canal-houses-plan.js';
+import {addMarketWalks} from '../streets/sovetskaya/market-plan.js';
+import {addServiceDrives} from '../streets/sovetskaya/service-plan.js';
 import {adjustHospitalDriveways} from '../streets/tsiolkovskogo/hospital-plan.js';
 import {adjustHighwayCafeLanes} from '../streets/yaroslavskoe-shosse/drive-through-plan.js';
 
@@ -34,7 +66,10 @@ import {prepareBusStopPlatforms} from './bus-platforms.js';
 import {adjustDrivewayEnds} from './driveway-clearance.js';
 import {prepareParkingLayBys} from './kerbside-parking.js';
 import {prepareLaneArrows} from './lane-markings.js';
+import {addOboldinoRoads, addOboldinoCourt} from './oboldino.js';
+import {addSettlementTurns} from './settlement-turns.js';
 import {adjustSlipRoadGeometry, configureSlipLaneTurns} from './slip-lanes.js';
+import {addTarasovkaPaths} from './tarasovka.js';
 
 // the low byte stores road flags, the remaining bits store the forward lane count
 const ROAD_FLAGS = {
@@ -74,6 +109,7 @@ const bearings = new Map();
 for (const [name, ...ids] of [
     ['Калининградский проезд', 918],
     ['Болшевское шоссе', 633, 634],
+    ['Подъезд к Торфопредприятию', 109],
     ['Лесной въезд', 3, 49, 55, 56, 58, 59, 861],
     ['Проезд у Лосиного острова', 60, 61, 74],
     ['Подъезд к Пионерской', 36, 37, 39, 44, 45, 46, 47, 249],
@@ -539,12 +575,24 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
 
     addPrestigeDriveway(links, sides);
 
+    for (const id of [2058, 2059, 2063, 2067]) {
+        links[id][0] = getOrAddStreetNameIndex(names, 'улица Горького');
+    }
+
+    for (const id of [2851, 2852, 2853]) {
+        links[id][0] = links[2860][0];
+    }
+
+    links[2873][0] = getOrAddStreetNameIndex(names, 'Плотинная улица');
+
     // the canal road continues Proezd Tsiolkovskogo past the boulevard junction
+    alignCanalFootway(sides);
     links[844][0] = links[1045][0];
     links[899][0] = links[1045][0];
+    links[1514][0] = links[1527][0];
 
-    // on Tsiolkovskogo the second running lane starts at Oktyabrsky Boulevard
-    for (const id of [580, 644, 692, 691, 754, 740]) {
+    // two-way sections on Tsiolkovskogo and the stretch of Dzerzhinskogo south of Gorkogo
+    for (const id of [580, 644, 692, 691, 754, 740, 1828]) {
         links[id][2] = 83;
         links[id][3] = 2;
         links[id][4] = (links[id][4] & 255) | 256;
@@ -577,7 +625,80 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     prepareTenistyWalkways(sides, furniture, links);
     prepareTsvetaevaWalkways(sides, furniture, links);
     prepareChaikinaWalkways(sides, furniture, links);
-    furniture.push(...approaches.furniture);
+    preparePionerskayaWalkways(sides);
+    prepareCadetsWalkways(sides);
+    prepareOfficersWalkways(sides);
+    prepareBruyWalkways(sides);
+    prepareSamarovskoeWalkways(sides);
+    prepareRybkhozBanks(sides, links);
+    preparePondPaths(sides);
+    prepareTorfyankaPaths(sides);
+
+    // the bus stand crosses the north end of the square between the two halves of Pionerskaya
+    links.push([
+        links[1545][0],
+        1,
+        84,
+        2,
+        256,
+        [
+            ...links[1564][5].slice(-2),
+            -14_952,
+            -25_667,
+            -14_864,
+            -25_659,
+            -14_435,
+            -25_628,
+            -14_324,
+            -25_617,
+            ...links[1565][5].slice(-2),
+        ],
+        [0, 5],
+    ]);
+
+    for (const id of [1548, 1550, 1565]) {
+        links[id][0] = links[1545][0];
+    }
+
+    sides[1665] = [
+        1,
+        [-15_061, -25_713, -14_972, -25_745, -14_869, -25_751, -14_702, -25_738],
+        0.805,
+    ];
+
+    sides[1692] = [
+        1,
+        [-14_702, -25_738, -14_618, -25_732, -14_378, -25_713, -14_199, -25_714],
+        0.805,
+    ];
+
+    sides[1693] = [1, [-14_618, -25_732, -14_604, -25_798], 0.845];
+    addWakeParkPaths(sides);
+    addRailwayApproaches(sides);
+    addSettlementTurns(links);
+    furniture.push(...approaches.furniture, [2, -15_138, -24_825, '']);
+    const institute = addCampusRoads(links, names);
+    addCampusPaths(sides, furniture);
+    addOboldinoRoads(links, names, sides, furniture);
+    addCampusDrives(links, institute);
+    addOboldinoCourt(links, sides, names);
+    addInstitutskayaCourts(links);
+    addTarasovkaPaths(sides);
+    addLesnyePolyanyPaths(sides);
+    addMarketWalks(sides, links);
+    addServiceDrives(sides, links);
+    addWorkersDrives(links, sides);
+    addSchool2Paths(sides);
+    addStadiumPaths(sides);
+    addHospitalDrives(links, sides);
+    addMillHouseDrives(links, sides);
+    addLapinoDrives(links, sides);
+    addOldSchoolPaths(sides);
+    addManorPaths(sides);
+    addShkolnyDrives(links, sides);
+    addRechnayaDrives(links, sides);
+    addMillApproaches(links, sides);
+    addStationRoads(links, names, sides, furniture);
     const streets = [];
 
     for (const [id, [ni, rank, w, lanes, flags, points, stops]] of links.entries()) {
@@ -679,6 +800,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     connect(streets);
     const plan = buildStreetGrid(streets);
     plan.accessStart = accessStart;
+    plan.accessEnd = accessStart + approaches.links.length;
     tapers(plan);
     prepareLaneArrows(plan);
     configureSlipLaneTurns(plan);

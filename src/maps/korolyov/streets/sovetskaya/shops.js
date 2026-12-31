@@ -225,135 +225,124 @@ const planks = (builder, x, z, w, lo, hi, stain) => {
 };
 
 export const buildRusskayaIzbaMarket = builder => {
-    const {box, metal, matte} = builder;
-    const cream = 0xca_b8_99;
-    const brown = 0x51_37_28;
-    const oak = 0x93_64_3d;
+    const {box, metal, matte, panel, letters} = builder;
+    const brown = 0x49_3a_35;
+    const ochre = 0xc6_ad_64;
+    const yellow = 0xf2_bc_13;
 
     const sign = buildStoreStrips(builder, 'izba', [
-        ['ОБЖОРКА', '332829', 'ffeecd'],
-        ['ПАРИКМАХЕРСКАЯ', '332b24', 'ffeaa5'],
-        ['ЦВЕТЫ', '282b25', 'bbee7c'],
-        ['РУССКАЯ ИЗБА', '47352a', 'e7c77f', 'баня'],
+        ['ТАБАК', '3b3532', 'ed4747'],
+        ['БАНЯ', '433b34', 'ee6141'],
     ]);
 
+    // the shop and bath share a roof but the latter opens onto the narrow south side
     buildArcadeShell(
         builder,
         [
-            [11.62, 8.222],
-            [-16.641, 8.222],
-            [-16.641, -0.532],
-            [-5.465, -0.532],
-            [-5.465, -8.171],
-            [5.472, -8.171],
-            [5.472, 1.941],
-            [11.62, 1.941],
+            [8.277, 9.881],
+            [-11.462, 9.881],
+            [-11.462, -9.873],
+            [0.647, -9.873],
+            [0.647, -8.171],
+            [8.938, -8.171],
+            [8.938, 7.83],
+            [8.277, 7.83],
         ],
-        4.151,
-        cream,
+        5.566,
+        ochre,
         (i, w, y) => {
             if (i === 0) {
                 return;
             }
 
-            if (i === 4 || i === 5) {
-                buildShutter(builder, -0.263, 0.132, 1.717, y + 0.164, 2.231, brown);
-                buildAirConditioner(builder, 2.411, 2.639, 0.096);
-            } else if (i === 7) {
-                planks(builder, 0, 0.057, w, 0.171, 4.159, brown);
+            if (i === 7) {
+                planks(builder, 0, 0.071, w, 0.036, 4.52, brown);
 
-                buildShopBay(builder, -0.073, 0.161, 2.132, 0.362, 2.482, {
+                buildShopBay(builder, 0, 0.139, 1.687, 0.232, 2.489, {
                     n: 2,
                     id: 11,
                     door: 0,
-                    frame: oak,
+                    frame: dark,
                 });
 
-                sign(3, 0.061, 3.334, 0.301, 3.891, 0.649);
+                sign(1, 0, 3.257, 0.231, 1.973, 0.583);
             } else if (w > 6) {
-                buildShopBay(builder, 1.141, 0.089, 2.387, 0.876, 1.612, {
-                    n: 2,
-                    id: i === 1 ? 0 : 24,
-                });
+                planks(builder, 0, 0.092, w, 3.91, 5.628, brown);
+                buildShutter(builder, 0.573, 0.141, 1.673, y + 0.134, 2.428, brown);
+                buildAirConditioner(builder, -2.496, 3.298, 0.191);
             }
         },
         brown,
     );
 
-    builder.pose(0, 0, 8.252, 0, () => {
-        planks(builder, -2.488, 0.073, 28.264, 3.014, 4.186, brown);
-        planks(builder, 8.548, 0.067, 6.151, 0.168, 3.129, brown);
+    builder.pose(0, 0, 9.881, 0, () => {
+        planks(builder, -1.593, 0.074, 19.746, 3.736, 5.71, brown);
 
-        for (const x of [-16.547, -8.237, -3.913, 0.711, 5.461, 8.887, 11.575]) {
-            box(matte, brown, x, 1.933, 0.123, 0.164, 4.116, 0.189);
-            box(matte, oak, x, 1.463, 0.221, 0.124, 2.691, 0.058);
-        }
-
-        buildShopBay(builder, -12.396, 0.097, 7.218, 0.211, 2.647, {
-            n: 7,
+        buildShopBay(builder, -8.113, 0.086, 5.889, 0.109, 2.816, {
+            n: 6,
             door: 1,
             id: 0,
             frame: dark,
         });
 
-        buildShopBay(builder, -5.611, 0.142, 3.148, 0.254, 2.568, {
-            n: 3,
-            door: 0,
-            id: 5,
-            frame: dark,
-        });
+        buildShowcase(builder, 9, -7.228, 0.826, 0.317, 1.676, 0.829);
+        buildShowcase(builder, 11, -5.921, 0.825, 0.317, 0.798, 0.831);
+        buildChannelLetters(builder, 'ОБЖОРКА', -8.048, 3.221, 0.224, 3.914, 0.511, 0xf5_ed_df);
+        box(matte, yellow, -4.132, 1.576, 0.131, 2.026, 3.117, 0.387);
 
-        buildShopBay(builder, -1.611, 0.143, 3.832, 0.254, 2.593, {
-            n: 4,
-            door: 1,
-            id: 8,
-            frame: dark,
-            sill: 0.074,
-        });
-
-        buildShowcase(builder, 9, -11.337, 0.77, 0.262, 1.916, 0.676);
-        buildShowcase(builder, 11, -9.788, 0.77, 0.262, 1.037, 0.676);
-        buildShowcase(builder, 15, -0.797, 1.773, 0.279, 1.054, 1.346);
-
-        birdGlass(builder, 3.075, 0.165, 4.367, 0.277, 2.724, {
-            n: 4,
-            door: 1,
-            count: 2,
-            frame: dark,
-        });
-
-        buildShopBay(builder, 7.093, 0.138, 1.909, 0.287, 2.512, {
+        buildShopBay(builder, -4.132, 0.344, 1.797, 0.126, 2.664, {
             n: 2,
+            id: 2,
             door: 0,
-            id: 11,
             leaves: 2,
-            frame: brown,
+            frame: yellow,
+            sill: 0.038,
         });
 
-        buildShutter(builder, 10.266, 0.144, 1.631, 0.247, 2.438, brown);
-        buildStoop(builder, 7.161, 0.049, 2.862, 0.291);
-        box(metal, brown, -2.503, 4.201, 0.613, 28.982, 0.177, 1.918, 0, 0.147);
-        box(metal, 0x48_3a_35, -2.537, 4.061, 1.54, 28.978, 0.245, 0.144);
-        sign(0, -12.311, 3.232, 0.196, 3.397, 0.589);
-        sign(1, -5.927, 3.294, 0.188, 4.298, 0.408);
-        sign(2, -1.621, 3.284, 0.188, 2.884, 0.483);
-        buildChizhikSign(builder, 3.145, 3.364, 0.177, 4.164, 0.691);
-        sign(3, 8.037, 3.298, 0.177, 3.674, 0.673);
+        buildShopBay(builder, -0.712, 0.117, 4.576, 0.147, 2.69, {
+            n: 4,
+            door: 1,
+            id: 11,
+            frame: 0x9b_97_90,
+        });
 
-        for (const x of [-14.792, -10.511, -5.987, -1.423, 2.968, 7.239]) {
-            buildEntryLights(builder, x, 3.912, 1.391, 3.483, 2);
+        sign(0, -0.833, 3.135, 0.214, 2.343, 0.498);
+
+        for (const x of [-2.394, 0.968]) {
+            box(matte, 0x35_33_30, x, 1.537, 0.363, 1.035, 2.343, 0.099);
+            panel(letters('ТАБАК'), 0xed_e8_e1, x, 2.364, 0.451, 0.874, 0.22);
+            box(matte, 0x90_39_32, x, 2.144, 0.427, 0.814, 0.081, 0.043);
+        }
+
+        buildShopBay(builder, 2.997, 0.133, 2.238, 0.132, 2.634, {
+            n: 3,
+            id: 11,
+            door: 1,
+            frame: dark,
+        });
+
+        buildShopBay(builder, 6.239, 0.124, 3.154, 0.277, 2.537, {n: 3, id: 11, frame: dark});
+
+        for (const x of [1.731, 4.257]) {
+            box(metal, brown, x, 1.624, 0.289, 0.123, 3.247, 0.469);
+        }
+
+        box(metal, brown, 3.014, 2.966, 0.491, 2.729, 0.457, 0.971);
+        box(metal, 0x82_72_65, -1.585, 3.711, 0.636, 19.973, 0.168, 1.673, 0, 0.199);
+        box(metal, brown, -1.59, 3.527, 1.451, 20.121, 0.147, 0.169);
+        box(metal, brown, -1.591, 5.761, 0.242, 20.133, 0.157, 0.653);
+        buildAirConditioner(builder, -10.492, 4.515, 0.163);
+        buildChizhikSign(builder, -5.412, 4.739, 0.156, 8.084, 1.053);
+
+        for (const x of [-8.783, -4.643, 0.288, 4.998]) {
+            buildEntryLights(builder, x, 3.409, 1.256, 3.237, 2);
+            buildEntryLights(builder, x, 5.637, 0.447, 3.941, 1);
         }
     });
 
-    box(metal, brown, -0.006, 4.444, 0.024, 11.421, 0.616, 16.847);
-
-    for (const s of [-1, 1]) {
-        box(metal, 0x62_54_48, s * 2.961, 4.917, 0.02, 6.066, 0.144, 17.796, 0, 0, -s * 0.119);
-    }
-
-    for (const x of [-9.972, -4.261, 5.11]) {
-        builder.drum(metal, ash, x, 5.348, 1.912, 0.154, 2.416);
-        builder.drum(metal, smoke, x, 6.617, 1.912, 0.283, 0.221, 0.083, 8);
+    for (const x of [-8.998, -2.556, 5.11]) {
+        builder.drum(metal, ash, x, 6.256, -2.938, 0.154, 1.736);
+        builder.drum(metal, smoke, x, 7.116, -2.938, 0.283, 0.221, 0.083, 8);
     }
 };
 
@@ -652,7 +641,7 @@ export const buildSovetskayaGrill = (builder, building) => {
     const sign = buildStoreStrips(builder, 'grill-stops', [
         ['ТАБАК', '262322', 'dcad6d'],
         ['ОРЕХИ', '5c3c28', 'efc984'],
-        ['МегаФон  |  YOTA', '22282b', 'dffaf2'],
+        ['СУХОФРУКТЫ', '583c2e', 'f7d8a4'],
     ]);
 
     buildArcadeShell(
@@ -726,6 +715,36 @@ export const buildSovetskayaGrill = (builder, building) => {
                     buildStoop(builder, x + step * 0.327, 0.057, 1.437, 0.274, 1, 0.147, 0.74);
                     buildEntryLights(builder, x, 2.921, 0.446, 3.173, 2);
                 }
+
+                return;
+            }
+
+            if (i === 1) {
+                buildCladding(
+                    builder,
+                    0,
+                    0.091,
+                    w,
+                    base - 0.218,
+                    building.height - 0.069,
+                    0x68_6d_76,
+                    1.396,
+                    4.228,
+                    0x47_4b_54,
+                );
+
+                buildChannelLetters(
+                    builder,
+                    'ТАБАК',
+                    w * 0.265,
+                    building.height - 0.512,
+                    0.236,
+                    2.447,
+                    0.498,
+                    ivory,
+                    dark,
+                    0.058,
+                );
 
                 return;
             }

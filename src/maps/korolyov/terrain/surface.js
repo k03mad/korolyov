@@ -8,20 +8,26 @@ import {getWaveLightingShader, createWaveUniforms} from '../../../engine/materia
 import {poolSiteFrames} from '../landmarks/site-frames.js';
 import {greenwayRavineShader} from '../parks/greenway/ravine-terrain.js';
 
-import {korolyovLandGrid} from './rasterization.js';
+import {valentinovkaBank} from './elevation.js';
+import {groundGrid} from './pond-levels.js';
+import {korolyovLandGrid, rasterizeLandPolygon} from './rasterization.js';
 
 const {west, north, step, columns, rows} = korolyovLandGrid;
 
-const nx = 1217,
-    nz = 1153,
-    pitch = 10;
+const {nx, nz, pitch} = groundGrid;
 
 const reliefSource = `
   #define TOWN_FIELD
   uniform sampler2D townGround;
   float townHeight(vec2 p){
     vec2 sampleAt=((p+vec2(${-west}.,${-north}.))/${pitch}.+.5)/vec2(${nx}.,${nz}.);
-    return dot(texture2D(townGround,sampleAt).rg,vec2(63.75,.2490234375));
+    float ground=dot(texture2D(townGround,sampleAt).rg,vec2(63.75,.2490234375));
+    vec2 bank=p-vec2(1701.,-1232.7);
+    if(abs(bank.x)<78.&&abs(bank.y)<27.){
+        float v=bank.y+bank.x*.106;
+        ground+=1.062*smoothstep(-12.02,-7.82,v)*(1.-smoothstep(4.3,15.,v))*(1.-smoothstep(12.,78.,abs(bank.x)));
+    }
+    return ground;
   }
 `;
 
@@ -33,12 +39,18 @@ const maps = cityData => {
     }
 
     const pixels = new Uint8Array(nx * nz * 2);
-    const field = new Uint8Array(columns * rows * 2);
+    const field = cityData.groundLayer;
 
     for (let j = 0; j < nz; j++) {
         for (let i = 0; i < nx; i++) {
             const n = (j * nx + i) * 2;
-            const value = Math.round(cityData.land(west + i * pitch, north + j * pitch) * 1024);
+            const x = west + i * pitch;
+            const z = north + j * pitch;
+
+            const bank =
+                x > 1623 && x < 1779 && z > -1260 && z < -1204 ? valentinovkaBank(x, z) : 0;
+
+            const value = Math.round((cityData.land(x, z) - bank) * 1024);
             pixels[n] = value >> 8;
             pixels[n + 1] = value & 255;
         }
@@ -46,7 +58,11 @@ const maps = cityData => {
 
     for (let i = 0; i < cityData.field.length; i++) {
         const kind = cityData.field[i];
-        field[i * 2] = kind === 0 ? 255 : 0;
+
+        // later estate paving can reclaim a wet texel at an entrance
+        if (kind !== 0 && field[i * 2] > 127) {
+            field[i * 2] = 0;
+        }
 
         let capacity;
 
@@ -65,6 +81,19 @@ const maps = cityData => {
         }
 
         field[i * 2 + 1] = capacity;
+    }
+
+    // summer duckweed on the shallow ponds at Koltsova, Kutuzova and the forest clearings
+    for (const id of [1152, 1560, 385, 532, 544, 545, 1299, 1760]) {
+        const [, points, holes] = cityData.zones[id];
+
+        rasterizeLandPolygon(points, holes, (start, end) => {
+            for (let i = start; i < end; i++) {
+                if (!cityData.field[i]) {
+                    field[i * 2 + 1] = id === 1760 ? 177 : 215;
+                }
+            }
+        });
     }
 
     // a narrow range below the water threshold marks regularly mown lawns
@@ -145,10 +174,10 @@ const square = `
 
 const ripples = `
   float wrinkle=.257*(texture2-.099)+.361*(grain-.067)+.327*(loam.g-.1);
-  float shore=smoothstep(.381,.69,turf.r+wrinkle);
+  float shore=smoothstep(.412,.588,turf.r+wrinkle);
   if(shore>.001){
     vec2 p=vRoadWorld.xz;
-    float bank=1.-smoothstep(.395,.974,turf.r+wrinkle);
+    float bank=1.-smoothstep(.447,.935,turf.r+wrinkle);
     vec2 jet=p-(p.x<0.?fountainA:fountainB);
     float radius=length(jet);
     float pulse=sin(radius*11.41-6.49*waterTime)+.57*sin(radius*17.209-13.546*waterTime);
@@ -190,16 +219,25 @@ const ripples = `
     }
     vec3 shine=openWater(vRoadWorld,bank,ring,spray);
     shine+=highlights*(.056+.122*bank);
-    if(bank>.03&&radius>14.){
-      // small rafts of duckweed collect in quiet pockets of the two northern rivers
+    float film=smoothstep(.517,.817,turf.g)*smoothstep(.691,.958,turf.r);
+    if((bank>.03||film>.01)&&radius>14.){
+      // small rafts of duckweed collect in quiet pockets along the river and in marshes
       float cover=.268+.279*sin(p.x*1.072+p.y*1.63)+.417*sin(.932*p.y-.717*p.x);
       float matting=clamp(cover+grain*.93+.36*bank-.337,.0,1.);
       float stipple=smoothstep(.432,.641,matting);
       float dots=smoothstep(.032,.16,grain);
       float edging=smoothstep(.457,.61,turf.r)*(1.-smoothstep(.66,.944,turf.r));
-      float limits=1.-smoothstep(-2306.,-2248.,p.y);
+      float swamp=smoothstep(1440.,1840.,p.y);
+      float limits=max(swamp,1.-smoothstep(-2306.,-2248.,p.y));
+      float shoal=1.-smoothstep(27.,62.,length(p-vec2(-47.,1444.)));
+      limits=max(limits,shoal);
       vec3 algae=vec3(.143,.212,.045)*(.45+.45*dots+.116*matting)*streamSky*1.83;
       shine=mix(shine,algae+shine*.193,stipple*edging*(.13+.832*limits));
+      float raft=.151*sin(.131*p.x+.049*p.y+7.61*clumps)+.178*cos(.128*p.y-.066*p.x+clumps*22.);
+      float bloom=film*smoothstep(.038,.487,raft+.286+clumps*1.787+grain*1.061+.878*texture2+.372*dots);
+      bloom*=1.-.73*min(1.,spray);
+      bloom=max(bloom,swamp*(.181+.726*bank)*smoothstep(.311,.545,raft+.137+2.03*clumps));
+      shine=mix(shine,algae*vec3(.92,1.133,.788)+.094*shine,bloom);
     }
     outgoingLight=mix(outgoingLight,shine,shore);
   }
@@ -243,7 +281,7 @@ export const buildTerrain = (world, cityData) => {
         pondWake: {value: world.pondWake},
         wake: world.wake,
         fountainA: {value: new T.Vector2(...poolSiteFrames[1])},
-        fountainB: {value: new T.Vector2(...poolSiteFrames[5])},
+        fountainB: {value: new T.Vector2(...poolSiteFrames[4])},
     };
 
     material.onBeforeCompile = (shader, renderer) => {
@@ -307,7 +345,8 @@ export const buildTerrain = (world, cityData) => {
         vec3 dry=mix(vec3(.001,.006,.003),vec3(.044,.045,.009),smoothstep(.017,.107,clumps));
         lawn=1.023*lawn+dry*(.57+3.16*loam.g);
         lawn*=mix(vec3(1.),vec3(.705,.679,.573),forest);
-        float trim=1.-smoothstep(.006,.061,abs(turf.r-.102));
+        float trim=1.-smoothstep(.003,.018,abs(turf.r-.102));
+        trim*=1.-step(385.,length(vRoadWorld.xz-vec2(-2194.,-318.)));
         lawn=mix(lawn,vec3(.095,.173,.027)*(.512+4.99*loam.g+.944*grain),trim*.784);
         vec3 sand=vec3(.513,.379,.199)*(.58+1.58*grain+1.51*texture2);
         vec3 base=mix(sand,lawn,smoothstep(.035,.186,turf.g));

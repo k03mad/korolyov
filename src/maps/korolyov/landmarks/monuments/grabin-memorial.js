@@ -637,13 +637,56 @@ export const buildGrabinMemorialSquare = builder => {
     }
 
     box(metal, onyx, 0, 0.249, -1.386, 5.877, 0.269, 2.16);
-    box(granite, red, 0, 0.449, 0, 2.881, 0.2, 2.853);
-    box(granite, 0x95_64_56, 0, 0.589, 0, 1.991, 0.107, 1.955);
-    box(granite, red, 0, 1.416, 0, 1.334, 1.591, 1.307);
-    box(granite, 0x93_5e_4d, 0, 2.209, 0, 1.362, 0.045, 1.326);
-    builder.panel(builder.letters('ГРАБИН'), 0xdf_b6_6f, 0, 1.946, 0.664, 0.817, 0.139);
-    builder.panel(builder.letters('ВАСИЛИЙ'), 0xe7_c3_88, 0, 1.82, 0.665, 0.61, 0.077);
-    builder.panel(builder.letters('ГАВРИЛОВИЧ'), 0xe7_c3_88, 0, 1.716, 0.665, 0.735, 0.077);
-    builder.panel(builder.letters('1900 — 1980'), 0xe7_c3_88, 0, 1.511, 0.665, 0.523, 0.076);
-    builder.pose(0, 2.231, 0, 0, () => bust(builder), 1.275);
+    box(granite, red, 0, 0.449, 0, 2.351, 0.2, 2.213);
+    box(granite, red, 0, 1.553, 0, 1.154, 2.017, 1.132);
+    builder.pose(0, 2.562, 0, 0, () => bust(builder), 1.143);
+
+    builder.level(164);
+
+    const dedication = builder.graphic(
+        'grabin-dedication',
+        720,
+        736,
+        ctx => {
+            ctx.fillStyle = '#ffefc0';
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 92px Arial';
+            ctx.fillText('Г Р А Б И Н', 360, 106, 600);
+            ctx.font = 'bold 62px Arial';
+            ctx.fillText('В А С И Л И Й', 360, 219, 454);
+            ctx.fillText('Г А В Р И Л О В И Ч', 360, 305, 600);
+            ctx.font = '35px Arial';
+            ctx.fillText('Генерал-полковник технических войск', 360, 471, 694);
+            ctx.fillText('Герой Социалистического Труда', 360, 532);
+            ctx.fillText('Четырежды лауреат Сталинской', 360, 593);
+            ctx.fillText('премии', 360, 654);
+        },
+        true,
+    );
+
+    builder.panel(dedication, 0xee_c3_82, 0, 2.029, 0.573, 0.732, 0.749);
+
+    for (const s of [-1, 1]) {
+        const x = s * 0.48;
+        builder.drum(metal, onyx, x, 0.771, 0.735, 0.085, 0.45, 0.125);
+        builder.drum(metal, 0xa2_79_44, x, 0.974, 0.735, 0.127, 0.028);
+
+        for (let i = 0; i < 8; i++) {
+            const a = i * 2.4;
+            const tip = [x + 0.117 * Math.sin(a), 1.258 - i * 0.019, 0.735 + 0.095 * Math.cos(a)];
+            builder.rod(builder.matte, 0x37_54_31, [x, 0.974, 0.735], tip, 0.018);
+
+            builder.orb(
+                builder.matte,
+                i % 2 ? 0x9b_1d_26 : 0xc3_25_37,
+                ...tip,
+                0.056,
+                0.041,
+                0.058,
+                6,
+            );
+        }
+    }
+
+    builder.level();
 };

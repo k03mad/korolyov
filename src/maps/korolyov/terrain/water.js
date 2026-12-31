@@ -1,6 +1,9 @@
 import townData from '../../../../assets/maps/korolyov/town.txt';
 import {clamp} from '../../../core/planar.js';
 import {getStreetDetails, getOrAddStreetNameIndex} from '../data/street-details.js';
+import {addRybkhozBackwaters} from '../parks/klyazma/rybkhoz.js';
+import {addSmallPonds} from '../parks/pond-paths.js';
+import {addTorfyankaSand} from '../parks/torfyanka-plan.js';
 
 let survey;
 
@@ -10,6 +13,61 @@ export const getKorolyovSurveyData = () => {
     }
 
     survey = JSON.parse(townData);
+    survey.outside.push(1447);
+    addRybkhozBackwaters(survey.zones);
+    addSmallPonds(survey.zones);
+    addTorfyankaSand(survey.zones);
+
+    // small clearing below Ozyornaya on the north-west shore of the Oboldino pond
+    survey.zones.push([
+        5,
+        [24_921, 25_696, 24_965, 25_588, 25_021, 25_543, 25_077, 25_555, 24_982, 25_682],
+    ]);
+
+    // the west bank runs just inside the boardwalk on Trofimova
+    survey.zones[1195][1].splice(0, 4, -19_581, -29_288, -18_821, -30_304);
+    // low spits on the industrial shore stay under the shallows in summer
+    const samarovskoe = survey.zones[47][1];
+
+    samarovskoe.splice(
+        samarovskoe.indexOf(14_077) + 1,
+        24,
+        114,
+        14_192,
+        65,
+        14_327,
+        23,
+        14_411,
+        -81,
+        14_554,
+        -173,
+        14_666,
+    );
+
+    // the small backwater upstream of the Lyubimovka dyke ends before the channel
+    survey.zones[1299][1].splice(0, 6, -10_608, -43_166, -10_649, -43_163);
+    survey.zones[1299][1].splice(-4, 4, -10_537, -43_142);
+
+    // follow the bend above the footpath outside the dachas on the Klyazma
+    const bend = survey.corridors[219][1];
+
+    bend.splice(
+        bend.indexOf(6517),
+        6,
+        6183,
+        -42_964,
+        6701,
+        -42_956,
+        6903,
+        -42_941,
+        7168,
+        -42_836,
+        7362,
+        -42_704,
+        7447,
+        -42_530,
+    );
+
     const {houses, tracks} = getStreetDetails().approaches;
 
     for (const [id, path] of tracks) {
@@ -48,81 +106,71 @@ export const getWaterChannelWidth = (kind, name) => {
     return name === 'Уча' ? 12.6 : 9.1;
 };
 
-// many river sections are mapped as a line without a closed bank polygon
-export const rasterizeWaterways = (field, domain, street) => {
-    const {west, north, step, columns, rows} = domain;
-
-    for (const [type, xy, name] of getKorolyovSurveyData().corridors) {
-        if (type !== 1 && type !== 7) {
-            continue;
-        }
-
-        const radius = getWaterChannelWidth(type, name) * 0.5;
-
-        for (let i = 2; i < xy.length; i += 2) {
-            const x = xy[i - 2] * 0.1;
-            const z = xy[i - 1] * 0.1;
-            const u = xy[i] * 0.1;
-            const v = xy[i + 1] * 0.1;
-            const x0 = Math.max(0, Math.floor((Math.min(x, u) - radius - west) / step));
-            const x1 = Math.min(columns - 1, Math.floor((Math.max(x, u) + radius - west) / step));
-            const z0 = Math.max(0, Math.floor((Math.min(z, v) - radius - north) / step));
-            const z1 = Math.min(rows - 1, Math.floor((Math.max(z, v) + radius - north) / step));
-
-            const dx = u - x,
-                dz = v - z,
-                inv = 1 / (dx * dx + dz * dz);
-
-            if (!Number.isFinite(inv)) {
-                continue;
-            }
-
-            for (let j = z0; j <= z1; j++) {
-                for (let k = x0; k <= x1; k++) {
-                    const id = j * columns + k;
-
-                    if (!field[id] || field[id] === 6 || field[id] === 7) {
-                        continue;
-                    }
-
-                    const a = west + (k + 0.5) * step,
-                        b = north + (j + 0.5) * step;
-
-                    const m = clamp(((a - x) * dx + (b - z) * dz) * inv, 0, 1);
-
-                    if ((a - x - dx * m) ** 2 + (b - z - dz * m) ** 2 > radius * radius) {
-                        continue;
-                    }
-
-                    const road = street(a, b, 1.456);
-
-                    if (!road || road.path.bridge || road.p.lift > 0.486) {
-                        field[id] = 0;
-                    }
-                }
-            }
-        }
-    }
+// the sources and the outlet of the Yauza are separated by the upper marsh
+const riverGrades = {
+    Яуза: [12.431, 0.000098],
+    Уча: [8.072, 0.000213],
+    Клязьма: [11.354, 0.000237],
 };
 
-// remove the radar tree canopy from the valley floor, with a continuous downstream fall
-export const shapeRiverBed = (cityData, {left, top, pitch, width, height}) => {
-    const streams = getKorolyovSurveyData().corridors.filter(
-        ([type, , name]) => type === 7 && name === 'Клязьма',
-    );
+export const forEachRiverSample = visit => {
+    const streams = getKorolyovSurveyData().corridors.filter(([type]) => type === 7);
+
+    // the centre lines stop before the last meanders in the downstream bank polygons
+    const extend = (id, knots) => {
+        const [, points, name] = getKorolyovSurveyData().corridors[id];
+        streams.push([7, [...points.slice(-2), ...knots.flat().map(n => n * 10)], name]);
+    };
+
+    extend(668, [
+        [4750, -2567],
+        [4783, -2517],
+        [4769, -2453],
+        [4801, -2431],
+        [4883, -2443],
+        [4956, -2394],
+        [5068, -2428],
+        [5193, -2360],
+        [5280, -2450],
+    ]);
+
+    extend(14, [
+        [4787, -3971],
+        [4875, -3948],
+        [4870, -3857],
+        [4810, -3742],
+        [4855, -3651],
+        [4909, -3585],
+        [4833, -3482],
+        [4886, -3405],
+        [5000, -3355],
+        [5065, -3277],
+        [5069, -3168],
+        [5092, -3079],
+        [5055, -2958],
+        [5199, -3032],
+        [5245, -2906],
+        [5337, -2863],
+    ]);
 
     const ends = new Set(streams.map(([, p]) => p.slice(-2).join()));
     const branch = new Map(streams.map(([, p]) => [p.slice(0, 2).join(), p]));
-    const nearest = new Float32Array(width * height).fill(Infinity);
-    const target = new Float32Array(width * height);
-    const reach = 227;
 
-    for (const [start, first] of branch) {
-        if (ends.has(start)) {
+    for (const [, first, name] of streams) {
+        if (ends.has(first.slice(0, 2).join())) {
             continue;
         }
 
+        const [source, fall] = riverGrades[name];
         let chain = 0;
+
+        if (name === 'Яуза' && first[0] < -50_000) {
+            chain = 3310;
+        }
+
+        if (name === 'Клязьма' && first[0] < -20_000) {
+            chain = -1657;
+        }
 
         for (let points = first; points; points = branch.get(points.slice(-2).join())) {
             for (let i = 2; i < points.length; i += 2) {
@@ -133,40 +181,47 @@ export const shapeRiverBed = (cityData, {left, top, pitch, width, height}) => {
                     dz = points[i + 1] * 0.1 - z;
 
                 const length = Math.hypot(dx, dz);
-                const n = Math.ceil(length / 12);
+
+                if (!length) {
+                    continue;
+                }
+
+                const n = Math.ceil(length / 7);
 
                 for (let k = 0; k <= n; k++) {
-                    const t = k / n,
-                        u = x + dx * t,
-                        v = z + dz * t;
-
-                    const a = Math.round((u - left) / pitch),
-                        b = Math.round((v - top) / pitch);
-
-                    for (let j = Math.max(0, b - 6); j <= Math.min(height - 1, b + 6); j++) {
-                        for (let q = Math.max(0, a - 6); q <= Math.min(width - 1, a + 6); q++) {
-                            const gap = (left + pitch * q - u) ** 2 + (top + pitch * j - v) ** 2;
-
-                            if (gap > reach * reach) {
-                                continue;
-                            }
-
-                            const id = j * width + q;
-
-                            if (gap >= nearest[id]) {
-                                continue;
-                            }
-
-                            nearest[id] = gap;
-                            target[id] = 11.354 - (chain + t * length) * 0.000237;
-                        }
-                    }
+                    const t = k / n;
+                    visit(x + t * dx, z + t * dz, source - (chain + t * length) * fall, name);
                 }
 
                 chain += length;
             }
         }
     }
+};
+
+// remove the radar tree canopy from the valley floor, with a continuous downstream fall
+export const shapeRiverBed = (cityData, {left, top, pitch, width, height}) => {
+    const nearest = new Float32Array(width * height).fill(Infinity);
+    const target = new Float32Array(width * height);
+    const reach = 227;
+    const radius = Math.ceil(reach / pitch);
+
+    forEachRiverSample((u, v, level) => {
+        const a = Math.round((u - left) / pitch),
+            b = Math.round((v - top) / pitch);
+
+        for (let j = Math.max(0, b - radius); j <= Math.min(height - 1, b + radius); j++) {
+            for (let q = Math.max(0, a - radius); q <= Math.min(width - 1, a + radius); q++) {
+                const gap = (left + pitch * q - u) ** 2 + (top + pitch * j - v) ** 2;
+                const id = j * width + q;
+
+                if (gap < reach * reach && gap < nearest[id]) {
+                    nearest[id] = gap;
+                    target[id] = level;
+                }
+            }
+        }
+    });
 
     for (let i = 0; i < nearest.length; i++) {
         if (!Number.isFinite(nearest[i])) {
@@ -186,7 +241,7 @@ export const levelPondSurfaces = (grid, {left, top, pitch, width, height}) => {
     const closest = new Float32Array(grid.length).fill(limit);
     const target = new Float32Array(grid.length);
 
-    for (const [type, xy] of getKorolyovSurveyData().zones) {
+    for (const [zoneId, [type, xy]] of getKorolyovSurveyData().zones.entries()) {
         if (type !== 0) {
             continue;
         }
@@ -210,7 +265,7 @@ export const levelPondSurfaces = (grid, {left, top, pitch, width, height}) => {
         }
 
         // leave long river reaches and the extensive marshes with their downhill gradient
-        if (Math.max(x1 - x0, y1 - y0) * pitch > 720) {
+        if (zoneId !== 176 && Math.max(x1 - x0, y1 - y0) * pitch > 720) {
             continue;
         }
 
@@ -230,7 +285,8 @@ export const levelPondSurfaces = (grid, {left, top, pitch, width, height}) => {
         }
 
         floor.sort((a, b) => a - b);
-        const level = floor[Math.floor((floor.length - 1) * 0.243)];
+        // the fishpond is impounded at the upstream end of the parallel channel
+        const level = zoneId === 176 ? 8.354 : floor[Math.floor((floor.length - 1) * 0.243)];
 
         const a = Math.max(0, Math.ceil(x0 - reach)),
             b = Math.min(width - 1, Math.floor(x1 + reach));

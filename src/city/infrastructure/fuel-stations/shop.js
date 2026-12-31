@@ -1,3 +1,4 @@
+import {buildShutter} from '../../architecture/shopfronts/fittings.js';
 import {buildChannelLetters} from '../../shops/channel-letters.js';
 import {buildShopInterior} from '../../shops/interior-glass.js';
 
@@ -174,6 +175,96 @@ const crates = (builder, x, z, a, water = false) => {
     });
 };
 
+// the wash bay opens onto the exit lane and has two display windows along the road
+const buildServiceBay = (builder, x, z) => {
+    const {box, metal, glass, pose, lamp, light} = builder;
+    const blue = 0x46_a3_cf;
+    const blueLamp = light(0x71_c7_f4, 1.14);
+    const frame = 0x27_2d_2e;
+
+    const windowAt = (u, w) => {
+        box(metal, frame, u, 1.821, 0.135, w, 2.184, 0.121);
+        box(glass, 0x52_5c_62, u, 1.821, 0.207, w - 0.19, 2.007, 0.043);
+
+        for (const s of [-1, 1]) {
+            box(metal, frame, u + (s * w) / 6, 1.821, 0.241, 0.077, 2.032, 0.053);
+        }
+    };
+
+    const trim = (cx, w) => {
+        box(metal, blue, cx, 3.319, 0.144, w, 0.171, 0.143);
+        box(lamp, blueLamp, cx, 3.319, 0.227, w, 0.034, 0.057);
+    };
+
+    for (const dir of [-1, 1]) {
+        pose(0, 0, -dir * z, dir === 1 ? PI : 0, () => {
+            const doorX = (3.912 - x) * dir;
+            buildShutter(builder, doorX, 0.163, 3.944, 0.038, 3.021, 0x42_49_4b, true);
+            trim((4.457 - x) * dir, 9.227);
+            box(metal, blue, (9.013 - x) * dir, 1.685, 0.17, 0.157, 3.373, 0.174);
+
+            buildChannelLetters(
+                builder,
+                'Авто',
+                doorX - 1.189,
+                3.956,
+                0.196,
+                1.711,
+                0.616,
+                0x3f_b7_e5,
+                black,
+                0.093,
+            );
+
+            buildChannelLetters(
+                builder,
+                'Мойка',
+                doorX + 0.936,
+                3.956,
+                0.196,
+                2.471,
+                0.629,
+                white,
+                black,
+                0.093,
+            );
+
+            if (dir === 1) {
+                windowAt(0.319, 3.486);
+            }
+
+            for (const sign of [-1, 1]) {
+                const u = doorX + sign * 2.186;
+                box(metal, black, u, 0.497, 0.373, 0.163, 1.208, 0.166);
+
+                for (let j = 0; j < 4; j++) {
+                    box(
+                        metal,
+                        0xff_bb_1d,
+                        u,
+                        0.234 + 0.212 * j,
+                        0.468,
+                        0.165,
+                        0.086,
+                        0.049,
+                        0,
+                        0,
+                        0.389,
+                    );
+                }
+            }
+        });
+    }
+
+    pose(x, 0, 0, -PI * 0.5, () => {
+        trim(0, 2 * z + 0.328);
+
+        for (const s of [-1, 1]) {
+            windowAt(s * 3.077, 3.617);
+        }
+    });
+};
+
 const outlet = (builder, s, art, e) => {
     const {level, metal, matte, box, lamp, light, pose} = builder;
     const {i, tone} = art;
@@ -185,7 +276,9 @@ const outlet = (builder, s, art, e) => {
     const bay = art.i === 1;
     let side;
 
-    if (cafe) {
+    if (bay) {
+        side = 0x44_46_43;
+    } else if (cafe) {
         side = 0x21_50_8a;
     } else {
         side = i === 7 ? 0x9a_ac_ba : 0xd9_da_d7;
@@ -223,7 +316,7 @@ const outlet = (builder, s, art, e) => {
     }
 
     const span = u * front;
-    const shift = bay ? e.w * 0.261 : 0;
+    const shift = bay ? -e.w * 0.261 : 0;
 
     pose(shift, 0, z, 0, () => {
         glazing(builder, span, 0.058, s, art);
@@ -320,41 +413,7 @@ const outlet = (builder, s, art, e) => {
     });
 
     if (bay) {
-        for (let j = 0; j < 2; j++) {
-            const outletU = j * 5.31 - 7.581;
-            box(metal, 0x43_4d_52, outletU, 1.72, z + 0.088, 4.031, 3.542, 0.161);
-            box(metal, steel, outletU, 1.672, z + 0.18, 3.807, 3.414, 0.065);
-
-            for (let k = 0; k < 10; k++) {
-                box(metal, 0x74_7c_7d, outletU, 0.206 + 0.34 * k, z + 0.222, 3.78, 0.028, 0.028);
-            }
-
-            for (const sign of [-1, 1]) {
-                box(
-                    builder.glass,
-                    0x44_56_61,
-                    outletU + 0.844 * sign,
-                    1.729,
-                    z + 0.244,
-                    1.432,
-                    0.437,
-                    0.043,
-                );
-            }
-        }
-
-        buildChannelLetters(
-            builder,
-            'МОЙКА',
-            -4.94,
-            3.946,
-            z + 0.185,
-            4.12,
-            0.577,
-            0xf2_f9_ff,
-            0x32_48_55,
-            0.087,
-        );
+        buildServiceBay(builder, x, z);
     }
 
     if (i === 7) {
@@ -376,6 +435,10 @@ const outlet = (builder, s, art, e) => {
 
             for (let j = 1; j < n; j++) {
                 box(metal, steel, e.d * (j / n - 0.5), h * 0.5, 0.014, 0.018, h - 0.178, 0.021);
+            }
+
+            if (bay && dir === 1) {
+                return;
             }
 
             const seesWindow =
@@ -437,7 +500,7 @@ const outlet = (builder, s, art, e) => {
             box(metal, steel, e.w * (j / n - 0.5), h * 0.5, 0.019, 0.021, h - 0.144, 0.028);
         }
 
-        const door = -x * 0.562;
+        const door = bay ? x * 0.634 : -x * 0.562;
         box(metal, edge, door, 1.13, 0.061, 1.193, 2.355, 0.126);
         box(matte, steel, door, 1.117, 0.148, 1.062, 2.262, 0.055);
         box(metal, edge, door + 0.412, 1.152, 0.191, 0.188, 0.047, 0.122);

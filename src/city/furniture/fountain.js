@@ -20,6 +20,7 @@ const jets = (builder, index, r, y, pond) => {
     const rnd = random(5883 + index * 7);
     const size = new T.Vector4();
     const high = index === 1;
+    const low = index === 2;
     let n;
 
     if (high) {
@@ -34,14 +35,16 @@ const jets = (builder, index, r, y, pond) => {
         const base = y + lift;
         const t = Math.sqrt((8 * apex) / 9.81);
 
-        if (!pond) {
+        if (low) {
+            drum(metal, 0x47_52_62, x, base + 0.019, z, 0.021, 0.066, 0.022, 6);
+        } else if (!pond) {
             drum(metal, 0x44_48_4c, x, base + 0.015, z, 0.105, 0.122, 0.058, 7);
             drum(lamp, tint, x, base + 0.084, z, 0.047, 0.021, 0.047, 6);
         }
 
         for (let k = 0; k < count; k++) {
             const a = TAU * rnd(),
-                spray = 0.017 + rnd() ** 4 * 0.216;
+                spray = (0.017 + rnd() ** 4 * 0.216) * (low ? 0.145 : 1);
 
             roots.push(x, base + 0.051, z);
             flight.push(dx, dz, apex, 1 / t);
@@ -52,7 +55,9 @@ const jets = (builder, index, r, y, pond) => {
     level(261);
     let k;
 
-    if (high) {
+    if (low) {
+        k = 34;
+    } else if (high) {
         k = 28;
     } else if (pond) {
         k = 18;
@@ -64,6 +69,11 @@ const jets = (builder, index, r, y, pond) => {
         const a = (TAU * i) / k,
             c = Math.cos(a),
             s = Math.sin(a);
+
+        if (low) {
+            nozzle(c * 0.938, s * 0.938, -c * 0.447, -s * 0.447, 0.124, a, Math.round(n * 0.55));
+            continue;
+        }
 
         if (!index) {
             const h = i % 3 ? 0.556 : 0.713;
@@ -109,6 +119,19 @@ const jets = (builder, index, r, y, pond) => {
         const a = (TAU * i) / 14,
             d = i % 3 ? 0.43 : 0.181;
 
+        if (low) {
+            nozzle(
+                Math.cos(a) * 0.079,
+                Math.sin(a) * 0.079,
+                Math.cos(a) * 0.067,
+                Math.sin(a) * 0.067,
+                0.168 + 0.074 * Math.sin(3 * a),
+                a,
+            );
+
+            continue;
+        }
+
         let jetHeight;
 
         if (high) {
@@ -141,7 +164,7 @@ const jets = (builder, index, r, y, pond) => {
     const spray = new T.Points(
         geometry,
         new T.ShaderMaterial({
-            defines: high ? {KOSTINO_POND: 1} : {},
+            defines: {KOSTINO_POND: high, LOW_BASIN: low},
             transparent: true,
             depthWrite: false,
             blending: T.NormalBlending,
@@ -164,6 +187,8 @@ const jets = (builder, index, r, y, pond) => {
         float z=max(.4,-mv.z);
         #ifdef KOSTINO_POND
           gl_PointSize=clamp((72.+age*96.+72.*abs(sin(flow.x*197.9)))*pixel/z,1.79,18.);
+        #elif defined(LOW_BASIN)
+          gl_PointSize=clamp((11.+age*13.)*pixel/z,.68,5.);
         #else
           gl_PointSize=clamp((31.+age*21.+37.*abs(sin(flow.x*197.9)))*pixel/z,1.13,15.);
         #endif
@@ -203,10 +228,67 @@ const jets = (builder, index, r, y, pond) => {
 export const buildFountain = (builder, index, r) => {
     const {box, drum, granite, glass, w} = builder;
     const colour = 0x33_6d_78;
-    const pond = index === 1 || index === 5;
+    const pond = index === 1 || index === 4;
 
-    if (!pond) {
-        if (!index) {
+    if (index === 2) {
+        // light stone tiles and a ring of artificial grass under the upper bowl
+        for (const [radius, base, height] of [
+            [r, -0.197, 0.406],
+            [r * 0.521, 0.353, 0.821],
+        ]) {
+            drum(
+                builder.matte,
+                0xd7_ca_c3,
+                0,
+                (base + height) / 2,
+                0,
+                radius,
+                height - base,
+                radius,
+                48,
+            );
+
+            drum(
+                builder.matte,
+                0xf3_e6_d9,
+                0,
+                height - 0.032,
+                0,
+                radius + 0.025,
+                0.076,
+                radius + 0.025,
+                48,
+            );
+
+            builder.level(118);
+
+            for (let i = 0; i < 48; i++) {
+                const a = (TAU * i) / 48;
+
+                box(
+                    builder.matte,
+                    0x92_84_7d,
+                    Math.cos(a) * radius,
+                    (height + base) / 2,
+                    Math.sin(a) * radius,
+                    0.014,
+                    height - base,
+                    0.009,
+                    a,
+                );
+            }
+
+            builder.level();
+        }
+
+        drum(builder.matte, 0x4f_b0_4e, 0, 0.403, 0, r - 0.267, 0.027, r - 0.267, 48);
+        drum(getPoolWaterMaterial(w), 0xff_ff_ff, 0, 0.836, 0, 1.103, 0.026, 1.103, 40);
+    } else if (!pond) {
+        if (index) {
+            drum(granite, 0xb5_b3_b6, 0, 0.261, 0, r, 0.818, r, 32);
+            drum(granite, 0xc4_bd_a9, 0, 0.702, 0, r * 1.036, 0.205, r * 1.036, 32);
+            drum(glass, colour, 0, 0.808, 0, r - 0.321, 0.036, r - 0.321, 32);
+        } else {
             const brown = 0x79_49_42,
                 lip = 0x58_33_2a;
 
@@ -242,24 +324,13 @@ export const buildFountain = (builder, index, r) => {
 
                 builder.level();
             }
-        } else if (index === 2) {
-            box(granite, 0xc0_ad_9d, 0, 0.264, 0, 2 * r, 0.807, 2 * r);
-            box(glass, colour, 0, 0.676, 0, 1.854 * r, 0.031, 1.854 * r);
-        } else {
-            drum(granite, 0xb5_b3_b6, 0, 0.261, 0, r, 0.818, r, 32);
-            drum(granite, 0xc4_bd_a9, 0, 0.702, 0, r * 1.036, 0.205, r * 1.036, 32);
-            drum(glass, colour, 0, 0.808, 0, r - 0.321, 0.036, r - 0.321, 32);
         }
     }
 
-    let y;
+    let y = index ? 0.811 : 0.69;
 
     if (pond) {
         y = -0.038;
-    } else if (index === 2) {
-        y = 0.697;
-    } else {
-        y = index ? 0.811 : 0.69;
     }
 
     if (index === 1) {

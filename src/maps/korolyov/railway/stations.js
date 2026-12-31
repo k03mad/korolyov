@@ -3,6 +3,7 @@ import * as T from 'three';
 import {random} from '../../../core/planar.js';
 import {createGeometryBuilder} from '../../../engine/geometry/assembly.js';
 import {forEachFootprintEdge} from '../buildings/footprints.js';
+import {buildPlatformStair} from '../districts/zagoryansky/platform-steps.js';
 import {createSiteFrame} from '../landmarks/site-frames.js';
 import {
     buildKanyonShoppingCentre,
@@ -48,7 +49,12 @@ import {buildBolshevoStationHall} from './bolshevo/station-hall.js';
 import {buildBolshevoStationLane} from './bolshevo/station-lane.js';
 import {bolshevoWarehousePosition} from './bolshevo/warehouse-plan.js';
 import {buildBolshevoWarehouseSite} from './bolshevo/warehouse-site.js';
+import {buildRailGuards} from './crossings/approaches.js';
 import {registerRailCrossingGatehouses} from './crossings/gatehouses.js';
+import {buildPedestrianDeck} from './crossings/pedestrian-decks.js';
+import {buildPedestrianSignals} from './crossings/pedestrian-signals.js';
+import {leonidovkaFrame} from './footbridges/leonidovka-plan.js';
+import {buildLeonidovkaBridge} from './footbridges/leonidovka.js';
 import {registerFryazinoFlyunder} from './fryazino/branch-flyunder.js';
 import {
     buildArchedPlatformCanopy,
@@ -224,7 +230,7 @@ const trainsStopHere = (builder, station) => {
 
     const rnd = random(8040 + id + Math.round(station.center));
 
-    const n = Math.ceil(length / 6.213),
+    const n = station.sectionCount,
         span = length / n;
 
     const city = id < 2 || id === 6;
@@ -262,7 +268,11 @@ const trainsStopHere = (builder, station) => {
         const {x, z, y, a, at} = section(d);
         const width = station.section(d);
         const nearBridge = id === 0 && at.z > -1271 && at.x > -3254.6 && at.x < -3212.8;
-        const stair = nearBridge || (station.island && id === 1 && Math.abs(at.x + 324) < 34);
+        const sideStair = station.sideStairs?.has(j);
+
+        const stair =
+            nearBridge || sideStair || (station.island && id === 1 && Math.abs(at.x + 324) < 34);
+
         const pod = id === 0;
         const north = pod && at.z < -1275;
 
@@ -356,7 +366,9 @@ const trainsStopHere = (builder, station) => {
         strip(matte, ice, 0, -0.353, depth - 0.061, span + 0.063, 0.196, 0.137);
         const fence = !station.island && (!nearBridge || at.x < -3228.8) && !building;
 
-        if (city && fence) {
+        if (sideStair) {
+            buildPlatformStair(builder, pt, strip, span, depth);
+        } else if (city && fence) {
             buildPlatformRailing(builder, pt, strip, span, depth - 0.069);
         } else if (fence) {
             const v = depth - 0.071;
@@ -875,6 +887,21 @@ export const buildKorolyovRailwayStations = (site, cityData) => {
         const r = cityData.plan.roads[s > 0 ? 217 : 220];
         const q = r.at((s > 0 ? 143.85 : 562.27) - 9.8);
         site(createSiteFrame(q.x, q.z, q.a), parts => crossing(parts, false), 349);
+    }
+
+    site(leonidovkaFrame, buildLeonidovkaBridge, 843, 66);
+
+    for (const walk of cityData.trains.walks) {
+        site(
+            walk.f,
+            builder => {
+                buildPedestrianDeck(builder, walk);
+                buildRailGuards(builder, walk);
+                return buildPedestrianSignals(builder, walk);
+            },
+            367,
+            24,
+        );
     }
 
     registerRailCrossingGatehouses(site, cityData);

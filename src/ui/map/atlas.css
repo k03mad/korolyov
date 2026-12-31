@@ -227,7 +227,6 @@ dialog.atlas[open] {
 .inCity #objective {
   max-width: 32vw;
   padding-right: 1em;
-  min-width: 31vw;
 }
 .inCity #goal,
 .inCity #subgoal,
@@ -263,7 +262,7 @@ dialog.atlas[open] {
 }
 /* sampling a live WebGL backdrop here stalls compositing on high density screens */
 #navigation {
-  position: absolute;
+  grid-area: 1 / 2;
   display: flex;
   color: white;
   border: 1px solid #ffffff23;
@@ -271,9 +270,6 @@ dialog.atlas[open] {
   box-shadow: 0 5px 25px #0e132531;
   border-radius: 8px;
   align-items: center;
-  left: 50%;
-  top: 5vh;
-  transform: translateX(-50%);
   gap: 1em;
   padding: 0.64em 1.25em 0.71em 1em;
   text-align: left;
@@ -367,7 +363,6 @@ dialog.atlas[open] {
   .inCity #objective {
     max-width: 44vw;
     padding-right: 0.8em;
-    min-width: 0;
   }
   .inCity #goal {
     font-size: 16px;
@@ -457,15 +452,6 @@ dialog.atlas[open] {
   .mapHeading h2 {
     font-size: 16px;
   }
-  .inCity:has(#navigation:not([hidden])) #objective,
-  .inCity #objective {
-    max-width: 53vw;
-  }
-  #navigation,
-  #overlay.inside #navigation {
-    top: calc(4vh + 80px);
-    max-width: 56vw;
-  }
 }
 @media (max-width: 650px) and (orientation: portrait) {
   .atlasGrid {
@@ -506,17 +492,20 @@ dialog.atlas[open] {
     top: 29%;
     font-size: 13px;
   }
-  .inCity:has(#navigation:not([hidden])) #objective {
-    max-width: 33vw;
-  }
-  .inCity #objective {
-    max-width: 44vw;
-  }
-  #navigation,
-  #overlay.inside #navigation {
-    top: 4vh;
+  #navigation {
     max-width: 25vw;
     font-size: 10px;
+  }
+}
+@media (max-width: 479px) {
+  .inCity:has(#navigation:not([hidden])) #objective,
+  .inCity #objective {
+    max-width: 53vw;
+  }
+  #navigation {
+    grid-area: auto;
+    order: 1;
+    max-width: 57vw;
   }
 }
 

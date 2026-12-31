@@ -723,17 +723,8 @@ const startGame = () => {
             return openPanel('help');
         }
 
-        if (action === 'map') {
-            return openAtlas();
-        }
-
-        if (action === 'flight' || action === 'land') {
-            if (action === 'flight') {
-                game.enterFlight();
-            } else {
-                game.leaveFlight();
-            }
-
+        if (action === 'land') {
+            game.leaveFlight();
             return dismissPanel();
         }
 

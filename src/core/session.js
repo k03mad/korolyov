@@ -144,6 +144,7 @@ const createHud = () => {
       <div class="top-tools">
         <button id="atlas" aria-label="Карта города" title="Карта · Tab">${icon('book')}<kbd>Tab</kbd></button>
         <button id="cam" aria-label="Сменить камеру" title="Камера · C">${icon('camera')}<kbd>C</kbd></button>
+        <button id="takeoff" aria-label="Свободный полёт" title="Свободный полёт · G">${icon('flight')}<kbd>G</kbd></button>
         <button id="reset" aria-label="Вернуть машину" title="Вернуть машину · R">${icon('reset')}<kbd>R</kbd></button>
         <button data-icon="screen"></button>
         <button id="pause" aria-label="Пауза" title="Пауза · Esc">${icon('pause')}<kbd>Esc</kbd></button>
@@ -416,6 +417,84 @@ export const startSession = async ({
 
     const switchCamera = () => setCamera(1 - cameraType);
 
+    let flightClock = 0;
+
+    let source;
+
+    const leaveFlight = () => {
+        if (!flight) {
+            return;
+        }
+
+        const {x, z} = flight.eye;
+        flight.dispose();
+        flight = null;
+        world.parked = null;
+
+        if (world.canopy) {
+            world.canopy.visible = false;
+        }
+
+        view.classList.remove('flying');
+        padBits = getButtonMask(getGamepad());
+        world.cut = true;
+        source = null;
+        world.visit(car, (x - car.x) ** 2 + (z - car.z) ** 2 > 103 ** 2);
+        sound.silence();
+
+        if (!paused) {
+            rateMeter.reset();
+        }
+    };
+
+    const clearControls = () => {
+        keys.clear();
+        touch.clear();
+        orbitDrag = null;
+
+        for (const button of $$('[data-key].held')) {
+            button.classList.remove('held');
+        }
+    };
+
+    const enterFlight = () => {
+        if (paused || flight || dead) {
+            return;
+        }
+
+        clearControls();
+        sound.silence();
+
+        flight = createFreeFlight({
+            w: world,
+            car,
+            view,
+            canvas,
+            camera,
+            inside: insideView(),
+            keys,
+            leave: leaveFlight,
+            pause,
+        });
+
+        world.parked = {
+            ...car,
+            vx: 0,
+            vy: 0,
+            vz: 0,
+            speed: 0,
+            forward: 0,
+            brake: false,
+        };
+
+        carModel.move(world.parked, world, worldTime);
+        flightClock = 0;
+        sightLine = 0;
+        fx.clear();
+        view.classList.add('flying');
+        world.cut = true;
+    };
+
     const key = event => {
         if (paused || event.metaKey || event.ctrlKey || event.altKey) {
             return;
@@ -451,6 +530,10 @@ export const startSession = async ({
 
         if (event.code === 'KeyC') {
             switchCamera();
+        }
+
+        if (event.code === 'KeyG') {
+            enterFlight();
         }
 
         if (event.code === 'KeyZ') {
@@ -505,6 +588,7 @@ export const startSession = async ({
             for (const [i, code] of [
                 [8, 'Tab'],
                 [3, 'KeyC'],
+                [10, 'KeyG'],
                 [1, 'KeyR'],
                 [9, 'Escape'],
                 [14, 'KeyM'],
@@ -591,6 +675,8 @@ export const startSession = async ({
             key(new KeyboardEvent('keydown', {code: button.dataset.control})),
         );
     }
+
+    $('#takeoff').addEventListener('click', enterFlight);
 
     $('#cam').addEventListener('click', switchCamera);
 
@@ -1050,74 +1136,9 @@ export const startSession = async ({
         }
     };
 
-    let flightClock = 0;
-
     // run the physics at 120 Hz and interpolate only the displayed pose
     const previous = createVehicleState(world.spawn),
         visual = createVehicleState(world.spawn);
-
-    let source;
-
-    const leaveFlight = () => {
-        if (!flight) {
-            return;
-        }
-
-        const {x, z} = flight.eye;
-        flight.dispose();
-        flight = null;
-        world.parked = null;
-
-        if (world.canopy) {
-            world.canopy.visible = false;
-        }
-
-        view.classList.remove('flying');
-        padBits = getButtonMask(getGamepad());
-        world.cut = true;
-        source = null;
-        world.visit(car, (x - car.x) ** 2 + (z - car.z) ** 2 > 103 ** 2);
-        sound.silence();
-
-        if (!paused) {
-            rateMeter.reset();
-        }
-    };
-
-    const enterFlight = () => {
-        if (!paused || flight || dead) {
-            return;
-        }
-
-        flight = createFreeFlight({
-            w: world,
-            car,
-            view,
-            canvas,
-            camera,
-            inside: insideView(),
-            keys,
-            leave: leaveFlight,
-            pause,
-        });
-
-        world.parked = {
-            ...car,
-            vx: 0,
-            vy: 0,
-            vz: 0,
-            speed: 0,
-            forward: 0,
-            brake: false,
-        };
-
-        carModel.move(world.parked, world, worldTime);
-        flightClock = 0;
-        sightLine = 0;
-        fx.clear();
-        view.classList.add('flying');
-        world.cut = true;
-    };
 
     let renderScale = 1;
 
@@ -1145,14 +1166,7 @@ export const startSession = async ({
     const stop = () => {
         paused = true;
         flight?.stop();
-        keys.clear();
-        touch.clear();
-        orbitDrag = null;
-
-        for (const button of $$('[data-key].held')) {
-            button.classList.remove('held');
-        }
-
+        clearControls();
         cancelAnimationFrame(raf);
         sound.silence();
     };
@@ -1303,6 +1317,14 @@ export const startSession = async ({
             resize();
         }
 
+        if (!flight) {
+            controls();
+
+            if (paused) {
+                return;
+            }
+        }
+
         if (flight) {
             fly(delta);
 
@@ -1310,12 +1332,6 @@ export const startSession = async ({
                 raf = requestAnimationFrame(frame);
             }
 
-            return;
-        }
-
-        controls();
-
-        if (paused) {
             return;
         }
 
@@ -1412,7 +1428,6 @@ export const startSession = async ({
 
     return {
         resize,
-        enterFlight,
         leaveFlight,
         get flying() {
             return Boolean(flight);

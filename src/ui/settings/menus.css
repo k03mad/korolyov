@@ -216,9 +216,6 @@ dialog.help kbd svg {
 .pause .pair button {
   min-width: 0;
 }
-.pause .pair [data-action='flight'] svg {
-  color: #ff935c;
-}
 @media (max-width: 465px) {
   .pause .pair .secondary {
     font-size: clamp(11.5px, 3.54vw, 15px);
@@ -355,7 +352,7 @@ dialog.pause {
     font-size: clamp(20px, 6.6vh, 28px);
   }
   dialog.pause .trip {
-    grid-row: span 4;
+    grid-row: span 3;
     display: flex;
     flex-direction: column;
     justify-content: center;

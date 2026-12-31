@@ -284,8 +284,15 @@ kbd {
   cursor: grab;
 }
 #overlay {
+  --hud-top: max(5vh, 16px);
   position: absolute;
   inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+  align-content: start;
+  align-items: start;
+  gap: 8px;
+  padding: var(--hud-top) 3.3vw 0;
   pointer-events: none;
   background: radial-gradient(ellipse at center, transparent 58%, #070d1d39 100%);
   text-shadow: 0 2px 6px #0009;
@@ -296,8 +303,6 @@ kbd {
 #overlay.clean > * {
   visibility: hidden;
 }
-#objective,
-.top-tools,
 #speed,
 #map,
 #combo,
@@ -306,12 +311,10 @@ kbd {
   position: absolute;
 }
 #objective {
-  left: 3.3vw;
-  top: 5vh;
+  min-width: 0;
   border-left: 4px solid var(--accent);
   padding: 11px 22px 13px;
   background: linear-gradient(90deg, #090e19c9, #13172388 67%, transparent);
-  min-width: min(360px, 44vw);
 }
 #objective small {
   color: white;
@@ -328,8 +331,8 @@ kbd {
   white-space: pre;
 }
 .top-tools {
-  top: 5vh;
-  right: 3.3vw;
+  grid-area: 1 / 3;
+  justify-self: end;
   display: flex;
   gap: 11px;
 }
@@ -480,7 +483,7 @@ kbd {
   }
   #speed {
     bottom: auto;
-    top: calc(5vh + 38px);
+    top: calc(var(--hud-top) + 40px);
     padding-bottom: 8px;
     gap: 6px;
   }
@@ -533,9 +536,6 @@ kbd {
   #touch button[data-key='KeyW'] {
     height: 55px;
   }
-  #overlay #objective {
-    max-width: calc(93vw - 194px);
-  }
   #subgoal {
     white-space: normal;
   }
@@ -561,10 +561,12 @@ kbd {
 #overlay.inside .hint {
   display: none;
 }
+#overlay.inside {
+  --hud-top: max(3vh, 16px);
+  padding-right: 2vw;
+}
 #overlay.inside #objective {
   font-size: 0.77em;
-  top: 3vh;
-  min-width: 0;
   padding: 7px 14px;
 }
 #overlay.inside #goal {
@@ -574,8 +576,6 @@ kbd {
   font-size: 11px;
 }
 #overlay.inside .top-tools {
-  top: 3vh;
-  right: 2vw;
   gap: 6px;
 }
 #overlay.inside .top-tools button {
@@ -840,7 +840,7 @@ h3 {
     background: #ff722a;
   }
   #overlay.inside #accessories {
-    top: calc(3vh + 38px);
+    top: calc(var(--hud-top) + 40px);
     right: 2vw;
   }
   #overlay.inside #combo {
@@ -868,9 +868,6 @@ h3 {
   #overlay.inside #speed small {
     display: none;
   }
-  #overlay.inside #objective {
-    max-width: min(52vw, 93vw - 194px);
-  }
   #overlay.inside #subgoal {
     font-size: 9px;
   }
@@ -886,9 +883,28 @@ h3 {
     height: 34px;
   }
 }
-@media (max-width: 650px) and (min-height: 531px) {
-  #overlay:not(.inside):has(#navigation:not([hidden])) #accessories {
-    top: calc(4vh + 162px);
+@media (max-width: 479px) {
+  #overlay {
+    grid-template-columns: 1fr;
+    justify-items: end;
+    gap: 6px;
+  }
+  #objective {
+    position: absolute;
+    top: var(--hud-top);
+    left: 3.3vw;
+  }
+  .top-tools {
+    grid-area: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 34px);
+  }
+  #overlay:not(.inside) #speed,
+  #accessories {
+    position: static;
+  }
+  #accessories {
+    order: 2;
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {

@@ -77,7 +77,8 @@ import {
     podlipkiArcadeBuildings,
 } from './podlipki-dachnye/station-square-plan.js';
 import {buildPodlipkiStationSquare} from './podlipki-dachnye/station-square.js';
-import {buildPodlipkiVesta, buildPodlipkiVestaOffice} from './podlipki-dachnye/vesta.js';
+import {buildPodlipkiHotel} from './podlipki-dachnye/vesta-hotel.js';
+import {buildPodlipkiVesta} from './podlipki-dachnye/vesta.js';
 import {buildPodlipkiTurnstileHall} from './podlipki/turnstiles.js';
 import {registerStationConcourses, buildDepartureBoard} from './stations/concourses.js';
 import {registerCatenaryGantries} from './tracks/gantries.js';
@@ -835,7 +836,7 @@ export const buildKorolyovRailwayStations = (site, cityData) => {
     }
 
     site(cityData.podlipki, buildPodlipkiVesta, 649, 124);
-    site(cityData.podlipki, buildPodlipkiVestaOffice, 649, 78);
+    site(cityData.podlipki, buildPodlipkiHotel, 649, 78);
     site(cityData.podlipki, buildPodlipkiStationSquare, 659, 103);
     site(cityData.podlipki, buildPodlipkiShopGallery, 711, 180);
     site(createSiteFrame(...podlipkiMarketPosition), buildPodlipkiStationMarket, 422, 24);

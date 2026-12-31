@@ -1,4 +1,5 @@
 import {buildCladdingSheets} from '../../../../city/architecture/shopfronts/fittings.js';
+import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
 import {TERRAIN_SURFACE_OFFSET} from '../../terrain/local-relief.js';
 
 const iron = 0x5d_55_49;
@@ -327,7 +328,7 @@ export const buildStationSeats = (builder, seats) => {
     builder.level();
 };
 
-// the small booth by the hotel has a blank dark fascia and a single glazed counter
+// the name is on both ends, the long panel above the counter is blank
 export const buildStationBooth = (builder, i, w, y, top) => {
     const {box, metal, glass} = builder;
     buildCladdingSheets(builder, white, 0, 0.062, w, y, top - y, 1.083, 1.729, zinc);
@@ -335,7 +336,46 @@ export const buildStationBooth = (builder, i, w, y, top) => {
     box(metal, zinc, 0, top - 0.071, 0.093, w + 0.162, 0.148, 0.199);
     box(metal, dark, 0, y + 0.065, 0.098, w + 0.091, 0.473, 0.181);
 
-    if (i !== 2) {
+    if (i === 1) {
+        return;
+    }
+
+    if (i !== 3) {
+        box(metal, dark, 0, top - 0.383, 0.145, w + 0.121, 0.696, 0.154);
+        builder.level(141);
+
+        buildChannelLetters(
+            builder,
+            'ТАБАКЕРКА',
+            0.027,
+            top - 0.481,
+            0.227,
+            w - 0.117,
+            0.296,
+            white,
+            dark,
+            0.061,
+            1.741,
+            false,
+        );
+
+        for (const x of [-0.641, 0.641]) {
+            box(metal, iron, x, top + 0.036, 0.272, 0.038, 0.071, 0.572);
+            box(metal, dark, x, top - 0.035, 0.548, 0.224, 0.117, 0.127, 0, 0.391);
+        }
+
+        builder.level();
+
+        if (i === 2) {
+            box(metal, cream, 0, y + 1.111, 0.131, 1.014, 2.117, 0.151);
+            box(glass, 0x36_40_43, 0, y + 1.177, 0.229, 0.839, 1.912, 0.043);
+            box(metal, white, 0, y + 1.584, 0.259, 0.917, 0.084, 0.085);
+        } else {
+            for (let j = 0; j < 30; j++) {
+                box(metal, cream, 0, y + 0.213 + j * 0.061, 0.143, w - 0.121, 0.057, 0.044);
+            }
+        }
+
         return;
     }
 

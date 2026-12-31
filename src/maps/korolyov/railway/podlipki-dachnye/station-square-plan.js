@@ -82,6 +82,22 @@ export const grabinaPolePositions = [
     [375.799, -71.45, 3.103],
 ];
 
+export const podlipkiHotelFace = [39.981, -38.925, -PI * 0.5 - 0.021];
+
+export const podlipkiHotelTrees = Array.from({length: 7}, (_, i) => [
+    10.427 + 0.157 * Math.cos(i * 3.14),
+    -12.952 - i * 0.848,
+    3.318 + 2.553 * Math.abs(Math.sin(i * 1.471)),
+]);
+
+export const podlipkiHotelSteps = {
+    x: 0.815,
+    width: 9.716,
+    depth: 2.352,
+    rise: 0.137,
+    count: 4,
+};
+
 export const podlipkiVestaWalls = [
     [58.935, -86.885],
     [75.417, -86.885],
@@ -342,6 +358,16 @@ export const getPodlipkiEntranceOutline = (i, xy) => {
         ]);
     }
 
+    if (i === 2609) {
+        // a glazed counter faces the hotel's side windows across the platform footpath
+        return outline([
+            [40.861, -26.718],
+            [40.914, -24.194],
+            [37.658, -24.127],
+            [37.61, -26.657],
+        ]);
+    }
+
     if (i === 2563) {
         return outline([
             [126.4, -61.5],
@@ -447,6 +473,34 @@ export const preparePodlipkiStationPaving = (cityData, {frame, pave, block, glow
         [2611, 2, 0.053, 8.257, 22.823, 1.084],
     ]) {
         block(wall(id, i), x, depth * 0.5, width, depth, height);
+    }
+
+    const [hx, hz, turn] = podlipkiHotelFace;
+    const hotel = frame(...south.at(hx, hz), turn);
+    const stairs = podlipkiHotelSteps;
+
+    block(
+        hotel,
+        stairs.x,
+        stairs.depth * 0.5,
+        stairs.width,
+        stairs.depth,
+        stairs.rise * stairs.count,
+    );
+
+    block(hotel, 3.963, 0.256, 9.672, 0.515, 3.319);
+    block(hotel, -0.451, 1.327, 0.113, 0.113, 3.44, 'rail');
+    block(hotel, -7.521, 0.208, 1.56, 0.428, 0.21);
+
+    // only the vent and stone plinth reach the ground below the emergency stair
+    block(hotel, -3.478, -19.019, 1.732, 1.317, 3.713);
+    block(hotel, -6.947, -18.919, 3.097, 1.113, 0.342);
+
+    block(hotel, 5.669, -20.465, 5.289, 4.337, 4.054);
+    block(hotel, 0.952, -19.496, 4.009, 2.451, 3.349);
+
+    for (const [x, z, height] of podlipkiHotelTrees) {
+        block(hotel, x, z, 0.207, 0.206, height, 'wood');
     }
 
     // summer scooter racks between the stop on Sadovaya and the fruit stand

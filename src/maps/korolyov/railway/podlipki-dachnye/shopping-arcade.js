@@ -14,6 +14,7 @@ import {
 } from '../../../../city/architecture/shopfronts/store-strips.js';
 import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
 
+import {buildCornerPavilion} from './corner-pavilion.js';
 import {buildPlatformMarket} from './platform-market.js';
 import {buildGrabinaProduceStand} from './produce-stand.js';
 
@@ -719,6 +720,7 @@ const serviceShed = (builder, i, w, y, top) => {
 };
 
 const makers = new Map([
+    [15_174, buildCornerPavilion],
     [2563, grill],
     [30, chai],
     [31, apothecary],

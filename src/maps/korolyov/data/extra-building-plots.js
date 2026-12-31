@@ -8,6 +8,7 @@ import {stationCottages} from '../districts/zagoryansky/cottages.js';
 import {addNorthernValvePlots} from '../parks/greenway/northern-plots.js';
 import {addBolshevoMarketPlot} from '../railway/bolshevo/warehouse-plan.js';
 import {addVodoprovodnayaShops} from '../railway/chelyuskinskaya/vodoprovodnaya-plan.js';
+import {addPodlipkiPavilion} from '../railway/podlipki-dachnye/station-square-plan.js';
 import {addFrunzePlots} from '../streets/frunze/block-plan.js';
 import {addGrabinaServicePlots} from '../streets/grabina/colonnades/plots.js';
 import {addGrabinaMinimarket} from '../streets/grabina/minimarket-plan.js';
@@ -113,5 +114,6 @@ export const addKorolyovBuildingPlots = (structures, individual) => {
     addGrabinaServicePlots(add);
     addSvetlyachokShed(add);
     addOgonyokPlots(add);
+    addPodlipkiPavilion(add);
     return plots;
 };

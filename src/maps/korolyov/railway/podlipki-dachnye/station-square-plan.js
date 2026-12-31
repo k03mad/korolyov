@@ -8,6 +8,26 @@ const X = -3244.4,
 // the pairs have different cladding and street-facing stairwells
 export const grabinaHouseIds = [2549, 2550, 2551, 2552, 2554, 2555, 2557, 2559, 2561, 2562];
 
+// the angled counter follows the bend from the bus stop to the station canopy
+const cornerHeight = 3.714;
+
+export const addPodlipkiPavilion = add => {
+    add({
+        origin: [-3130, -1305],
+        loop: [
+            [-5.021, 2.127],
+            [-0.61, -2.116],
+            [1.343, -2.911],
+            [8.413, -3.124],
+            [8.507, 0.831],
+            [2.666, 1.142],
+            [-2.093, 4.663],
+            [-5.008, 4.722],
+        ],
+        height: cornerHeight,
+    });
+};
+
 export const podlipkiArcadeBuildings = [
     [2563, 4.812],
     [30, 4.512],
@@ -18,6 +38,7 @@ export const podlipkiArcadeBuildings = [
     [2604, 4.501],
     [2608, 3.396],
     [2611, 3.986],
+    [15_174, cornerHeight],
 ];
 
 export const grabinaStoreIds = [2556, 2558, 2530];
@@ -388,7 +409,16 @@ export const preparePodlipkiStationPaving = (cityData, {frame, pave, block, glow
 
     const wall = (id, i) => getCourtyardEdgeFrame(frame, cityData.architecture[id], i);
 
+    // the old diagonal sheet partition occupied the footprint of the kiosk
+    cityData.replacedFences.add(312);
+
     for (const [id, i, x, depth, width, height] of [
+        [15_174, 0, 0.146, 1.083, 1.412, 0.48],
+        [15_174, 0, -1.02, 0.842, 0.537, 1.092],
+        [15_174, 0, -2.302, 0.793, 0.572, 0.832],
+        [15_174, 1, 0, 1.064, 1.514, 0.48],
+        [15_174, 2, 0.183, 1.064, 1.525, 0.48],
+        [15_174, 7, 0.29, 1.186, 3.476, 0.957],
         [2563, 10, -2.993, 1.427, 2.971, 0.426],
         [2563, 1, -4.263, 1.136, 1.868, 0.395],
         [2563, 1, -1.145, 0.735, 2.771, 0.997],
@@ -431,6 +461,8 @@ export const preparePodlipkiStationPaving = (cityData, {frame, pave, block, glow
     }
 
     for (const [x, z] of [
+        [111.142, -44.711],
+        [115.257, -47.595],
         [115.517, -56.64],
         [120.323, -50.578],
         [136.833, -62.669],

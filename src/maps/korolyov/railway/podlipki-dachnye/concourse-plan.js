@@ -58,14 +58,14 @@ export const podlipkiSouthShed = {
 };
 
 export const podlipkiNorthShed = {
-    from: 55.461,
-    to: 98.637,
-    back: -36.599,
-    front: -28.112,
-    eave: 5.211,
-    rise: 0.23,
-    columns: [56.347, 66.598, 77.061, 87.757, 97.799],
-    aisles: [-35.84, -28.859],
+    from: 47.353,
+    to: 109.361,
+    back: -42.463,
+    front: -26.978,
+    eave: 5.134,
+    rise: 0.571,
+    columns: [48.161, 58.084, 68.251, 78.194, 88.15, 98.372, 106.411],
+    aisles: [-40.376, -28.307],
 };
 
 const shedPlan = (frame, {block, glow, pave}, s, cityData) => {

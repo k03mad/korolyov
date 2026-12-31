@@ -1437,4 +1437,11 @@ export const shopEntranceRecords = new Map([
             ['berries', -4002.5, -3986.14],
         ],
     ],
+    [
+        15_174,
+        [
+            ['shawarma', -3133.24, -1305.22],
+            ['greens', -3135.47, -1301.57],
+        ],
+    ],
 ]);

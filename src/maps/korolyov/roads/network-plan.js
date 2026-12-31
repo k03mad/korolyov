@@ -729,6 +729,11 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     // there is a single unmarked carriageway in front of the entrances on Trudovaya
     links[575][2] = 57;
     links[575][3] = 1;
+
+    // leave room under the colonnade and for the raised landing by the dental surgery
+    const colonnadeKerb = centreline(links[767][5], links[767][6], 0, false);
+    links[767][2] = 38;
+    links[767][5].splice(4, 6, -29_952, -14_598, -29_952, -14_739, -30_475, -14_732);
     prepareKaruselDrive(links);
     const streets = [];
 
@@ -827,6 +832,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     }
 
     yield;
+    streets[767].kerbLength = colonnadeKerb.length;
     adjustSlipRoadGeometry(streets);
     connect(streets);
     const plan = buildStreetGrid(streets);

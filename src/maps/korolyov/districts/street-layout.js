@@ -37,6 +37,7 @@ import {
 import {isTorfTurn} from '../roads/settlement-turns.js';
 import {prepareKorolyovSpeedBumps} from '../roads/speed-bumps.js';
 import {placeWestApproachCars} from '../streets/bolshevskoe-shosse/west-approach-plan.js';
+import {placeColonnadeCars} from '../streets/grabina/colonnades/grounds.js';
 import {placeGrabinaCornerCars} from '../streets/grabina/corners-plan.js';
 import {grabinaCrossings} from '../streets/grabina/crossings.js';
 import {placeGrabinaCourtCars} from '../streets/grabina/houses-13-17-plan.js';
@@ -1279,7 +1280,14 @@ const parking = function* (cityData, rnd) {
             density = road.local ? 0.084 : 0.022;
         }
 
-        for (let d = 8.33 + sample() * 8.2; d < road.length - 7; d += 8.33) {
+        if (road.id === 747) {
+            placeColonnadeCars(cityData, park, createSiteFrame, road.id);
+        }
+
+        // keep the parking sequence stable beyond a realigned courtyard
+        const span = road.kerbLength ?? road.length;
+
+        for (let d = 8.33 + sample() * 8.2; d < span - 7; d += 8.33) {
             if (
                 sample() > density ||
                 road.crosses.some(j => Math.abs(j.d - d) < j.node.max + 4.3)
@@ -1347,6 +1355,7 @@ const parking = function* (cityData, rnd) {
         }
 
         if (road.id === 777) {
+            placeColonnadeCars(cityData, park, createSiteFrame, road.id);
             placeCornerCars(cityData, park, createSiteFrame, true);
         }
 
@@ -1440,6 +1449,7 @@ const parking = function* (cityData, rnd) {
     placeCornerCars(cityData, park, createSiteFrame);
     placeTrudovayaCars(cityData, park, createSiteFrame);
     placeUyutCars(cityData, park, createSiteFrame);
+    placeColonnadeCars(cityData, park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

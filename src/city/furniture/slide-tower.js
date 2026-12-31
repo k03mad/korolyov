@@ -7,7 +7,7 @@ const green = 0x34_8a_64;
 const sides = [-1, 1];
 
 // an open half pipe winds clockwise around the centre post and flattens at the exit
-const spiral = (builder, paint) => {
+export const buildSpiralSlide = (builder, paint) => {
     const {skin, metal, matte, drum} = builder;
     const axis = 1.919;
     const radius = 0.946;
@@ -50,7 +50,7 @@ const spiral = (builder, paint) => {
     drum(metal, paint, axis, 1.151, 0.958, 0.097, 2.559, 0.093, 10);
 };
 
-const buildRun = (builder, paint) => {
+export const buildStraightSlide = (builder, paint) => {
     const {box, metal, rod} = builder;
 
     const track = [
@@ -143,8 +143,8 @@ export const buildSlideTower = builder => {
         box(matte, paint, 1.357, 2.231, s * 0.366 + 0.022, 1.512, 0.548, 0.068);
     }
 
-    spiral(builder, paint);
-    buildRun(builder, lower);
+    buildSpiralSlide(builder, paint);
+    buildStraightSlide(builder, lower);
 };
 
 export const buildSeesaw = builder => {
@@ -277,9 +277,9 @@ export const buildTwinSlides = builder => {
     const {box, metal, matte, rod, pose} = builder;
     buildCanopy(builder, -1.088, 1.274);
     buildCanopy(builder, 1.781, 1.991);
-    buildRun(builder, 0x68_8a_b3);
-    pose(0, 0, -2.176, Math.PI, () => buildRun(builder, 0x69_a3_c4));
-    pose(0, 0, 1.721, 0, () => spiral(builder, red));
+    buildStraightSlide(builder, 0x68_8a_b3);
+    pose(0, 0, -2.176, Math.PI, () => buildStraightSlide(builder, 0x69_a3_c4));
+    pose(0, 0, 1.721, 0, () => buildSpiralSlide(builder, red));
     pose(0.612, 0, -2.454, -Math.PI * 0.5, () => buildWeatherGame(builder));
     box(matte, red, 1.283, 1.928, 1.719, 1.343, 0.134, 0.746);
 

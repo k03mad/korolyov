@@ -429,7 +429,11 @@ export const preparePavlovaYards = (cityData, kit) => {
                 const [tx, tz] = f.at(x + 1.114, y + 0.552);
 
                 if (!cityData.foot(tx, tz, 0.934) && !cityData.street(tx, tz, 0.694)) {
-                    plantedBed(x + 1.114, y + 0.552, 1.292 + rnd() * 0.761, j % 3);
+                    const height = 1.292 + rnd() * 0.761;
+
+                    if (!cityData.courtSurface(tx, tz, 0.996)) {
+                        plantedBed(x + 1.114, y + 0.552, height, j % 3);
+                    }
                 }
             }
         }

@@ -725,6 +725,10 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     addGrabinaDrives(links, sides);
     prepareKomsomolskayaOval(links, sides);
     alignSadovayaShops(sides);
+
+    // there is a single unmarked carriageway in front of the entrances on Trudovaya
+    links[575][2] = 57;
+    links[575][3] = 1;
     prepareKaruselDrive(links);
     const streets = [];
 

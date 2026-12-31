@@ -1315,7 +1315,8 @@ const nature = function* (cityData) {
                 }
 
                 const p = road.at(d, (road.half + road.walk + 1.34 + 0.84 * rnd()) * side);
-                const kind = at(p.x, p.z);
+                // sample the original verge where new bays replaced a strip of grass
+                const kind = road.vergeCover?.get(index(p.x, p.z)) ?? at(p.x, p.z);
 
                 if ([0, 5, 6, 7, 8, 11, 17].includes(kind) || (kind === 10 && rnd() > 0.47)) {
                     continue;

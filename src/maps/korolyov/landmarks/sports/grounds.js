@@ -279,8 +279,8 @@ export const prepareSportsGrounds = cityData => {
             continue;
         }
 
-        // the smaller playground behind Sadovaya 3 is on grass under the trees
-        if (i === 901) {
+        // the two play areas between Sadovaya 3 and Trudovaya 2 have individual layouts
+        if (i === 901 || i === 902) {
             continue;
         }
 

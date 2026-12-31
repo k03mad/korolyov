@@ -1,9 +1,9 @@
 import {buildYardBins} from '../../../../city/furniture/covered-bins.js';
+import {buildSeesaw, buildRoundabout} from '../../../../city/furniture/slide-tower.js';
 import {buildSandbox} from '../../../../city/furniture/small-playground.js';
 
 import {buildSadovaya3} from './house-3.js';
 import {buildSadovaya4} from './house-4.js';
-import {buildSeesaw, buildRoundabout} from './slide-tower.js';
 import {cornerBins, playItems, playLawn} from './trudovaya-corner-plan.js';
 
 const buildBlueTower = builder => {

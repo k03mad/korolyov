@@ -734,6 +734,11 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     const colonnadeKerb = centreline(links[767][5], links[767][6], 0, false);
     links[767][2] = 38;
     links[767][5].splice(4, 6, -29_952, -14_598, -29_952, -14_739, -30_475, -14_732);
+    // the drive ends at the north corner of Pavlova 2, the post office faces a walk through the trees
+    const postOfficeKerb = centreline(links[621][5], links[621][6], 0, false);
+    links[621][5].splice(-2);
+    links[621][6].pop();
+    sides[767][1].splice(0, 2, -33_264, -14_647);
     prepareKaruselDrive(links);
     const streets = [];
 
@@ -833,6 +838,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
 
     yield;
     streets[767].kerbLength = colonnadeKerb.length;
+    streets[621].kerbLength = postOfficeKerb.length;
     adjustSlipRoadGeometry(streets);
     connect(streets);
     const plan = buildStreetGrid(streets);

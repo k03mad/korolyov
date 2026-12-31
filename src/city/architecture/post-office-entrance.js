@@ -6,7 +6,7 @@ const iron = 0x8e_97_99;
 const blue = 0x12_4b_9f;
 const white = 0xe5_e4_dc;
 
-const letterBox = (builder, x, y, z, tint = blue) => {
+export const buildLetterBox = (builder, x, y, z, tint = blue) => {
     const {box, metal} = builder;
     box(metal, tint, x, y, z + 0.118, 0.564, 0.691, 0.322);
     box(metal, 0x24_3b_52, x, y + 0.237, z + 0.281, 0.436, 0.091, 0.053);
@@ -129,7 +129,7 @@ export const buildPostOfficePorch = (builder, x, z, y, number, sign, key = 0, si
     }
 
     const u = x - 1.618;
-    letterBox(builder, u, y + 1.097, z + 0.062);
+    buildLetterBox(builder, u, y + 1.097, z + 0.062);
 
     for (let i = 0; i < 2; i++) {
         const dx = u + 0.464 * i;

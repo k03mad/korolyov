@@ -12,6 +12,8 @@ import {
     buildPavlova8Plaque,
 } from '../../../../city/architecture/panel-house-details.js';
 
+import {buildPavlovaPostOffice, buildPostOfficeEnd} from './post-office.js';
+
 const {PI} = Math;
 const h = 2.794;
 const base = 0.753;
@@ -279,7 +281,13 @@ const front = (builder, building, common, n) => {
 const rear = (builder, building, common, n) => {
     const {w} = building;
     const count = 24;
-    footing(builder, w, n);
+
+    if (n === 2) {
+        buildPavlovaPostOffice(builder, w, building.l * 0.5);
+    } else {
+        footing(builder, w, n);
+    }
+
     buildElevation(builder, {...common, w, base: cornice, rows: 1, h: top - cornice, width: 0});
 
     for (let i = 0; i < count; i++) {
@@ -297,7 +305,13 @@ const rear = (builder, building, common, n) => {
         const seed = building.seed + i * 0.87237;
         const window = {...common, x, w: w / count, width, seed};
 
-        if (n === 8) {
+        if (n === 2) {
+            buildElevation(builder, {...window, rows: storeys - 1, base: base + h});
+
+            if (i === 6 || i === 7) {
+                buildWindowGuard(builder, x, base + h + 0.791, width, common.height, 2);
+            }
+        } else if (n === 8) {
             buildElevation(builder, {
                 ...window,
                 rows: 1,
@@ -324,7 +338,7 @@ const rear = (builder, building, common, n) => {
         if (i % 6 === 1 || i % 6 === 4) {
             const index = Math.floor(i / 6) * 2 + (slot === 4 ? 1 : 0);
 
-            for (let l = 0; l < 4; l++) {
+            for (let l = n === 2 ? 1 : 0; l < 4; l++) {
                 const variant = Number(screens[(n / 2) % 5][7 - index][(l + 1) % 4]);
 
                 builder.pose(x, base + (l + 1) * h - 0.081, 0, 0, () =>
@@ -338,7 +352,7 @@ const rear = (builder, building, common, n) => {
                     ),
                 );
             }
-        } else if (i % 5 === 3) {
+        } else if (i % 5 === 3 && n !== 2) {
             buildWindowGuard(builder, x, base + 0.791, width, common.height, (i % 3) + 1);
         }
     }
@@ -352,7 +366,13 @@ const gable = (builder, building, stock, n, side) => {
     const w = building.l;
     const span = w * 0.5;
     const green = n === 8;
-    footing(builder, w, n);
+
+    if (n === 2) {
+        buildPostOfficeEnd(builder, w, side);
+    } else {
+        footing(builder, w, n);
+    }
+
     const first = green ? 0xff_f0_c1 : stock.color;
 
     for (const s of [-1, 1]) {
@@ -366,12 +386,14 @@ const gable = (builder, building, stock, n, side) => {
             seed: building.seed + s * 0.27316 + side * 0.511,
         };
 
-        buildElevation(builder, {
-            ...common,
-            rows: 1,
-            color: first,
-            tile: green ? wallFinish.whitewash : stock.tile,
-        });
+        if (n !== 2) {
+            buildElevation(builder, {
+                ...common,
+                rows: 1,
+                color: first,
+                tile: green ? wallFinish.whitewash : stock.tile,
+            });
+        }
 
         buildElevation(builder, {...common, rows: 4, base: base + h});
 
@@ -379,7 +401,7 @@ const gable = (builder, building, stock, n, side) => {
             buildCondenser(builder, x - 1.234, base + h * 2 + 0.499, 0.088);
         }
 
-        if (!green) {
+        if (!green && n !== 2) {
             buildWindowGuard(
                 builder,
                 x,

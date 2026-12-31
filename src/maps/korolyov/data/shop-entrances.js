@@ -421,7 +421,7 @@ export const shopEntranceRecords = new Map([
             ['mobileMts', -3259.9, -1185.7],
         ],
     ],
-    [2334, [['ozon', -3315.3, -1521.1]]],
+    [2334, [['post', -3318.93, -1509.32]]],
     [
         2392,
         [

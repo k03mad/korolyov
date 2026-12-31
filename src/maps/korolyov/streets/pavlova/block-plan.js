@@ -3,6 +3,8 @@ import {prepareTechnicalCollegeGarden} from '../bolshevskoe-shosse/technical-col
 import {prepareSadovayaAdministrationGarden} from '../sadovaya/administration-plan.js';
 import {prepareSadovayaPreschoolGarden} from '../sadovaya/preschool-plan.js';
 
+import {preparePostOfficeWalk} from './post-office-plan.js';
+
 // the survey combines adjoining garages. Set back the edges along their shared alleys
 // in decimetres, so the mesh and the collision hull use exactly the same corners
 const alleys = new Map([
@@ -339,6 +341,7 @@ export const placePavlovaWorkshopCars = (cityData, park) => {
 export const preparePavlovaYards = (cityData, kit) => {
     prepareTechnicalCollegeGarden(cityData, kit);
     workshopGrounds(cityData, kit);
+    preparePostOfficeWalk(cityData, kit);
     prepareSadovayaPreschoolGarden(kit);
     prepareSadovayaAdministrationGarden(kit);
 

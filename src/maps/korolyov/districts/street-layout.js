@@ -60,6 +60,7 @@ import {placeTsvetaevoyOfficeCars} from '../streets/mariny-tsvetaevoy/service-pl
 import {placeMoskovskayaServiceVans} from '../streets/moskovskaya/crossing-plan.js';
 import {placeNesterenkoOfficeCars} from '../streets/nesterenko/office-plan.js';
 import {placePavlovaWorkshopCars} from '../streets/pavlova/block-plan.js';
+import {placePostOfficeCars} from '../streets/pavlova/post-office-plan.js';
 import {placeOverpassCourtCars} from '../streets/prospekt-korolyova/overpass-court-plan.js';
 import {placeSidingCars} from '../streets/prospekt-korolyova/residential/siding-plan.js';
 import {placeBrickRowCars} from '../streets/sadovaya/brick-row-plan.js';
@@ -1334,6 +1335,10 @@ const parking = function* (cityData, rnd) {
                 continue;
             }
 
+            if (d > road.length) {
+                continue;
+            }
+
             if (road.id === 792 || road.id === 2281 || road.id === 2282 || road.id === 2284) {
                 continue;
             }
@@ -1352,6 +1357,10 @@ const parking = function* (cityData, rnd) {
         // a former kerb space by the clinic now belongs to the courtyard row
         if (road.id === 575) {
             placeTrudovayaCars(cityData, park, createSiteFrame, true);
+        }
+
+        if (road.id === 621) {
+            placePostOfficeCars(cityData, park, createSiteFrame, true);
         }
 
         if (road.id === 777) {
@@ -1450,6 +1459,7 @@ const parking = function* (cityData, rnd) {
     placeTrudovayaCars(cityData, park, createSiteFrame);
     placeUyutCars(cityData, park, createSiteFrame);
     placeColonnadeCars(cityData, park, createSiteFrame);
+    placePostOfficeCars(cityData, park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

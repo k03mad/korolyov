@@ -109,6 +109,7 @@ import {prepareShapkinFronts} from '../streets/kirova/shapkin-plan.js';
 import {prepareKominternaGrounds} from '../streets/kominterna/block-plan.js';
 import {prepareVeteransQuarterCourtyards} from '../streets/kominterna/veterans-quarter-plan.js';
 import {prepareKomitetskayaGarages} from '../streets/komitetskaya/garages/cooperatives-plan.js';
+import {prepareKomitetskayaCourt} from '../streets/komitetskaya/houses-5-plan.js';
 import {prepareKomitetskayaSports} from '../streets/komitetskaya/sports/complex-plan.js';
 import {prepareGlobusGrounds} from '../streets/kommunalnaya/globus-plan.js';
 import {prepareKommunalnayaYards} from '../streets/kommunalnaya/residential-yards.js';
@@ -477,6 +478,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareTorfyankaGrounds(helpers);
     prepareTorfMemorial(cityData, helpers);
     prepareSettlementTurns(cityData, helpers);
+    prepareKomitetskayaCourt(cityData, helpers);
     prepareKomitetskayaSports(cityData, helpers);
     prepareKomitetskayaGarages(cityData, helpers);
     prepareValveHouses(cityData, helpers);

@@ -39,6 +39,7 @@ import {placeWestApproachCars} from '../streets/bolshevskoe-shosse/west-approach
 import {placeIsaevaCoveredParking} from '../streets/isaeva/houses-2-10-plan.js';
 import {placeKaliningradskyPassageCars} from '../streets/kaliningradskaya/passage-plan.js';
 import {deltaOrigin} from '../streets/komitetskaya/garages/cooperatives-plan.js';
+import {placeKomitetskayaCourtCars} from '../streets/komitetskaya/houses-5-plan.js';
 import {placeGlobusParkingBays} from '../streets/kommunalnaya/globus-plan.js';
 import {prepareKosmonavtovRoundaboutParking} from '../streets/kosmonavtov/public-spaces/roundabout-plan.js';
 import {prepareKosmonavtov11Parking} from '../streets/kosmonavtov/residential/house-11-plan.js';
@@ -1374,6 +1375,7 @@ const parking = function* (cityData, rnd) {
     prepareKosmonavtovRoundaboutParking(cityData, park);
     placeBolshevoMarketCars(park);
     placeNesterenkoOfficeCars(cityData, park);
+    placeKomitetskayaCourtCars(park);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

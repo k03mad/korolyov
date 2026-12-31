@@ -14,6 +14,7 @@ import {
 import {plantGreenwayGroves} from '../parks/greenway/path-plan.js';
 import {getGreenwayRavineCoordinates} from '../parks/greenway/ravine-terrain.js';
 import {isWakeParkClearing} from '../parks/klyazma/wake-park-plan.js';
+import {isBolshevoMedian} from '../railway/bolshevo/viaduct-plan.js';
 import {aqueductCrossingFrame, isInsideAqueductExcavation} from '../roads/aqueduct/detour-plan.js';
 import {prepareNoiseBarriers, plantNorthernGroves} from '../roads/noise-barriers.js';
 import {isTorfTurn} from '../roads/settlement-turns.js';
@@ -889,7 +890,7 @@ const nature = function* (cityData) {
             return;
         }
 
-        if (isWakeParkClearing(x, z)) {
+        if (isWakeParkClearing(x, z) || isBolshevoMedian(x, z)) {
             return;
         }
 

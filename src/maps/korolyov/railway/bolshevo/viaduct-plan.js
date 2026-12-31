@@ -16,7 +16,7 @@ export const bolshevoViaductEnds = [
 ];
 
 // the lower streets pass through all four lines of columns
-export const prepareBolshevoViaductSupports = cityData => {
+export const prepareBolshevoViaductSupports = (cityData, frame) => {
     const {plan, land, add, touchRoad, trains, occupied} = cityData;
     cityData.replacedFences.add(569);
     cityData.replacedFences.add(576);
@@ -173,6 +173,10 @@ export const prepareBolshevoViaductSupports = cityData => {
 
     // lamps on the wide southern median have circular clusters instead of a cantilever
     for (const [x, z, height, heads] of [
+        [-707.96, -1048.722, 19.796, 6],
+        [-687.826, -1090.329, 20.106, 6],
+        [-666.284, -1130.813, 19.953, 6],
+        [-649.756, -1162.273, 20.124, 6],
         [-628.12, -1192.852, 19.713, 6],
         [-604.332, -1236.672, 19.815, 6],
         [-582.048, -1284.423, 20.642, 6],
@@ -234,6 +238,8 @@ export const prepareBolshevoViaductSupports = cityData => {
     for (const [id, lo, hi, h] of [
         [2237, 245.691, Infinity, 4.562],
         [2146, 0, Infinity, 4.562],
+        [2177, 0, Infinity, 4.562],
+        [2147, 0, 37.825, 4.214],
         [2274, 79.8, 257.851, 4.394],
     ]) {
         const r = roads[id];
@@ -243,7 +249,17 @@ export const prepareBolshevoViaductSupports = cityData => {
 
         for (let i = 0; i <= n; i++) {
             const d = lo + ((end - lo) * i) / n;
-            const p = r.at(d, r.half + 0.854);
+            let edge = r.half + 0.854;
+
+            if (id === 2146) {
+                edge += (1.7 * i) / n;
+            }
+
+            if (id === 2147) {
+                edge += 3.359 * Math.max(0, 1 - d / 32.557);
+            }
+
+            const p = r.at(d, edge);
             const base = r.lift(d);
             posts.push({...p, y: land(p.x, p.z) + base, h});
 
@@ -266,7 +282,26 @@ export const prepareBolshevoViaductSupports = cityData => {
         panels.push({posts, id});
     }
 
-    cityData.bolshevo = {axes, piers, lights, panels};
+    const peacock = frame(-730.468, -1054.411, -0.201);
+    const cabinet = frame(-725.102, -1071.064, 0.464);
+    add(rect(...peacock.at(0, -0.309), 2.097, 2.411, peacock.a), 1.316, 'wall');
+    add(rect(cabinet.x, cabinet.z, 1.675, 2.469, cabinet.a), 2.15, 'wall');
+    add(rect(...cabinet.at(-0.426, -2.974), 0.281, 0.281, cabinet.a), 7.58, 'rail');
+    const tip = roads[2142].at(35.147, 4.59);
+    const fork = frame(tip.x, tip.z, tip.a);
+    add(rect(tip.x, tip.z, 0.109, 0.118, tip.a), 2.965, 'rail');
+    const screens = [];
+
+    for (const [x, z, a] of [
+        [-736.183, -1042.811, 0.323],
+        [-696.774, -1058.696, 0.689],
+        [-671.728, -1111.353, 0.642],
+    ]) {
+        add(rect(x, z, 0.715, 0.715, a), 9.475, 'rail');
+        screens.push(frame(x, z, a));
+    }
+
+    cityData.bolshevo = {axes, piers, lights, panels, peacock, cabinet, fork, screens};
 };
 
 export const prepareBolshevoMarketParking = (cityData, {frame, tiles, entry}) => {
@@ -329,4 +364,27 @@ export const placeBolshevoViaductCars = (cityData, park) => {
             );
         }
     }
+};
+
+// leave the planted islands, slopes and sight lines at the two forks open
+export const isBolshevoMedian = (x, z) => {
+    if (x < -743 || x > -609 || z < -1182 || z > -1035) {
+        return false;
+    }
+
+    const u = x + 0.508 * (z + 1100);
+
+    if (u > -697 && u < -670) {
+        return true;
+    }
+
+    if (z > -1135 && z < -1077 && x > -683 && x < -609) {
+        const edge = (x + 676) * 0.5 + (z + 1073) * 0.863;
+
+        if (edge < 0.83 && u >= -670) {
+            return true;
+        }
+    }
+
+    return x < -730 && z > -1095 && z < -1035;
 };

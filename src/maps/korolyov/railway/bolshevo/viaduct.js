@@ -1,8 +1,11 @@
 import {fixedLamp} from '../../../../city/furniture/fixture-parts.js';
+import {buildForkMarker} from '../../../../city/roads/restriction-signs.js';
 import {createSiteFrame} from '../../landmarks/site-frames.js';
 import {getBolshevoDeckPoint} from '../../roads/bolshevo-viaduct-deck.js';
 
+import {buildPeacock, buildTurnBeds, buildSlipLaneBed} from './viaduct-gardens.js';
 import {bolshevoViaductEnds} from './viaduct-plan.js';
+import {buildCabinet, buildMedianScreen} from './viaduct-roadside.js';
 
 const {PI} = Math;
 const steel = 0x6a_70_74;
@@ -12,8 +15,8 @@ const iron = 0x4d_56_5a;
 const ash = 0x72_76_74;
 const pillar = 0xbf_ba_b1;
 const stone = 0xa4_97_85;
-const blue = 0x69_8c_aa;
-const paint = 0x8c_ab_bf;
+const blue = 0x25_58_86;
+const paint = 0x26_60_94;
 const ice = 0xda_dd_df;
 
 const footing = (builder, q) => {
@@ -312,7 +315,7 @@ const shield = (builder, run) => {
         if (id === 2274) {
             color = 0xb5_ba_b8;
         } else {
-            color = i % 4 === 0 ? 0x8a_a7_bc : paint;
+            color = i % 4 === 0 ? 0x2a_64_95 : paint;
         }
 
         const plank = (k, tint, top, d, thick, mat = metal) => {
@@ -366,7 +369,7 @@ const shield = (builder, run) => {
         level(396);
 
         for (let n = 1; n < 7; n++) {
-            plank(0, n % 2 ? steel : ice, 0.352 + ((h - 0.319) * n) / 7, 0.038, 0.15);
+            plank(0, id === 2274 ? steel : 0x47_74_9a, 0.352 + ((h - 0.319) * n) / 7, 0.038, 0.15);
         }
 
         level(167);
@@ -432,7 +435,16 @@ const crownLamp = (builder, {height: h, heads: n, base = 0}) => {
 };
 
 export const buildBolshevoViaduct = (site, cityData) => {
-    const {piers, axes, lights, panels} = cityData.bolshevo;
+    const {piers, axes, lights, panels, peacock, cabinet, screens} = cityData.bolshevo;
+    site(cityData.bolshevo.fork, buildForkMarker, 298, 4);
+    site(peacock, buildPeacock, 307, 14);
+    site(cabinet, buildCabinet, 426, 6);
+    site(createSiteFrame(-725, -1089), buildTurnBeds, 362, 22);
+    site(createSiteFrame(-634.411, -1121.764, 0.64), buildSlipLaneBed, 349, 12);
+
+    for (const [i, f] of screens.entries()) {
+        site(f, p => buildMedianScreen(p, 1.94 + i * 1.873), 737, 10);
+    }
 
     for (const q of piers) {
         site(createSiteFrame(q.x, q.z, q.a), p => footing(p, q), 732, 11);

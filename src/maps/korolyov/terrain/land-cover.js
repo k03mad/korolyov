@@ -131,6 +131,24 @@ const channels = function* (plan, land) {
             road.greenLeft = true;
         }
 
+        // grass reaches the crash barriers on both sides of the approaches to the Bolshevo overpass
+        if (
+            road.id === 2142 ||
+            road.id === 2143 ||
+            road.id === 2144 ||
+            road.id === 2146 ||
+            road.id === 2158 ||
+            road.id === 2176 ||
+            road.id === 2177
+        ) {
+            road.greenLeft = true;
+            road.greenRight = [0, road.length];
+        }
+
+        if (road.id === 2156) {
+            road.greenRight = [74.25, road.length];
+        }
+
         if (road.id === 455) {
             road.greenRight = [15.14, 88.68];
         }

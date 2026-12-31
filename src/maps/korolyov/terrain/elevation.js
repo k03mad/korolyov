@@ -5,7 +5,9 @@ import {createStagedTask} from '../../../core/staged-task.js';
 import {prepareGreenwayRavineRelief} from '../parks/greenway/ravine-terrain.js';
 import {bolshevoViaductGrades} from '../roads/bolshevo-viaduct-deck.js';
 import {prepareKorolyovRoadNetwork} from '../roads/network-plan.js';
+import {createKorolyova28Bank} from '../streets/prospekt-korolyova/house-28-bank.js';
 
+import {createLocalRelief} from './local-relief.js';
 import {levelWaterGrid} from './pond-levels.js';
 import {shapeRiverBed, levelPondSurfaces} from './water.js';
 
@@ -18,7 +20,7 @@ const soft = t => {
 };
 
 // the eastern platform exit descends to Chkalovskaya over a slope narrower than a terrain texel
-export const valentinovkaBank = (x, z) => {
+const valentinovkaBank = (x, z) => {
     const along = x - 1701;
     const cross = z + 1232.7 + along * 0.106;
     const profile = soft((cross + 12.02) / 4.2) * soft((15 - cross) / 10.7);
@@ -87,10 +89,6 @@ const terrain = () => {
             return y + (16.976 - 0.0071 * (x - 158) - y) * platform;
         }
 
-        if (x > 1623 && x < 1779 && z > -1260 && z < -1204) {
-            return y + valentinovkaBank(x, z);
-        }
-
         return x > 315 && x < 627 && z > -3274 && z < -2757 ? filmQuarter(x, z, y) : y;
     };
 };
@@ -129,34 +127,35 @@ const spans = [
     [2851, 6, 17, 0.91, 52],
 ];
 
-const share = (road, lo, hi, rise = 6.9, slope = 112) => {
+const share = (road, lo, hi, rise = 6.9, approach = 112, departure = approach) => {
     const costs = new Map(),
         queue = [];
 
-    const apply = (r, a, b) => {
+    const apply = (r, a, b, up, down = up) => {
         r.slopes ??= [];
-        r.slopes.push({a, b, rise, slope});
+        r.slopes.push({a, b, rise, up, down});
 
         for (const {node, d} of r.crosses) {
             const dist = Math.max(0, a - d, d - b);
+            const slope = d > b ? down : up;
 
-            if (dist >= slope || dist >= (costs.get(node) ?? Infinity)) {
+            if (dist >= slope || dist / slope >= (costs.get(node)?.ratio ?? Infinity)) {
                 continue;
             }
 
             queue.push(node);
-            costs.set(node, dist);
+            costs.set(node, {dist, slope, ratio: dist / slope});
         }
     };
 
-    apply(road, lo, Math.min(hi, road.length));
+    apply(road, lo, Math.min(hi, road.length), approach, departure);
 
     for (const node of queue) {
-        const offset = costs.get(node);
+        const {dist, slope} = costs.get(node);
 
         for (const {road: r, d} of node.joins) {
             if (r !== road) {
-                apply(r, d + offset, d - offset);
+                apply(r, d + dist, d - dist, slope);
             }
         }
     }
@@ -175,7 +174,8 @@ const slopeAt = (r, d) => {
 
     let y = 0;
 
-    for (const {a, b, rise, slope} of r.slopes) {
+    for (const {a, b, rise, up, down} of r.slopes) {
+        const slope = d > b ? down : up;
         const x = Math.max(0, a - d, d - b);
 
         if (x >= slope) {
@@ -214,11 +214,19 @@ export const prepareKorolyovElevation = createStagedTask(function* () {
     yield;
     const groundLevel = levelWaterGrid(terrain());
 
-    const land = (x, z) => {
+    const baseLand = (x, z) => {
         const ground = groundLevel(x, z);
         return x > 210 && x < 366 && z > -3916 && z < -3707 ? lapinoBank(x, z, ground) : ground;
     };
 
+    yield;
+
+    const relief = createLocalRelief([
+        {bounds: [1623, -1260, 1779, -1204], offset: valentinovkaBank},
+        createKorolyova28Bank(plan.roads),
+    ]);
+
+    const land = (x, z) => baseLand(x, z) + relief.at(x, z);
     yield;
     const valley = yield* prepareGreenwayRavineRelief();
     const parkGround = (x, z) => land(x, z) - valley.depth(x, z);
@@ -326,5 +334,5 @@ export const prepareKorolyovElevation = createStagedTask(function* () {
         return target;
     };
 
-    return {plan, land, height, valley, parkGround};
+    return {plan, baseLand, relief, land, height, valley, parkGround};
 });

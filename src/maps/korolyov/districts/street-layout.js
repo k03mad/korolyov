@@ -11,7 +11,7 @@ import {
 import {placeFuelStationVehicles} from '../buildings/fuel-stations/site-plan.js';
 import {prepareStreetFrontages} from '../buildings/street-frontages.js';
 import {prepareKorolyovPowerLines} from '../infrastructure/power-lines.js';
-import {prepareCivicSites} from '../landmarks/site-frames.js';
+import {prepareCivicSites, createSiteFrame} from '../landmarks/site-frames.js';
 import {prepareSportsGrounds} from '../landmarks/sports/grounds.js';
 import {placeBolshevoMarketCars} from '../railway/bolshevo/north-market-plan.js';
 import {placeBolshevoCoaches} from '../railway/bolshevo/station-hall-plan.js';
@@ -22,6 +22,7 @@ import {
 import {prepareRailCrossingGrounds} from '../railway/crossings/grounds.js';
 import {placePodlipkiMinibuses} from '../railway/podlipki-dachnye/concourse-plan.js';
 import {prepareKorolyovRailNetwork} from '../railway/tracks/network.js';
+import {prepareBolshevoApproaches} from '../roads/bolshevo-approaches.js';
 import {prepareKorolyovBusRoutes} from '../roads/bus-routes.js';
 import {prepareInterchangeApproaches} from '../roads/highway-interchanges.js';
 import {placeAngledParkingSpaces} from '../roads/kerbside-parking.js';
@@ -43,6 +44,7 @@ import {placeTsvetaevoyOfficeCars} from '../streets/mariny-tsvetaevoy/service-pl
 import {placeMoskovskayaServiceVans} from '../streets/moskovskaya/crossing-plan.js';
 import {placeNesterenkoOfficeCars} from '../streets/nesterenko/office-plan.js';
 import {placePavlovaWorkshopCars} from '../streets/pavlova/block-plan.js';
+import {placeOverpassCourtCars} from '../streets/prospekt-korolyova/overpass-court-plan.js';
 import {placeSidingCars} from '../streets/prospekt-korolyova/residential/siding-plan.js';
 import {placeElaytParkedCars} from '../streets/tikhonravova/elayt-plan.js';
 
@@ -220,7 +222,12 @@ const bridges = cityData => {
     const {plan, land, add, registry, touchRoad} = cityData;
 
     for (const road of plan.roads) {
-        if (road.bolshevo || road.diversion || (!road.slopes && !road.rim && !road.turnback)) {
+        if (
+            road.bolshevo ||
+            road.retaining ||
+            road.diversion ||
+            (!road.slopes && !road.rim && !road.turnback)
+        ) {
             continue;
         }
 
@@ -863,6 +870,8 @@ const roadside = function* (cityData, rnd) {
                 const localLights =
                     (road.id === 746 && side < 0 && d < 65) ||
                     road.id === 592 ||
+                    (road.id === 2143 && side > 0) ||
+                    road.id === 2147 ||
                     (road.id === 2234 && d > 441 && d < 631) ||
                     (side > 0 && (road.id === 2267 || (road.id === 2268 && d < 83)));
 
@@ -1344,6 +1353,7 @@ const parking = function* (cityData, rnd) {
     placeMoskovskayaServiceVans(cityData, park);
     placeBolshevoViaductCars(cityData, park);
     placeIsaevaCoveredParking(cityData, park);
+    placeOverpassCourtCars(cityData, park);
     placeBolshevoCoaches(cityData, park);
     placeTsvetaevoyOfficeCars(cityData, park);
     prepareKosmonavtov11Parking(cityData, park);
@@ -1380,6 +1390,7 @@ export const prepareKorolyovDistricts = createStagedTask(function* () {
     layout(data);
     prepareCivicSites(data);
     yield;
+    prepareBolshevoApproaches(data);
     bridges(data);
     yield;
     prepareKorolyovRailNetwork(data);
@@ -1390,7 +1401,7 @@ export const prepareKorolyovDistricts = createStagedTask(function* () {
     junctions(data, rnd);
     placeJunctionSigns(data);
     prepareKorolyovPowerLines(data);
-    prepareBolshevoViaductSupports(data);
+    prepareBolshevoViaductSupports(data, createSiteFrame);
     prepareInterchangeApproaches(data);
     yield;
     yield* prepareKorolyovBusRoutes(data);

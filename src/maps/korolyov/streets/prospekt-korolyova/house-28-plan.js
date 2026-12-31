@@ -1,5 +1,7 @@
 import {getCourtyardEdgeFrame} from '../../buildings/courtyard-layout.js';
 
+import {prepareOverpassCourt} from './overpass-court-plan.js';
+
 // each wing has its own bearing along the curve of the Bolshevo overpass
 export const getKorolyova28Wings = (frame, building) => {
     const ring = building.loops[0];
@@ -18,7 +20,9 @@ export const getKorolyova28Wings = (frame, building) => {
     });
 };
 
-export const prepareKorolyova28 = (cityData, {estate, block, frame, glow, tiles, path}) => {
+export const prepareKorolyova28 = (cityData, kit) => {
+    const {estate, block, frame, glow, tiles, path} = kit;
+    prepareOverpassCourt(cityData, kit);
     const house = cityData.architecture[5592];
 
     const ground = frame(0, 0, 0);

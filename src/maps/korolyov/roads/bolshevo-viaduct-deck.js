@@ -3,9 +3,9 @@ import {clamp} from '../../../core/planar.js';
 const spanRise = 9.874;
 
 export const bolshevoViaductGrades = [
-    [2226, 141, 142, spanRise, 187.6],
+    [2226, 141, 142, spanRise, 249.1, 187.6],
     [2298, 0, 49, spanRise, 187.6],
-    [2237, 104, 167, spanRise, 186.4],
+    [2237, 104, 167, spanRise, 186.4, 235.6],
 ];
 
 // the two independent decks include the slightly elevated ends of the six approaches

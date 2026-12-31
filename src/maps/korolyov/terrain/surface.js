@@ -8,28 +8,13 @@ import {getWaveLightingShader, createWaveUniforms} from '../../../engine/materia
 import {poolSiteFrames} from '../landmarks/site-frames.js';
 import {greenwayRavineShader} from '../parks/greenway/ravine-terrain.js';
 
-import {valentinovkaBank} from './elevation.js';
+import {buildElevationMap} from './local-relief.js';
 import {groundGrid} from './pond-levels.js';
 import {korolyovLandGrid, rasterizeLandPolygon} from './rasterization.js';
 
 const {west, north, step, columns, rows} = korolyovLandGrid;
 
-const {nx, nz, pitch} = groundGrid;
-
-const reliefSource = `
-  #define TOWN_FIELD
-  uniform sampler2D townGround;
-  float townHeight(vec2 p){
-    vec2 sampleAt=((p+vec2(${-west}.,${-north}.))/${pitch}.+.5)/vec2(${nx}.,${nz}.);
-    float ground=dot(texture2D(townGround,sampleAt).rg,vec2(63.75,.2490234375));
-    vec2 bank=p-vec2(1701.,-1232.7);
-    if(abs(bank.x)<78.&&abs(bank.y)<27.){
-        float v=bank.y+bank.x*.106;
-        ground+=1.062*smoothstep(-12.02,-7.82,v)*(1.-smoothstep(4.3,15.,v))*(1.-smoothstep(12.,78.,abs(bank.x)));
-    }
-    return ground;
-  }
-`;
+const {nx} = groundGrid;
 
 let atlas;
 
@@ -38,23 +23,8 @@ const maps = cityData => {
         return atlas;
     }
 
-    const pixels = new Uint8Array(nx * nz * 2);
+    const elevation = buildElevationMap(cityData);
     const field = cityData.groundLayer;
-
-    for (let j = 0; j < nz; j++) {
-        for (let i = 0; i < nx; i++) {
-            const n = (j * nx + i) * 2;
-            const x = west + i * pitch;
-            const z = north + j * pitch;
-
-            const bank =
-                x > 1623 && x < 1779 && z > -1260 && z < -1204 ? valentinovkaBank(x, z) : 0;
-
-            const value = Math.round((cityData.land(x, z) - bank) * 1024);
-            pixels[n] = value >> 8;
-            pixels[n + 1] = value & 255;
-        }
-    }
 
     for (let i = 0; i < cityData.field.length; i++) {
         const kind = cityData.field[i];
@@ -121,7 +91,7 @@ const maps = cityData => {
         }
     }
 
-    return (atlas = {pixels, field});
+    return (atlas = {elevation, field});
 };
 
 const texture = (data, w, h) => {
@@ -244,10 +214,11 @@ const ripples = `
 `;
 
 export const buildTerrain = (world, cityData) => {
-    const {pixels, field} = maps(cityData);
+    const {elevation, field} = maps(cityData);
+    const {source: reliefSource, pixels, height} = elevation;
     const [wellX, wellZ] = cityData.galleryWell;
     world.terrainShader = reliefSource;
-    const terrain = texture(pixels, nx, nz);
+    const terrain = texture(pixels, nx, height);
     const layer = texture(field, columns, rows);
     world.uniforms.townGround = {value: terrain};
 

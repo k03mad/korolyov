@@ -277,7 +277,7 @@ export const prepareCrossingMarkings = (cityData, crossings, trafficSigns) => {
     }
 };
 
-// lane and priority signs seen on the west approach and at the Severnaya access
+// lane and priority signs at junctions without traffic lights
 export const placeJunctionSigns = cityData => {
     const {plan, land, add, touchRoad, occupied, registry} = cityData;
 
@@ -291,7 +291,8 @@ export const placeJunctionSigns = cityData => {
             return;
         }
 
-        const y = land(p.x, p.z) + road.lift(d);
+        b.layer = road.lift(d);
+        const y = land(p.x, p.z) + b.layer;
 
         const body = fixture(add(b, high, 'rail'), 'sign', y, {
             a,
@@ -304,6 +305,7 @@ export const placeJunctionSigns = cityData => {
         registry.add('direction', {...p, a, y, body, face, high});
     };
 
+    mount(2145, 85.517, 1, 3.718, 'giveWay', 2.241, 3.257);
     mount(622, 9.295, -1, 4.865, 'giveWay', 2.241, 3.257);
     mount(633, 47.214, 1, 8.382, 'deadRight', 2.174, 4.131);
     mount(636, 2.447, -1, 10.214, 'priority', 2.236, 3.352);

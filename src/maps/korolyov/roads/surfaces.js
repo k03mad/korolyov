@@ -23,6 +23,7 @@ import {getRoadVergeWidth} from '../terrain/land-cover.js';
 import {forEachSurveySegment} from '../terrain/rasterization.js';
 
 import {paintJunctionApproaches} from './approach-markings.js';
+import {buildApproachWalls} from './bolshevo-approaches.js';
 import {sampleBolshevoDeck, buildBolshevoDeckSection} from './bolshevo-viaduct-deck.js';
 import {getVergeSamples, paintParkingAccess} from './kerbside-parking.js';
 import {paintLaneControlLines} from './lane-markings.js';
@@ -442,6 +443,10 @@ const ribbons = function* (cityData) {
             yield;
         }
 
+        if (r.retaining) {
+            buildApproachWalls(r, bridge, strip);
+        }
+
         const cuts = edgeOffsets(r);
 
         const edge = r.half,
@@ -494,6 +499,10 @@ const ribbons = function* (cityData) {
                     asphalt(r, b, edge, vertex, db, eb),
                 ),
             );
+
+            if (r.retaining) {
+                continue;
+            }
 
             if (r.bolshevo && middle >= r.bolshevo.lo && middle <= r.bolshevo.hi) {
                 buildBolshevoDeckSection(r, a, b, bridge, strip);

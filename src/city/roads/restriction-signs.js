@@ -522,6 +522,80 @@ export const buildRoadSignGroup = (builder, table, range = 218) => {
     builder.level();
 };
 
+// blue disc and vertical red chevrons at the point of the fork
+export const buildForkMarker = builder => {
+    const {box, metal, panel, drum} = builder;
+
+    const sign = builder.graphic(
+        'traffic-island',
+        256,
+        768,
+        ctx => {
+            ctx.fillStyle = '#f8f6e8';
+            ctx.beginPath();
+            ctx.arc(128, 128, 124, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#1754af';
+            ctx.beginPath();
+            ctx.arc(128, 128, 116, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#f8f6e8';
+
+            for (const s of [-1, 1]) {
+                ctx.save();
+                ctx.translate(128, 128);
+                ctx.scale(s, 1);
+                ctx.beginPath();
+
+                for (const [x, y] of [
+                    [-13, -67],
+                    [13, -67],
+                    [13, -8],
+                    [53, 32],
+                    [77, 8],
+                    [74, 71],
+                    [9, 72],
+                    [33, 51],
+                    [-13, 4],
+                ]) {
+                    ctx.lineTo(x, y);
+                }
+
+                ctx.fill();
+                ctx.restore();
+            }
+
+            ctx.fillRect(61, 273, 134, 485);
+            ctx.fillStyle = '#d21d20';
+            ctx.fillRect(67, 279, 122, 473);
+            ctx.fillStyle = '#f8f6e8';
+
+            for (let i = 0; i < 4; i++) {
+                ctx.beginPath();
+
+                for (const [x, y] of [
+                    [67, 61],
+                    [128, 0],
+                    [189, 61],
+                    [189, 112],
+                    [128, 51],
+                    [67, 112],
+                ]) {
+                    ctx.lineTo(x, y + 280 + i * 118);
+                }
+
+                ctx.fill();
+            }
+        },
+        true,
+    );
+
+    drum(metal, metalGrey, 0, 1.161, 0, 0.039, 2.62, 0.038, 7);
+    box(metal, metalGrey, 0, 1.278, 0.057, 0.434, 1.558, 0.039);
+    builder.rod(metal, metalGrey, [0, 2.557, 0.043], [0, 2.557, 0.069], 0.801, 0.801, 24);
+    panel(sign, 0xff_ff_ff, 0, 1.721, 0.084, 0.832, 2.496);
+};
+
 export const paintAccessibleParkingSymbols = (builder, places) => {
     const mat = signAtlas(builder);
     builder.level(152);

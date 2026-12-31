@@ -1,5 +1,5 @@
 import {prepareConstructionSite} from '../../../../city/infrastructure/construction/site-plan.js';
-import {rect} from '../../../../core/planar.js';
+import {addVergeGuardrail} from '../../roads/guardrails.js';
 
 // the access to the water leaves Kirova between the trees and the worksite wall
 export const kirovaExcavation = {
@@ -36,45 +36,6 @@ export const kirovaExcavation = {
 };
 
 export const royalEntrance = [197.75, -2320.39, 0.162];
-
-const addVergeGuardrail = cityData => {
-    const road = cityData.plan.roads[2717];
-
-    const end = 326.42,
-        start = 167.1;
-
-    const steps = Math.ceil((end - start) / 4.59);
-    let p = road.at(start, -4.593);
-
-    for (let i = 1; i <= steps; i++) {
-        const d = start + ((end - start) * i) / steps;
-        const q = road.at(d, -4.593);
-
-        const x = (p.x + q.x) * 0.5,
-            z = (p.z + q.z) * 0.5;
-
-        const a = Math.atan2(q.x - p.x, p.z - q.z);
-        const len = Math.hypot(q.x - p.x, q.z - p.z);
-        const beam = rect(x, z, 0.162, len + 0.067, a);
-        const first = cityData.land(p.x, p.z) + road.lift(p.d);
-        const last = cityData.land(q.x, q.z) + road.lift(q.d);
-        cityData.add(beam, 0.739, 'rail');
-
-        cityData.registry.add('barrier', {
-            x,
-            z,
-            a,
-            c: beam.c,
-            s: beam.s,
-            len,
-            side: -1,
-            y: (first + last) * 0.5,
-            pitch: Math.atan2(last - first, len),
-        });
-
-        p = q;
-    }
-};
 
 export const prepareShapkinFronts = (cityData, helpers) => {
     const {estate, frame, block, glow, pad, tiles} = helpers;
@@ -163,6 +124,6 @@ export const prepareShapkinFronts = (cityData, helpers) => {
         bank.tree(x, z, 8.983 + 2.134 * Math.cos(x), x % 3);
     }
 
-    addVergeGuardrail(cityData);
+    addVergeGuardrail(cityData, 2717, 167.1, 326.42, -4.593);
     prepareConstructionSite(cityData, helpers, kirovaExcavation);
 };

@@ -13,6 +13,7 @@ import {
     wallStyle,
 } from '../../../city/architecture/apartments/walls.js';
 import {buildKorolyovaWestLowRise} from '../../../city/architecture/low-rise-houses.js';
+import {buildRoadSignGroup} from '../../../city/roads/restriction-signs.js';
 import {registerKinokvartalSites} from '../districts/kinokvartal/sites.js';
 import {registerArzhakovaStopShops} from '../districts/kostino/arzhakova-shops.js';
 import {buildKostinoFactoryKitchen} from '../districts/kostino/commune.js';
@@ -1605,6 +1606,8 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerPreschool4B(block, site, cityData.architecture[2669]);
 
     const bend = cityData.architecture[5592];
+    const {f: bank, signs} = cityData.overpassCourt;
+    site(bank, builder => buildRoadSignGroup(builder, signs), 289, 62);
 
     for (const wing of getKorolyova28Wings(createSiteFrame, bend)) {
         site(wing.f, builder => buildIsaevaPanelHouses(builder, bend, wing), 1260, wing.w * 0.45);

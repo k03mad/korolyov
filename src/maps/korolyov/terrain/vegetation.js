@@ -262,6 +262,11 @@ const obstacles = function* (cityData) {
                     });
                 } else {
                     const getTint = () => {
+                        // blue panels flank the entrance to the station on Grabina
+                        if (id === 272 || id === 273) {
+                            return 0x19_48_9e;
+                        }
+
                         if (style === 7) {
                             return 1;
                         }

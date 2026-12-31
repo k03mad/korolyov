@@ -52,6 +52,7 @@ import {connectDzerzhinskogoYards} from '../streets/dzerzhinskogo/house-4a-plan.
 import {adjustFrunzeRoads} from '../streets/frunze/block-plan.js';
 import {adjustGorkogoBankLane} from '../streets/gorkogo/market-plan.js';
 import {addPionerAccessRoads} from '../streets/gorkogo/pioner-plan.js';
+import {alignStationCourt} from '../streets/grabina/fire-station/forecourt-plan.js';
 import {addGrabinaDrives} from '../streets/grabina/tower-drives.js';
 import {adjustIsaevaDriveways} from '../streets/isaeva/houses-2-10-plan.js';
 import {alignKomitetskayaCourt} from '../streets/komitetskaya/houses-5-plan.js';
@@ -723,6 +724,8 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     prepareKomitetskayaApproach(links, sides, furniture);
     alignKomitetskayaCourt(links);
     addGrabinaDrives(links, sides);
+    const fireKerb = [625, 626].map(id => centreline(links[id][5], links[id][6], 0, false).length);
+    alignStationCourt(links);
     prepareKomsomolskayaOval(links, sides);
     alignSadovayaShops(sides);
 
@@ -839,6 +842,8 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     yield;
     streets[767].kerbLength = colonnadeKerb.length;
     streets[621].kerbLength = postOfficeKerb.length;
+    streets[625].kerbLength = fireKerb[0];
+    streets[626].kerbLength = fireKerb[1];
     adjustSlipRoadGeometry(streets);
     connect(streets);
     const plan = buildStreetGrid(streets);

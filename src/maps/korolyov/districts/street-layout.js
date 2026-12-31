@@ -40,6 +40,7 @@ import {placeWestApproachCars} from '../streets/bolshevskoe-shosse/west-approach
 import {placeColonnadeCars} from '../streets/grabina/colonnades/grounds.js';
 import {placeGrabinaCornerCars} from '../streets/grabina/corners-plan.js';
 import {grabinaCrossings} from '../streets/grabina/crossings.js';
+import {placeStationCars} from '../streets/grabina/fire-station/forecourt-plan.js';
 import {placeGrabinaCourtCars} from '../streets/grabina/houses-13-17-plan.js';
 import {placeGrabinaTowerCars} from '../streets/grabina/tower-courts-plan.js';
 import {placeUyutCars} from '../streets/grabina/uyut/grounds.js';
@@ -1263,9 +1264,10 @@ const parking = function* (cityData, rnd) {
             road.slopes ||
             road.dirt ||
             road.link ||
-            // both new lanes below the galleries have their own parking plan
+            // the lanes under the galleries and along the school have dedicated parking
             road.id === 3154 ||
             road.id === 3155 ||
+            road.id === 3156 ||
             road.length < 24
         ) {
             continue;
@@ -1460,6 +1462,7 @@ const parking = function* (cityData, rnd) {
     placeUyutCars(cityData, park, createSiteFrame);
     placeColonnadeCars(cityData, park, createSiteFrame);
     placePostOfficeCars(cityData, park, createSiteFrame);
+    placeStationCars(cityData, park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

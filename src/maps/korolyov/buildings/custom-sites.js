@@ -230,6 +230,7 @@ import {
 } from '../streets/gorkogo/vesna.js';
 import {registerColonnades} from '../streets/grabina/colonnades/houses.js';
 import {registerGrabinaCorners} from '../streets/grabina/corners.js';
+import {registerFireStationQuarter} from '../streets/grabina/fire-station/houses.js';
 import {registerGrabinaCourts} from '../streets/grabina/houses-13-17.js';
 import {buildGrabinaFlats, buildGrabina14A} from '../streets/grabina/houses.js';
 import {registerGrabinaMinimarket} from '../streets/grabina/minimarket.js';
@@ -1029,6 +1030,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerUyut(block);
     registerColonnades(block, site, createSiteFrame);
     registerSvetlyachok(block);
+    registerFireStationQuarter(block, site, createSiteFrame);
     registerKostinoPalaceQuarterBuildings(block);
     registerWorkersHouses(block);
     registerSchool2(block);

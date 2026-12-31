@@ -93,6 +93,7 @@ import {prepareGorkogoMarketGrounds} from '../streets/gorkogo/market-plan.js';
 import {preparePionerCourts} from '../streets/gorkogo/pioner-plan.js';
 import {prepareColonnades} from '../streets/grabina/colonnades/grounds.js';
 import {prepareGrabinaCorners} from '../streets/grabina/corners-plan.js';
+import {prepareStationForecourt} from '../streets/grabina/fire-station/forecourt-plan.js';
 import {prepareGrabinaCourts} from '../streets/grabina/houses-13-17-plan.js';
 import {prepareGrabinaMinimarket} from '../streets/grabina/minimarket-plan.js';
 import {prepareGrabinaPreschool} from '../streets/grabina/preschool-plan.js';
@@ -498,6 +499,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareTorfyankaGrounds(helpers);
     prepareTorfMemorial(cityData, helpers);
     prepareSettlementTurns(cityData, helpers);
+    prepareStationForecourt(cityData, helpers);
     prepareSvetlyachok(cityData, helpers);
     prepareColonnades(cityData, helpers);
     prepareUyut(cityData, helpers);

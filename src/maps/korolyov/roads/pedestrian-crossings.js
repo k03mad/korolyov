@@ -81,7 +81,14 @@ const getLateralOffset = (overhead, item, side) => {
     return item === 568 && side > 0 ? 2.104 : 2.71;
 };
 
-export const addPedestrianCrossing = (cityData, crossings, road, d, item) => {
+export const addPedestrianCrossing = (
+    cityData,
+    crossings,
+    road,
+    d,
+    item,
+    {yellow = false} = {},
+) => {
     const {registry, land, add, occupied, touchRoad} = cityData;
     const p = {...road.at(d), road};
     crossings.push(p);
@@ -112,7 +119,7 @@ export const addPedestrianCrossing = (cityData, crossings, road, d, item) => {
         control(road, d, index);
     }
 
-    p.yellow = index === 182;
+    p.yellow = yellow || index === 182;
     const both = road.oneWay && road.width >= 8 && road.rank > 1;
 
     for (const edge of road.oneWay && !both ? [1] : [-1, 1]) {

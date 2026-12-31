@@ -9,6 +9,7 @@ import {addNorthernValvePlots} from '../parks/greenway/northern-plots.js';
 import {addBolshevoMarketPlot} from '../railway/bolshevo/warehouse-plan.js';
 import {addVodoprovodnayaShops} from '../railway/chelyuskinskaya/vodoprovodnaya-plan.js';
 import {addFrunzePlots} from '../streets/frunze/block-plan.js';
+import {addGrabinaMinimarket} from '../streets/grabina/minimarket-plan.js';
 import {addIsaeva10Plot} from '../streets/isaeva/houses-2-10-plan.js';
 import {addKaliningradskaya9Plots} from '../streets/kaliningradskaya/houses-9-plan.js';
 import {addPokoleniePlots} from '../streets/kaliningradskaya/pokolenie-pervykh-plan.js';
@@ -99,5 +100,6 @@ export const addKorolyovBuildingPlots = (structures, individual) => {
     addNorthernValvePlots(add);
     addVodoprovodnayaShops(add);
     addKomitetskayaGarages(add);
+    addGrabinaMinimarket(add);
     return plots;
 };

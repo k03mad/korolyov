@@ -37,6 +37,7 @@ import {isTorfTurn} from '../roads/settlement-turns.js';
 import {prepareKorolyovSpeedBumps} from '../roads/speed-bumps.js';
 import {placeWestApproachCars} from '../streets/bolshevskoe-shosse/west-approach-plan.js';
 import {placeGrabinaCourtCars} from '../streets/grabina/houses-13-17-plan.js';
+import {marketCrossing} from '../streets/grabina/minimarket-plan.js';
 import {placeIsaevaCoveredParking} from '../streets/isaeva/houses-2-10-plan.js';
 import {placeKaliningradskyPassageCars} from '../streets/kaliningradskaya/passage-plan.js';
 import {deltaOrigin} from '../streets/komitetskaya/garages/cooperatives-plan.js';
@@ -556,6 +557,10 @@ const junctions = (cityData, rnd) => {
     addPedestrianCrossing(cityData, crossings, plan.roads[2234], 450.204);
     addPedestrianCrossing(cityData, crossings, plan.roads[2629], 8.332);
     addPedestrianCrossing(cityData, crossings, plan.roads[861], FOREST_WALK_CROSSING);
+
+    addPedestrianCrossing(cityData, crossings, plan.roads[574], marketCrossing, undefined, {
+        yellow: true,
+    });
 
     for (const {r, d, item} of paint) {
         addPedestrianCrossing(cityData, crossings, r, d, item);

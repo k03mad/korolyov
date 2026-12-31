@@ -5,50 +5,6 @@ import {prepareSadovayaPreschoolGarden} from '../sadovaya/preschool-plan.js';
 
 import {preparePostOfficeWalk} from './post-office-plan.js';
 
-// the survey combines adjoining garages. Set back the edges along their shared alleys
-// in decimetres, so the mesh and the collision hull use exactly the same corners
-const alleys = new Map([
-    [
-        2343,
-        [
-            [0, 8, 11],
-            [1, 5, 4],
-            [4, -1, 2],
-            [6, -1, 2],
-            [7, -1, 0],
-            [10, 15, -1],
-        ],
-    ],
-    [
-        2344,
-        [
-            [1, -12, 1],
-            [2, -11, -1],
-        ],
-    ],
-    [
-        2345,
-        [
-            [1, -4, -1],
-            [2, -17, -4],
-            [3, -9, -4],
-        ],
-    ],
-]);
-
-export const getPavlovaGarageOutline = (id, xy) => {
-    const shift = alleys.get(id);
-
-    if (shift) {
-        for (const [i, x, z] of shift) {
-            xy[i * 2] += x;
-            xy[i * 2 + 1] += z;
-        }
-    }
-
-    return xy;
-};
-
 // local x follows the entrance elevation. House 8 faces the opposite kerb
 export const pavlovaHouseRow = [
     [2334, 0],

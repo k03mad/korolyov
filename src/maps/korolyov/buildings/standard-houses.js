@@ -204,10 +204,7 @@ const style = building => {
         return 13;
     }
 
-    if (
-        type === 1 &&
-        ((building.id >= 2343 && building.id <= 2347) || building.id === 2593 || seed < 0.489)
-    ) {
+    if (type === 1 && (building.id === 2593 || seed < 0.489)) {
         return 14;
     }
 

@@ -71,7 +71,7 @@ import {placeCornerCars} from '../streets/sadovaya/trudovaya-corner-plan.js';
 import {placeElaytParkedCars} from '../streets/tikhonravova/elayt-plan.js';
 import {placeChamberCars} from '../streets/trudovaya/chamber-plan.js';
 import {placeTrudovayaCars} from '../streets/trudovaya/houses-plan.js';
-import {placeTrudovayaRoadCars} from '../streets/trudovaya/ogonyok-plan.js';
+import {placeOgonyokCars, placeTrudovayaRoadCars} from '../streets/trudovaya/ogonyok-plan.js';
 import {placeVestaCars} from '../streets/trudovaya/vesta-plan.js';
 
 const {PI} = Math;
@@ -1472,6 +1472,7 @@ const parking = function* (cityData, rnd) {
     placeStationLaneCars(cityData, park, createSiteFrame);
     placeChamberCars(park, createSiteFrame);
     placeVestaCars(cityData, park);
+    placeOgonyokCars(cityData, park);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

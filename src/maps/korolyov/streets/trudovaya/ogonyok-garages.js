@@ -66,6 +66,8 @@ export const buildOgonyokGarageGate = builder => {
         [-5.431, 2.887, 0.027, 'tow'],
     ]);
 
+    builder.box(builder.metal, oxide, -4.143, y + 1.231, 1.083, 1.117, 2.447, 0.101);
+    builder.box(builder.matte, 0xe7_df_d0, -3.93, y + 1.615, 1.148, 0.359, 0.215, 0.021);
     builder.box(builder.metal, oxide, -3.69, y + 1.235, 0.108, 0.103, 2.454, 2.039);
 
     for (let i = 0; i < 12; i++) {

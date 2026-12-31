@@ -136,7 +136,7 @@ import {getArtsSchoolOutline} from '../streets/oktyabrskaya/arts-school-plan.js'
 import {councilBuildingSpecs} from '../streets/oktyabrskaya/council-plan.js';
 import {school1CampusBuildings} from '../streets/oktyabrskaya/school-1-plan.js';
 import {constellationBuildingSpecs} from '../streets/oktyabrsky-bulvar/constellation-plan.js';
-import {pavlovaHouseRow, getPavlovaGarageOutline} from '../streets/pavlova/block-plan.js';
+import {pavlovaHouseRow} from '../streets/pavlova/block-plan.js';
 import {
     getPionerskaya30K9Outline,
     ARCHES_ROOF_HEIGHT as archTop,
@@ -177,6 +177,7 @@ import {
     cosmicQuarterSite,
 } from '../streets/tikhonravova/cosmic-quarter-plan.js';
 import {tikhonravovaTowerPlots} from '../streets/tikhonravova/elayt-plan.js';
+import {getOgonyokOutline} from '../streets/trudovaya/ogonyok-plots.js';
 import {canalWorkshops} from '../streets/tsiolkovskogo-proezd/canal-plan.js';
 import {belochkaWingHeights} from '../streets/tsiolkovskogo/belochka-plan.js';
 import {tsiolkovskogoCorners} from '../streets/tsiolkovskogo/corner-houses-plan.js';
@@ -192,7 +193,11 @@ import {tradingCourtBuildings} from './shops/trading-courts-plan.js';
 
 // these buildings supply their own complete volumes as well as detailed street elevations
 export const customBuildingIds = new Set([
+    2343,
+    2344,
+    2345,
     2346,
+    2347,
     2337,
     2332,
     2331,
@@ -832,6 +837,9 @@ const streetNumbers = new Map([
 
 // floor schedules for distinctive civic buildings in the local extract
 const exceptions = new Map([
+    [2343, [1, 1, 3.187]],
+    [2344, [1, 1, 3.025]],
+    [2345, [1, 1, 2.978]],
     [2346, [6, 3, 11.195]],
     [2337, [6, 3, 13.964]],
     [2332, [3, 2, 6.693]],
@@ -2006,7 +2014,7 @@ export const prepareKorolyovBuildings = createStagedTask(function* () {
         } else if (i === 2738) {
             ring = getPokolenieOfficeFootprint();
         } else if (i >= 2343 && i <= 2345) {
-            ring = getPavlovaGarageOutline(i, wind(xy));
+            ring = getOgonyokOutline(i, wind(xy));
         } else {
             ring =
                 i >= 5600 && i < 5900

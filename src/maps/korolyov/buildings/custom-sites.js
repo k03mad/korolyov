@@ -676,10 +676,8 @@ import {
 import {registerTorfShop} from '../streets/torfopredpriyatie/shop.js';
 import {registerChamber} from '../streets/trudovaya/chamber.js';
 import {registerTrudovayaHouses} from '../streets/trudovaya/houses.js';
-import {
-    buildOgonyokGarageGate,
-    buildTrudovaya4GarageOffice,
-} from '../streets/trudovaya/ogonyok-garages.js';
+import {buildOgonyokGarageGate} from '../streets/trudovaya/ogonyok-garages.js';
+import {registerOgonyokRows} from '../streets/trudovaya/ogonyok-rows.js';
 import {registerVesta} from '../streets/trudovaya/vesta.js';
 import {buildBrickWorkshop} from '../streets/tsiolkovskogo-proezd/brick-workshops.js';
 import {canalWorkshops, workshopOrigin} from '../streets/tsiolkovskogo-proezd/canal-plan.js';
@@ -1804,7 +1802,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     block(5590, buildKorolyova11A, PI, 1532);
     block(5591, buildProspektKorolyova28A, PI, 1798);
     site(cityData.workshopGate, buildOgonyokGarageGate, 267);
-    block(2347, buildTrudovaya4GarageOffice, 0, 266);
+    registerOgonyokRows(block);
     block(2278, buildTechnicalCollege, 0, 1164);
     block(2569, buildTechnicalCollegeEastWing, PI, 1164);
     block(2591, buildSadovaya5APreschool, 0, 913);

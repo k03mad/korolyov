@@ -56,12 +56,7 @@ export const buildGarageRows = ({land}, pool, {part, panel}) =>
     function (building, side, d) {
         const {x, z, l, a, front, near, rank, angled} = side;
         const factory = building.type === 4;
-        const cooperative = building.id >= 2343 && building.id <= 2346;
         const school = building.id === 2593;
-
-        if (building.id === 2347) {
-            return;
-        }
 
         const alley = l > 6.36 && rank === 0 && !angled && near < 7.8;
         const doors = ((alley && !factory) || (front && near < 28)) && near > -0.51 && l > 3.74;
@@ -75,27 +70,15 @@ export const buildGarageRows = ({land}, pool, {part, panel}) =>
         }
 
         if (!doors) {
-            if (cooperative && l > 5 && l < 45 && d < 125 ** 2) {
-                part('trim', 0xb6_60_39, 0, h - 0.973, 0.017, l + 0.02, 0.308, 0.038);
-                part('trim', 0xb5_61_39, 0, h - 1.397, 0.017, l + 0.02, 0.086, 0.038);
-            }
-
             return;
         }
 
-        let spacing;
-
-        if (factory) {
-            spacing = 5.088;
-        } else {
-            spacing = cooperative ? 3.558 : 3.654;
-        }
-
+        const spacing = factory ? 5.088 : 3.654;
         const n = Math.max(1, Math.round(l / spacing));
         const m = l / n;
         const start = Math.floor(building.seed * 3013 + Math.abs(a) * 154);
         const first = 1 + (start % Math.max(1, 140 - n));
-        const cable = (cooperative || building.tile === 14) && n > 2;
+        const cable = building.tile === 14 && n > 2;
 
         if (cable && d < 110 ** 2) {
             part('trim', 0x37_35_34, 0, h - 0.181, 0.066, l, 0.024, 0.024);
@@ -111,8 +94,6 @@ export const buildGarageRows = ({land}, pool, {part, panel}) =>
                 tile = 3;
             } else if (factory) {
                 tile = 5;
-            } else if (cooperative && serial % 5 < 3) {
-                tile = serial % 3 ? 0 : 4;
             } else {
                 tile = (serial + (((serial * serial) >> 7) & 9)) % 6;
             }
@@ -137,7 +118,7 @@ export const buildGarageRows = ({land}, pool, {part, panel}) =>
 
             const height = Math.min(
                 h - foot - 0.143,
-                factory ? 4.148 : (cooperative ? 2.104 : 2.215) + (serial % 3) * 0.105,
+                factory ? 4.148 : 2.215 + (serial % 3) * 0.105,
             );
 
             if (height < 1.473) {

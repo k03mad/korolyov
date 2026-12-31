@@ -481,7 +481,8 @@ const startGame = () => {
                 map,
                 car,
                 {
-                    launch(pin, spawn, turned) {
+                    launch(point) {
+                        const {spawn} = point;
                         let nearest = 0;
                         let best = Infinity;
 
@@ -496,10 +497,7 @@ const startGame = () => {
 
                         leaveMap();
 
-                        startDrive(
-                            {spawn, place: pin.name, focus: turned ? null : pin.focus},
-                            nearest,
-                        );
+                        startDrive(point, nearest);
                     },
                 },
                 leaveMap,

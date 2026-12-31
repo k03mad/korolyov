@@ -29,7 +29,6 @@ const primary = (what, text) => `<button class="primary" data-${what}>${text}</b
 export const createAtlasPanel = (dialog, cityMap, car, actions, close) => {
     const {spots, plan, first} = cityMap.capital;
     const launch = Boolean(actions.launch);
-    const current = plan.locate(car.x, car.z, car.ground ?? car.y);
 
     const sorted = spots.toSorted(
         (a, b) => Math.hypot(car.x - a.x, car.z - a.z) - Math.hypot(car.x - b.x, car.z - b.z),
@@ -89,7 +88,7 @@ export const createAtlasPanel = (dialog, cityMap, car, actions, close) => {
         <div class="selection" aria-live="polite"></div>
         <div class="mapInfo"></div>
         <div class="mapActions"></div>
-        ${launch ? '' : `<div class="you"><i></i>${getLocationName(current, car.x, car.z)}</div>`}
+        ${launch ? '' : `<div class="you"><i></i>${actions.location}</div>`}
       </aside>
     </div>`;
 
@@ -851,10 +850,20 @@ export const createAtlasPanel = (dialog, cityMap, car, actions, close) => {
         key('prev').addEventListener('click', () => show(adjacentPlace(-1), true));
         key('next').addEventListener('click', () => show(adjacentPlace(1), true));
 
+        const startPoint = () => {
+            const spawn = poses[side];
+            const {x, z} = spawn;
+
+            return {
+                spawn,
+                place: chosen.name,
+                focus: side ? null : chosen.focus,
+                arrival: chosen.address ? {x, z, name: chosen.name} : null,
+            };
+        };
+
         if (launch) {
-            key('launch').addEventListener('click', () =>
-                actions.launch(chosen, poses[side], Boolean(side)),
-            );
+            key('launch').addEventListener('click', () => actions.launch(startPoint()));
         } else {
             key('set')?.addEventListener('click', () => {
                 actions.choose(chosen);
@@ -862,7 +871,7 @@ export const createAtlasPanel = (dialog, cityMap, car, actions, close) => {
             });
 
             key('travel').addEventListener('click', () => {
-                actions.travel(chosen, poses[side], Boolean(side));
+                actions.travel(startPoint());
                 close();
             });
 

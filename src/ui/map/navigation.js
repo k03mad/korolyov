@@ -153,6 +153,7 @@ export const createNavigation = (world, flash) => {
     let goal;
     let route;
     let navigate;
+    let arrival = world.startPoint?.arrival;
     let street;
     let delay = 0;
     const nav = $('#navigation');
@@ -173,8 +174,23 @@ export const createNavigation = (world, flash) => {
     const aligned = (car, p) =>
         Math.abs(car.ground - world.land(car.x, car.z) - p.road.lift(p.d)) < 3.64;
 
+    // two houses often share a driveway, with the opposite wall closer to the car
+    const locationName = (car, point) => {
+        if (arrival) {
+            if (distanceSq(car, arrival) < 8 ** 2) {
+                return arrival.name;
+            }
+
+            arrival = null;
+        }
+
+        return (
+            getLocationName(point ?? plan.locate(car.x, car.z, car.ground), car.x, car.z) || city
+        );
+    };
+
     const scan = car => {
-        street = getLocationName(plan.locate(car.x, car.z, car.ground), car.x, car.z) || city;
+        street = locationName(car);
 
         if (navigate) {
             route = navigate(car.x, car.z, car.ground);
@@ -190,6 +206,11 @@ export const createNavigation = (world, flash) => {
         }
 
         if (goal && distanceSq(car, goal) < targetSize(goal) ** 2 && aligned(car, goal)) {
+            if (goal.address) {
+                arrival = {x: car.x, z: car.z, name: goal.name};
+                street = goal.name;
+            }
+
             flash('Вы на месте', 1.45);
             aim(null);
         }
@@ -256,16 +277,14 @@ export const createNavigation = (world, flash) => {
 
             return {
                 spawn: {x, z, a: yaw, y: point.road.alt(point.d)},
-                place: getLocationName(point, x, z) || city,
+                place: locationName(car, point),
+                arrival,
                 view,
                 goal,
             };
         },
         location(car) {
-            return {
-                street:
-                    getLocationName(plan.locate(car.x, car.z, car.ground), car.x, car.z) || city,
-            };
+            return {street: locationName(car)};
         },
         target() {
             return goal;
@@ -290,6 +309,7 @@ export const createNavigation = (world, flash) => {
             guidance(car);
         },
         respawn(car) {
+            arrival = null;
             delay = 0;
             flash('На дороге');
             return getRoadSpawn(plan, car.x, car.z, car.yaw, world.blocks, car.ground);
@@ -301,14 +321,16 @@ export const createNavigation = (world, flash) => {
                 car,
                 {
                     goal,
+                    location: locationName(car),
                     choose(p) {
                         aim(p);
                         flash(p ? 'Путь проложен' : 'Маршрут удалён');
                     },
-                    travel(p, spawn, turned) {
+                    travel({spawn, focus, arrival: address, place: name}) {
                         aim(null);
-                        place(spawn, turned ? null : p.focus);
-                        flash(p.name);
+                        arrival = address;
+                        place(spawn, focus);
+                        flash(name);
                     },
                 },
                 close,

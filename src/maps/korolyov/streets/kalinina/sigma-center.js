@@ -6,6 +6,8 @@ import {roundLight} from '../../../../city/architecture/vaulted-porch.js';
 import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
 import {tracedWalls, rampFlight} from '../../buildings/facades/civic-facades.js';
 
+import {buildSigmaWindows} from './sigma-windows.js';
+
 const {PI} = Math,
     sides = [-1, 1];
 
@@ -104,7 +106,7 @@ const bowRow = (y, d = 0) =>
     });
 
 // a continuous curved stack on two columns, above the shared entrance on Kalinina
-const bow = (builder, sign) => {
+const bow = (builder, sign, landing) => {
     const {box, metal} = builder;
 
     for (const [y, h, col] of [
@@ -171,7 +173,19 @@ const bow = (builder, sign) => {
 
     for (const s of sides) {
         const x = s * 2.881;
-        builder.drum(metal, gold, x, 2.326, 1.924, 0.148, 3.931, 0.148, 10);
+
+        builder.drum(
+            metal,
+            gold,
+            x,
+            (4.303 + landing) * 0.5,
+            1.924,
+            0.148,
+            4.303 - landing,
+            0.148,
+            10,
+        );
+
         builder.drum(metal, gold, x, 4.173, 1.924, 0.171, 0.264, 0.314, 10);
         box(builder.lamp, builder.light(0xff_ef_d7), s * 1.376, 4.149, 1.462, 0.398, 0.051, 0.365);
     }
@@ -180,17 +194,25 @@ const bow = (builder, sign) => {
     sign.curve(0, path, 4.901, 0.998);
 
     const travel = builder.graphic('sigmatours', 768, 302, (ctx, w, h) => {
-        ctx.fillStyle = '#efece6';
+        ctx.fillStyle = '#e2e8ed';
         ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#27476c';
-        ctx.font = 'italic bold 51px Georgia';
+        ctx.fillStyle = '#243e69';
+        ctx.font = 'italic bold 30px Georgia';
         ctx.textAlign = 'center';
-        ctx.fillText('Бюро    путешествий', w * 0.45, 125, 528);
-        ctx.font = '70px Arial';
-        ctx.fillText('✈', w * 0.87, 134);
-        ctx.fillRect(0, 182, w, 6);
-        ctx.font = 'bold 31px Arial';
-        ctx.fillText('Т У Р Ы      •      А В И А Б И Л Е Т Ы', w * 0.5, 249, 695);
+        ctx.fillText('Твой', 144, 120, 74);
+        ctx.fillText('Он-', 240, 91, 74);
+        ctx.fillText('лайн', 240, 131, 74);
+        ctx.fillText('тур', 336, 91, 74);
+        ctx.fillText('агент', 336, 131, 74);
+        ctx.font = '78px Arial';
+        ctx.fillText('✈', 432, 134, 74);
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.moveTo(449, 144);
+        ctx.bezierCurveTo(618, 291, 571, 49, 495, 158);
+        ctx.stroke();
     });
 
     const strip = (y, v) => bowRow(y, 0.031).map(([x, h, z], i) => [x, h, z, i / 16, v]);
@@ -212,8 +234,8 @@ const bow = (builder, sign) => {
     });
 };
 
-const sigmaFront = (builder, sign) => {
-    const {box, metal} = builder;
+const sigmaFront = (builder, sign, windows) => {
+    const {box} = builder;
 
     for (const s of sides) {
         for (let i = 0; i < 3; i++) {
@@ -222,41 +244,49 @@ const sigmaFront = (builder, sign) => {
             office(builder, s * 16.571, y, 0.155, 3.974, 2.194);
         }
 
-        roundLight(builder, s * 10.177, 0.963, 0.962, 16.642, 3.773, {
+        roundLight(builder, s * 10.177, 0.123, 0.962, 16.642, 3.773, {
             rise: 1.396,
             frame: bronze,
             tint: 0x42_52_63,
             lintel: bay,
             bays: 3,
-            rails: 12,
+            rails: 9,
             jamb: 0.106,
         });
 
         oculus(builder, s * 16.571, 0.061);
         oculus(builder, s * 5.489, 0.061);
-
-        buildShopBay(builder, s * 5.379, 0.158, 3.641, 0.362, 3.688, {
-            n: 3,
-            id: s > 0 ? 14 : 7,
-            frame: bronze,
-            transom: 1.682,
-        });
-
-        box(metal, milk, s * 7.672, 2.226, 0.216, 0.729, 3.607, 0.192);
     }
 
-    buildShopBay(builder, 0, 0.225, 4.641, 0.467, 3.686, {
+    windows.main(sign);
+    windows.corner(-16.571, 3.594);
+    windows.window(16.571, 3.594);
+
+    builder.pose(
+        -19.563,
+        3.019,
+        0.15,
+        0,
+        () => addAddressPlate(builder, 'КАЛИНИНА', '6Б', 0, 0, 0.125),
+        0.398,
+    );
+
+    const ground = u => builder.ground(22.133 + u * 0.0306, 0.313 - u * 0.99953);
+    const landing = ground(0) + 0.434;
+
+    buildShopBay(builder, 0, 0.225, 3.789, landing, 4.152 - landing, {
         n: 4,
         door: 1,
         leaves: 2,
         id: 6,
         frame: milk,
-        sill: 0.075,
+        sill: 0.041,
+        transom: 2.06,
     });
 
     for (const [u, t] of [
-        [-5.683, 'Деловой центр'],
-        [5.755, 'Торговый центр'],
+        [-5.891, 'Деловой центр'],
+        [5.911, 'Торговый центр'],
     ]) {
         buildChannelLetters(
             builder,
@@ -264,7 +294,7 @@ const sigmaFront = (builder, sign) => {
             u,
             4.658,
             0.306,
-            5.523,
+            4.785,
             0.534,
             blue,
             0x26_37_4d,
@@ -273,25 +303,36 @@ const sigmaFront = (builder, sign) => {
         );
     }
 
-    for (const [j, y] of [1.124, 2.381, 3.379].entries()) {
-        sign(2 + j, -3.024, y, 0.317, 1.158, 0.695);
-    }
-
-    sign(5, -14.659, 4.376, 0.337, 4.315, 0.724);
-    sign(6, 5.803, 3.156, 0.331, 1.423, 0.887);
-    sign(7, -7.679, 3.801, 0.381, 1.792, 0.441);
-    sign(10, -7.679, 2.672, 0.381, 1.792, 0.421);
-    sign(1, 4.273, 3.25, 0.331, 1.377, 0.618);
-    addAddressPlate(builder, 'КАЛИНИНА', '6Б', 14.831, 3.933, 0.391);
-    bow(builder, sign);
-    box(builder.concrete, stone, 0, -0.171, 1.377, 6.421, 1.256, 2.782);
+    bow(builder, sign, landing);
+    box(builder.concrete, stone, 0, landing - 0.611, 1.377, 6.421, 1.221, 2.782);
 
     for (let j = 0; j < 3; j++) {
-        box(builder.concrete, zinc, 0, 0.209 - j * 0.157, 2.947 + j * 0.331, 6.547, 0.231, 0.454);
+        box(
+            builder.concrete,
+            zinc,
+            0,
+            landing - 0.253 - j * 0.109,
+            2.947 + j * 0.331,
+            6.547,
+            0.287,
+            0.387,
+        );
     }
 
-    rampFlight(builder, -3.207, 0.466, 1.328, 7.981, 0.622, 1.314, PI * 0.5);
-    rampFlight(builder, 3.207, 0.466, 1.328, 6.839, 0.588, 1.332, -PI * 0.5);
+    for (const s of sides) {
+        const length = s < 0 ? 7.981 : 6.839;
+
+        rampFlight(
+            builder,
+            s * 3.207,
+            landing,
+            1.328,
+            length,
+            landing - ground(s * (3.207 + length)),
+            1.32,
+            -s * PI * 0.5,
+        );
+    }
 };
 
 // blue polycarbonate awnings meet a straight brick wall at the sides and in the courtyard
@@ -319,52 +360,186 @@ const blueAwning = (builder, x, y, z, w, r) => {
     );
 };
 
-const serviceFloor = (builder, sign) => {
+// the long roofs cover enclosed stairwells with a brick parapet and steel gables
+const coveredStair = (builder, x, w, base) => {
+    const {box, metal, concrete} = builder;
+
+    const r = 2.405,
+        y = 1.71 + base;
+
+    blueAwning(builder, x, y, 0.148, w, r);
+    box(concrete, stone, x, base - 0.077, 1.289, w, 0.882, 2.411);
+    box(builder.matte, yellow, x, base + 0.991, 1.289, w, 1.431, 2.411);
+
+    buildElevation(builder, {
+        x,
+        w,
+        z: 2.501,
+        base: base + 0.317,
+        h: 1.393,
+        color: yellow,
+        tile: wallFinish.whiteBrick,
+        width: 0,
+    });
+
+    for (const s of sides) {
+        const u = x + s * (w * 0.5 - 0.024);
+        box(metal, bronze, u, base + 0.554, 1.309, 0.065, 2.313, 2.45);
+
+        const row = Array.from({length: 9}, (_, i) => {
+            const a = (i * PI) / 16;
+            return [u, y + r * Math.cos(a), 0.148 + r * Math.sin(a)];
+        });
+
+        builder.skin(metal, bronze, [row, row.map(([dx, , v]) => [dx, y, v])], true);
+    }
+
+    builder.level(158);
+
+    for (let i = 1; i <= 5; i++) {
+        const u = x + (i / 6 - 0.5) * w;
+
+        builder.line(
+            metal,
+            0x33_4c_65,
+            Array.from({length: 9}, (_, j) => {
+                const a = (j * PI) / 16;
+                return [u, y + r * Math.cos(a), 0.148 + r * Math.sin(a)];
+            }),
+            0.047,
+        );
+    }
+
+    builder.level();
+};
+
+const serviceDoor = (builder, x, base, hasStep, side) => {
     const {box, metal} = builder;
+    const w = hasStep ? 1.451 : 1.091;
+    const y = base + (hasStep ? 0.205 : 0.088);
 
-    for (const u of [-15.847, -8.153]) {
-        const wash = u > -10;
-        box(metal, 0x30_2a_27, u, 1.298, 0.189, 4.126, 3.685, 0.187);
+    if (hasStep) {
+        box(builder.concrete, stone, x, base - 0.046, 0.739, 2.074, 0.503, 1.436);
+    }
 
-        for (const s of sides) {
-            box(metal, milk, u + s * 2.107, 1.511, 0.284, 0.162, 3.483, 0.147);
-        }
+    box(metal, 0x38_25_25, x, y + 1.079, 0.176, w + 0.099, 2.265, 0.146);
+    box(metal, bronze, x, y + 1.079, 0.263, w, 2.178, 0.067);
 
-        for (let i = 0; i < 19; i++) {
+    if (hasStep) {
+        box(metal, 0x40_2c_2b, x + 0.396 * side, y + 1.079, 0.301, 0.027, 2.176, 0.044);
+    }
+
+    builder.line(
+        metal,
+        milk,
+        Array.from({length: 10}, (_, i) => {
+            const a = (i * PI) / 9;
+
+            return [
+                x + side * (0.356 - 0.144 * Math.sin(a)),
+                y + 1.107 + 0.174 * Math.cos(a),
+                0.351,
+            ];
+        }),
+        0.024,
+    );
+
+    blueAwning(builder, x, base + 2.519, 0.148, w + 0.558, 0.865);
+};
+
+const washInterior = (builder, x, y, w, h, wash) => {
+    const {box, metal} = builder;
+    const shade = wash ? 0x4e_4d_43 : 0x9b_9d_96;
+    box(metal, 0x27_24_21, x, y + h * 0.5 - 0.079, 0.146, w, h + 0.16, 0.095);
+
+    for (const side of sides) {
+        const inset = (side === 1 ? 0.166 : 0.094) * w;
+        const u = x + side * (w - inset) * 0.5;
+        box(metal, shade, u, y + h * 0.5, 0.204, inset, h, 0.042);
+
+        for (let j = 0; j < 12; j++) {
             box(
                 metal,
-                wash ? 0x95_8e_85 : 0xc2_bd_b5,
+                wash ? 0x3c_3c_38 : 0x78_77_75,
                 u,
-                0.094 + i * 0.162,
-                0.303,
-                4.088,
-                0.14,
-                0.133,
+                y + (h * j) / 12,
+                0.231,
+                inset,
+                0.022,
+                0.021,
             );
         }
 
-        sign(wash ? 9 : 8, u, 3.611, 0.33, wash ? 3.442 : 2.362, 0.582);
+        box(metal, 0x47_42_3e, u - side * inset * 0.5, y + h * 0.5, 0.248, 0.041, h, 0.058);
+    }
+
+    box(metal, 0x3e_3d_39, x, y + 0.085, 0.217, w, 0.252, 0.047);
+
+    if (wash) {
+        box(metal, 0x4c_62_5a, x - 0.671, y + 0.822, 0.223, 0.907, 1.3, 0.042);
+        box(metal, 0x7d_5d_39, x - 0.587, y + 1.732, 0.224, 1.039, 0.592, 0.048);
+    } else {
+        box(metal, 0x65_64_61, x - 0.024, y + h * 0.443, 0.215, 2.38, h * 0.827, 0.044);
+        box(metal, 0x97_98_93, x + 0.667, y + h * 0.422, 0.244, 0.759, h * 0.813, 0.023);
+    }
+};
+
+const serviceFloor = (builder, sign, windows) => {
+    const {box, metal} = builder;
+    const base = x => builder.ground(x - 0.411, 21.476);
+
+    for (const u of [-15.847, -8.153]) {
+        const wash = u > -10;
+        const y = base(u);
+        const h = wash ? 3.121 : 2.552;
+        const w = wash ? 3.912 : 3.664;
+        washInterior(builder, u, y, w, h, wash);
+
+        for (const s of sides) {
+            box(
+                metal,
+                milk,
+                u + s * (w * 0.5 + 0.047),
+                y + h * 0.5,
+                0.284,
+                0.127,
+                h + 0.159,
+                0.184,
+            );
+        }
+
+        box(metal, milk, u, y + h, 0.284, w + 0.214, 0.107, 0.194);
+
+        for (let i = 0; i < 3; i++) {
+            box(metal, 0x60_60_5a, u, y + h - 0.068 - i * 0.107, 0.276, w, 0.096, 0.06);
+        }
+
+        box(metal, 0x42_41_40, u, y + h + 0.896, 0.304, 0.524, 0.071, 0.399);
+        box(builder.lamp, builder.light(0xff_f2_d8), u, y + h + 0.85, 0.438, 0.276, 0.079, 0.102);
+        const sw = wash ? 2.387 : 1.81;
+        box(metal, milk, u, y + h + 0.465, 0.236, sw + 0.067, 0.746, 0.104);
+        sign(wash ? 8 : 7, u, y + h + 0.465, 0.302, sw, 0.694, 0);
 
         if (wash) {
-            box(metal, bronze, u + 2.318, 2.432, 0.291, 0.326, 0.761, 0.337);
+            box(metal, bronze, u + 2.195, 2.796, 0.291, 0.303, 0.643, 0.272);
 
             for (const s of sides) {
-                builder.drum(
+                builder.orb(
                     builder.lamp,
-                    builder.light(s > 0 ? 0xc2_2e_26 : 0x23_55_34),
-                    u + 2.314,
-                    2.444 + 0.185 * s,
-                    0.483,
-                    0.107,
-                    0.116,
-                    0.107,
+                    builder.light(s > 0 ? 0x69_25_26 : 0x22_99_4a),
+                    u + 2.195,
+                    2.796 + 0.147 * s,
+                    0.447,
+                    0.104,
+                    0.104,
+                    0.055,
                     9,
                 );
             }
         }
     }
 
-    buildShopBay(builder, 1.949, 0.174, 3.171, 0.108, 2.413, {
+    buildShopBay(builder, 1.949, 0.174, 3.171, base(1.949) + 0.034, 2.413, {
         n: 4,
         door: 1,
         leaves: 2,
@@ -389,25 +564,52 @@ const serviceFloor = (builder, sign) => {
         0.193,
     );
 
-    for (const u of [9.391, 14.427]) {
-        box(metal, bronze, u, 1.224, 0.226, 1.239, 2.633, 0.155);
-        box(metal, milk, u - 0.363, 1.266, 0.352, 0.029, 0.306, 0.054);
-        blueAwning(builder, u, 2.64, 0.148, 2.287, 1.181);
+    box(metal, bronze, 4.114, 3.577, 0.14, 0.604, 1.092, 0.133);
+
+    for (let j = 0; j < 13; j++) {
+        box(metal, 0x48_32_2c, 4.114, 3.098 + 0.077 * j, 0.226, 0.578, 0.045, 0.089);
     }
 
-    for (let j = 0; j < 3; j++) {
-        const u = -10.853 + j * 2.514;
-        box(metal, 0xa3_37_31, u, 0.422, 2.198, 0.063, 1.345, 0.068);
+    sign(9, 5.153, 1.635, 0.204, 0.637, 0.205, 0.048);
+    serviceDoor(builder, 6.807, base(6.807), false, 1);
+    serviceDoor(builder, 9.388, base(9.388), true, -1);
+    coveredStair(builder, 13.332, 5.186, base(13.332));
+    windows.corner(18.015, 3.067, true);
 
-        for (let i = 0; i < 3; i++) {
-            box(metal, milk, u, 0.173 + 0.356 * i, 2.198, 0.068, 0.141, 0.073);
+    for (let i = 0; i < 5; i++) {
+        const x = 11.39 + i * 0.977;
+        const ground = builder.ground(x - 0.411, 23.931);
+        box(builder.concrete, stone, x, ground - 0.04, 3.151, 0.977, 0.321, 1.183);
+        box(builder.matte, 0x71_89_3c, x, ground + 0.106, 3.151, 0.979, 0.074, 1.04);
+    }
+
+    // portable rack in front of the wash bay
+    for (const v of [0.638, 2.221]) {
+        for (const x of [-9.114, -7.305, -5.496]) {
+            box(metal, 0xaa_43_35, x, 0.786, v, 0.065, 1.643, 0.065);
+
+            for (let i = 0; i < 5; i++) {
+                box(metal, milk, x, 0.253 + 0.293 * i, v, 0.071, 0.142, 0.071);
+            }
+
+            box(metal, stone, x, 0.108, v, 0.132, 0.132, 0.104);
+            box(metal, milk, x, 1.601, 1.426, 0.078, 0.073, 1.669);
+        }
+
+        box(metal, 0xad_43_36, -7.305, 1.597, v, 3.758, 0.072, 0.077);
+
+        for (let j = 0; j < 8; j++) {
+            box(metal, milk, -8.948 + 0.456 * j, 1.597, v, 0.231, 0.079, 0.084);
         }
     }
 
-    box(metal, 0xa1_2f_2c, -8.339, 1.095, 2.197, 5.157, 0.068, 0.076);
+    for (const [j, x] of [-6.951, -6.257].entries()) {
+        const hue = j ? 0xbf_ac_8e : 0x9d_8a_75;
+        box(builder.matte, hue, x, 1.611, 1.432, 0.636, 0.089, 1.685);
 
-    for (let i = 0; i < 8; i++) {
-        box(metal, milk, -10.585 + 0.646 * i, 1.095, 2.202, 0.325, 0.073, 0.082);
+        for (const s of sides) {
+            box(builder.matte, hue, x, 1.268, 1.432 + 0.817 * s, 0.636, 0.742, 0.059);
+        }
     }
 };
 
@@ -452,17 +654,18 @@ export const buildSigmaBusinessCenter = (builder, building) => {
 
     const sign = buildStoreStrips(builder, 'sigma-kalinin', [
         ['Сигма', 'fafaf8', '10497c', '', 'italic 900 114px Arial'],
-        ['МУЖСКИЕ СТРИЖКИ', '252941', 'ffffff'],
+        ['самолет', '079cdd', 'ffffff', '', 'bold 98px Arial'],
+        ['АВТОШКОЛА «АВТОПИЛОТ»', '147faf', 'ffffff'],
         'ozon',
-        ['АВТОПИЛОТ', '1655a1', 'ffffff', 'автошкола'],
-        ['САМОЛЁТ', '009cd9', 'ffffff', 'квартиры'],
-        ['МОИ ДОКУМЕНТЫ', 'fffaf1', '6e4937', 'МФЦ    4-й этаж'],
-        ['Товары для творчества', '943f49', 'ffffff', 'и рукоделия'],
-        ['Я  Маркет', 'be3e20', 'ffffff'],
-        ['ВЫХОД', '175091', 'ffffff'],
-        ['АВТОМОЙКА', '175091', 'ffffff'],
-        ['←   СДЭК  •  во дворе', '118b58', 'ffffff'],
+        ['Я  Маркет', 'c53722', 'ffffff'],
+        ['← СДЭК   отдельный вход', '0e9b55', 'ffffff', 'офис 3'],
+        ['КанцПарк', 'e6bd8b', 'a43123', '', 'bold 94px Georgia'],
+        ['ВЪЕЗД', '16407e', 'ffffff'],
+        ['АВТОМОЙКА', '16407e', 'ffffff'],
+        ['МАШИНЫ НЕ СТАВИТЬ', 'eae9e5', '843439'],
     ]);
+
+    const windows = buildSigmaWindows(builder);
 
     for (const [v, d] of [
         [-33.112, 4.589],
@@ -521,16 +724,16 @@ export const buildSigmaBusinessCenter = (builder, building) => {
         slope(builder, 0, 0.09, w, i === 2 || i === 1);
 
         if (i === 3) {
-            sigmaFront(builder, sign);
+            sigmaFront(builder, sign, windows);
             return;
         }
 
         if (i === 4) {
-            serviceFloor(builder, sign);
+            serviceFloor(builder, sign, windows);
         }
 
         if (i === 2) {
-            roundLight(builder, -3.147, 0.923, 3.588, 13.859, 3.617, {
+            roundLight(builder, -3.147, 0.145, 3.588, 13.859, 3.617, {
                 frame: bronze,
                 bays: 3,
                 rails: 10,
@@ -539,9 +742,10 @@ export const buildSigmaBusinessCenter = (builder, building) => {
             });
 
             oculus(builder, -7.996, 0.069);
-            box(metal, bronze, 3.153, 1.177, 0.19, 1.522, 2.746, 0.143);
-            blueAwning(builder, -4.944, 1.448, 0.121, 9.931, 2.527);
-            blueAwning(builder, 3.174, 2.844, 0.131, 2.376, 1.309);
+            windows.window(-8.14, 3.142);
+            coveredStair(builder, -2.116, 7.708, builder.ground(13.013, -21.56));
+            serviceDoor(builder, 3.669, builder.ground(7.237, -21.5), true, 1);
+            serviceDoor(builder, 6.553, builder.ground(4.353, -21.53), false, 1);
         }
 
         if (i === 1) {

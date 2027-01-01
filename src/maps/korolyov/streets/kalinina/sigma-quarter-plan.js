@@ -1,4 +1,4 @@
-import {createPromenadeLayout} from '../../buildings/courtyard-layout.js';
+import {createPromenadeLayout, getCourtyardEdgeFrame} from '../../buildings/courtyard-layout.js';
 import {rasterizeLandPolygon} from '../../terrain/rasterization.js';
 import {addBuildingVolumes} from '../prospekt-korolyova/arcades/arcade-plan.js';
 
@@ -404,12 +404,18 @@ export const prepareSigmaQuarterGrounds = (
 
     {
         const {f, railing, tree, plantedBed} = estate(2392);
-        const entrance = frame(...f.at(20.805, 0.272), f.a - 1.54);
+        const building = cityData.architecture[2392];
+        const entrance = getCourtyardEdgeFrame(frame, building, 3);
+        const north = getCourtyardEdgeFrame(frame, building, 2);
+        const south = getCourtyardEdgeFrame(frame, building, 4);
         block(entrance, 0, 1.882, 6.58, 3.717, 4.291);
-        block(entrance, -7.217, 1.318, 7.791, 1.306, 0.867, 'metal');
-        block(entrance, 6.711, 1.318, 6.689, 1.306, 0.867, 'metal');
-        block(f, -8.746, 22.882, 5.189, 0.109, 1.116, 'metal');
-        block(f, 15.731, -21.5, 9.697, 2.351, 2.675);
+        block(entrance, -7.198, 1.328, 7.981, 1.326, 0.867, 'metal');
+        block(entrance, 6.626, 1.328, 6.839, 1.326, 0.867, 'metal');
+        block(south, -7.305, 1.429, 3.764, 1.701, 1.649, 'metal');
+        block(south, 9.388, 0.739, 2.074, 1.436, 0.205);
+        block(south, 13.332, 1.307, 5.186, 2.492, 4.118);
+        block(north, -2.116, 1.307, 7.708, 2.492, 4.118);
+        block(north, 3.669, 0.739, 2.074, 1.436, 0.205);
         block(f, -8.628, -6.074, 5.133, 2.875, 17.74, 'metal', -0.901);
         square(tiles, f, 19.273, -22.582, 26.857, 22.219);
         square(tiles, f, 26.251, -2.16, 35.821, 2.491);
@@ -428,13 +434,26 @@ export const prepareSigmaQuarterGrounds = (
             'asphalt',
         );
 
-        path(f, 25.984, -26.716, 25.563, 28.59, 1.871, 2);
-        path(f, 24.952, 0.032, 35.364, 0.363, 2.576, 2);
-        path(f, -4.345, 22.535, 18.993, 22.899, 1.756);
-        path(f, 19.002, 22.896, 25.488, 22.891, 1.356);
+        path(f, 26.374, -26.716, 26.108, 28.59, 1.771, 2);
+        path(f, 24.741, 0.397, 35.364, 0.363, 2.576, 2);
+        path(south, -18.385, 4.879, 26.511, 4.903, 1.731);
+        path(south, 1.949, 0.467, 1.949, 4.874, 2.237);
+        path(south, 6.807, 0.411, 6.807, 4.874, 1.21);
+        path(south, 9.388, 1.637, 9.388, 4.874, 1.687);
         lot(f, -11.721, 22.649);
-        walk(f, 26.126, -21.352, 25.741, 19.478, 5);
-        walk(f, 2.467, 22.694, 19.913, 22.86, 2);
+        walk(f, 26.358, -21.352, 26.147, 19.478, 5);
+        walk(south, 2.467, 4.889, 19.913, 4.914, 2);
+
+        const lawn = estate(south);
+        lawn.railing(10.911, 3.7, 15.782, 3.7, 0x36_68_94, 0.552, 9);
+
+        for (const x of [10.911, 15.782]) {
+            lawn.railing(x, 2.628, x, 3.7, 0x36_68_94, 0.552, 9);
+        }
+
+        for (const x of [11.578, 12.644, 14.133, 15.21]) {
+            lawn.plantedBed(x, 3.213, 0.689, 1);
+        }
 
         for (const s of sides) {
             pad(f, 30.246, 10.691 * s, -PI * 0.5, used(s < 0 ? '11011' : '10110'));
@@ -446,8 +465,8 @@ export const prepareSigmaQuarterGrounds = (
                 plantedBed(u, z - 1.933 * s, 0.912);
             }
 
-            railing(21.046, z - 3.398 * s, 24.535, z - 3.398 * s, 0x29_69_45, 0.544, 9);
-            railing(24.535, z - 3.398 * s, 24.618, z + 3.711 * s, 0x29_69_45, 0.544, 9);
+            railing(21.046, z - 3.398 * s, 24.535, z - 3.398 * s, 0x36_68_94, 0.544, 9);
+            railing(24.535, z - 3.398 * s, 24.618, z + 3.711 * s, 0x36_68_94, 0.544, 9);
             glow(entrance, s * 1.381, 1.497, 4.145);
         }
 

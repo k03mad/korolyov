@@ -71,10 +71,13 @@ const roadsideSign = (cityData, h, dir, advance) => {
         const y = land(p.x, p.z) + base.lift(d);
         const high = advance ? 3.873 : 3.244;
 
+        const schoolLimit = h.id === 347_003_451 && dir < 0 && !advance;
+        const low = advance ? 2.073 : 2.495;
+
         const body = fixture(add(b, high, 'rail'), 'sign', y, {
             a,
             half: advance ? 0.494 : 0.376,
-            low: advance ? 2.073 : 2.495,
+            low: schoolLimit ? 1.797 : low,
             high,
             front: 0.103,
         });
@@ -86,6 +89,7 @@ const roadsideSign = (cityData, h, dir, advance) => {
             y,
             body,
             advance,
+            schoolLimit,
             slow: h.type === 0 || h.r.id === 2683,
         });
 

@@ -119,7 +119,8 @@ export const addPedestrianCrossing = (
         control(road, d, index);
     }
 
-    p.yellow = yellow || index === 182;
+    const polevoy = road.id === 2185 && item === 650;
+    p.yellow = yellow || index === 182 || polevoy;
     const both = road.oneWay && road.width >= 8 && road.rank > 1;
 
     for (const edge of road.oneWay && !both ? [1] : [-1, 1]) {
@@ -209,6 +210,10 @@ export const addPedestrianCrossing = (
                 poleHeight = 5.41;
             } else {
                 poleHeight = turnOnly ? 4.728 : 3.8;
+
+                if (polevoy) {
+                    poleHeight = 4.986;
+                }
             }
 
             add(b, poleHeight, 'rail');
@@ -217,6 +222,7 @@ export const addPedestrianCrossing = (
                 ...marker,
                 side,
                 overhead,
+                beacon: polevoy,
                 left: edge !== side,
                 y: land(marker.x, marker.z) + approach.lift(marker.d),
             };
@@ -316,6 +322,7 @@ export const placeJunctionSigns = cityData => {
     };
 
     mount(plan.stationGateLane, 18.154, 1, 3.574, 'giveWay', 2.241, 3.257);
+    mount(2252, 6.713, -1, 3.379, 'giveWay', 2.241, 3.257);
     mount(2145, 85.517, 1, 3.718, 'giveWay', 2.241, 3.257);
     mount(622, 9.295, -1, 4.865, 'giveWay', 2.241, 3.257);
     mount(633, 47.214, 1, 8.382, 'deadRight', 2.174, 4.131);

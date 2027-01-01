@@ -344,6 +344,9 @@ import {registerStroiteleyFlats} from '../streets/kooperativny-proezd/brick-flat
 import {registerStroiteleyYard} from '../streets/kooperativny-proezd/courtyard-playground.js';
 import {registerGymnasium9} from '../streets/kooperativny-proezd/gymnasium.js';
 import {registerStroiteleyCentre} from '../streets/kooperativny-proezd/learning-centre.js';
+import {registerPolevoyEntrance} from '../streets/kooperativny-proezd/polevoy-entrance.js';
+import {registerPolevoyFlats} from '../streets/kooperativny-proezd/polevoy-flats.js';
+import {buildVersal} from '../streets/kooperativny-proezd/versal.js';
 import {
     buildStrekalovaLab,
     buildStrekalovaBakery,
@@ -1065,7 +1068,10 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerGymnasium9(block);
     registerStroiteleyCentre(block);
     registerStroiteleyFlats(block);
+    registerPolevoyFlats(block);
+    block(5690, buildVersal, Math.PI, 1042);
     registerStroiteleyYard(site, createSiteFrame);
+    registerPolevoyEntrance(site, createSiteFrame, cityData);
     registerKostinoPalaceQuarterBuildings(block);
     registerCentralCourts(block, site, createSiteFrame);
     registerWorkersHouses(block);

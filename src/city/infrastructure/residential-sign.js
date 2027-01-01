@@ -1,4 +1,4 @@
-export const buildResidentialSign = builder => {
+export const buildResidentialSign = (builder, withExit = false) => {
     const {metal, box} = builder;
     builder.level(235);
     builder.drum(metal, 0xa2_a3_a8, 0, 1.506, 0, 0.048, 3.126, 0.043, 8);
@@ -70,5 +70,19 @@ export const buildResidentialSign = builder => {
     });
 
     builder.panel(image, 0xff_ff_ff, 0, 2.788, 0.107, 0.756, 1.041);
+
+    if (withExit) {
+        builder.panel(image, 0xff_ff_ff, 0, 2.788, -0.052, 0.756, 1.041, Math.PI);
+
+        builder.rod(
+            metal,
+            0xd4_31_2c,
+            [-0.346, 2.325, -0.072],
+            [0.346, 3.257, -0.072],
+            0.078,
+            0.023,
+        );
+    }
+
     builder.level();
 };

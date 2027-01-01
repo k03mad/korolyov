@@ -101,6 +101,11 @@ export const buildStreetDetails = (world, cityData, pool, handles, lights) => {
         } else {
             part('steel', 0x90_98_97, 0, 2.858, 0, 0.756, 0.753, 0.089);
             panel('speedTable', 0, 2.858, 0.053, 0.752, 0.752);
+
+            if (p.schoolLimit) {
+                part('rod', grey, 0, 2.133, 0, 0.628, 0.061, 0.628, 0, Math.PI * 0.5);
+                panel('km20', 0, 2.133, 0.063, 0.661, 0.661);
+            }
         }
 
         for (const h of p.advance ? [2.38, 2.688, 3.172, 3.407] : [2.62, 3.081]) {
@@ -137,6 +142,19 @@ export const buildStreetDetails = (world, cityData, pool, handles, lights) => {
             panel('cross', -5.736, 6.589, 0.071, 1.079, 1.079);
         } else {
             part('rod', grey, 0, 1.805, 0, 0.076, 3.713, 0.076);
+        }
+
+        if (p.beacon) {
+            part('rod', grey, 0, 4.189, 0, 0.075, 1.292, 0.075);
+            part('steel', iron, 0, 3.943, 0, 0.328, 0.362, 0.415);
+
+            for (const s of [-1, 1]) {
+                part('rod', 0xff_a3_1f, 0, 3.941, 0.217 * s, 0.233, 0.033, 0.233, 0, Math.PI / 2);
+                part('trim', iron, 0, 4.104, s * 0.244, 0.323, 0.043, 0.173);
+            }
+
+            part('steel', grey, 0, 4.721, 0, 0.954, 0.633, 0.054, 0, -0.397);
+            part('steel', 0x37_4a_5d, 0, 4.736, 0.031, 0.912, 0.595, 0.037, 0, -0.397);
         }
 
         const base = p.turnOnly ? 2.425 : 3.222;

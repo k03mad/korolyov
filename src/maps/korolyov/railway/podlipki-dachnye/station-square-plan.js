@@ -8,6 +8,7 @@ import {
     addGrabina8APaths,
     grabina8AOutline,
 } from '../../streets/grabina/station-lane/house-8a-plan.js';
+import {prepareMasterCourt} from '../../streets/grabina/station-lane/master-plan.js';
 
 import {addPlatformCarParkPaths, preparePlatformParking, shedHeight} from './east-parking-plan.js';
 import {prepareNorthForecourt} from './north-forecourt-plan.js';
@@ -323,8 +324,8 @@ export const getPodlipkiEntranceOutline = (i, xy) => {
         return outline([
             [354, -98.3],
             [360.6, -98.5],
-            [361.117, -82.169],
-            [331.811, -80.623],
+            [361.086, -83.193],
+            [331.778, -81.708],
             [331.2, -97.5],
             [339.2, -97.7],
             [339.3, -91.2],
@@ -790,6 +791,7 @@ export const preparePodlipkiStationGarden = (cityData, helpers) => {
     apron(f, 244.075, -112.321, 252.114, -97.42);
     apron(f, 329.391, -116.294, 339.098, -96.726);
     apron(f, 354.083, -118.286, 358.479, -97.974);
+    prepareMasterCourt(cityData, f, helpers);
     path(f, 227.92, -112.832, 227.871, -96.65, 1.99);
     path(f, 330.177, -104.036, 328.875, -80.512, 1.73);
     path(f, 229.43, -125.141, 244.291, -120.223, 2.411);
@@ -879,8 +881,8 @@ export const preparePodlipkiStationGarden = (cityData, helpers) => {
         [315.09, -96.348, 14.621, 2],
         [310.081, -92.263, 9.736, 0],
         [322.777, -91.203, 14.918, 0],
-        [318.872, -102.872, 8.616, 0],
-        [322.167, -103.054, 9.87, 2],
+        [315.872, -101.926, 8.616, 0],
+        [321.274, -96.913, 9.87, 2],
         [320.103, -81.89, 11.538, 2],
         [326.483, -86.921, 12.628, 0],
         [326.317, -78.661, 10.431, 2],
@@ -895,7 +897,7 @@ export const preparePodlipkiStationGarden = (cityData, helpers) => {
         [314.639, -88.037, 16.692, 2],
         [320.039, -82.781, 13.658, 2],
         [323.755, -88.196, 16.09, 2],
-        [325.94, -93.159, 12.708, 2],
+        [324.51, -92.254, 12.708, 2],
         [357.161, -67.003, 14.33, 2],
         [362.435, -66.536, 11.203, 2],
         [78.11, -91.116, 16.58, 2],
@@ -947,8 +949,9 @@ export const preparePodlipkiStationGarden = (cityData, helpers) => {
 
     for (const [x, z, l] of [
         [199.107, -79.812, 15.224],
-        [300.372, -88.23, 27.331],
-        [315.093, -82.437, 12.672],
+        [300.372, -88.23, 8.332],
+        [321.394, -88.23, 5.484],
+        [321.248, -82.437, 6.629],
     ]) {
         for (let i = 0; i < l; i += 1.373) {
             plantedBed(

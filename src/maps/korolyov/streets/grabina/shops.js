@@ -15,11 +15,12 @@ import {buildStoreStrips} from '../../../../city/architecture/shopfronts/store-s
 import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
 import {drawPyaterochkaLogo} from '../../../../city/shops/retail-logos.js';
 
+import {buildMasterShop} from './station-lane/master.js';
+
 const white = 0xec_eb_df;
 const mist = 0x9c_a5_a6;
 const iron = 0x34_36_3a;
 const lead = 0x55_59_60;
-const cobalt = 0x0c_50_ae;
 const grey = 0x88_8d_90;
 const red = 0xc3_1b_24;
 const pine = 0x1c_94_40;
@@ -30,18 +31,10 @@ const coffee = 0x51_38_26;
 const signs = [
     ['Пятёрочка', 'c21b24', 'fff9e9', '', 'bold 97px Arial', drawPyaterochkaLogo],
     'chizh',
-    'ozon',
-    ['Я  Маркет', 'db1d1b', 'fff9ed'],
-    ['АПТЕКА', '0c50ae', 'fff9ff'],
-    ['АПРЕЛЬ', '0d57aa', 'fff9ff', 'АПТЕКА'],
-    ['КНИГИ', '125bb1', 'fffde1', 'КАНЦТОВАРЫ'],
     ['ДАЧНИК', 'ebefcf', '42a147', 'ВСЁ ДЛЯ САДА'],
     ['8—23', '198448', 'fffef1'],
     ['08—22', 'ffcf00', '282325'],
     ['ВВ', '1ca360', 'fffef4'],
-    ['РЕМОНТ ОБУВИ', '094785', 'ede6bd', 'ИЗГОТОВЛЕНИЕ КЛЮЧЕЙ'],
-    ['Avito', '155ca3', 'ffffff'],
-    ['С 8:00 ДО 22:00', 'f9f4e9', 'b51b1d', 'ЕЖЕДНЕВНО'],
 ];
 
 const cornice = (builder, l, r, top, color, z = 0.642, edge = lead, h = 1.137) => {
@@ -166,7 +159,7 @@ const pyaterka = (builder, i, w, y, top, sign) => {
 
         if (side) {
             const x = r - 2.782;
-            largeDoor(builder, x, 0.076, y, 1.911, 2.373, h - y + 0.038, leaf, sign, 8);
+            largeDoor(builder, x, 0.076, y, 1.911, 2.373, h - y + 0.038, leaf, sign, 3);
             sign(0, x, top - 0.545, 0.63, 5.724, 1.038);
             buildShutter(builder, l + 3.551, 0.123, 1.261, y + 0.048, 2.257, lead);
 
@@ -272,8 +265,8 @@ const produce = (builder, i, w, y, top, sign) => {
         }
 
         buildCladdingSheets(builder, coffee, 0.061, 0.16, 6.422, y, h - y, 1.179, 0.855, iron);
-        largeDoor(builder, -1.375, 0.178, y, 1.864, 2.495, h - y + 0.026, coffee, sign, 10);
-        largeDoor(builder, 1.746, 0.164, y, 1.804, 2.187, h - y + 0.027, lemon, sign, 9);
+        largeDoor(builder, -1.375, 0.178, y, 1.864, 2.495, h - y + 0.026, coffee, sign, 5);
+        largeDoor(builder, 1.746, 0.164, y, 1.804, 2.187, h - y + 0.027, lemon, sign, 4);
 
         buildBladeSign(
             builder,
@@ -284,7 +277,7 @@ const produce = (builder, i, w, y, top, sign) => {
             0.566,
             pine,
             (buildBladeSignWidth, buildBladeSignHeight) =>
-                sign(10, 0, 0, 0.007, buildBladeSignWidth, buildBladeSignHeight * 0.671, 0),
+                sign(5, 0, 0, 0.007, buildBladeSignWidth, buildBladeSignHeight * 0.671, 0),
         );
 
         builder.level(169);
@@ -326,175 +319,25 @@ const produce = (builder, i, w, y, top, sign) => {
         });
 
         box(metal, iron, 1.713, y + 2.991, 0.622, 4.213, 0.162, 1.192);
-        sign(7, 1.713, y + 2.795, 1.218, 3.291, 0.602);
-    }
-};
-
-const master = (builder, i, w, y, top, sign) => {
-    const {metal, box} = builder;
-
-    const l = -w * 0.5,
-        r = w * 0.5;
-
-    if (i >= 4) {
-        return;
-    }
-
-    cornice(builder, l - 0.563, r + 0.587, top, 0x12_65_b8, 0.617, 0x2d_41_61, 1.193);
-
-    if (i === 0) {
-        buildShutter(builder, 0, 0.087, 1.53, y + 0.281, 2.672, iron);
-        return;
-    }
-
-    const n = Math.max(2, Math.round(w / 2.219));
-
-    for (let j = 0; j < n; j++) {
-        const dx = w / n,
-            x = l + (j + 0.5) * dx;
-
-        const corner = (i === 2 && j === 0) || (i === 3 && j === n - 1);
-
-        const door =
-            corner ||
-            (i === 2 && (j === 0 || j === 3 || j === 8 || j === n - 1)) ||
-            (i === 1 && j === n - 3);
-
-        let selectedId;
-
-        if (i === 1 || x > 4.5) {
-            selectedId = 7;
-        } else {
-            selectedId = x > -5.3 ? 2 : 24;
-        }
-
-        buildShopBay(builder, x, 0.092, dx - 0.056, y + 0.075, 2.847, {
-            n: 2,
-            id: selectedId,
-            sill: door ? 0.101 : 0.51,
-            door: door ? 0 : -1,
-            transom: 2.328,
-            tint: 0x7d_84_8b,
-            frame: corner ? white : cobalt,
-        });
-
-        if (corner) {
-            sign(13, x, y + 2.592, 0.227, dx - 0.093, 0.361, 0);
-        }
-
-        if (door) {
-            continue;
-        }
-
-        box(metal, cobalt, x, y + 0.35, 0.146, dx - 0.023, 0.54, 0.097);
-        builder.level(167);
-
-        for (let k = 0; k < 8; k++) {
-            box(metal, iron, x + dx * (k / 8 - 0.5), y + 1.483, 0.219, 0.017, 1.796, 0.018);
-        }
-
-        for (let k = 0; k < 3; k++) {
-            box(metal, iron, x, y + 0.801 + k * 0.755, 0.234, dx, 0.025, 0.037);
-        }
-
-        builder.level();
-    }
-
-    if (i === 2) {
-        sign(3, l + 2.25, top - 0.654, 0.717, 4.427, 0.895);
-        sign(4, -8.179, top - 0.642, 0.706, 3.56, 0.731);
-
-        buildChannelLetters(
-            builder,
-            'АПРЕЛЬ',
-            -3.433,
-            top - 0.654,
-            0.714,
-            3.725,
-            0.59,
-            white,
-            cobalt,
-            0.104,
-        );
-
-        box(metal, cobalt, 1.526, y + 1.246, 0.367, 2.291, 2.482, 0.418);
-
-        for (let loopIndex = 0; loopIndex < 11; loopIndex++) {
-            box(
-                metal,
-                0x35_6c_b3,
-                0.511 + loopIndex * 0.202,
-                y + 1.274,
-                0.596,
-                0.019,
-                2.373,
-                0.088,
-            );
-        }
-
-        for (let loopIndex = 0; loopIndex < 6; loopIndex++) {
-            builder.rod(
-                metal,
-                mist,
-                [0.537 + loopIndex * 0.387, y + 2.42, 0.524],
-                [0.298 + loopIndex * 0.387, y + 2.939, 0.285],
-                0.016,
-            );
-        }
-
-        box(metal, 0x42_6c_af, 1.529, y + 2.433, 0.444, 2.446, 0.066, 0.542);
-        builder.orb(builder.lamp, 0xb5_1c_58, -5.796, top - 0.65, 0.71, 0.358, 0.355, 0.053, 14);
-
-        buildChannelLetters(
-            builder,
-            'А',
-            -5.796,
-            top - 0.644,
-            0.768,
-            0.402,
-            0.427,
-            white,
-            cobalt,
-            0.019,
-        );
-
-        for (const [j, g] of [...'МАСТЕР'].entries()) {
-            buildChannelLetters(
-                builder,
-                g,
-                3.787 + j * 0.915,
-                top - 0.588,
-                0.681,
-                0.846,
-                0.661,
-                j % 2 ? white : 0xe3_2a_28,
-                lead,
-                0.118,
-            );
-        }
-
-        sign(6, 10.675, top - 0.585, 0.725, 3.633, 0.818);
-    } else if (i === 1) {
-        sign(11, 2.578, top - 0.686, 0.733, 5.678, 0.914);
-    } else if (i === 3) {
-        sign(2, r - 2.441, top - 0.611, 0.738, 4.114, 0.918);
-        sign(12, r - 6.546, top - 0.592, 0.704, 3.007, 0.706);
-    }
-
-    for (const v of [l + 0.08, r - 0.08]) {
-        buildRainPipe(builder, v, top, 0.184);
+        sign(2, 1.713, y + 2.795, 1.218, 3.291, 0.602);
     }
 };
 
 export const buildGrabinaShop = (builder, building) => {
-    const sign = buildStoreStrips(builder, 'grabina-food', signs);
-    let build;
+    if (building.id === 2530) {
+        buildShopShell(
+            builder,
+            building,
+            (i, w, y) => buildMasterShop(builder, i, w, y, building.height),
+            grey,
+            lead,
+        );
 
-    if (building.id === 2556) {
-        build = pyaterka;
-    } else {
-        build = building.id === 2558 ? produce : master;
+        return;
     }
+
+    const sign = buildStoreStrips(builder, 'grabina-food', signs);
+    const build = building.id === 2556 ? pyaterka : produce;
 
     buildShopShell(
         builder,

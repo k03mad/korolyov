@@ -50,6 +50,7 @@ import {placeGrabinaCourtCars} from '../streets/grabina/houses-13-17-plan.js';
 import {placeStationLaneCars} from '../streets/grabina/station-lane/drive-plan.js';
 import {placeFrameCars} from '../streets/grabina/station-lane/frame-plan.js';
 import {placeGrabina8ACars} from '../streets/grabina/station-lane/house-8a-plan.js';
+import {placeMasterCars} from '../streets/grabina/station-lane/master-plan.js';
 import {placeGrabinaTowerCars} from '../streets/grabina/tower-courts-plan.js';
 import {placeUyutCars} from '../streets/grabina/uyut/grounds.js';
 import {placeIsaevaCoveredParking} from '../streets/isaeva/houses-2-10-plan.js';
@@ -1484,6 +1485,7 @@ const parking = function* (cityData, rnd) {
     placePlatformCars(cityData, park);
     placeGrabina8ACars(cityData, park);
     placeFrameCars(cityData, park);
+    placeMasterCars(cityData, park);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

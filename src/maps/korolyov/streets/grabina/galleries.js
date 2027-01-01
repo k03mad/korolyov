@@ -72,7 +72,7 @@ const buildClosedSpan = (builder, x, w, y, side, row) => {
 };
 
 // the first two storeys stay open over the drives, with no supports at street level
-const buildGalleries = (builder, w, brick) => {
+const buildGalleries = (builder, w, {brick = false, clad = false} = {}) => {
     const {metal, matte, box} = builder;
 
     for (let i = 0; i < 7; i++) {
@@ -88,7 +88,16 @@ const buildGalleries = (builder, w, brick) => {
             for (const dir of [-1, 1]) {
                 const x = w * dir * 0.25;
 
-                if (closed || (brick && i === 0 && dir < 0)) {
+                if (clad) {
+                    const glazed = dir < 0 && (i === 3 || i === 6);
+
+                    if (glazed) {
+                        buildClosedSpan(builder, x, w * 0.5, y, side, i);
+                    } else {
+                        box(metal, 0xd7_ca_b6, x, y + 0.597, z, w * 0.5 + 0.005, 1.147, 0.083);
+                        box(metal, zinc, x, y + 1.184, z, w * 0.5 + 0.016, 0.048, 0.12);
+                    }
+                } else if (closed || (brick && i === 0 && dir < 0)) {
                     buildClosedSpan(builder, x, w * 0.5, y, side, i);
                 } else {
                     buildOpenSpan(
@@ -108,7 +117,7 @@ const buildGalleries = (builder, w, brick) => {
         }
     }
 
-    if (!brick) {
+    if (!brick && !clad) {
         const y = GALLERY_BASE + 0.102;
         builder.level(134);
         box(metal, 0xd4_d4_d6, 0.776, y + 0.733, -0.514, 0.824, 1.466, 0.657);
@@ -123,6 +132,7 @@ const buildGalleries = (builder, w, brick) => {
 };
 
 export const registerGrabinaGalleries = (site, frame) => {
-    site(frame(-2799.131, -1378.601, -0.014), b => buildGalleries(b, 8.094, true), 895);
-    site(frame(-2715.472, -1381.674, -0.011), b => buildGalleries(b, 5.691, false), 895);
+    site(frame(-2907.152, -1376.405, -0.01), b => buildGalleries(b, 3.319, {clad: true}), 895);
+    site(frame(-2799.131, -1378.601, -0.014), b => buildGalleries(b, 8.094, {brick: true}), 895);
+    site(frame(-2715.472, -1381.674, -0.011), b => buildGalleries(b, 5.691), 895);
 };

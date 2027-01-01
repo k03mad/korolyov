@@ -555,8 +555,8 @@ export const shopEntranceRecords = new Map([
     [
         2530,
         [
-            ['ozon', -2887.9, -1340.6],
-            ['ymarket', -2905, -1339],
+            ['ozon', -2912.84, -1343.27],
+            ['ymarket', -2912.84, -1343.27],
         ],
     ],
     [2551, [['mobileMts', -3189.4, -1363.7]]],

@@ -14,6 +14,8 @@ import {
     buildLowRiseHouse,
 } from '../../../../city/architecture/low-rise-houses.js';
 
+import {buildPairedHouses} from './station-lane/paired-houses.js';
+
 const {PI} = Math;
 const wall = 0xc9_bc_a6;
 const stone = 0xb3_a3_8a;
@@ -22,7 +24,7 @@ const cream = 0xe0_d5_bd;
 
 const plinth = [0xa4_47_32, 0xc8_6a_34, 0x96_40_2c, 0x9f_4b_39];
 const small = new Set([2549, 2550, 2551, 2552]);
-const renovated = new Set([2555, 2557, 2562]);
+const renovated = new Set([2555, 2557]);
 
 export const buildGrabina14A = (builder, building) => {
     buildLowRiseHouse(builder, building, {
@@ -70,11 +72,17 @@ export const buildGrabinaFlats = (builder, building) => {
     const h = 2.946;
     const base = 0.739;
     const top = base + 9 * h;
+
+    if (building.id === 2561 || building.id === 2562) {
+        buildPairedHouses(builder, building);
+        return;
+    }
+
     const older = small.has(building.id);
     const refaced = renovated.has(building.id);
     const tone = plinth[building.id % 4];
     const n = building.number;
-    const side = [2550, 2551, 2554, 2559, 2561].includes(building.id) ? -1 : 1;
+    const side = [2550, 2551, 2554, 2559].includes(building.id) ? -1 : 1;
 
     let tint;
 

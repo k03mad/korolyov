@@ -191,6 +191,7 @@ import {prepareKorolyovLandCover} from '../terrain/land-cover.js';
 
 import {isInsideDrivewayArch} from './covered-driveways.js';
 import {getAdjustedBuildingFootprint} from './footprint-corrections.js';
+import {isInsideFootprint, isNearOutline} from './footprint-geometry.js';
 import {prepareFuelStationPlots} from './fuel-stations/site-plan.js';
 import {neighbourhoodShopBuildings} from './shops/neighbourhood-plan.js';
 import {tradingCourtBuildings} from './shops/trading-courts-plan.js';
@@ -1800,44 +1801,6 @@ export const getFootprintBounds = xy => {
     return rect(x * c - z * s, z * c + x * s, x1 - x0, z1 - z0, a);
 };
 
-export const isInsideFootprint = (x, z, loop) => {
-    let inside = false;
-
-    for (let i = 0, j = loop.length - 2; i < loop.length; j = i, i += 2) {
-        if (
-            loop[j + 1] > z * 10 !== loop[i + 1] > z * 10 &&
-            x * 10 <
-                loop[i] +
-                    ((loop[j] - loop[i]) * (z * 10 - loop[i + 1])) / (loop[j + 1] - loop[i + 1])
-        ) {
-            inside = !inside;
-        }
-    }
-
-    return inside;
-};
-
-// a positive clearance follows the real outline, including the inside walls of courtyards
-const closeToWall = (x, z, loop, margin) => {
-    const limit = margin * margin * 100;
-
-    for (let i = 0, j = loop.length - 2; i < loop.length; j = i, i += 2) {
-        const u = x * 10 - loop[j],
-            v = z * 10 - loop[j + 1];
-
-        const dx = loop[i] - loop[j],
-            dz = loop[i + 1] - loop[j + 1];
-
-        const d = Math.min(1, Math.max(0, (u * dx + v * dz) / (dx * dx + dz * dz || 1)));
-
-        if ((u - d * dx) ** 2 + (v - d * dz) ** 2 < limit) {
-            return true;
-        }
-    }
-
-    return false;
-};
-
 const dimensions = (type, h, seed, y, plot) => {
     let levels = h;
 
@@ -2760,7 +2723,7 @@ export const prepareKorolyovBuildings = createStagedTask(function* () {
             }
 
             if (!isInsideFootprint(x, z, building.loops[0])) {
-                if (margin > 0 && closeToWall(x, z, building.loops[0], margin)) {
+                if (margin > 0 && isNearOutline(x, z, building.loops[0], margin)) {
                     return building;
                 }
 
@@ -2773,7 +2736,7 @@ export const prepareKorolyovBuildings = createStagedTask(function* () {
                 const loop = building.loops[i];
 
                 if (isInsideFootprint(x, z, loop)) {
-                    court = margin <= 0 || !closeToWall(x, z, loop, margin);
+                    court = margin <= 0 || !isNearOutline(x, z, loop, margin);
                     break;
                 }
             }

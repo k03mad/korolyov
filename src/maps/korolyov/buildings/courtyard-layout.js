@@ -1,6 +1,10 @@
+import * as T from 'three';
+
 import {createSpatialBuckets} from '../../../city/roads/network.js';
 import {rect, random} from '../../../core/planar.js';
 import {paintLandCover} from '../terrain/rasterization.js';
+
+import {isInsideFootprint, isNearOutline} from './footprint-geometry.js';
 
 // keep the ground plan aligned with arcadeShell even when the facade is oblique
 export const getCourtyardEdgeFrame = (frame, building, i) => {
@@ -117,6 +121,17 @@ export const createCourtyardLayout = (cityData, pave) => {
 
     const paved = (x, z, extra = 0) => {
         for (const b of areas.at(x, z)) {
+            if (b.loop) {
+                if (
+                    isInsideFootprint(x, z, b.loop) ||
+                    (extra > 0 && isNearOutline(x, z, b.loop, extra))
+                ) {
+                    return true;
+                }
+
+                continue;
+            }
+
             if (b.right) {
                 let lo = Infinity;
                 let hi = -Infinity;
@@ -184,13 +199,18 @@ export const createCourtyardLayout = (cityData, pave) => {
         const minZ = Math.min(...zs);
         const maxZ = Math.max(...zs);
 
-        const right = points.map(([x, z], i) => {
-            const [u, v] = points[(i + 1) % 4];
-            const d = Math.hypot(u - x, v - z) || 1;
-            return {x, z, c: (u - x) / d, s: (v - z) / d};
-        });
+        const loop = points.flat().map(v => v * 10);
 
-        const surface = {points, pattern, level, right};
+        const right =
+            points.length === 4
+                ? points.map(([x, z], i) => {
+                      const [u, v] = points[(i + 1) % points.length];
+                      const d = Math.hypot(u - x, v - z) || 1;
+                      return {x, z, c: (u - x) / d, s: (v - z) / d};
+                  })
+                : null;
+
+        const surface = {points, pattern, level, right, loop: right ? null : loop};
         squares.push(surface);
 
         areas.add(
@@ -201,12 +221,7 @@ export const createCourtyardLayout = (cityData, pave) => {
             (maxZ - minZ) * 0.5 + 3,
         );
 
-        paintLandCover(
-            cityData.field,
-            points.flat().map(v => v * 10),
-            pattern === 'asphalt' ? 6 : 7,
-            previousCover,
-        );
+        paintLandCover(cityData.field, loop, pattern === 'asphalt' ? 6 : 7, previousCover);
     };
 
     // a cast kerb through a sweeping junction or around an access to a shop
@@ -321,21 +336,101 @@ const mix = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
 
 const courtyardPavingLength = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 
-// the square shares a single paving grid across its fans of trapezoids
+const GRID_STEP = 4.126;
+
+const buildCourtyardGrid = ([a, b, c, d], put, quad) => {
+    const nx = Math.ceil(
+        Math.max(courtyardPavingLength(a, b), courtyardPavingLength(c, d)) / GRID_STEP,
+    );
+
+    const nz = Math.ceil(
+        Math.max(courtyardPavingLength(a, d), courtyardPavingLength(b, c)) / GRID_STEP,
+    );
+
+    // use the longer axis for tyre tracks, including the angled patches at each turn
+    const sx = (courtyardPavingLength(a, b) + courtyardPavingLength(c, d)) * 0.5,
+        sz = (courtyardPavingLength(a, d) + courtyardPavingLength(b, c)) * 0.5;
+
+    const span = Math.min(sx, sz);
+    const run = Math.max(sx, sz);
+
+    let prev;
+
+    for (let j = 0; j <= nz; j++) {
+        const left = mix(a, d, j / nz),
+            right = mix(b, c, j / nz);
+
+        const row = [];
+
+        for (let i = 0; i <= nx; i++) {
+            const [x, z] = mix(left, right, i / nx);
+            const across = (sx > sz ? j / nz : i / nx) - 0.5;
+            const station = sx > sz ? i / nx : j / nz;
+            row.push(put(x, z, across * span, station * run, span));
+
+            if (j && i) {
+                quad(row[i - 1], row[i], prev[i - 1], prev[i]);
+            }
+        }
+
+        prev = row;
+    }
+};
+
+// keep the same subdivision count and tyre track axes across the internal diagonals
+const buildCourtyardPolygon = (points, put, index) => {
+    const contour = points.map(([x, z]) => new T.Vector2(x, z));
+    const triangles = T.ShapeUtils.triangulateShape(contour, []);
+    const size = new T.Box2().setFromPoints(contour).getSize(new T.Vector2());
+    const n = Math.ceil(size.length() / GRID_STEP);
+    const axis = new T.Vector2();
+
+    for (const [i, p] of contour.entries()) {
+        const next = contour[(i + 1) % contour.length];
+
+        if (p.distanceToSquared(next) > axis.lengthSq()) {
+            axis.subVectors(next, p);
+        }
+    }
+
+    axis.normalize();
+    const projected = contour.map(p => axis.cross(p));
+
+    const lo = Math.min(...projected);
+    const hi = Math.max(...projected);
+
+    const center = (hi + lo) * 0.5;
+
+    for (const [a, b, c] of triangles) {
+        let prev;
+
+        for (let j = 0; j <= n; j++) {
+            const row = [];
+
+            for (let i = 0; i <= j; i++) {
+                const x = (points[a][0] * (n - j) + points[b][0] * (j - i) + points[c][0] * i) / n;
+                const z = (points[a][1] * (n - j) + points[b][1] * (j - i) + points[c][1] * i) / n;
+
+                row.push(
+                    put(x, z, axis.x * z - axis.y * x - center, axis.x * x + axis.y * z, hi - lo),
+                );
+
+                if (i) {
+                    index.push(row[i - 1], prev[i - 1], row[i]);
+
+                    if (i < j) {
+                        index.push(row[i], prev[i - 1], prev[i]);
+                    }
+                }
+            }
+
+            prev = row;
+        }
+    }
+};
+
 export const buildCourtyardPaving = (cityData, walk, road) => {
-    for (const {
-        points: [a, b, c, d],
-        level,
-        pattern,
-    } of cityData.courtTiles) {
-        const nx = Math.ceil(
-            Math.max(courtyardPavingLength(a, b), courtyardPavingLength(c, d)) / 4.126,
-        );
-
-        const nz = Math.ceil(
-            Math.max(courtyardPavingLength(a, d), courtyardPavingLength(b, c)) / 4.126,
-        );
-
+    for (const {points, level, pattern} of cityData.courtTiles) {
         let color;
 
         if (pattern === 8) {
@@ -365,87 +460,59 @@ export const buildCourtyardPaving = (cityData, walk, road) => {
 
         const surface = paved ? road : walk;
 
-        // use the longer axis for tyre tracks, including the angled patches at each turn
-        const sx = (courtyardPavingLength(a, b) + courtyardPavingLength(c, d)) * 0.5,
-            sz = (courtyardPavingLength(a, d) + courtyardPavingLength(b, c)) * 0.5;
+        surface.add(...points[0], ({vertex, quad, index}) => {
+            const put = (x, z, across, station, span) => {
+                const y = cityData.land(x, z) + level;
 
-        const span = Math.min(sx, sz);
-        const run = Math.max(sx, sz);
-
-        surface.add(a[0], a[1], ({vertex, quad}) => {
-            const row = j => {
-                const left = mix(a, d, j / nz),
-                    right = mix(b, c, j / nz);
-
-                const q = [];
-
-                for (let i = 0; i <= nx; i++) {
-                    const [x, z] = mix(left, right, i / nx);
-                    const y = cityData.land(x, z) + level;
-
-                    if (dirt) {
-                        q.push(
-                            vertex(
-                                x,
-                                y,
-                                z,
-                                0,
-                                1,
-                                0,
-                                x * 0.123,
-                                z * 0.123,
-                                x + 0.089 * z,
-                                z - 0.089 * x,
-                                4,
-                                -5,
-                                -5,
-                                3.54,
-                                -56,
-                                clearing ? -3 : -2,
-                            ),
-                        );
-                    } else if (paved) {
-                        const across = (sx > sz ? j / nz : i / nx) - 0.5;
-                        const station = sx > sz ? i / nx : j / nz;
-
-                        q.push(
-                            vertex(
-                                x,
-                                y,
-                                z,
-                                0,
-                                1,
-                                0,
-                                x * 0.123,
-                                z * 0.123,
-                                across * span,
-                                station * run,
-                                span * 0.5 + 0.372,
-                                1.61,
-                                1.61,
-                                3.47,
-                                -55,
-                                0,
-                            ),
-                        );
-                    } else {
-                        q.push(vertex(x, y, z, 0, 1, 0, x * pitch, z * pitch, ...color));
-                    }
+                if (dirt) {
+                    return vertex(
+                        x,
+                        y,
+                        z,
+                        0,
+                        1,
+                        0,
+                        x * 0.123,
+                        z * 0.123,
+                        x + 0.089 * z,
+                        z - 0.089 * x,
+                        4,
+                        -5,
+                        -5,
+                        3.54,
+                        -56,
+                        clearing ? -3 : -2,
+                    );
                 }
 
-                return q;
+                if (paved) {
+                    return vertex(
+                        x,
+                        y,
+                        z,
+                        0,
+                        1,
+                        0,
+                        x * 0.123,
+                        z * 0.123,
+                        across,
+                        station,
+                        span * 0.5 + 0.372,
+                        1.61,
+                        1.61,
+                        3.47,
+                        -55,
+                        0,
+                    );
+                }
+
+                return vertex(x, y, z, 0, 1, 0, x * pitch, z * pitch, ...color);
             };
 
-            let prev = row(0);
-
-            for (let j = 1; j <= nz; j++) {
-                const next = row(j);
-
-                for (let i = 0; i < nx; i++) {
-                    quad(next[i], next[i + 1], prev[i], prev[i + 1]);
-                }
-
-                prev = next;
+            if (points.length === 4) {
+                buildCourtyardGrid(points, put, quad);
+            } else {
+                buildCourtyardPolygon(points, put, index);
             }
         });
     }

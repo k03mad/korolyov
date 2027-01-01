@@ -4,11 +4,8 @@ import {createSpatialBuckets} from '../../../city/roads/network.js';
 import {rect, random, overlap} from '../../../core/planar.js';
 import {createStagedTask} from '../../../core/staged-task.js';
 import {carLengths} from '../../../traffic/vehicles/passenger-cars.js';
-import {
-    prepareKorolyovBuildings,
-    getFootprintBounds,
-    isInsideFootprint,
-} from '../buildings/footprints.js';
+import {isInsideFootprint} from '../buildings/footprint-geometry.js';
+import {prepareKorolyovBuildings, getFootprintBounds} from '../buildings/footprints.js';
 import {placeFuelStationVehicles} from '../buildings/fuel-stations/site-plan.js';
 import {prepareStreetFrontages} from '../buildings/street-frontages.js';
 import {prepareKorolyovPowerLines} from '../infrastructure/power-lines.js';

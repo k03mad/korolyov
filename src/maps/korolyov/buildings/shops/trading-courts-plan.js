@@ -61,6 +61,7 @@ export const prepareTradingCourts = (cityData, helpers) => {
                 [-39.849, -24.829],
             ],
             2,
+            0.012,
         );
 
         tiles(

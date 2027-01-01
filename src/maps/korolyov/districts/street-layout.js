@@ -21,6 +21,7 @@ import {parkStreetGarages} from '../railway/bolshevo/school-quarter/street-plan.
 import {parkSchoolYards} from '../railway/bolshevo/school-quarter/yard-plan.js';
 import {parkBalconyLane} from '../railway/bolshevo/shkolnaya-east/balcony-lane-plan.js';
 import {parkGarageCourt} from '../railway/bolshevo/shkolnaya-east/garage-court-plan.js';
+import {parkSchoolBend} from '../railway/bolshevo/shkolnaya-east/school-bend-plan.js';
 import {placeBolshevoCoaches} from '../railway/bolshevo/station-hall-plan.js';
 import {
     prepareBolshevoViaductSupports,
@@ -874,7 +875,8 @@ const roadside = function* (cityData, rnd) {
             const hasGardenVerge = road.noWalk && Boolean(road.gardenHalf);
             const clearance = hasGardenVerge || pairedLights ? road.vergeHalf : 0;
 
-            const lightJunctions = road.id === 2302 ? road.vergeJunctions : road.crosses;
+            const lightJunctions =
+                road.id === 2302 || road.id === 2223 ? road.vergeJunctions : road.crosses;
 
             if (
                 lightJunctions.some(b => Math.abs(d - b.d) < Math.max(b.node.max, clearance) + 3.89)
@@ -1394,6 +1396,13 @@ const parking = function* (cityData, rnd) {
 
         if (road.id === 2223 || road.id === 2389) {
             parkGarageCourt(park, createSiteFrame, road.id);
+        }
+
+        // на повороте к 17А ставим машину во двор и не занимаем узкую обочину
+        if (road.id === 2387) {
+            parkSchoolBend(park, createSiteFrame);
+            sample = random(3_603_370_338);
+            continue;
         }
 
         if (road.id === 2302) {

@@ -10,6 +10,7 @@ import {addBolshevoFruitStand} from '../railway/bolshevo/forecourt/plan.js';
 import {addBolshevoMarketWing} from '../railway/bolshevo/forecourt/shop-rows-plan.js';
 import {addSecondLaneHalf} from '../railway/bolshevo/school-quarter/garden-plan.js';
 import {addCornerPlot} from '../railway/bolshevo/shkolnaya-east/garage-court-plan.js';
+import {addSchoolBendPlots} from '../railway/bolshevo/shkolnaya-east/school-bend-plan.js';
 import {addBolshevoMarketPlot} from '../railway/bolshevo/warehouse-plan.js';
 import {addVodoprovodnayaShops} from '../railway/chelyuskinskaya/vodoprovodnaya-plan.js';
 import {addPlatformShed} from '../railway/podlipki-dachnye/east-parking-plan.js';
@@ -161,5 +162,6 @@ export const addKorolyovBuildingPlots = (structures, individual) => {
     addAmbulancePlots(add);
     addSecondLaneHalf(add);
     addCornerPlot(add);
+    addSchoolBendPlots(add);
     return plots;
 };

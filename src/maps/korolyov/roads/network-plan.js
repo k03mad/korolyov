@@ -37,7 +37,10 @@ import {prepareOfficersWalkways} from '../parks/yubileyny/officers-layout.js';
 import {preparePionerskayaWalkways} from '../parks/yubileyny/pionerskaya-layout.js';
 import {alignMarketYardLanes} from '../railway/bolshevo/forecourt/market-yard-plan.js';
 import {alignBolshevoEntrancePaths} from '../railway/bolshevo/forecourt/plan.js';
-import {addBolshevoSchoolDrives} from '../railway/bolshevo/school-quarter/approaches.js';
+import {
+    addBolshevoSchoolDrives,
+    alignSchoolBend,
+} from '../railway/bolshevo/school-quarter/approaches.js';
 import {
     adjustBolshevoMarketLane,
     alignBolshevoVerges,
@@ -880,6 +883,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     addStroiteleyCourts(links);
     alignMarketYardLanes(links);
     alignShkolnyCorner(links, sides, ROAD_FLAGS.DIRT);
+    alignSchoolBend(links, sides);
     const [schoolVerge, eastVerge, dirtVerge] = addBolshevoSchoolDrives(links, ROAD_FLAGS.DIRT);
     const courtEnd = links.length;
 

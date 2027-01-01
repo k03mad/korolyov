@@ -85,7 +85,12 @@ const roadsideSign = (cityData, h, dir, advance, opposite = false) => {
         const warningOnly = south && dir > 0;
 
         const fluorescent =
-            h.r.id === 2236 || schoolApproach || stroiteley || mainRoad || (south && dir < 0);
+            h.id === -23 ||
+            h.r.id === 2236 ||
+            schoolApproach ||
+            stroiteley ||
+            mainRoad ||
+            (south && dir < 0);
 
         const half = fluorescent ? 0.456 : 0.376;
         const signTop = advance ? 3.873 : 2.868 + half;
@@ -266,6 +271,9 @@ export const prepareKorolyovSpeedBumps = cityData => {
     // пологая асфальтовая неровность перед поворотом во 2-й Гражданский переулок
     install(-22, plan.roads[2233], 39.348, 1);
 
+    // между домами 18 и 20 на Школьной, сразу за знаком «Дети»
+    install(-23, plan.roads[2223], 219.916, 1);
+
     cityData.ridges = ridges;
     cityData.humpsAt = grid.at;
 
@@ -306,7 +314,8 @@ export const prepareKorolyovSpeedBumps = cityData => {
                 roadsideSign(cityData, h, dir, false, true);
             }
 
-            const atShkolnaya = (h.r.id === 2227 && h.d < 30 && dir < 0) || h.id === -22;
+            const atShkolnaya =
+                (h.r.id === 2227 && h.d < 30 && dir < 0) || h.id === -22 || h.id === -23;
 
             if (!near && h.id !== -3 && h.r.rank > 1 && h.r.id !== 1830 && !atShkolnaya) {
                 roadsideSign(cityData, h, dir, true);

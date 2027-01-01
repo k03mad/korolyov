@@ -144,6 +144,10 @@ export const getBolshevoStationOutline = (i, xy) => {
         return [-145, -17_722, -60, -17_653, -172, -17_514, -257, -17_583];
     }
 
+    if (i === 5719) {
+        return [-170, -18_610, 61, -18_490, 22, -18_415, -209, -18_536];
+    }
+
     if (i === 5734) {
         return [
             -329, -18_053, -272, -18_146, -302, -18_165, -260, -18_233, -229, -18_214, -211,
@@ -736,7 +740,7 @@ export const alignBolshevoVerges = ({roads}) => {
     // разрывы между посадками и местами у бордюра остались за узкой кромкой асфальта
     const east = roads[2223];
 
-    for (const id of [2223, 2387, 2391]) {
+    for (const id of [2223, 2391]) {
         const approach = roads[id];
 
         approach.vergeJunctions = approach.crosses.map(j =>
@@ -745,6 +749,9 @@ export const alignBolshevoVerges = ({roads}) => {
                 : j,
         );
     }
+
+    // сохраняем интервалы случайной расстановки по старой границе въезда к дому 17
+    east.vergeJunctions[2] = {d: 241.273, node: {max: east.vergeHalf}};
 
     // у дома 16 сужается только проезжая часть, посадки остаются за прежней кромкой
     const gardenDrive = roads[2389];

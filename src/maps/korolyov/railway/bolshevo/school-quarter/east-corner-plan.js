@@ -180,9 +180,9 @@ const makeCornerWalks = (cityData, f, entry, path) => {
     const {roads} = cityData.plan;
     const east = roads[2223];
     const south = roads[2233];
-    east.greenLeft = [0, 214.057];
+    east.greenLeft = [0, 257.441];
     east.gardenHalf = east.vergeHalf + east.walk;
-    east.greenRight = [0, 214.057];
+    east.greenRight = [0, 257.441];
     roads[2227].greenRight = [0, 43.219];
     south.greenLeft = [0, 94.727];
 
@@ -190,8 +190,8 @@ const makeCornerWalks = (cityData, f, entry, path) => {
         roads[id].vergeCover = cityData.plantingCover;
     }
 
-    entry(2223, 1, 4, 214.057);
-    entry(2223, -1, 4, 214.057);
+    entry(2223, 1, 4, 257.441);
+    entry(2223, -1, 4, 257.441);
     entry(2233, -1, 55.324, 93.877);
     entry(2233, 1, 76.4, 87.144);
     entry(2227, 1, 3.101, 37.478);

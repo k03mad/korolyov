@@ -8,6 +8,7 @@ import {prepareWoodlandCrossings} from '../parks/woodland-crossings.js';
 import {bruyFountain} from '../parks/yubileyny/bruy-layout.js';
 import {pionerskayaFountain} from '../parks/yubileyny/pionerskaya-layout.js';
 import {prepareBolshevoFootbridgeFootings} from '../railway/bolshevo/footbridge-plan.js';
+import {prepareBolshevoForecourt} from '../railway/bolshevo/forecourt/plan.js';
 import {
     preparePodlipkiConstructionSite,
     podlipkiStationAxis,
@@ -35,8 +36,6 @@ export const createSiteFrame = (x, z, a = 0) => {
 };
 
 export const bolshevoHallFrame = createSiteFrame(103.954, -2851.04, 1.72829);
-
-export const bolshevoEntranceFrame = createSiteFrame(-419.357, -1385.2, 3.1126);
 
 export const kalininPalaceFrame = createSiteFrame(-3268.35, -526.8, 0.13691);
 export const palaceMosaicFrame = createSiteFrame(-3312.45, -599.1, 0.132);
@@ -375,6 +374,7 @@ export const prepareCivicSites = cityData => {
     pave(createSiteFrame(-3172, -1250, -0.021), -87, -61, 103, 42, 17);
     prepareSouthForecourt(cityData, cityData.podlipki, grounds);
     pave(createSiteFrame(-410, -1363, -0.03), -123, -42, 139, 22, 17);
+    prepareBolshevoForecourt(cityData, grounds);
     prepareNpoItBridge(cityData, npoItBridgeFrame, block, pave);
     cityData.plan.roads[239].treeGaps = [{side: 1, from: 244, to: 282}];
     pave(npoItFrame, -112, -0.63, -68, 19.61);
@@ -735,22 +735,6 @@ export const prepareCivicSites = cityData => {
         }
     }
 
-    const garden = createSiteFrame(-384, -1396, -0.077);
-
-    for (const u of [-8.251, 0, 7.263]) {
-        furnish(garden, u, 0.82, 1);
-    }
-
-    for (const u of [-8.24, -3.96, 2.964, 7.024]) {
-        furnish(garden, u, 4.27, 2);
-    }
-
-    furnish(garden, -5.24, 0.82, 0);
-    furnish(garden, 3.54, 0.82, 0);
-    furnish(bolshevoEntranceFrame, 19.576, 2.931, 1);
-    furnish(bolshevoEntranceFrame, -12.148, 8.558, 2);
-    furnish(bolshevoEntranceFrame, 13.36, 8.653, 2);
-
     for (const u of [-18.19, 16.745]) {
         furnish(bolshevoHallFrame, u, 11.288, 2);
         furnish(bolshevoHallFrame, u + 3.508, 11.128, 1);
@@ -766,13 +750,7 @@ export const prepareCivicSites = cityData => {
 
     cityData.fixtures = furniture;
 
-    cityData.seating = [
-        garden,
-        bolshevoEntranceFrame,
-        bolshevoHallFrame,
-        mill,
-        sergeyKorolyovMonumentFrame,
-    ];
+    cityData.seating = [bolshevoHallFrame, mill, sergeyKorolyovMonumentFrame];
 
     const stroll = createPromenadeLayout(cityData, 8411);
     stroll(kalininPalaceFrame, -80.611, 82.698, 3.295, 82.952, 4);
@@ -802,29 +780,8 @@ export const prepareCivicSites = cityData => {
 
     stroll(createSiteFrame(-355, -1379, -0.009), -25, -8, 26, -9, 6);
 
-    for (const s of [-1, 1]) {
-        block(bolshevoEntranceFrame, s * 4.52, 2.417, 0.392, 0.391, 3.06, 'rail');
-        block(bolshevoEntranceFrame, s * 13.351, 0.817, 0.726, 0.697, 1.52, 'rail');
-        block(bolshevoEntranceFrame, -8.917 + 1.964 * s, 0.817, 0.134, 0.147, 2.785, 'rail');
-    }
-
-    block(bolshevoEntranceFrame, 8.385, 0.917, 4.35, 1.134, 2.79);
-    glow(bolshevoEntranceFrame, 0, 2.731, 2.83);
-    glow(bolshevoEntranceFrame, 8.385, 1.943, 2.69);
-
-    const shop = cityData.architecture[5813];
-    const kiosk = createSiteFrame(shop.x, shop.z, shop.a);
-
-    for (const u of [-3.759, 3.804]) {
-        block(kiosk, u, 3.565, 0.672, 0.626, 0.967, 'rail');
-        plant(kiosk, u, 3.561, 0.843, 1, 1.452, 0.704);
-    }
-
-    glow(kiosk, -4.455, 1.722, 2.417, 0xff_ca_93);
-    glow(kiosk, 0.735, 3.324, 2.411, 0xff_dd_9d);
     stroll(bolshevoHallFrame, -19.056, 12.41, 19.41, 12.813, 3);
     stroll(mill, -15.937, 4.273, 17.114, 4.258, 4);
-    stroll(bolshevoEntranceFrame, -12.623, 4.212, 22.443, 5.697, 6);
     stroll(cityData.podlipki, 45.57, 39.122, 95.143, 39.016, 9);
 
     for (const s of [-1, 1]) {

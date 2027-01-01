@@ -35,7 +35,11 @@ import {prepareBruyWalkways} from '../parks/yubileyny/bruy-layout.js';
 import {prepareCadetsWalkways} from '../parks/yubileyny/cadets-layout.js';
 import {prepareOfficersWalkways} from '../parks/yubileyny/officers-layout.js';
 import {preparePionerskayaWalkways} from '../parks/yubileyny/pionerskaya-layout.js';
-import {adjustBolshevoMarketLane} from '../railway/bolshevo/station-square-plan.js';
+import {alignBolshevoEntrancePaths} from '../railway/bolshevo/forecourt/plan.js';
+import {
+    adjustBolshevoMarketLane,
+    alignBolshevoVerges,
+} from '../railway/bolshevo/station-square-plan.js';
 import {addChelyuskinskayaPaths} from '../railway/chelyuskinskaya/approaches.js';
 import {addRailwayApproaches} from '../railway/crossings/pedestrian-plan.js';
 import {addPodlipkiStationApproaches} from '../railway/podlipki-dachnye/station-square-plan.js';
@@ -479,6 +483,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     adjustGoldenGatesRoads(links);
     adjustGorkogoBankLane(links);
     adjustBolshevoMarketLane(links);
+    alignBolshevoEntrancePaths(sides);
     adjustIsaevaDriveways(links, sides);
 
     // у Челюскинской оба кармана лежат на дублёрах между развилкой и слиянием с шоссе
@@ -937,6 +942,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     adjustSlipRoadGeometry(streets);
     connect(streets);
     const plan = buildStreetGrid(streets);
+    alignBolshevoVerges(plan);
     plan.accessStart = accessStart;
     plan.accessEnd = accessStart + approaches.links.length;
     tapers(plan);

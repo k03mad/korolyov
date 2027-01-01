@@ -54,6 +54,18 @@ export const getBolshevoStationOutline = (i, xy) => {
         return getBolshevoMarketOutline(i);
     }
 
+    if (i === 5813) {
+        return [-3966, -13_900, -4025, -13_897, -4032, -13_997, -3972, -14_001];
+    }
+
+    if (i === 5814) {
+        return [-3622, -14_011, -3628, -14_049, -3546, -14_062, -3539, -14_025];
+    }
+
+    if (i === 5871) {
+        return [-3929, -13_810, -3929, -13_846, -3836, -13_849, -3835, -13_813];
+    }
+
     if (i === 5812 || i === 5802) {
         return getBolshevoEastFootprint(i);
     }
@@ -84,6 +96,15 @@ export const getBolshevoStationOutline = (i, xy) => {
 
 // OSM ways 66330727 and 150976389 form a continuous drive behind the station shops
 export const adjustBolshevoMarketLane = links => {
+    // названия улиц меняются у поворота к автомойке, за остановкой
+    const station = links[2253];
+    const school = links[2302];
+    station[0] = links[2313][0];
+    station[5].push(...school[5].slice(2, 6));
+    station[6].push(5);
+    school[5].splice(0, 4);
+    school[6] = [0, 1, 3, 4];
+
     const approach = links[2273];
 
     approach[5].push(
@@ -535,4 +556,19 @@ export const prepareBolshevoStationSquare = (cityData, helpers) => {
     block(shop, -8.461, 4.657, 22.605, 0.144, 0.984, 'rail');
     block(corner, 4.953, 5.449, 9.505, 0.147, 1.591, 'rail');
     block(corner, 9.705, 3.749, 0.18, 2.954, 1.42, 'rail');
+};
+
+// разметка, деревья и фонари сохраняют шаг от границы исходных участков
+export const alignBolshevoVerges = ({roads}) => {
+    const station = roads[2253];
+    const school = roads[2302];
+
+    const boundary = station.crosses.at(-2);
+    station.vergeEnd = boundary.d;
+    school.vergeLead = station;
+    school.vergeStart = boundary.d - station.length;
+    school.vergeJunctions = [{d: school.vergeStart, node: boundary.node}, ...school.crosses];
+
+    school.vergeAt = (d, shift) =>
+        d < 0 ? station.at(station.length + d, shift) : school.at(d, shift);
 };

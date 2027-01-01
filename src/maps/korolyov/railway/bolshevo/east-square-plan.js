@@ -8,7 +8,6 @@ export const bolshevoEastBuildings = [
     [5802, 5, 1, 5.804, 0],
     [5809, 1, 1, 6.216, 0],
     [5812, 1, 1, 3.717, 0],
-    [5871, 1, 1, 3.351, 0],
 ];
 
 // leave a gap between the service enclosure and the edge of platform 1

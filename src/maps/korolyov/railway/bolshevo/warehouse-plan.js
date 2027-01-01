@@ -149,8 +149,7 @@ export const prepareBolshevoWarehouseYard = ({
         );
     }
 
-    entry(2253, -1, 88.069, 125.746);
-    entry(2302, -1, 0.11, 27.638);
+    entry(2253, -1, 88.069, 155.725);
     entry(2312, 1, 51.354, 72.845);
 
     for (const [innerX, innerZ, h] of [

@@ -12,6 +12,10 @@ export const getAdjustedBuildingFootprint = (id, xy) => {
     }
 
     switch (id) {
+        case 114: {
+            return xy.map((v, i) => (i % 2 ? v : v + 41));
+        }
+
         case 2428: {
             return [
                 -29_451, -12_312, -29_232, -12_318, -29_233, -12_270, -29_408, -12_266, -29_424,

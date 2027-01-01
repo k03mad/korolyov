@@ -83,7 +83,7 @@ import {buildPodlipkiTurnstileHall} from './podlipki-dachnye/turnstiles.js';
 import {buildStationStairs, buildStationSeats} from './podlipki-dachnye/underpass.js';
 import {buildPodlipkiHotel} from './podlipki-dachnye/vesta-hotel.js';
 import {buildPodlipkiVesta} from './podlipki-dachnye/vesta.js';
-import {registerStationConcourses, buildDepartureBoard} from './stations/concourses.js';
+import {buildDepartureBoard} from './stations/concourses.js';
 import {registerCatenaryGantries} from './tracks/gantries.js';
 import {buildValentinovkaCanopyWing} from './valentinovka/station.js';
 
@@ -628,7 +628,6 @@ const spanOverRiver = builder => {
 };
 
 export const buildKorolyovRailwayStations = (site, cityData) => {
-    registerStationConcourses(site, cityData);
     registerChelyuskinskayaStation(site, cityData);
     registerCatenaryGantries(site, cityData);
     site(createSiteFrame(...tsvetaevoyRepairShopPosition), buildTsvetaevoyServiceCentre, 527, 35);

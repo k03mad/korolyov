@@ -598,6 +598,9 @@ export const customBuildingIds = new Set([
     5776,
     5777,
     5770,
+    5813,
+    5814,
+    5871,
     5826,
     5827,
     ...grabinaHouseIds,
@@ -796,6 +799,8 @@ export const customBuildingIds = new Set([
 const communalStreet = new Set([3191, 5619, 5629]);
 
 const streetNumbers = new Map([
+    [114, '1Б'],
+    [5813, '1Бс1'],
     [2331, '4А'],
     [2338, '29'],
     [2339, ''],
@@ -1465,7 +1470,9 @@ const exceptions = new Map([
     [9150, [4, 2, 10.48]],
     [9183, [4, 4, 14.512]],
     [9030, [1, 1, 2.89]],
-    [5814, [5, 1, 3.98]],
+    [5871, [1, 1, 3.224]],
+    [5813, [5, 1, 3.717]],
+    [5814, [5, 1, 3.588]],
     [6050, [8, 3, 14.21]],
     [6055, [8, 1, 4.5]],
 ]);
@@ -2357,7 +2364,7 @@ export const prepareKorolyovBuildings = createStagedTask(function* () {
             building.street = cosmicQuarterSite.street;
         }
 
-        if (i === 5800 || i === 5760 || i === 5782) {
+        if (i === 114 || i === 5813 || i === 5800 || i === 5760 || i === 5782) {
             building.street = 'Станционная площадь';
         }
 

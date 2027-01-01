@@ -989,7 +989,7 @@ export const buildStreetDetails = (world, cityData, pool, handles, lights) => {
             building.type === 10 ||
             building.type === 8 ||
             customBuildingIds.has(building.id) ||
-            [3, 3890, 5813, 9030, 9180].includes(building.id)
+            [3, 3890, 9030, 9180].includes(building.id)
         ) {
             return;
         }

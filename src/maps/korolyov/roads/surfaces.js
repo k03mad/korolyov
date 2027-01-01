@@ -1238,7 +1238,7 @@ const ribbons = function* (cityData) {
 
         const n = Math.ceil(l / 5.62);
         const h = tone ? -0.029 : -0.019;
-        const end = d => ({x: x + s * d, z: z + c * d, c: -c, s});
+        const end = d => ({x: x + s * d, z: z + c * d, c: -c, s, path: tone === 'dirt' ? r : 0});
 
         let pigment;
 

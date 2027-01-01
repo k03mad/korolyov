@@ -42,7 +42,7 @@ export const addCourtyardWalkway = (cityData, x, z, u, v, r, tone) => {
 
     const s = (u - x) / l;
     const c = (v - z) / l;
-    const path = {x, z, s, c, l, r, type: tone === 2 ? 0 : 1, tone};
+    const path = {x, z, s, c, l, r, type: tone === 2 || tone === 'dirt' ? 0 : 1, tone};
     const m = Math.max(3, r + 1.6);
 
     cityData.paths.add(

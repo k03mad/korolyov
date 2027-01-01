@@ -6,6 +6,7 @@ import {addSchool2Plot} from '../districts/pervomaysky/school-2-plan.js';
 import {addWorkersHouse} from '../districts/pervomaysky/workers-houses-plan.js';
 import {stationCottages} from '../districts/zagoryansky/cottages.js';
 import {addNorthernValvePlots} from '../parks/greenway/northern-plots.js';
+import {addBolshevoFruitStand} from '../railway/bolshevo/forecourt/plan.js';
 import {addBolshevoMarketPlot} from '../railway/bolshevo/warehouse-plan.js';
 import {addVodoprovodnayaShops} from '../railway/chelyuskinskaya/vodoprovodnaya-plan.js';
 import {addPlatformShed} from '../railway/podlipki-dachnye/east-parking-plan.js';
@@ -145,5 +146,6 @@ export const addKorolyovBuildingPlots = (structures, individual) => {
     addVillaGarage(add);
     addBerezkaSubstation(add);
     addMarketWings(add);
+    addBolshevoFruitStand(add);
     return plots;
 };

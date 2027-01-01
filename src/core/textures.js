@@ -24,11 +24,9 @@ import smalt from '../../assets/textures/art/smalt.webp';
 import dayImage from '../../assets/textures/environment/day.webp';
 import panorama from '../../assets/textures/environment/ringday.webp';
 import shopPhotos from '../../assets/textures/shops/retail-photos.webp';
-import retail from '../../assets/textures/shops/retail.webp';
 import streetShops from '../../assets/textures/shops/shops-highstreet.webp';
 import localShops from '../../assets/textures/shops/shops-local.webp';
 import services from '../../assets/textures/shops/shops-service.webp';
-import shops from '../../assets/textures/shops/shops.webp';
 import showcase from '../../assets/textures/shops/showcase.webp';
 import aggregate from '../../assets/textures/streets/aggregate.webp';
 import asphalt from '../../assets/textures/streets/asphalt.webp';
@@ -55,13 +53,11 @@ const manifest = ({quality}) => {
     add({
         asphalt,
         heritage,
-        shops,
         interiors,
         localShops,
         streetShops,
         services,
         towers,
-        retail,
     });
 
     add({

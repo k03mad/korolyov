@@ -111,21 +111,14 @@ const cleaning = builder => {
 };
 
 const outbuilding = (builder, building) => {
-    const {box, metal, matte, level, panel, light, letters} = builder;
+    const {box, metal, matte, level} = builder;
 
-    const hut = building.id === 5809,
-        small = building.id === 5871;
+    const hut = building.id === 5809;
 
     const {w} = building;
     const d = building.l;
     const top = building.height;
-    let h;
-
-    if (hut) {
-        h = 4.557;
-    } else {
-        h = small ? 3.161 : 3.568;
-    }
+    const h = hut ? 4.557 : 3.568;
 
     if (hut) {
         buildGabledRoof(builder, w + 0.442, d + 0.573, h, top - 0.153, 0x78_73_6b, 0x63_72_73);
@@ -191,16 +184,7 @@ const outbuilding = (builder, building) => {
 
                     level();
                 } else {
-                    box(
-                        matte,
-                        small ? 0x78_83_8c : 0xb5_b6_b1,
-                        0,
-                        h * 0.5 - 0.168,
-                        -0.08,
-                        len,
-                        h + 0.367,
-                        0.178,
-                    );
+                    box(matte, 0xb5_b6_b1, 0, h * 0.5 - 0.168, -0.08, len, h + 0.367, 0.178);
 
                     box(metal, iron, 0, h - 0.137, 0.014, len + 0.224, 0.132, 0.093);
                     box(builder.concrete, 0x82_87_86, 0, 0.014, 0.017, len, 0.379, 0.066);
@@ -211,26 +195,14 @@ const outbuilding = (builder, building) => {
                                 builder,
                                 s * len * 0.213,
                                 0.096,
-                                small ? 1.056 : 1.378,
+                                1.378,
                                 0.037,
                                 2.424,
-                                small ? 0x51_5f_6b : iron,
+                                iron,
                             );
                         }
 
-                        if (small) {
-                            panel(
-                                letters('ТУАЛЕТ'),
-                                light(0xe9_eb_ed),
-                                0,
-                                2.83,
-                                0.083,
-                                1.541,
-                                0.278,
-                            );
-                        } else {
-                            buildWallMountedAcUnit(builder, 0.482, 2.718, 0.173);
-                        }
+                        buildWallMountedAcUnit(builder, 0.482, 2.718, 0.173);
                     }
                 }
             });

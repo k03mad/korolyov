@@ -15,6 +15,7 @@ import {prepareKorolyovPowerLines} from '../infrastructure/power-lines.js';
 import {prepareCivicSites, createSiteFrame} from '../landmarks/site-frames.js';
 import {prepareSportsGrounds} from '../landmarks/sports/grounds.js';
 import {FOREST_WALK_CROSSING} from '../parks/greenway/crossing-access.js';
+import {placeBolshevoForecourtCars} from '../railway/bolshevo/forecourt/plan.js';
 import {placeBolshevoMarketCars} from '../railway/bolshevo/north-market-plan.js';
 import {placeBolshevoCoaches} from '../railway/bolshevo/station-hall-plan.js';
 import {
@@ -703,7 +704,9 @@ const roadside = function* (cityData, rnd) {
     const lamps = [];
     let k = 0;
 
-    for (const road of plan.roads) {
+    for (const section of plan.roads) {
+        let road = section;
+
         if (road.id % 106 === 0) {
             yield;
         }
@@ -769,7 +772,9 @@ const roadside = function* (cityData, rnd) {
 
         const along = arcadeSide || getRoadPositions(road, campus);
 
-        const count = along?.length ?? Math.floor((road.length + 8) / spacing);
+        const start = road.vergeStart ?? 0;
+        const span = (road.vergeEnd ?? road.length) - start;
+        const count = along?.length ?? Math.floor((span + 8) / spacing);
 
         if (road.id === 848) {
             const p = road.at(road.crossing.d + 2.768, road.half + 1.231);
@@ -784,6 +789,7 @@ const roadside = function* (cityData, rnd) {
         }
 
         for (let j = 0; j < count; j++) {
+            road = section;
             // the median opens up for the left turn to Kaliningradskiy proezd
             let d;
 
@@ -801,7 +807,12 @@ const roadside = function* (cityData, rnd) {
                 d =
                     road.id === 982 && j === count - 1
                         ? 54.876
-                        : ((j + 0.52) * road.length) / count;
+                        : start + ((j + 0.52) * span) / count;
+            }
+
+            if (d < 0 && section.vergeLead) {
+                road = section.vergeLead;
+                d += road.length;
             }
 
             if (road.id === 2244 && d < 126) {
@@ -816,15 +827,9 @@ const roadside = function* (cityData, rnd) {
                 continue;
             }
 
-            const getPositions = () => {
-                if (along && !campus) {
-                    return -1;
-                }
+            const useRight = (!along || campus) && (road.oneWay || j % 2 !== 0);
 
-                return road.oneWay || j % 2 ? 1 : -1;
-            };
-
-            for (const side of wide ? [-1, 1] : [getPositions()]) {
+            for (const side of wide ? [-1, 1] : [useRight ? 1 : -1]) {
                 // the gate on Pushkinskaya has its own lights and an unobstructed path through the fence
                 if (road.id === 1604 && d > 184 && d < 194) {
                     continue;
@@ -1010,7 +1015,7 @@ const roadside = function* (cityData, rnd) {
                 if (
                     localLights ||
                     (side > 0 && road.id === 2234 && next > 308 && next < 410) ||
-                    (side < 0 && road.id === 2302 && next > 51.5 && next < 95)
+                    (side < 0 && road.id === 2302 && next > 14.328 && next < 57.828)
                 ) {
                     continue;
                 }
@@ -1317,7 +1322,7 @@ const parking = function* (cityData, rnd) {
         }
 
         // сохраняем порядок парковки за пределами двора при изменении длины проезда
-        const span = road.kerbLength ?? road.length;
+        const span = road.kerbLength ?? road.vergeEnd ?? road.length;
 
         if (
             (!road.local && road.rank > 2) ||
@@ -1383,7 +1388,7 @@ const parking = function* (cityData, rnd) {
             placeColonnadeCars(cityData, park, createSiteFrame, road.id);
         }
 
-        for (let d = 8.33 + sample() * 8.2; d < span - 7; d += 8.33) {
+        for (let d = (road.vergeStart ?? 0) + 8.33 + sample() * 8.2; d < span - 7; d += 8.33) {
             if (
                 sample() > density ||
                 (road.vergeJunctions ?? road.crosses).some(
@@ -1394,7 +1399,7 @@ const parking = function* (cityData, rnd) {
             }
 
             const side = sample() < 0.5 ? 1 : -1;
-            const p = road.at(d, ((road.vergeHalf ?? road.half) + 1.628) * side);
+            const p = (road.vergeAt ?? road.at)(d, ((road.vergeHalf ?? road.half) + 1.628) * side);
             const type = road.vergeCover?.get(getLandIndex(p.x, p.z)) ?? at(p.x, p.z);
 
             if (type !== 12 && type !== 13 && type !== 6 && type !== 11 && type !== 10) {
@@ -1403,7 +1408,7 @@ const parking = function* (cityData, rnd) {
 
             const yaw = p.a + (side < 0 && !road.oneWay ? PI : 0) + (sample() - 0.5) * 0.032;
 
-            if (hasGrassVerge(road, side, d - 2.7, d + 2.7)) {
+            if (d < 0 || hasGrassVerge(road, side, d - 2.7, d + 2.7)) {
                 continue;
             }
 
@@ -1596,6 +1601,7 @@ const parking = function* (cityData, rnd) {
     placeVillaCars(park, createSiteFrame, false);
     placeCornerHouseCars(park, createSiteFrame);
     placeFrunzeCourtCars(park, createSiteFrame);
+    placeBolshevoForecourtCars(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

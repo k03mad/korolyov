@@ -1334,7 +1334,9 @@ const nature = function* (cityData) {
         const natureStep = road.rank === 1 ? 16.63 : 12.48;
         const junctions = road.vergeJunctions ?? road.crosses;
 
-        for (let d = 5 + rnd() * 3; d < road.length - 3; d += natureStep) {
+        const end = road.vergeEnd ?? road.length;
+
+        for (let d = (road.vergeStart ?? 0) + 5 + rnd() * 3; d < end - 3; d += natureStep) {
             if (junctions.some(e => Math.abs(e.d - d) < e.node.max + 4.31)) {
                 continue;
             }
@@ -1344,7 +1346,7 @@ const nature = function* (cityData) {
                     continue;
                 }
 
-                const p = road.at(
+                const p = (road.vergeAt ?? road.at)(
                     d,
                     ((road.vergeHalf ?? road.half) + road.walk + 1.34 + 0.84 * rnd()) * side,
                 );

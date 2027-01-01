@@ -14,6 +14,7 @@ import {
 import {getPavilionGlass} from '../../../../city/architecture/pavilion-glass.js';
 import {buildDepartureBoard} from '../stations/concourses.js';
 
+import {buildBolshevoStreetEntrance} from './forecourt/entrance.js';
 import {
     buildBolshevoPlatformKiosk,
     buildBolshevoSouthGate,
@@ -427,6 +428,12 @@ const platformHall = builder => {
     const s = 1.293,
         z = 7.613;
 
+    let updateBoard;
+
+    pose(0, 0, -z, PI, () => {
+        updateBoard = buildBolshevoStreetEntrance(builder);
+    });
+
     buildGabledRoof(builder, w + 1.484, d + 1.651, h, 7.982, 0x96_6b_51, GABLE_TRIM_COLOR, true, {
         '1': [0, 6.967, 0.884],
         '-1': [0, 3.492, 0.884],
@@ -476,7 +483,7 @@ const platformHall = builder => {
         pose(0, 0, k * z, k > 0 ? 0 : PI, () => {
             const street = k < 0;
             const base = street ? 0.093 : s;
-            const end = street ? 4.817 : 7.357;
+            const end = street ? 6.31 : 7.357;
 
             buildGabledPortico(
                 builder,
@@ -500,7 +507,7 @@ const platformHall = builder => {
                 let xs;
 
                 if (street) {
-                    xs = side === 1 ? [7.965, 13.162] : [-13.162, -7.965];
+                    xs = side === 1 ? [7.965, 13.162] : [-13.762, -8.986];
                 } else {
                     xs = side === 1 ? [10.262] : [-14.279, -9.491];
                 }
@@ -534,10 +541,7 @@ const platformHall = builder => {
                 }
             }
 
-            if (street) {
-                box(matte, 0xa1_a3_a1, 0, 1.531, 0, end * 2, 3.253, 0.216);
-                buildFramedGlazing(builder, 0, 0, end * 2, 3.132, h - 0.007, 8);
-            } else {
+            if (!street) {
                 for (let i = -1; i <= 1; i++) {
                     buildGlazedEntryDoors(builder, i * 3.514 - 0.818, 0.033, 3.384, s, 4);
                 }
@@ -634,10 +638,6 @@ const platformHall = builder => {
         });
     }
 
-    for (let i = 0; i < 3; i++) {
-        box(matte, 0xb2_ac_9e, 0, 0.102 - i * 0.123, -8.136 - i * 0.327, 10.217, 0.193, 0.528);
-    }
-
     level(103);
 
     for (let i = -3; i <= 3; i++) {
@@ -646,6 +646,7 @@ const platformHall = builder => {
     }
 
     level();
+    return updateBoard;
 };
 
 export const buildBolshevoStationHall = (builder, building) => {

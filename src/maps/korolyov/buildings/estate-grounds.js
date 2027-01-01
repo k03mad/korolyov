@@ -98,6 +98,7 @@ import {prepareGrabinaCourts} from '../streets/grabina/houses-13-17-plan.js';
 import {prepareGrabinaMinimarket} from '../streets/grabina/minimarket-plan.js';
 import {prepareGrabinaPreschool} from '../streets/grabina/preschool-plan.js';
 import {prepareStationLane} from '../streets/grabina/station-lane/drive-plan.js';
+import {prepareGrabina8A} from '../streets/grabina/station-lane/house-8a-plan.js';
 import {prepareGrabinaTowers} from '../streets/grabina/tower-courts-plan.js';
 import {prepareUyut} from '../streets/grabina/uyut/grounds.js';
 import {prepareIsaevaPanelHousesGrounds} from '../streets/isaeva/houses-2-10-plan.js';
@@ -507,6 +508,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareVesta(cityData, helpers);
     prepareChamber(cityData, helpers);
     prepareStationLane(cityData, helpers);
+    prepareGrabina8A(helpers);
     prepareStationForecourt(cityData, helpers);
     prepareSvetlyachok(cityData, helpers);
     prepareColonnades(cityData, helpers);

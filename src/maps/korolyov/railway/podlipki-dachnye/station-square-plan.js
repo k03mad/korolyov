@@ -1,4 +1,8 @@
 import {getCourtyardEdgeFrame} from '../../buildings/courtyard-layout.js';
+import {
+    addGrabina8APaths,
+    grabina8AOutline,
+} from '../../streets/grabina/station-lane/house-8a-plan.js';
 
 import {addPlatformCarParkPaths, preparePlatformParking, shedHeight} from './east-parking-plan.js';
 import {prepareNorthForecourt} from './north-forecourt-plan.js';
@@ -253,6 +257,7 @@ export const addPodlipkiStationApproaches = (links, sides) => {
 
     addPlatformLanePaths(sides, {x: X, z: Z});
     addPlatformCarParkPaths(sides, {x: X, z: Z});
+    addGrabina8APaths(sides, {x: X, z: Z});
 
     // connect to the bakery side of the covered boarding platform
     sides[780][1].splice(
@@ -413,6 +418,10 @@ export const getPodlipkiEntranceOutline = (i, xy) => {
 
     if (i === 2444) {
         return outline([podlipkiGalleryLayout[0], ...podlipkiStationCorner, ...leftEnd]);
+    }
+
+    if (i === 2560) {
+        return grabina8AOutline;
     }
 
     if (i === 2610) {
@@ -868,9 +877,6 @@ export const preparePodlipkiStationGarden = (cityData, helpers) => {
         [320.103, -81.89, 11.538, 2],
         [326.483, -86.921, 12.628, 0],
         [326.317, -78.661, 10.431, 2],
-        [270.559, -57.281, 16.697, 2],
-        [278.211, -61.824, 11.472, 2],
-        [286.686, -60.683, 15.955, 0],
         [271.885, -77.118, 15.173, 2],
         [276.836, -81.498, 14.89, 1],
         [271.251, -90.832, 11.183, 2],
@@ -933,7 +939,6 @@ export const preparePodlipkiStationGarden = (cityData, helpers) => {
     }
 
     for (const [x, z, l] of [
-        [265.703, -60.241, 19.446],
         [199.107, -79.812, 15.224],
         [300.372, -88.23, 27.331],
         [315.093, -82.437, 12.672],

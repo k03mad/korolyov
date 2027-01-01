@@ -1032,7 +1032,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerColonnades(block, site, createSiteFrame);
     registerSvetlyachok(block);
     registerFireStationQuarter(block, site, createSiteFrame);
-    registerStationLane(block, site, createSiteFrame);
+    registerStationLane(block, site, createSiteFrame, cityData);
     registerChamber(site, createSiteFrame);
     registerVesta(block);
     registerKostinoPalaceQuarterBuildings(block);

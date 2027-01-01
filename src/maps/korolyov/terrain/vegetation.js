@@ -531,12 +531,17 @@ const frontGardens = function* (cityData) {
 // small groves at the corners of private lots keep the street and vehicle entrances clear
 const orchards = function* (cityData, tree) {
     const {architecture, at, houseAt, foot, street, land, registry} = cityData;
-    const rng = random(803_902);
+    let rng = random(803_902);
     const shrubs = rect(0, 0, 0.78, 0.78);
 
     for (const b of architecture) {
         if (b.id % 438 === 0) {
             yield;
+        }
+
+        // resume the original garden sequence after the hand-planted plot at Grabina 8A
+        if (b.id === 2561) {
+            rng = random(3_301_559_787);
         }
 
         if (

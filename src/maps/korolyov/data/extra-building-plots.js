@@ -14,6 +14,7 @@ import {addPodlipkiPavilion} from '../railway/podlipki-dachnye/station-square-pl
 import {addFrunzePlots} from '../streets/frunze/block-plan.js';
 import {addGrabinaServicePlots} from '../streets/grabina/colonnades/plots.js';
 import {addGrabinaMinimarket} from '../streets/grabina/minimarket-plan.js';
+import {addGrabina8APlots} from '../streets/grabina/station-lane/house-8a-plan.js';
 import {addIsaeva10Plot} from '../streets/isaeva/houses-2-10-plan.js';
 import {addKaliningradskaya9Plots} from '../streets/kaliningradskaya/houses-9-plan.js';
 import {addPokoleniePlots} from '../streets/kaliningradskaya/pokolenie-pervykh-plan.js';
@@ -119,5 +120,6 @@ export const addKorolyovBuildingPlots = (structures, individual) => {
     addPodlipkiPavilion(add);
     addPodlipkiRestroomPlot(add);
     addPlatformShed(add);
+    addGrabina8APlots(add);
     return plots;
 };

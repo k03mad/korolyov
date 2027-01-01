@@ -95,6 +95,7 @@ import {addOgonyokAisle} from '../streets/trudovaya/ogonyok-plots.js';
 import {alignVestaLane} from '../streets/trudovaya/vesta-plan.js';
 import {adjustHospitalDriveways} from '../streets/tsiolkovskogo/hospital-plan.js';
 import {adjustHighwayCafeLanes} from '../streets/yaroslavskoe-shosse/drive-through-plan.js';
+import {splitStationYardLane} from '../streets/zheleznodorozhnaya/station-houses-plan.js';
 
 import {applyAqueductDetour} from './aqueduct/detour-plan.js';
 import {prepareBusStopPlatforms} from './bus-platforms.js';
@@ -850,6 +851,9 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     railwayLane[3] = 1;
     railwayLane[4] &= ~ROAD_FLAGS.DIRT;
 
+    const stationAccess = centreline(links[2247][5], links[2247][6], 0, false);
+    const stationGateLane = splitStationYardLane(links);
+
     const streets = [];
 
     for (const [id, [ni, rank, w, lanes, flags, points, stops]] of links.entries()) {
@@ -952,6 +956,9 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     }
 
     yield;
+    streets[2247].kerbLength = stationAccess.length;
+    streets[2247].vergeAt = stationAccess.at;
+    streets[stationGateLane].kerbLength = 0;
     streets[767].kerbLength = colonnadeKerb.length;
     streets[621].kerbLength = postOfficeKerb.length;
     streets[673].kerbLength = kalininaKerb;
@@ -988,5 +995,5 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     configureSlipLaneTurns(plan);
     prepareParkingLayBys(plan, sides);
     plan.platforms = prepareBusStopPlatforms(plan, sides, furniture);
-    return {...plan, names, sides, furniture, greenwayTrails, outerCanalPaths};
+    return {...plan, names, sides, furniture, greenwayTrails, outerCanalPaths, stationGateLane};
 });

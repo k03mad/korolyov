@@ -251,6 +251,7 @@ import {prepareKompozitEntrance} from '../streets/yaroslavskiy-proezd/kompozit-p
 import {prepareHighwayCafeGrounds} from '../streets/yaroslavskoe-shosse/drive-through-plan.js';
 import {prepareRailwayLane} from '../streets/zheleznodorozhnaya/garage-plan.js';
 import {prepareRailwayGardens} from '../streets/zheleznodorozhnaya/gardens-plan.js';
+import {prepareRailwayHouseYards} from '../streets/zheleznodorozhnaya/station-houses-plan.js';
 import {prepareStationHotelBlock} from '../streets/zheleznodorozhnaya/station-plan.js';
 
 import {createCourtyardLayout} from './courtyard-layout.js';
@@ -530,6 +531,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareStationHotelBlock(cityData, helpers);
     prepareRailwayLane(cityData, helpers);
     prepareRailwayGardens(cityData, helpers);
+    prepareRailwayHouseYards(cityData, helpers);
     prepareClinicGrounds(cityData, helpers);
     prepareMarksaNorth(cityData, helpers);
     prepareVesta(cityData, helpers);

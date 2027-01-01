@@ -104,6 +104,7 @@ import {placeTrudovayaCars} from '../streets/trudovaya/houses-plan.js';
 import {placeOgonyokCars, placeTrudovayaRoadCars} from '../streets/trudovaya/ogonyok-plan.js';
 import {placeVestaCars} from '../streets/trudovaya/vesta-plan.js';
 import {placeRailwayLaneCars} from '../streets/zheleznodorozhnaya/garage-plan.js';
+import {placeRailway4Cars} from '../streets/zheleznodorozhnaya/station-houses-plan.js';
 import {placeStationHotelCars} from '../streets/zheleznodorozhnaya/station-plan.js';
 import {getLandIndex} from '../terrain/rasterization.js';
 
@@ -1620,6 +1621,7 @@ const parking = function* (cityData, rnd) {
     placeStationHotelCars(park);
     placeRailwayLaneCars(park);
     placeCentreCars(cityData, park, createSiteFrame);
+    placeRailway4Cars(cityData, park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

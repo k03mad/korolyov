@@ -211,7 +211,7 @@ export const prepareBolshevoWarehouseYard = ({
         [11.124, -62.115, 17.542],
         [13.872, -52.442, 14.911],
     ]) {
-        tree(innerX, innerZ, h, innerX < -51 ? 4 : 2, true);
+        tree(innerX, innerZ, h, innerX < -51 ? 0 : 2, true);
     }
 
     for (let i = 0; i < 14; i++) {

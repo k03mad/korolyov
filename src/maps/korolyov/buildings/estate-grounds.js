@@ -235,6 +235,7 @@ import {prepareRomashka} from '../streets/sovetskaya/romashka-plan.js';
 import {prepareServiceGrounds} from '../streets/sovetskaya/service-grounds.js';
 import {prepareStationHouses} from '../streets/stantsionnaya/court-plan.js';
 import {buildRazinaGrounds} from '../streets/stepana-razina/block-plan.js';
+import {prepareStroiteleyPreschool} from '../streets/stroiteley/preschool-plan.js';
 import {prepareWestCourts} from '../streets/stroiteley/west-courts-plan.js';
 import {prepareSuvorovaGardens} from '../streets/suvorova/block-plan.js';
 import {prepareGardenLanes} from '../streets/svobodnaya/lane-plan.js';
@@ -536,6 +537,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareStroiteleyCentre(cityData, helpers);
     prepareStroiteleyCourts(cityData, helpers);
     prepareWestCourts(cityData, helpers);
+    prepareStroiteleyPreschool(cityData, helpers);
     prepareDzerzhinskogoStreet(cityData, helpers);
     prepareDzerzhinskogoCorner(cityData, helpers);
     prepareClinic(cityData, helpers);

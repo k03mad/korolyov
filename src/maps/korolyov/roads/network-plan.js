@@ -57,6 +57,7 @@ import {addStationLane} from '../streets/grabina/station-lane/drive-plan.js';
 import {addGrabinaDrives} from '../streets/grabina/tower-drives.js';
 import {adjustIsaevaDriveways} from '../streets/isaeva/houses-2-10-plan.js';
 import {alignKalininaWalk} from '../streets/kalinina/house-3-plan.js';
+import {alignZaryaAccess} from '../streets/kalinina/novaya-zarya-plan.js';
 import {alignRoundCourt} from '../streets/kalinina/round-court-plan.js';
 import {alignStationFlatsDrive} from '../streets/kalinina/station-flats-plan.js';
 import {alignStationYardPaths} from '../streets/karla-marksa/station-yard-plan.js';
@@ -416,6 +417,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     addPodlipkiStationApproaches(links, sides);
     alignStationFlatsDrive(links);
     alignRoundCourt(links);
+    alignZaryaAccess(links, sides);
     alignKalininaWalk(sides);
     alignStationYardPaths(sides);
 

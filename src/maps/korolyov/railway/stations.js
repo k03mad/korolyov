@@ -2,7 +2,6 @@ import * as T from 'three';
 
 import {random} from '../../../core/planar.js';
 import {createGeometryBuilder} from '../../../engine/geometry/assembly.js';
-import {forEachFootprintEdge} from '../buildings/footprints.js';
 import {createSiteFrame} from '../landmarks/site-frames.js';
 import {buildKanyonShoppingCentre, buildGrabinaOverheadWire} from '../streets/grabina/kanyon.js';
 import {buildGrabinaShop} from '../streets/grabina/shops.js';
@@ -69,6 +68,7 @@ import {buildParkingCanopy} from './podlipki-dachnye/east-parking.js';
 import {buildPodlipkiFootbridge} from './podlipki-dachnye/footbridge.js';
 import {buildPodlipkiStationMarket} from './podlipki-dachnye/market.js';
 import {buildPlatformClock} from './podlipki-dachnye/platform-clock.js';
+import {buildPlatformShelter} from './podlipki-dachnye/platform-shelter.js';
 import {buildPodlipkiShopGallery} from './podlipki-dachnye/shop-gallery.js';
 import {buildPodlipkiShoppingArcade} from './podlipki-dachnye/shopping-arcade.js';
 import {
@@ -78,10 +78,10 @@ import {
     podlipkiArcadeBuildings,
 } from './podlipki-dachnye/station-square-plan.js';
 import {buildPodlipkiStationSquare} from './podlipki-dachnye/station-square.js';
+import {buildPodlipkiTurnstileHall} from './podlipki-dachnye/turnstiles.js';
 import {buildStationStairs, buildStationSeats} from './podlipki-dachnye/underpass.js';
 import {buildPodlipkiHotel} from './podlipki-dachnye/vesta-hotel.js';
 import {buildPodlipkiVesta} from './podlipki-dachnye/vesta.js';
-import {buildPodlipkiTurnstileHall} from './podlipki/turnstiles.js';
 import {registerStationConcourses, buildDepartureBoard} from './stations/concourses.js';
 import {registerCatenaryGantries} from './tracks/gantries.js';
 import {buildValentinovkaCanopyWing} from './valentinovka/station.js';
@@ -89,7 +89,6 @@ import {buildValentinovkaCanopyWing} from './valentinovka/station.js';
 const {PI} = Math;
 const red = 0xb6_33_2e;
 const clay = 0x59_49_41;
-const blue = 0x22_51_8a;
 const steel = 0x59_60_68;
 const iron = 0x3c_47_4f;
 const ice = 0xd4_d8_da;
@@ -303,12 +302,14 @@ const trainsStopHere = (builder, station) => {
         if (range) {
             shed = at.x >= range[0] && at.x <= range[1];
         } else if (pod) {
-            shed = north ? at.x > -3205 && at.x < -3131 : at.x > -3213 && at.x < -3108;
+            shed = north ? at.x > -3205 && at.x < -3125 : at.x > -3213 && at.x < -3198;
         } else {
             shed = Math.abs(d) < 23;
         }
 
-        const building = cityData.houseAt(at.x, at.z, 0.764);
+        // у турникетов ограду и фонари заменяет стена по дальнему краю платформы
+        const building = cityData.houseAt(at.x, at.z, pod ? width * 0.5 : 0.764);
+        const shelter = pod && building?.id === 27;
         const roof = shed && !stair && (Boolean(range) || !building);
         const slope = Math.atan((section(d + span * 0.5).y - section(d - span * 0.5).y) / span);
 
@@ -381,7 +382,9 @@ const trainsStopHere = (builder, station) => {
         strip(matte, ice, 0, -0.353, depth - 0.061, span + 0.063, 0.196, 0.137);
         const fence = !station.island && (!nearBridge || at.x < -3228.8) && !building;
 
-        if (sideStair) {
+        if (shelter) {
+            buildPlatformShelter(builder, strip, span, depth);
+        } else if (sideStair) {
             buildPlatformStair(builder, pt, strip, span, depth);
         } else if (city && fence) {
             buildPlatformRailing(builder, pt, strip, span, depth - 0.069);
@@ -497,7 +500,7 @@ const trainsStopHere = (builder, station) => {
 
         level(323);
 
-        if (!stair && j % 6 === 1 && !cityData.houseAt(at.x, at.z, 1.251)) {
+        if (!pod && !stair && j % 6 === 1 && !cityData.houseAt(at.x, at.z, 1.251)) {
             const sign = Math.min(5.96, 2.27 + 0.281 * name.length);
             let pole;
 
@@ -531,6 +534,7 @@ const trainsStopHere = (builder, station) => {
         if (
             !stair &&
             !(bolshevo && roof) &&
+            !(pod && building) &&
             (!station.island || width > 5.231) &&
             j % 5 === 3 &&
             !cityData.houseAt(at.x, at.z, 1.082)
@@ -620,150 +624,6 @@ const spanOverRiver = builder => {
 
         level();
     }
-};
-
-const ticketHall = (builder, building) => {
-    const {box, rod, panel, light, metal, lamp, glass, matte, letters, level} = builder;
-    const podlipki = building.x < -2000;
-    const theme = podlipki ? blue : 0x18_75_86;
-    const band = podlipki ? grey : 0x61_b9_c9;
-    const station = podlipki ? 'ПОДЛИПКИ-ДАЧНЫЕ' : 'БОЛШЕВО';
-    const h = building.height;
-
-    forEachFootprintEdge(building.loops[0], (x, z, u, v, length, c, s) => {
-        const a = Math.atan2(-s, -c);
-
-        const at = (l, y, d) => [
-            (x + u) * 0.5 - building.x - c * l + s * d,
-            y,
-            (z + v) * 0.5 - building.z - s * l - c * d,
-        ];
-
-        const strip = (m, col, l, y, d, b, stripHeight, w) =>
-            box(m, col, ...at(l, y, d), b, stripHeight, w, a);
-
-        let ground;
-
-        if (podlipki && building.id === 26) {
-            ground = 0.946;
-        } else {
-            ground =
-                building.id === 118 ||
-                building.id === 123 ||
-                building.id === 124 ||
-                building.id === 27
-                    ? 1.287
-                    : 0;
-        }
-
-        const platform =
-            (building.id === 26 && c > 0) ||
-            (building.id === 28 && c < 0) ||
-            (building.id === 114 && c < 0);
-
-        if (building.id === 28 && s > 0.95) {
-            ground = 1.219;
-        }
-
-        const base = platform ? 1.251 : ground;
-
-        if (platform && podlipki && building.id !== 27 && length > 16) {
-            const [dx, , dz] = at(0, 0, 0.4),
-                atDoor = builder.ground(dx, dz) + 1.285;
-
-            builder.pose(...at(0, 0, 0), a, () =>
-                buildPodlipkiTurnstileHall(builder, length, atDoor, h),
-            );
-
-            return;
-        }
-
-        const front = length > 8;
-        strip(matte, ice, 0, h - 0.496, 0.063, length + 0.073, 1.173, 0.243);
-        strip(metal, band, 0, h + 0.129, 0.107, length + 0.224, 0.128, 0.372);
-        strip(matte, grey, 0, base + 0.279, 0.089, length + 0.128, 0.59, 0.19);
-
-        if (!front) {
-            return;
-        }
-
-        strip(matte, theme, 0, h - 0.721, 0.206, length - 0.132, 0.807, 0.168);
-        strip(metal, ice, 0, h - 1.153, 0.402, length + 0.054, 0.116, 0.987);
-
-        const count = Math.floor(length / 2.117),
-            span = length / count;
-
-        const windowHeight = h - 1.372 - base;
-
-        for (let i = 0; i < count; i++) {
-            const l = (i + 0.5 - 0.5 * count) * span;
-            const door = Math.abs(l) < 2.978;
-            const start = door ? 0.058 : 0.656;
-            const y = base + (windowHeight + start) * 0.5;
-            const k = windowHeight - start;
-
-            if (k < 0.493) {
-                continue;
-            }
-
-            strip(metal, iron, l, y, 0.128, span - 0.149, k + 0.078, 0.22);
-
-            strip(
-                glass,
-                door ? 0x2a_45_54 : 0x33_44_50,
-                l,
-                y,
-                0.206,
-                span - 0.222,
-                k - 0.055,
-                0.081,
-            );
-
-            level(179);
-
-            if (door) {
-                strip(metal, grey, l, y, 0.253, 0.057, k, 0.057);
-                strip(metal, grey, l, y - 0.231, 0.269, 0.392, 0.052, 0.086);
-                strip(lamp, light(0xff_e6_c6, 0.071), l, h - 1.227, 0.624, 1.61, 0.043, 0.144);
-            } else {
-                for (let j = 0; j < 3; j++) {
-                    const dx = l + (span * (j - 1)) / 3;
-
-                    for (const d of [-1, 1]) {
-                        rod(
-                            metal,
-                            grey,
-                            at(dx - d * 0.256, y - 0.417 * k, 0.261),
-                            at(dx + d * 0.256, y + 0.417 * k, 0.261),
-                            0.029,
-                        );
-                    }
-                }
-            }
-
-            level();
-        }
-
-        const label = station;
-        const width = Math.min(length * 0.869, label.length * 0.412);
-        panel(letters(label), light(chalk, 0.928), ...at(0, h - 0.729, 0.305), width, 0.569, a);
-
-        if (length > 17) {
-            for (const dir of [-1, 1]) {
-                const innerX = dir * (length * 0.5 - 1.128);
-                strip(matte, 0xe9_eb_ea, innerX, h - 0.724, 0.305, 1.451, 0.616, 0.059);
-
-                panel(
-                    letters(dir < 0 ? 'КАССЫ' : 'ВХОД'),
-                    0x22_38_43,
-                    ...at(innerX, h - 0.731, 0.34),
-                    1.179,
-                    0.313,
-                    a,
-                );
-            }
-        }
-    });
 };
 
 export const buildKorolyovRailwayStations = (site, cityData) => {
@@ -883,8 +743,8 @@ export const buildKorolyovRailwayStations = (site, cityData) => {
                 541,
                 b.w * 0.622,
             );
-        } else if (b.type === 10) {
-            site(createSiteFrame(b.x, b.z), p => ticketHall(p, b), 434);
+        } else if (b.id === 26 || b.id === 28) {
+            site(createSiteFrame(b.x, b.z), p => buildPodlipkiTurnstileHall(p, b), 434, 36);
         }
     }
 

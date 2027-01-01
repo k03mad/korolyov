@@ -321,6 +321,44 @@ export const podlipkiStationCorner = [
 const outline = points => points.flatMap(([x, z]) => [(X + x) * 10, (Z + z) * 10]);
 
 export const getPodlipkiEntranceOutline = (i, xy) => {
+    // торцы павильонов совпадают со стыками плит на внешнем краю платформ
+    if (i === 26) {
+        return outline([
+            [47.025, -4.667],
+            [95.775, -5.974],
+            [95.9, -2.2],
+            [90, -2.1],
+            [90.1, 4],
+            [84.6, 4.1],
+            [84.7, 6.9],
+            [62.4, 7.3],
+            [62.3, 3.9],
+            [60.2, 4.4],
+            [60.1, -2.7],
+            [47.1, -2.4],
+        ]);
+    }
+
+    if (i === 27) {
+        return outline([
+            [126.122, -10.57],
+            [150.517, -11.164],
+            [150.661, -5.107],
+            [126.267, -4.513],
+        ]);
+    }
+
+    if (i === 28) {
+        return outline([
+            [162.434, -24.528],
+            [119.747, -23.663],
+            [119.553, -34.86],
+            [107.7, -34.6],
+            [109.8, -39],
+            [161.6, -40.3],
+        ]);
+    }
+
     // the north lane is bounded by the door lines of the shops, including their corner bays
     if (i === 2530) {
         return outline([

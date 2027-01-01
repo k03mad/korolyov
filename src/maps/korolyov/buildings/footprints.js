@@ -193,6 +193,7 @@ import {tradingCourtBuildings} from './shops/trading-courts-plan.js';
 
 // these buildings supply their own complete volumes as well as detailed street elevations
 export const customBuildingIds = new Set([
+    27,
     2343,
     2344,
     2345,
@@ -1203,9 +1204,9 @@ const exceptions = new Map([
     [5767, [1, 1, 3.98]],
     [5776, [5, 1, 4.511]],
     [5777, [5, 1, 3.677]],
-    [26, [10, 1, 6.097]],
-    [27, [10, 1, 4.573]],
-    [28, [10, 1, 5.982]],
+    [26, [10, 1, 4.659]],
+    [27, [9, 1, 4.641]],
+    [28, [10, 1, 4.628]],
     ...grabinaHouseIds.map(i => [i, [3, 9, 27.87]]),
     ...grabinaStoreIds.map(i => [i, [5, 1, 4.114]]),
     ...podlipkiArcadeBuildings.map(([i, h]) => [i, [5, 1, h]]),
@@ -1408,7 +1409,6 @@ const exceptions = new Map([
     [9150, [4, 2, 10.48]],
     [9183, [4, 4, 14.512]],
     [9030, [1, 1, 2.89]],
-    [27, [10, 1, 4.259]],
     [5814, [5, 1, 3.98]],
     [6050, [8, 3, 14.21]],
     [6055, [8, 1, 4.5]],

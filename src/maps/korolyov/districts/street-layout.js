@@ -102,6 +102,7 @@ import {placeChamberCars} from '../streets/trudovaya/chamber-plan.js';
 import {placeTrudovayaCars} from '../streets/trudovaya/houses-plan.js';
 import {placeOgonyokCars, placeTrudovayaRoadCars} from '../streets/trudovaya/ogonyok-plan.js';
 import {placeVestaCars} from '../streets/trudovaya/vesta-plan.js';
+import {placeRailwayLaneCars} from '../streets/zheleznodorozhnaya/garage-plan.js';
 import {placeStationHotelCars} from '../streets/zheleznodorozhnaya/station-plan.js';
 import {getLandIndex} from '../terrain/rasterization.js';
 
@@ -726,6 +727,7 @@ const roadside = function* (cityData, rnd) {
 
         if (
             isOboldinoRoad(road.id) ||
+            road.id === 2246 ||
             road.id === 2707 ||
             road.id === 2851 ||
             road.bolshevo ||
@@ -1334,6 +1336,7 @@ const parking = function* (cityData, rnd) {
             road.slopes ||
             road.dirt ||
             road.link ||
+            road.id === 2246 ||
             // the lanes under the galleries and along the school have dedicated parking
             road.id === 3154 ||
             road.id === 3155 ||
@@ -1607,6 +1610,7 @@ const parking = function* (cityData, rnd) {
     placeFrunzeCourtCars(park, createSiteFrame);
     placeBolshevoForecourtCars(park, createSiteFrame);
     placeStationHotelCars(park);
+    placeRailwayLaneCars(park);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

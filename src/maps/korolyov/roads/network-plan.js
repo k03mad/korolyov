@@ -826,6 +826,13 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     const marksaVerge = links[638][2] * 0.05;
     alignMarksaStreet(links, sides);
     alignBerezkaPaths(sides);
+    // за 2-м Гражданским переулком идёт узкая асфальтовая дорога без разметки
+    const railwayLane = links[2246];
+    const railwayVerge = railwayLane[2] * 0.05;
+    railwayLane[2] = 39;
+    railwayLane[3] = 1;
+    railwayLane[4] &= ~ROAD_FLAGS.DIRT;
+
     const streets = [];
 
     for (const [id, [ni, rank, w, lanes, flags, points, stops]] of links.entries()) {
@@ -928,6 +935,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     streets[673].kerbLength = kalininaKerb;
     streets[642].kerbLength = courtKerb;
     streets[638].vergeHalf = marksaVerge;
+    streets[2246].vergeHalf = railwayVerge;
 
     // расстановка за пределами двора не зависит от ширины местных проездов
     for (const id of [683, 688, 689, 690, 723, 735, 741, 759, 760]) {

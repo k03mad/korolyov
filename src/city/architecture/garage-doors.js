@@ -3,7 +3,7 @@ const concrete = 0x9b_9a_91;
 const iron = 0x46_43_3e;
 const black = 0x31_2f_2d;
 
-export const buildGarageDoors = (builder, w, h, tint, index) => {
+export const buildGarageDoors = (builder, w, h, tint, index, hasPlate = index % 4 === 0) => {
     const {box, metal, level} = builder;
     box(metal, black, 0, h * 0.5, 0.062, w + 0.142, h + 0.074, 0.107);
 
@@ -30,7 +30,7 @@ export const buildGarageDoors = (builder, w, h, tint, index) => {
         }
     }
 
-    if (index % 4 === 0) {
+    if (hasPlate) {
         box(metal, concrete, 0.059, h + 0.159, 0.146, 0.412, 0.153, 0.102);
         box(metal, 0xf6_f0_d7, 0.059, h + 0.145, 0.211, 0.357, 0.101, 0.038);
     }

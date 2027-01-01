@@ -46,7 +46,9 @@ export const adjustDrivewayEnds = links => {
     // the shoulders at the garage row on Zheleznodorozhnaya and at Plekhanova 12
     const garages = links[2246];
     garages[5].splice(14, 0, 447, -13_473, 249, -13_520, 166, -13_534, -44, -13_562);
-    garages[6].splice(3, 2, 11, 14);
+    // западнее площадок для въезда ось дороги огибает машины у ворот
+    garages[5].splice(24, 2, -1090, -13_740, -1328, -13_780);
+    garages[6].splice(3, 2, 11, 15);
     // curve around the post office loading dock behind Prospekt Korolyova 11
     links[1223][5].splice(6, 4, -8256, -9600, -8017, -9490);
     // между цветочным павильоном и холодильной установкой у «Виртуса»

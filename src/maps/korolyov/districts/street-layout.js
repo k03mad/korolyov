@@ -1012,7 +1012,7 @@ const roadside = function* (cityData, rnd) {
                     (road.id === 2143 && side > 0) ||
                     road.id === 2147 ||
                     (road.id === 2234 && d > 441 && d < 631) ||
-                    (road.id === 2302 && d > 53 && d < 235) ||
+                    (road.id === 2302 && d > 53 && d < 280.266) ||
                     road.id === 2304 ||
                     (road.id === 2305 && d > 46) ||
                     (side > 0 && (road.id === 2267 || (road.id === 2268 && d < 83)));

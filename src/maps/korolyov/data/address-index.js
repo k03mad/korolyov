@@ -5,6 +5,11 @@ import {prepareKorolyovBuildings, forEachFootprintEdge} from '../buildings/footp
 
 // opposite faces of the same block can have entrances on two streets
 const entrances = new Map([
+    [5901, [2302, 267.376]],
+    [5942, [2308, 82.215]],
+    [5943, [2308, 105.14]],
+    [5945, [2302, 230.171]],
+    [5948, [2302, 170.845]],
     [5904, [2302, 208.139]],
     [5905, [2304, 134.732]],
     [5906, [2302, 256.06]],

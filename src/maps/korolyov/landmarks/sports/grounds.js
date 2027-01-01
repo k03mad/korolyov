@@ -294,6 +294,11 @@ export const prepareSportsGrounds = cityData => {
             continue;
         }
 
+        // у гимназии № 9 к овалу примыкает прямая, площадки размечены по отдельности
+        if (i === 1462 || i === 1491 || i === 1492) {
+            continue;
+        }
+
         // both courts at school 20 are rendered inside the new running track
         if (i === 1535 || i === 1536) {
             continue;

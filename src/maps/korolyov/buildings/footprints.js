@@ -80,6 +80,7 @@ import {kirovaEndBuildingSpecs} from '../streets/kirova/block-ends-plan.js';
 import {kominternaBuildingSpecs} from '../streets/kominterna/block-plan.js';
 import {veteransQuarterBuildings} from '../streets/kominterna/veterans-quarter-plan.js';
 import {getGlobusCoveredOutline} from '../streets/kommunalnaya/globus-plan.js';
+import {getPrimarySchoolOutline} from '../streets/kooperativny-proezd/gymnasium-plan.js';
 import {bankLots} from '../streets/kosmonavtov/public-spaces/bank-plan.js';
 import {kosmonavtovBankQuarterBuildings} from '../streets/kosmonavtov/public-spaces/bank-quarter-plan.js';
 import {
@@ -196,6 +197,8 @@ import {tradingCourtBuildings} from './shops/trading-courts-plan.js';
 
 // these buildings supply their own complete volumes as well as detailed street elevations
 export const customBuildingIds = new Set([
+    113,
+    5692,
     5861,
     5863,
     5862,
@@ -890,6 +893,8 @@ const streetNumbers = new Map([
 
 // floor schedules for distinctive civic buildings in the local extract
 const exceptions = new Map([
+    [113, [7, 3, 12.12]],
+    [5692, [7, 3, 12.378]],
     [5861, [2, 2, 6.254]],
     [5863, [2, 1, 3.647]],
     [5862, [1, 1, 3.59]],
@@ -1982,6 +1987,10 @@ const getRoofType = (type, seed, levels) => {
 };
 
 const getStreet = (i, streets, street) => {
+    if (i === 113) {
+        return 'Кооперативный проезд';
+    }
+
     if (i === 2440 || i === 2441 || i === 2494) {
         return 'улица Космонавта Стрекалова';
     }
@@ -2156,6 +2165,15 @@ export const prepareKorolyovBuildings = createStagedTask(function* () {
             simple && !fuel ? recess(building, wind(ring), site) : wind(ring),
             ...(holes?.map(l => wind(l, false)) || []),
         ];
+
+        // у гимназии № 9 навес на колоннах и переход между корпусами открыты снизу
+        if (i === 113) {
+            loops[0].splice(6, 8);
+        }
+
+        if (i === 5692) {
+            loops[0] = getPrimarySchoolOutline(building);
+        }
 
         // the bridge at school 20 has clear headroom and the arches are open at ground level
         if (i === 5379) {

@@ -19,97 +19,50 @@ const {PI} = Math;
 const silver = 0xb6_b8_af;
 const lightBlue = 0x78_9b_ac;
 
-const headlines = (builder, w, z) => {
-    const sheets = builder.graphic('railwayPress', 384, 192, (ctx, canvasWidth, h) => {
-        ctx.fillStyle = '#414341';
-        ctx.fillRect(0, 0, canvasWidth, h);
-
-        for (let i = 0; i < 36; i++) {
-            const x = 32 * (i % 12) + 1,
-                y = 64 * Math.floor(i / 12) + 2;
-
-            const t = ['#b03741', '#115a98', '#feaf33', '#35505f', '#447c66', '#ac6152'][
-                (i * 5 + Math.floor(i / 7)) % 6
-            ];
-
-            ctx.fillStyle = i % 4 ? '#eae2cc' : '#f1f1ef';
-            ctx.fillRect(x, y, 30, 58);
-            ctx.fillStyle = t;
-            ctx.fillRect(x, y, 30, 9);
-            ctx.fillRect(x + 5, y + 13, 11 + (i % 6), 18);
-            ctx.fillStyle = '#444141';
-
-            for (let j = 0; j < 4; j++) {
-                ctx.fillRect(x + 3, y + 35 + j * 5, 21 + ((i + j) % 5), 2);
-            }
-        }
-    });
-
-    builder.panel(sheets, 0xdf_dc_d0, 0, 1.654, z, w - 0.157, 1.172);
-};
-
-export const buildBolshevoPlatformKiosk = (builder, building) => {
-    const {box, metal, matte, lamp, light} = builder;
-    const press = building.id === 5780;
-    const z = building.l * 0.5;
-    const span = building.w;
-    const bar = press ? 0x37_48_65 : 0x68_43_38;
-    box(matte, 0x53_52_56, 0, 1.349, 0, span - 0.033, 2.964, building.l - 0.051);
-    box(metal, bar, 0, 2.684, 0, span + 0.338, 0.521, building.l + 0.387);
-    box(metal, 0x88_8f_95, 0, 2.991, 0, span + 0.409, 0.115, building.l + 0.456);
+// the low shelter has a closed back to the square and a canopy opening towards the tracks
+export const buildBolshevoWaitingShelter = (builder, building) => {
+    const {box, metal, matte, level, rod} = builder;
+    const {w} = building;
+    const cover = 0xb9_a9_89;
+    const posts = 0x9a_9c_9a;
+    const back = building.l * 0.5;
+    const edge = -back + 0.29;
+    box(metal, 0x82_86_88, 0, 2.214, back - 0.18, w, 4.827, 0.358);
+    box(matte, 0xca_c5_b8, 0, 2.846, back - 0.377, w - 0.059, 3.396, 0.132);
+    box(matte, 0xea_e1_c3, 0, 4.218, back - 0.418, w + 0.046, 0.786, 0.144);
+    box(metal, 0x7d_71_5e, 0, 4.634, back - 0.237, w + 0.103, 0.068, 0.532);
+    box(metal, 0x86_7c_6c, 0, 3.775, -0.281, w + 0.097, 0.118, building.l - 0.201);
+    box(metal, cover, 0, 3.748, edge - 0.399, w + 0.144, 0.266, 0.154);
 
     for (const s of [-1, 1]) {
-        builder.pose(0, 0, z * s, s > 0 ? 0 : PI, () => {
-            box(metal, bar, 0, 0.42, 0, span, 0.993, 0.089);
-
-            if (press) {
-                headlines(builder, span, 0.054);
-            } else {
-                builder.panel(
-                    createTicketWindowGraphic(builder),
-                    0xb7_b2_91,
-                    0,
-                    1.611,
-                    0.038,
-                    span - 0.165,
-                    1.425,
-                );
-            }
-
-            box(metal, bar, 0, 1.561, 0.067, 1.01, 1.37, 0.153);
-
-            builder.panel(
-                createTicketWindowGraphic(builder),
-                0xfd_ed_ca,
-                0,
-                1.613,
-                0.151,
-                0.849,
-                1.154,
-            );
-
-            box(metal, 0xb8_b4_a1, 0, 1.047, 0.209, 1.177, 0.066, 0.358);
-
-            for (let i = -1; i <= 1; i++) {
-                box(metal, silver, i * (span * 0.5 - 0.064), 1.547, 0.062, 0.073, 1.741, 0.135);
-            }
-
-            box(lamp, light(0xff_e6_bd), 0, 2.427, 0.173, span - 0.359, 0.046, 0.078);
-
-            builder.panel(
-                builder.letters(press ? 'ПРЕССА' : 'КОФЕ'),
-                light(0xfe_f5_df),
-                0,
-                2.691,
-                0.213,
-                Math.min(span * 0.754, 2.223),
-                0.317,
-            );
-        });
+        box(metal, cover, s * (w * 0.5 + 0.016), 3.732, -0.269, 0.097, 0.255, building.l - 0.174);
     }
+
+    for (const x of [-1, 0, 1]) {
+        const u = x * (w * 0.5 - 0.323);
+        box(metal, posts, u, 2.445, edge, 0.139, 2.634, 0.144);
+        box(metal, posts, u, 3.638, -0.183, 0.134, 0.155, building.l - 0.391);
+        box(metal, posts, u, 2.411, back - 0.446, 0.102, 2.616, 0.157);
+        level(118);
+        rod(metal, posts, [u, 3.109, edge], [u, 3.609, edge + 0.512], 0.07);
+        box(metal, 0x62_61_58, u, 1.37, edge, 0.235, 0.247, 0.234);
+        level();
+    }
+
+    level(174);
+
+    for (let i = 1; i < 9; i++) {
+        box(metal, 0x75_79_7b, w * (i / 9 - 0.5), 2.329, back + 0.007, 0.026, 4.54, 0.035);
+    }
+
+    for (let i = 0; i < 4; i++) {
+        box(metal, 0x9c_92_7e, 0, 1.818 + 0.521 * i, back - 0.443, w, 0.023, 0.019);
+    }
+
+    level();
 };
 
-const cashier = (builder, w, z, base, first = 9) => {
+const cashier = (builder, w, z, base) => {
     const {box, metal, matte, lamp, light, level} = builder;
 
     const poster = builder.graphic('bolshevo-schedule', 88, 156, (ctx, canvasWidth, h) => {
@@ -133,8 +86,6 @@ const cashier = (builder, w, z, base, first = 9) => {
             continue;
         }
 
-        const n = first + (i === 1 ? 1 : 0);
-
         builder.panel(
             createTicketWindowGraphic(builder),
             0xff_da_ae,
@@ -148,17 +99,6 @@ const cashier = (builder, w, z, base, first = 9) => {
         box(metal, 0xa6_a5_9e, u, base + 1.027, z + 0.117, w * 0.256, 0.067, 0.311);
         box(matte, GABLE_SHADOW_COLOR, u, base + 1.092, z + 0.15, 0.319, 0.117, 0.148);
         box(lamp, light(0xff_ef_b4), u, base + 2.189, z + 0.11, w * 0.198, 0.069, 0.069);
-
-        buildStationTravelSign(
-            builder,
-            u,
-            base + 2.453,
-            z + 0.004,
-            w * 0.26,
-            `Касса  ${n}`,
-            '',
-            0.341,
-        );
 
         level(73);
 
@@ -317,7 +257,16 @@ export const buildBolshevoSouthGate = (builder, building) => {
         const roofD = d + (city ? 0.512 : 0.298);
 
         pose(0, 0, 0, PI * 0.5, () =>
-            buildGabledRoof(builder, w + 1.167, roofD, y, peak, 0x67_66_5e, 0x61_6d_71, false),
+            buildGabledRoof(
+                builder,
+                w + 1.167,
+                roofD,
+                y,
+                peak,
+                city ? 0x67_66_5e : 0x82_55_41,
+                0x61_6d_71,
+                false,
+            ),
         );
 
         box(concrete, 0x86_83_79, 0, base - 0.182, 0, d, 0.461, w + 0.419);
@@ -458,9 +407,7 @@ const platformBooth = builder => {
     box(metal, GABLE_STEEL_COLOR, 0, 4.556, 0, 9.182, 0.117, 4.266);
 
     for (const s of [-1, 1]) {
-        builder.pose(4.385 * s, 0, 0, -PI * 0.5 * s, () =>
-            cashier(builder, 3.461, 0, 1.302, 5 + (s > 0 ? 2 : 0)),
-        );
+        builder.pose(4.385 * s, 0, 0, -PI * 0.5 * s, () => cashier(builder, 3.461, 0, 1.302));
     }
 };
 
@@ -539,17 +486,6 @@ export const buildBolshevoPlatformEntrance = (builder, building) => {
                         2.136,
                     );
 
-                    buildStationTravelSign(
-                        builder,
-                        i * open,
-                        base + 2.436,
-                        0.154,
-                        d * 0.359,
-                        i < 0 ? '↑ Вход' : '↑ Выход',
-                        '',
-                        0.374,
-                    );
-
                     box(
                         metal,
                         GABLE_PANEL_COLOR,
@@ -606,4 +542,44 @@ export const buildBolshevoPlatformEntrance = (builder, building) => {
 
         level();
     });
+};
+
+// the fenced walk follows the widening deck from the covered subway stairs to the glass hall
+export const buildBolshevoPlatformCorridor = (builder, station, section) => {
+    const {box, rod, metal, level} = builder;
+    const start = -station.length * 0.5 + 16.922;
+    const end = start + 36.726;
+    const n = 17;
+
+    for (const s of [-1, 1]) {
+        let previous;
+
+        for (let i = 0; i <= n; i++) {
+            const t = start + ((end - start) * i) / n;
+            const margin = i < n - 4 ? 0.782 : 0.782 - (i - n + 4) * 0.141;
+            const point = section(t, s * (0.5 * station.section(t) - margin));
+            const {x, y, z} = point;
+            box(metal, 0x82_8e_8e, x, y + 0.932, z, 0.115, 1.947, 0.101, point.a);
+
+            if (previous) {
+                const p = previous;
+
+                const edge = h => [
+                    [p.x, p.y + h, p.z],
+                    [x, y + h, z],
+                ];
+
+                builder.skin(metal, 0xc0_c6_be, [edge(0.141), edge(1.472)]);
+                level(192);
+
+                for (const h of [0.151, 1.383, 1.816]) {
+                    rod(metal, 0x8e_98_98, [p.x, p.y + h, p.z], [x, y + h, z], 0.054, 0.06);
+                }
+
+                level();
+            }
+
+            previous = point;
+        }
+    }
 };

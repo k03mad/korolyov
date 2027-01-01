@@ -35,7 +35,7 @@ export const buildArchedPlatformCanopy = (
     const web = value =>
         Array.from({length: n + 1}, (_, i) => ends.map(u => at(u, (i * 2) / n - 1, value)));
 
-    builder.skin(metal, 0xcc_d0_ca, web(0), side === 1);
+    builder.skin(metal, 0xac_7d_66, web(0), side === 1);
     builder.skin(matte, 0x64_6e_6d, web(-0.13), side !== 1);
 
     const chord = (v, h, tint, size) => {
@@ -86,7 +86,7 @@ export const buildArchedPlatformCanopy = (
             const leg = (lo, hi, r, tint) =>
                 rod(metal, tint, pt(u, lo, mid), pt(u, hi, mid), r, r, 10);
 
-            leg(0.083, 3.459, 0.249, ivory);
+            leg(0.083, 3.459, 0.249, 0x86_a1_ad);
             leg(0.008, 0.646, 0.299, 0x91_99_99);
             leg(3.017, 3.341, 0.364, zinc);
             leg(3.271, 3.376, 0.482, ivory);

@@ -15,8 +15,18 @@ export const bolshevoHallBuildings = [
     [5816, 4.594],
     [5740, 4.131],
     [5870, 4.633],
-    [5780, 2.994],
-    [5781, 2.994],
+    [5780, 4.658],
+    [5781, 3.145],
+];
+
+export const bolshevoFruitShades = [
+    [0.866, 3.582, 1.321, 0x24_4e_b9],
+    [3.691, 3.64, 1.361, 0xc3_27_38],
+];
+
+export const bolshevoFruitTables = [
+    [0.996, 3.102, 1.854, 0.872],
+    [4.57, 3.318, 1.454, 1.017],
 ];
 
 // the station forecourt is the layover for coaches heading to Moscow
@@ -238,6 +248,21 @@ export const prepareBolshevoHallGrounds = (cityData, helpers) => {
     glow(tickets, 4.551, 0.173, 2.919, 0xff_e6_ca);
     block(tickets, 6.692, 0, 1.426, 6.729, 0.391, 'rail');
 
+    block(f, 2.143, 6.207, 8.282, 1.537, 0.448);
+    block(f, -25.13, -5.528, 7.648, 0.104, 3.533, 'rail');
+    const kiosk = estate(5781, Math.PI).f;
+
+    for (const [x, z, r] of bolshevoFruitShades) {
+        block(kiosk, x, z - r + 0.097, 0.536, 0.436, 2.891, 'pole');
+    }
+
+    for (const [x, z, w, l] of bolshevoFruitTables) {
+        block(kiosk, x, z, w, l, 1.12);
+    }
+
+    block(kiosk, -4.279, -0.109, 0.922, 1.913, 0.951);
+    glow(kiosk, -2.818, 2.165, 2.621, 0xff_da_b4);
+
     const stops = [
         [6.421, 7.037],
         [-2.115, 7.019],
@@ -301,7 +326,7 @@ export const prepareBolshevoHallGrounds = (cityData, helpers) => {
             [-21.19, 10.122],
             [-32.958, 10.717],
         ],
-        3,
+        'asphalt',
         -0.03,
     );
 
@@ -318,7 +343,7 @@ export const prepareBolshevoHallGrounds = (cityData, helpers) => {
     );
 
     glow(f, 2.143, 7.167, 4.116, 0xff_e6_c6);
-    stroll(f, -19.67, 7.981, 14.621, 8.442, 7);
+    stroll(f, -21.521, 9.593, 7.341, 8.629, 7);
     stroll(f, -24.331, 0.228, -24.156, 10.723, 4);
     stroll(f, -13.873, 6.643, -2.788, 7.299, 3);
 };

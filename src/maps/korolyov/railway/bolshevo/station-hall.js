@@ -15,8 +15,9 @@ import {getPavilionGlass} from '../../../../city/architecture/pavilion-glass.js'
 import {buildDepartureBoard} from '../stations/concourses.js';
 
 import {buildBolshevoStreetEntrance} from './forecourt/entrance.js';
+import {buildBolshevoMarketKiosk} from './forecourt/market-kiosk.js';
 import {
-    buildBolshevoPlatformKiosk,
+    buildBolshevoWaitingShelter,
     buildBolshevoSouthGate,
     buildBolshevoPlatformEntrance,
 } from './platforms.js';
@@ -27,7 +28,7 @@ const {PI} = Math,
     silver = 0xc6_cb_cd,
     soot = 0x33_3a_3f;
 
-const layover = (builder, w, index) => {
+const layover = (builder, w) => {
     const {w: world, box, metal, lamp, light, level, matte} = builder;
     const medium = getPavilionGlass(world);
     const charcoal = 0x31_3d_42;
@@ -65,47 +66,32 @@ const layover = (builder, w, index) => {
     box(metal, charcoal, -w * 0.5, 1.253, 0.034, 0.137, 2.122, 1.208);
     level(133);
 
-    const bill = builder.graphic(
-        `railway-tickets${index}`,
-        160,
-        280,
-        (ctx, canvasWidth, h) => {
-            ctx.fillStyle = index ? '#9a2c2d' : '#20735e';
-            ctx.fillRect(0, 0, canvasWidth, h);
-            ctx.fillStyle = index ? '#e68447' : '#79c1ee';
-            ctx.beginPath();
-            ctx.arc(62, 157, 92, 0, PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#ffeed1';
+    const timetable = builder.graphic('bolshevoBusMap', 192, 320, c => {
+        c.fillStyle = '#ced0c9';
+        c.fillRect(0, 0, 192, 320);
+        c.fillStyle = '#263a4d';
+        c.fillRect(0, 0, 192, 19);
+        c.fillStyle = '#ad3937';
+        c.fillRect(0, 19, 192, 7);
 
-            for (let i = 0; i < 3; i++) {
-                ctx.fillRect(14, 183 + i * 9, 99 - i * 7, 4);
+        for (let i = 0; i < 9; i++) {
+            const u = 11 + (i % 3) * 58;
+            const y = 39 + Math.floor(i / 3) * 91;
+            c.fillStyle = '#275f80';
+            c.fillRect(u, y, 46, 6);
+            c.fillStyle = '#657777';
+
+            for (let j = 0; j < 13; j++) {
+                c.fillRect(u, y + 10 + j * 5, 10, 2);
+                c.fillRect(u + 13, y + 10 + j * 5, 21 + ((j + i) % 7), 2);
             }
-
-            ctx.font = '900 30px Arial';
-            ctx.fillText(index ? 'ЭКСПРЕСС' : 'БИЛЕТЫ', 10, 49, 139);
-            ctx.font = 'bold 14px Arial';
-            ctx.fillText(index ? 'МОСКВА' : 'НА ЭЛЕКТРИЧКУ', 14, 68, 124);
-            ctx.font = '900 66px Arial';
-            ctx.fillText(index ? '499' : '24/7', 13, 164, 134);
-            ctx.fillRect(103, 224, 38, 38);
-            ctx.fillStyle = '#3c4846';
-
-            for (let i = 0; i < 9; i++) {
-                for (let j = 0; j < 9; j++) {
-                    if (Math.sin(i * 12 + j * 3) > 0.02) {
-                        ctx.fillRect(104 + i * 4, 225 + j * 4, 4, 4);
-                    }
-                }
-            }
-        },
-        true,
-    );
+        }
+    });
 
     for (const s of [-1, 1]) {
         builder.panel(
-            bill,
-            light(0xff_f9_ea),
+            timetable,
+            0xff_ff_ff,
             -w * 0.5 + s * 0.079,
             1.256,
             0.034,
@@ -119,16 +105,6 @@ const layover = (builder, w, index) => {
         box(metal, 0x86_4d_35, 0.259, 0.459, -0.348 + i * 0.106, w - 1.383, 0.053, 0.092);
         box(metal, 0x72_46_33, 0.259, 0.714 + i * 0.094, -0.409, w - 1.383, 0.075, 0.039);
     }
-
-    builder.panel(
-        builder.letters('Станция Болшево'),
-        light(0xff_f6_e8),
-        0,
-        2.293,
-        -0.397,
-        2.475,
-        0.216,
-    );
 
     for (const i of [1, 2, 3]) {
         box(metal, charcoal, w * (i / 4 - 0.5), 0.227, -0.224, 0.073, 0.501, 0.34);
@@ -186,6 +162,53 @@ const roofLights = (builder, w, z, h) => {
     }
 };
 
+const buildPlatformWall = builder => {
+    const {box, metal, matte, level} = builder;
+
+    builder.pose(0, 0, -5.491, PI, () => {
+        box(matte, 0xca_c9_c2, 0, 1.927, -0.091, 42.58, 4.522, 0.184);
+        box(metal, 0x8d_95_97, 0, 1.052, 0.049, 42.557, 0.214, 0.119);
+
+        for (const [x, w] of [
+            [-17.219, 3.291],
+            [-13.581, 2.073],
+        ]) {
+            box(matte, 0x42_58_62, x, 3.329, 0.024, w, 0.591, 0.033);
+            buildFramedGlazing(builder, x, 0.052, w, 3.033, 3.624, 3, 0);
+        }
+
+        box(matte, 0x41_55_61, 12.432, 3.186, 0.032, 16.897, 1.557, 0.041);
+        buildFramedGlazing(builder, 12.432, 0.074, 16.897, 2.407, 3.964, 11, 0);
+        buildGlazedEntryDoors(builder, 17.872, 0.142, 4.544, 1.29, 5, 2.308);
+
+        for (const x of [-14.134, -10.712, 6.177, 9.457]) {
+            box(matte, 0xc9_c3_b5, x, 1.739, 0.895, 2.545, 0.126, 0.497);
+
+            for (const s of [-1, 1]) {
+                box(metal, 0x87_8a_86, x + s * 1.055, 1.446, 0.907, 0.107, 0.531, 0.398);
+            }
+        }
+
+        level(146);
+
+        for (const x of [-15.688, -11.143, 1.87, 3.977, 13.175]) {
+            box(metal, 0xac_b1_ab, x, 2.652, 0.183, 0.079, 2.903, 0.087);
+        }
+
+        level();
+
+        for (let i = 0; i < 5; i++) {
+            const x = 22.073 + i * 1.531;
+            box(metal, 0xcf_d1_cb, x, 1.682, 0.036, 1.548, 3.652, 0.096);
+            box(metal, 0x8b_93_93, x - 0.735, 1.805, 0.081, 0.079, 3.836, 0.077);
+
+            for (const y of [1.451, 2.884, 3.464]) {
+                box(metal, 0xa0_aa_a8, x, y, 0.089, 1.546, 0.068, 0.072);
+            }
+        }
+    });
+};
+
 // the street entrance and the stairs to the pedestrian tunnel share a much longer building
 const northHall = builder => {
     const {box, metal, matte, level, pose, concrete, lamp, light, rod} = builder;
@@ -200,8 +223,7 @@ const northHall = builder => {
 
     box(matte, 0xb7_b4_ab, 0, h - 0.107, 0, w, 0.29, d);
     box(concrete, 0xa4_a6_9e, 0, 0.032, 0, w, 0.172, d);
-    box(matte, 0xc3_bf_b0, 0, 1.993, -5.411, w, 4.344, 0.179);
-    box(metal, 0x8d_95_97, 0, 1.052, -5.54, w, 0.214, 0.119);
+    buildPlatformWall(builder);
     box(matte, 0xb7_b9_b1, 21.164, 1.763, -2.889, 0.187, 4.807, 5.184);
 
     for (const s of [-1, 1]) {
@@ -225,7 +247,6 @@ const northHall = builder => {
         );
 
         box(matte, 0xd1_d2_c8, u, 0.456, z, width, 1.264, 0.169);
-        box(matte, GABLE_CRIMSON_COLOR, u, 0.715, z + 0.071, width, 0.101, 0.056);
         const a = 1.945 * s;
         const pos = (r, k) => [center + s * r, k, z + 0.126];
 
@@ -267,19 +288,48 @@ const northHall = builder => {
         ],
     ]);
 
-    buildGlazedEntryDoors(builder, x, 5.511, 5.896, 0.109, 6, 2.376);
-    buildFramedGlazing(builder, x, 5.486, 8.401, 2.546, 4.001, 6, 0);
+    buildGlazedEntryDoors(builder, x, 5.511, 6.887, 0.449, 7, 2.345);
+    box(matte, GABLE_PANEL_COLOR, x, 3.407, 5.496, 8.371, 1.237, 0.128);
 
     for (const s of [-1, 1]) {
-        box(matte, GABLE_TRIM_COLOR, x + s * 3.558, 1.259, 5.496, 1.258, 2.562, 0.129);
+        box(matte, GABLE_TRIM_COLOR, x + s * 3.822, 1.392, 5.496, 0.759, 2.813, 0.129);
     }
+
+    for (const [u, title, sub] of [
+        [-2.848, '← 1 Платформа', 'Поезда на Москву'],
+        [-1.017, '↑ 2 Платформа', 'Поезда на Монино'],
+        [0.976, '↑ Пригородные кассы', ''],
+        [2.858, '↑ 3 Платформа', 'Поезда «Экспресс»'],
+    ]) {
+        buildStationTravelSign(builder, x + u, 3.264, 5.638, 1.779, title, sub, 0.694);
+    }
+
+    buildStationTravelSign(
+        builder,
+        -3.381,
+        2.986,
+        5.721,
+        2.446,
+        'Станция Болшево',
+        'Bolshevo station',
+        0.751,
+    );
+
+    for (let i = 0; i < 3; i++) {
+        const y = 0.44 - i * 0.139;
+        const v = 6.136 + 0.33 * i;
+        box(concrete, 0x8c_85_78, x, (y - 0.114) * 0.5, v, 8.287, y + 0.114, 0.347);
+        box(matte, 0xca_94_28, x, y - 0.052, v + 0.177, 8.291, 0.082, 0.024);
+    }
+
+    box(concrete, 0x94_8c_82, x, 0.161, 5.731, 8.282, 0.564, 0.543);
 
     for (const s of [-1, 1]) {
         box(metal, GABLE_STEEL_COLOR, x + s * 2.459, 4.147, 6.923, 0.088, 1.386, 0.105);
     }
 
-    box(matte, soot, x, 3.921, 6.937, 4.995, 1.526, 0.16);
-    const timer = buildDepartureBoard(builder, 1, x, 7.056, 3.932);
+    box(matte, soot, x, 4.568, 6.937, 4.586, 1.469, 0.16);
+    const timer = buildDepartureBoard(builder, 1, x, 7.056, 4.572);
     gates(builder, x, 2.068, 9);
     gates(builder, -17.514, 2.948, 5, PI * 0.5);
 
@@ -302,39 +352,6 @@ const northHall = builder => {
         box(matte, GABLE_CRIMSON_COLOR, 2.606, 0.72, z + 0.083, 5.794, 0.108, 0.073);
         box(metal, GABLE_PANEL_COLOR, -5.41, 2.011, z, 0.191, 4.234, 0.169);
         buildGlazedEntryDoors(builder, 2.738, z + 0.153, 3.536, 0.113, 4);
-
-        buildStationTravelSign(
-            builder,
-            1.357,
-            2.918,
-            0.15,
-            2.887,
-            '↑ Подземный ход',
-            'К платформам 1 и 2',
-            0.697,
-        );
-
-        buildStationTravelSign(
-            builder,
-            4.098,
-            2.918,
-            0.15,
-            2.583,
-            '↑ 3  Платформа',
-            'Болшево — Москва',
-            0.697,
-        );
-
-        buildStationTravelSign(
-            builder,
-            -2.762,
-            2.918,
-            0.145,
-            4.542,
-            '1  Москва       2  Монино',
-            'Пешеходный переход',
-            0.729,
-        );
 
         for (const s of [-1, 1]) {
             const innerX = -2.793 + s * 2.154;
@@ -379,22 +396,12 @@ const northHall = builder => {
         box(matte, GABLE_PANEL_COLOR, 1.207, 1.184, 0.04, 3.47, 2.695, 0.148);
         buildGlazedEntryDoors(builder, -2.373, 0.144, 3.689, 0.122, 4);
 
-        buildStationTravelSign(
-            builder,
-            -2.461,
-            2.86,
-            0.19,
-            4.738,
-            'Вход на платформу 3',
-            'Москва-Ярославская',
-        );
-
         box(matte, 0x67_68_63, 4.204, 1.914, 0.051, 2.598, 4.39, 0.17);
         buildWallMountedAcUnit(builder, 0.368, 3.116, 0.165);
     });
 
-    for (const [i, [u, v, a, width]] of bolshevoShelters.entries()) {
-        pose(u, builder.ground(u, v), v, a, () => layover(builder, width, i));
+    for (const [u, v, a, width] of bolshevoShelters) {
+        pose(u, builder.ground(u, v), v, a, () => layover(builder, width));
     }
 
     level(164);
@@ -413,8 +420,8 @@ const northHall = builder => {
         }
     });
 
-    box(metal, GABLE_TRIM_COLOR, -5.842, 1.657, 5.718, 3.026, 1.866, 0.135);
-    builder.panel(poster, 0xff_ff_ff, -5.842, 1.657, 5.795, 2.957, 1.813);
+    box(metal, GABLE_TRIM_COLOR, -5.364, 1.657, 5.718, 3.026, 1.866, 0.135);
+    builder.panel(poster, 0xff_ff_ff, -5.364, 1.657, 5.795, 2.957, 1.813);
     level();
     return timer;
 };
@@ -549,39 +556,7 @@ const platformHall = builder => {
                 box(matte, GABLE_TRIM_COLOR, -6.801, s + 1.192, 0, 1.247, 2.537, 0.165);
                 box(matte, GABLE_PANEL_COLOR, 5.923, s + 1.192, 0, 2.868, 2.537, 0.165);
 
-                for (let i = -2; i < 2; i++) {
-                    let directionLabel;
-
-                    if (i === 1) {
-                        directionLabel = 'Подземный переход';
-                    } else {
-                        directionLabel = i < 0 ? '↑ Выход в город' : '↑ К поездам';
-                    }
-
-                    buildStationTravelSign(
-                        builder,
-                        i * 3.527 + 1.018,
-                        s + 2.666,
-                        0.126,
-                        3.484,
-                        directionLabel,
-                        '',
-                        0.43,
-                    );
-                }
-
                 buildFramedGlazing(builder, 0, 0, end * 2, 4.183, h + 0.003, 12, 0);
-
-                buildStationTravelSign(
-                    builder,
-                    -11.885,
-                    4.455,
-                    0.154,
-                    3.746,
-                    'Станция Болшево',
-                    'Bolshevo station',
-                    0.913,
-                );
 
                 for (const u of [8.764, 11.798, 15.926]) {
                     buildWallMountedAcUnit(builder, u, 4.435, 0.1);
@@ -658,8 +633,12 @@ export const buildBolshevoStationHall = (builder, building) => {
         return platformHall(builder, building);
     }
 
-    if (building.id === 5780 || building.id === 5781) {
-        return buildBolshevoPlatformKiosk(builder, building);
+    if (building.id === 5780) {
+        return buildBolshevoWaitingShelter(builder, building);
+    }
+
+    if (building.id === 5781) {
+        return builder.pose(0, 0, 0, PI, () => buildBolshevoMarketKiosk(builder, building));
     }
 
     if (building.id === 5740 || building.id === 5870 || building.id === 117) {

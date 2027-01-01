@@ -1,3 +1,4 @@
+import {getCourtyardEdgeFrame} from '../../buildings/courtyard-layout.js';
 import {prepareIsaevaSquare} from '../../streets/isaeva/station-square-plan.js';
 import {prepareTsvetaevoyWorkshopSquare} from '../../streets/mariny-tsvetaevoy/service-plan.js';
 import {
@@ -52,6 +53,10 @@ export const getBolshevoStationOutline = (i, xy) => {
 
     if (i === 5771 || i === 5772) {
         return getBolshevoMarketOutline(i);
+    }
+
+    if (i === 5781) {
+        return [-4817, -13_724, -4853, -13_723, -4856, -13_798, -4819, -13_799];
     }
 
     if (i === 5813) {
@@ -396,7 +401,36 @@ const eastShops = (cityData, {frame, glow, tiles, estate}) => {
     }
 };
 
-const schoolPlaza = ({frame, glow, tiles, entry, pad, estate, block}) => {
+const schoolPlaza = (cityData, {frame, glow, tiles, entry, pad, estate, block}) => {
+    const shops = cityData.architecture[120];
+    const front = getCourtyardEdgeFrame(frame, shops, 2);
+    const west = getCourtyardEdgeFrame(frame, shops, 1);
+    const east = getCourtyardEdgeFrame(frame, shops, 3);
+    block(front, 3.659, 1.359, 22.633, 2.822, 3.221);
+    block(front, -5.574, 3.277, 1.746, 0.889, 0.876);
+    block(front, -8.713, 0.5, 1.656, 0.742, 0.161);
+    block(front, 6.417, 2.963, 1.142, 0.564, 0.216);
+    block(front, 13.314, 3.163, 1.117, 0.942, 0.247);
+    block(west, -0.644, 0.973, 2.887, 1.675, 0.697);
+
+    for (const x of [0.062, 6.575]) {
+        block(east, x, 2.273, 0.098, 0.098, 3.113, 'pole');
+    }
+
+    for (let i = 0; i < 5; i++) {
+        block(
+            frame(-467.11 - 0.732 * i, -1391.878 + 0.368 * i, -1.517 + i * 0.072),
+            0,
+            0,
+            1.019,
+            0.445,
+            1.149,
+            'rail',
+        );
+    }
+
+    glow(front, -9.443, 0.53, 2.964, 0xa9_fe_88);
+    glow(west, -0.653, 1.593, 3.133, 0xfc_df_b9);
     const origin = frame(0, 0);
 
     tiles(
@@ -407,7 +441,7 @@ const schoolPlaza = ({frame, glow, tiles, entry, pad, estate, block}) => {
             [-438.85, -1369.923],
             [-493.295, -1366.671],
         ],
-        3,
+        'asphalt',
         -0.022,
     );
 
@@ -484,8 +518,6 @@ const schoolPlaza = ({frame, glow, tiles, entry, pad, estate, block}) => {
         [-443.817, -1376.351, 13.421],
         [-444.34, -1413.26, 14.261],
         [-457.784, -1446.39, 17.584],
-        [-481.4, -1374.34, 18.212],
-        [-485.58, -1371.68, 16.527],
     ]) {
         tree(x, z, h, 0, true);
     }
@@ -501,7 +533,7 @@ export const prepareBolshevoStationSquare = (cityData, helpers) => {
     prepareTikhomirovoyGardens(cityData, helpers);
     prepareBolshevoEastSquare(cityData, helpers);
     prepareIsaevaSquare(cityData, helpers);
-    schoolPlaza(helpers);
+    schoolPlaza(cityData, helpers);
     eastShops(cityData, helpers);
     stationPassage(helpers);
     marketYard(helpers);

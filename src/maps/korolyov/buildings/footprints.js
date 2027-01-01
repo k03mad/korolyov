@@ -800,6 +800,7 @@ const communalStreet = new Set([3191, 5619, 5629]);
 
 const streetNumbers = new Map([
     [114, '1Б'],
+    [119, '1А'],
     [5813, '1Бс1'],
     [2331, '4А'],
     [2338, '29'],
@@ -2364,7 +2365,7 @@ export const prepareKorolyovBuildings = createStagedTask(function* () {
             building.street = cosmicQuarterSite.street;
         }
 
-        if (i === 114 || i === 5813 || i === 5800 || i === 5760 || i === 5782) {
+        if (i === 114 || i === 119 || i === 5813 || i === 5800 || i === 5760 || i === 5782) {
             building.street = 'Станционная площадь';
         }
 

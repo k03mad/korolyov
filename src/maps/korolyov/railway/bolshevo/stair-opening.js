@@ -2,8 +2,19 @@ import * as T from 'three';
 
 // the platform and town ground share an unbroken height field. Trace the part below the sill
 // only on the opening itself, including the side walls seen at a shallow angle
-export const buildBolshevoStairOpening = (builder, x, y, z, width, depth, angle) => {
-    if (!builder.w.stairWell) {
+export const buildBolshevoStairOpening = (
+    builder,
+    x,
+    y,
+    z,
+    width,
+    depth,
+    angle,
+    hasDaylight = false,
+) => {
+    const key = hasDaylight ? 'shopStairWell' : 'stairWell';
+
+    if (!builder.w[key]) {
         const material = new T.MeshBasicMaterial({color: 0xff_ff_ff});
 
         material.onBeforeCompile = shader => {
@@ -50,7 +61,7 @@ export const buildBolshevoStairOpening = (builder, x, y, z, width, depth, angle)
         if(wheel<.086)tread=mix(vec3(.087),vec3(.56),step(.068,wheel));
         vec3 tint=wall<t?tile:tread;
         float f=clamp(at.y*.17+hit*.194,.0,1.);
-        tint*=mix(vec3(.809,.807,.745),vec3(.24,.83,.249),f);
+        tint*=mix(vec3(.809,.807,.745),${hasDaylight ? 'vec3(.32,.33,.31)' : 'vec3(.24,.83,.249)'},f);
         tint*=.433+.393*exp(-hit*.71)+.106*sin(at.y*3.);
         if(at.y>span.w-.009)tint*=.453;
         diffuseColor=vec4(tint,1.);
@@ -58,15 +69,15 @@ export const buildBolshevoStairOpening = (builder, x, y, z, width, depth, angle)
       )}`;
         };
 
-        material.customProgramCacheKey = () => 'station-opening';
-        builder.w.stairWell = material;
+        material.customProgramCacheKey = () => key;
+        builder.w[key] = material;
     }
 
     const channel = [Math.cos(angle), Math.sin(angle), width, depth];
     const at = (u, v) => [x + width * (u - 0.5), y, z - depth * v, u, v];
 
-    builder.part(builder.w.stairWell, 'shaft', channel, () =>
-        builder.skin(builder.w.stairWell, 0xff_ff_ff, [
+    builder.part(builder.w[key], 'shaft', channel, () =>
+        builder.skin(builder.w[key], 0xff_ff_ff, [
             [at(0, 0), at(1, 0)],
             [at(0, 1), at(1, 1)],
         ]),

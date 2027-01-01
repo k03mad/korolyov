@@ -21,9 +21,12 @@ const north = [
 const terminus = [24, 30, 49, 46, 39, 56, 59, 53, 60, 61, 75, 72, 95, 99];
 const depart = [-99, -95, 69, 76, 67, 65, 62, 66, 57, 58, 43, 29, 23];
 
+// the edge beside the square ends at the footbridge approach, the island continues beyond it
+const bolshevoMoscowPlatform = ['Болшево', -413.517, -1360.876, 263.122, 6.791];
+
 const stops = [
     ['Подлипки-Дачные', -3161, -1274, 256, 4.03],
-    ['Болшево', -360, -1353, 256, 4.064],
+    ['Болшево', -335.584, -1355.107, 338.058, 8.936],
     ['Валентиновка', 1555, -1217, 256, 3.271],
     ['Загорянская', 3060, -1389, 256, 3.248],
     ['Болшево', -594, -1852, 256, 7.353],
@@ -438,14 +441,19 @@ export const prepareKorolyovRailNetwork = cityData => {
                     12.875,
                 );
             };
+        } else if (id === 1 && island) {
+            // the path narrows to the enclosed stairs at the west end
+            section = d =>
+                nominal -
+                3.051 * clamp((-d - 116) * 0.051, 0, 1) -
+                1.598 * clamp((d - 96) * 0.025, 0, 1);
+        } else if (id === 1) {
+            section = d =>
+                nominal +
+                0.873 * clamp((d - 65) * 0.054, 0, 1) -
+                2.625 * clamp((-d - 72) * 0.058, 0, 1);
         } else {
-            section =
-                id === 1 && !island
-                    ? d => 4.064 + 4.982 * clamp((92 - Math.abs(d - 14)) * 0.045, 0, 1)
-                    : d =>
-                          id === 1 && island
-                              ? 8.703 - 0.916 * clamp((-d - 118) * 0.1, 0, 1)
-                              : nominal;
+            section = () => nominal;
         }
 
         const width = section(0);
@@ -498,7 +506,7 @@ export const prepareKorolyovRailNetwork = cityData => {
 
     for (let i = 0; i < 4; i++) {
         platform(routes[0], i);
-        platform(routes[1], i);
+        platform(routes[1], i, 1, i === 1 ? bolshevoMoscowPlatform : stops[i]);
     }
 
     platform(routes[2], 4, -1);

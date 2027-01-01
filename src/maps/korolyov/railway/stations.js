@@ -39,6 +39,7 @@ import {
     buildBolshevoConstructionMarket,
     buildBolshevoProduceMarket,
 } from './bolshevo/north-market.js';
+import {buildBolshevoPlatformCorridor} from './bolshevo/platforms.js';
 import {buildPodmoskovyeRetailComplex} from './bolshevo/podmoskovye.js';
 import {buildBolshevoMarketLights, buildShkolnayaShops} from './bolshevo/shkolnaya-shops.js';
 import {buildChildhoodAcademy, buildBolshevoGoodsYard} from './bolshevo/south-side.js';
@@ -335,6 +336,11 @@ const trainsStopHere = (builder, station) => {
 
         if (bolshevo) {
             buildPlatformEdge(builder, station, section, d, span);
+
+            if (id === 1 && (j === 0 || j === n - 1)) {
+                const end = (j === 0 ? -1 : 1) * (span * 0.5 - 0.108);
+                strip(matte, grey, end, -0.721, 0, 0.196, 1.343, station.section(d + end) - 0.236);
+            }
         } else {
             let stripColor;
 
@@ -381,7 +387,14 @@ const trainsStopHere = (builder, station) => {
 
         strip(matte, 0x60_54_48, -span * 0.5, 0.002, 0.107, 0.016, 0.019, width - 0.324);
         strip(matte, ice, 0, -0.353, depth - 0.061, span + 0.063, 0.196, 0.137);
-        const fence = !station.island && (!nearBridge || at.x < -3228.8) && !building;
+
+        const byStationHall =
+            id === 1 &&
+            !station.island &&
+            ((at.x >= -539.5 && at.x <= -481.9) || (at.x >= -433.6 && at.x <= -398.61));
+
+        const fence =
+            !station.island && (!nearBridge || at.x < -3228.8) && !building && !byStationHall;
 
         if (shelter) {
             buildPlatformShelter(builder, strip, span, depth);
@@ -501,7 +514,7 @@ const trainsStopHere = (builder, station) => {
 
         level(323);
 
-        if (!pod && !stair && j % 6 === 1 && !cityData.houseAt(at.x, at.z, 1.251)) {
+        if (!pod && id !== 1 && !stair && j % 6 === 1 && !cityData.houseAt(at.x, at.z, 1.251)) {
             const sign = Math.min(5.96, 2.27 + 0.281 * name.length);
             let pole;
 
@@ -535,6 +548,7 @@ const trainsStopHere = (builder, station) => {
         if (
             !stair &&
             !(bolshevo && roof) &&
+            !(id === 1 && at.x < -450) &&
             !(pod && building) &&
             (!station.island || width > 5.231) &&
             j % 5 === 3 &&
@@ -556,12 +570,15 @@ const trainsStopHere = (builder, station) => {
 
         level();
 
-        if (stair || rnd() > (city ? 0.667 : 0.374)) {
+        const corridor = id === 1 && station.island && at.x < -450;
+
+        if (stair || (corridor && building) || rnd() > (city ? 0.667 : 0.374)) {
             continue;
         }
 
         for (let m = 0; m < 1 + 2 * rnd(); m++) {
-            const point = section(d - 2.643 + 0.912 * m, -depth + 1.042 + 0.316 * rnd());
+            const across = corridor ? 0.67 * (rnd() - 0.5) : -depth + 1.042 + 0.316 * rnd();
+            const point = section(d - 2.643 + 0.912 * m, across);
             const {x: innerX, z: innerZ, a: innerAngle} = point.at;
             const hall = cityData.houseAt(innerX, innerZ, 0.343);
 
@@ -574,9 +591,13 @@ const trainsStopHere = (builder, station) => {
                 z: innerZ,
                 y: point.h,
                 k: Math.floor(16_127 * rnd()),
-                a: innerAngle - side * 1.234 + rnd() - 0.5,
+                a: innerAngle - (corridor ? 0 : side * 1.234) + rnd() - 0.5,
             });
         }
+    }
+
+    if (id === 1 && station.island) {
+        buildBolshevoPlatformCorridor(builder, station, section);
     }
 
     return poster;

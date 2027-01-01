@@ -138,7 +138,16 @@ const roadPaint = world => {
         }
         worn=mix(worn,ink,(.629+.316*wearFactor)*stripe*(1.-smoothstep(125.,295.,length(vViewPosition))));
         vec3 earth=vec3(.22,.136,.069)*(.684+chip.g*1.75+1.37*dirt)*(1.-.39*tyre);
-        if(rank< -1.5){
+        if(rank< -2.5){
+          vec2 uv=vec2(vStreet.x,course);
+          float broad=texture2D(map,uv*.024).g;
+          float grit=texture2D(map,uv*.218).r;
+          float scrape=uv.y+1.47*sin(uv.x*.19+2.38*broad)+.618*cos(uv.y*.37+uv.x*.27);
+          float rutDepth=abs(abs(mod(scrape,9.54)-4.77)-1.12);
+          float tracks=1.-smoothstep(.064,.284+aaV,rutDepth+.072*cos(uv.x*23.));
+          vec3 soil=mix(vec3(.235,.116,.048),vec3(.497,.289,.139),smoothstep(.018,.193,broad+grit*.74));
+          earth=soil*(.675+1.037*dirt+1.476*chip.r+.73*grit)*(1.-.31*tracks*smoothstep(.04,.137,grit+broad));
+        }else if(rank< -1.5){
           float track=vStreet.x+.784*sin(course*.259+1.732)+.669*cos(vStreet.x*.52+course*.211)+.091*dirt;
           float roll=abs(abs(mod(track,7.162)-3.581)-.967);
           float broad=texture2D(map,vec2(vStreet.x,course)*.023).r;

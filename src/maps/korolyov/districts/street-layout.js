@@ -48,6 +48,7 @@ import {
 } from '../roads/pedestrian-crossings.js';
 import {isTorfTurn} from '../roads/settlement-turns.js';
 import {prepareKorolyovSpeedBumps} from '../roads/speed-bumps.js';
+import {placeLaneCars} from '../streets/1-y-grazhdansky/gardens-plan.js';
 import {placeWestApproachCars} from '../streets/bolshevskoe-shosse/west-approach-plan.js';
 import {placeClinicYardCars} from '../streets/dzerzhinskogo/clinic-plan.js';
 import {placeDzerzhinskogoCars} from '../streets/dzerzhinskogo/street-plan.js';
@@ -1005,6 +1006,7 @@ const roadside = function* (cityData, rnd) {
                     (road.id === 2143 && side > 0) ||
                     road.id === 2147 ||
                     (road.id === 2234 && d > 441 && d < 631) ||
+                    (road.id === 2305 && d > 145) ||
                     (side > 0 && (road.id === 2267 || (road.id === 2268 && d < 83)));
 
                 if (!localLights && !findDriveway(road, side, p.d, 0.72)) {
@@ -1431,6 +1433,10 @@ const parking = function* (cityData, rnd) {
 
         if (road.id === 743) {
             placeStoreCars(cityData, park, true);
+        }
+
+        if (road.id === 2305) {
+            placeLaneCars(park, road);
         }
 
         if (road.id === 747) {

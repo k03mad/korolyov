@@ -358,7 +358,9 @@ export const buildCourtyardPaving = (cityData, walk, road) => {
 
         const pitch = pattern === 2 ? 1.847 : 0.361;
 
-        const dirt = pattern === 'earth',
+        const clearing = pattern === 'clearing';
+
+        const dirt = clearing || pattern === 'earth',
             paved = pattern === 'asphalt' || dirt;
 
         const surface = paved ? road : walk;
@@ -399,7 +401,7 @@ export const buildCourtyardPaving = (cityData, walk, road) => {
                                 -5,
                                 3.54,
                                 -56,
-                                -2,
+                                clearing ? -3 : -2,
                             ),
                         );
                     } else if (paved) {

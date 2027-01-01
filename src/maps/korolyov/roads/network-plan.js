@@ -844,6 +844,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     const laneVerges = new Map();
 
     for (const [id, width] of [
+        [2305, 44],
         [2308, 40],
         [2238, 46],
     ]) {

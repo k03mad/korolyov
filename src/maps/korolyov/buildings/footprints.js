@@ -197,6 +197,15 @@ import {tradingCourtBuildings} from './shops/trading-courts-plan.js';
 
 // these buildings supply their own complete volumes as well as detailed street elevations
 export const customBuildingIds = new Set([
+    5970,
+    5959,
+    5926,
+    5823,
+    5960,
+    5958,
+    5967,
+    5968,
+    5969,
     5094,
     5093,
     5131,
@@ -844,6 +853,7 @@ const streetNumbers = new Map([
     [5086, '11к2'],
     [5711, '2'],
     [5739, '22А'],
+    [5970, '11'],
     [5730, '2А'],
     [5691, '15А'],
     [114, '1Б'],
@@ -928,6 +938,15 @@ const streetNumbers = new Map([
 
 // floor schedules for distinctive civic buildings in the local extract
 const exceptions = new Map([
+    [5970, [3, 1, 3.586]],
+    [5959, [3, 1, 3.621]],
+    [5926, [3, 1, 3.267]],
+    [5823, [3, 1, 3.782]],
+    [5960, [1, 1, 2.994]],
+    [5958, [1, 1, 2.605]],
+    [5967, [1, 1, 2.786]],
+    [5968, [1, 1, 2.594]],
+    [5969, [1, 1, 2.84]],
     [5094, [7, 4, 15.284]],
     [5093, [7, 3, 11.891]],
     [5131, [7, 1, 7.383]],
@@ -2482,6 +2501,10 @@ export const prepareKorolyovBuildings = createStagedTask(function* () {
             building.street = 'Станционная площадь';
         }
 
+        if (i === 5970) {
+            building.street = '1-й Гражданский переулок';
+        }
+
         if (i === 5730) {
             building.street = 'Станционная улица';
         }
@@ -2542,6 +2565,14 @@ export const prepareKorolyovBuildings = createStagedTask(function* () {
 
         building.spans = getBuildingShadowStrips(building);
         architecture.push(building);
+
+        // на расчищенном участке 13 в 1-м Гражданском переулке осталась одна ель
+        if (i === 5817 || i === 5966) {
+            building.number = '';
+            building.street = '';
+            building.platform = true;
+            continue;
+        }
 
         // на Аржакова контур обозначает навес, на Космонавтов два старых павильона уступили место тротуару
         // у Подлипок на месте двух павильонов теперь стоянка и открытый металлический каркас

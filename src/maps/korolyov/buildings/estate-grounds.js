@@ -60,6 +60,7 @@ import {preparePodlipkiStationGarden} from '../railway/podlipki-dachnye/station-
 import {prepareValentinovkaTicketOfficeGrounds} from '../railway/valentinovka/station.js';
 import {prepareOboldinoTerminus} from '../roads/oboldino.js';
 import {prepareSettlementTurns} from '../roads/settlement-turns.js';
+import {prepareGrazhdanskyGardens} from '../streets/1-y-grazhdansky/gardens-plan.js';
 import {
     prepareCampusGrounds,
     prepareCampusParking,
@@ -587,6 +588,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareDurylinGrounds(cityData, helpers);
     prepareGardenLanes(cityData, helpers);
     prepareStationHouses(cityData, helpers);
+    prepareGrazhdanskyGardens(cityData, helpers);
     prepareWorkersHouses(cityData, helpers);
     prepareSchool2(cityData, helpers);
     prepareStadium(cityData, helpers);

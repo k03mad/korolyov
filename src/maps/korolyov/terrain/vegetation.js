@@ -557,6 +557,26 @@ const orchards = function* (cityData, tree) {
         return edge && edge.dist < edge.road.gardenHalf + margin;
     };
 
+    // после участков с ручными посадками продолжаем прежнюю последовательность соседних садов
+    const gardenSeeds = new Map([
+        // Грабина, 8А
+        [2561, 3_301_559_787],
+        // Малая Комитетская, 11
+        [3287, 2_023_398_926],
+        // 1-й Гражданский переулок, 13
+        [5818, 529_342_084],
+        // 1-й Гражданский переулок, 9
+        [5824, 726_084_736],
+        // Железнодорожная, 7/14 и 8/15
+        [5864, 3_752_980_458],
+        // 1-й Гражданский переулок, 10
+        [5927, 1_146_522_218],
+        // 1-й Гражданский переулок, 12
+        [5960, 2_916_817_628],
+        // бывшая постройка у ворот рынка
+        [5967, 881_138_891],
+    ]);
+
     let rng = random(803_902);
     const shrubs = rect(0, 0, 0.78, 0.78);
 
@@ -565,19 +585,8 @@ const orchards = function* (cityData, tree) {
             yield;
         }
 
-        // resume the original garden sequence after the hand-planted plot at Grabina 8A
-        if (b.id === 2561) {
-            rng = random(3_301_559_787);
-        }
-
-        // за садами домов 7/14 и 8/15 на Железнодорожной сохраняем прежний порядок посадок
-        if (b.id === 5864) {
-            rng = random(3_752_980_458);
-        }
-
-        // changes to the path at Malaya Komitetskaya 11 must not move neighbouring gardens
-        if (b.id === 3287) {
-            rng = random(2_023_398_926);
+        if (gardenSeeds.has(b.id)) {
+            rng = random(gardenSeeds.get(b.id));
         }
 
         if (

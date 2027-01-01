@@ -1,6 +1,7 @@
 import {addFenceColliders, getCourtyardEdgeFrame} from '../../../buildings/courtyard-layout.js';
 
 export const marketYardOrigin = [-448.35, -1477.1, 0];
+export const marketGardenCorner = [93.893, -23.099];
 
 // восточные ворота доступны пешком, машины заезжают за магазины у сыроварни
 export const alignMarketYardLanes = links => {
@@ -98,7 +99,7 @@ export const yardFences = [
             [44.549, -20.218],
             [53.345, -20.762],
             [74.706, -21.736],
-            [93.893, -23.099],
+            marketGardenCorner,
         ],
     ],
     [
@@ -283,11 +284,6 @@ export const prepareMarketYard = (
         [39.844, -42.015, 13.638, 1],
         [42.572, -35.773, 11.652, 2],
         [43.954, -28.413, 13.179, 3],
-        [47.411, -23.805, 9.71, 0],
-        [62.514, -24.83, 9.411, 1],
-        [82.788, -25.216, 11.716, 3],
-        [89.958, -27.229, 10.922, 1],
-        [93.056, -25.299, 8.713, 2],
         [-5.394, 17.847, 11.734, 1],
         [-1.85, 12.658, 9.147, 0],
     ]) {

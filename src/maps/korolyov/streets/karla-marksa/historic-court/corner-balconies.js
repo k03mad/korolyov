@@ -82,10 +82,13 @@ export const buildInsetBay = (builder, b, edge, w, color, y, base, plinth) => {
     const end = edge === 0 || edge === 3;
     const isGreen = b.id === 2433;
     const isPink = b.id === 2431;
+    const isTimber = b.id === 2483;
     const x = dir * (w - span) * 0.5;
     const h = b.height - y;
     const z = 0.192;
-    const upperPanel = isPink ? 0x9f_80_5b : 0x9b_48_38;
+    const lowerPanel = isGreen ? 0x82_8e_66 : 0xa8_7a_62;
+    const topPanel = isPink ? 0x9f_80_5b : 0x9b_48_38;
+    const upperPanel = isGreen ? 0x8e_ab_b6 : topPanel;
 
     buildGlazing(
         builder,
@@ -94,8 +97,8 @@ export const buildInsetBay = (builder, b, edge, w, color, y, base, plinth) => {
         span - 0.425,
         0.511,
         y - 0.516,
-        isGreen ? 0x70_46_37 : cream,
-        isGreen ? 0x82_8e_66 : 0xa8_7a_62,
+        isGreen || isTimber ? 0x70_46_37 : cream,
+        isTimber ? iron : lowerPanel,
         true,
     );
 
@@ -106,10 +109,49 @@ export const buildInsetBay = (builder, b, edge, w, color, y, base, plinth) => {
         span - 0.425,
         y,
         h - 0.131,
-        isPink ? 0xce_af_84 : cream,
-        isGreen ? 0x8e_ab_b6 : upperPanel,
-        !isGreen,
+        isPink || isTimber ? 0xce_af_84 : cream,
+        isTimber ? iron : upperPanel,
+        !isGreen && !isTimber,
     );
+
+    if (isTimber) {
+        for (const floor of [0.511, y]) {
+            box(builder.matte, iron, x, floor + 2.982, z + 0.083, span - 0.354, 0.849, 0.092);
+            box(builder.matte, iron, x, floor + 1.093, z + 0.101, span - 0.347, 0.107, 0.116);
+            box(builder.matte, 0x68_49_37, x, floor + 1.199, z + 0.106, span - 0.381, 0.087, 0.114);
+            builder.level(174);
+            const n = end ? 7 : 12;
+            const tint = floor < y ? iron : 0xc2_a0_77;
+
+            for (let i = 1; i < n; i++) {
+                box(
+                    builder.metal,
+                    tint,
+                    x + (span - 0.413) * (i / n - 0.5),
+                    floor + 1.87,
+                    z + 0.097,
+                    0.031,
+                    1.356,
+                    0.054,
+                );
+            }
+
+            for (let i = 1; i < 4; i++) {
+                box(
+                    builder.metal,
+                    tint,
+                    x,
+                    floor + 1.16 + 0.355 * i,
+                    z + 0.105,
+                    span - 0.4,
+                    0.032,
+                    0.054,
+                );
+            }
+
+            builder.level();
+        }
+    }
 
     for (const s of [-1, 1]) {
         const u = x + s * (span * 0.5 - 0.116);
@@ -151,7 +193,7 @@ export const buildInsetBay = (builder, b, edge, w, color, y, base, plinth) => {
     }
 };
 
-const buildProjectedBay = (builder, x, y, w, d, h, shade, dir = 0) => {
+export const buildProjectedBay = (builder, x, y, w, d, h, shade, dir = 0) => {
     const {box, metal, concrete, pose} = builder;
     box(concrete, cream, x, y - 0.103, d * 0.5, w + 0.183, 0.206, d + 0.178);
     const open = shade === null;

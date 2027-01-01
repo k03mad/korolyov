@@ -26,6 +26,7 @@ const iron = 0x5e_5b_53;
 const sides = [-1, 1];
 
 const finishes = new Map([
+    [2483, [0xe8_db_b7, 0x9f_42_36, wallFinish.stucco]],
     [2430, [0xf1_df_ac, 0x99_47_3c, wallFinish.stucco]],
     [2431, [0xe4_c6_b8, 0x90_45_3e, wallFinish.stucco]],
     [2432, [0xd2_c3_a9, 0x79_6d_65, wallFinish.silicate]],
@@ -81,7 +82,7 @@ const buildCornerWall = (builder, b, edge, w, ground) => {
     const {box, metal, plaster} = builder;
     const [color, plinth, tile] = finishes.get(id);
     const isBrick = id === 2432;
-    const isRenovated = id === 2430 || isBrick;
+    const isRenovated = id === 2430 || isBrick || id === 2483;
     const isYard = edge === 1 || edge === 2;
     const long = edge === 4 || edge === 5;
     const [inner, door] = insideDoor(id);
@@ -197,14 +198,20 @@ const buildCornerWall = (builder, b, edge, w, ground) => {
     }
 
     if (isYard) {
-        buildCornerEntrance(builder, entry, ground(entry), false, id === 2430 && edge === 1);
+        buildCornerEntrance(
+            builder,
+            entry,
+            ground(entry),
+            false,
+            (id === 2430 && edge === 1) || id === 2483,
+        );
 
         if (edge === inner) {
             buildCornerEntrance(builder, door, ground(door), true, false);
         }
 
         buildRainPipe(builder, edge === 1 ? -step : step * 0.5, top, 0.143);
-        const shade = id === 2430 || isBrick ? 0xc1_a0_42 : iron;
+        const shade = isRenovated ? 0xc1_a0_42 : iron;
         builder.level(231);
         box(metal, shade, 0, y - 0.294, 0.187, w, 0.063, 0.078);
         const u = (edge === 1 ? 1 : -1) * (w * 0.5 - 0.629);
@@ -251,7 +258,7 @@ const buildCornerWall = (builder, b, edge, w, ground) => {
     }
 };
 
-export const buildCornerHouse = (builder, b) => {
+export const buildCornerHouse = (builder, b, street = buildCornerWall) => {
     const {id, w, l, height} = b;
     const loop = corners(b, builder.f);
 
@@ -264,10 +271,14 @@ export const buildCornerHouse = (builder, b) => {
                 v + Math.sin(a) * (x - span * 0.5) + Math.cos(a) * 0.5,
             );
 
-        builder.pose(0, 0, 0.071, 0, () => buildCornerWall(builder, b, i, span, ground));
+        const elevation = i === 1 || i === 2 ? buildCornerWall : street;
+
+        builder.pose(0, 0, 0.071, 0, () =>
+            elevation(builder, b, i, span, ground, ...finishes.get(id)),
+        );
     });
 
-    const isFresh = id === 2432 || id === 2430;
+    const isFresh = id === 2432 || id === 2430 || id === 2483;
 
     buildCornerRoof(builder, w, l, 5.856, height + 0.064, {
         metalColor: isFresh ? 0x92_99_96 : 0x70_6f_68,
@@ -286,7 +297,7 @@ export const buildCornerHouse = (builder, b) => {
             [s * 4.441 + 4.27, z + 7.385, 0],
             [x + 7.486, s * 3.381 + 4.919, -Math.PI * 0.5],
         ]) {
-            if (id === 2430) {
+            if (id === 2430 || id === 2483) {
                 buildLouveredDormer(builder, u, v, height + 0.861, 1.204, 2.695, a);
             } else {
                 buildDormer(builder, u, height + 0.832, v, a, 1.846, 2.961, id === 2432);

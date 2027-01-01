@@ -1,5 +1,5 @@
 // палисадники находятся между домами на Карла Маркса и кольцевыми проездами
-export const alignHistoricCourt = links => {
+export const alignHistoricCourt = (links, sides) => {
     const south = [-29_594, -8451];
     const north = [-29_525, -8952];
     const parking = [-29_493, -9193];
@@ -22,7 +22,13 @@ export const alignHistoricCourt = links => {
     links[683][2] = 39;
     links[688][2] = 38;
     links[689][2] = 37;
+    links[690][2] = 39;
+    links[723][2] = 36;
+    links[735][2] = 41;
     links[760][2] = 42;
     links[741][2] = 36;
     links[759][2] = 42;
+    // два подхода от западного проезда к разным калиткам площадки
+    sides[831][1].splice(2, 2, -28_943, -8179);
+    sides[832][1].splice(2, 2, -29_094, -8010, -28_988, -8058);
 };

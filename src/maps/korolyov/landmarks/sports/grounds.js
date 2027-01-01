@@ -274,6 +274,11 @@ export const prepareSportsGrounds = cityData => {
             continue;
         }
 
+        // площадка между Карла Маркса, 19 и Фрунзе, 18
+        if (i === 897) {
+            continue;
+        }
+
         // replaced by parking near the music school and a custom play area on the lake
         if (i === 1174 || i === 487) {
             continue;

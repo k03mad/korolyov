@@ -47,6 +47,7 @@ import {
 import {isTorfTurn} from '../roads/settlement-turns.js';
 import {prepareKorolyovSpeedBumps} from '../roads/speed-bumps.js';
 import {placeWestApproachCars} from '../streets/bolshevskoe-shosse/west-approach-plan.js';
+import {placeFrunzeCourtCars} from '../streets/frunze/historic-court/block-plan.js';
 import {placeColonnadeCars} from '../streets/grabina/colonnades/grounds.js';
 import {placeGrabinaCornerCars} from '../streets/grabina/corners-plan.js';
 import {grabinaCrossings} from '../streets/grabina/crossings.js';
@@ -1594,6 +1595,7 @@ const parking = function* (cityData, rnd) {
     placeHistoricCourtCars(park, createSiteFrame);
     placeVillaCars(park, createSiteFrame, false);
     placeCornerHouseCars(park, createSiteFrame);
+    placeFrunzeCourtCars(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

@@ -17,6 +17,14 @@ export const gardenTerraces = new Map([
 
 const approaches = new Map([
     [
+        2483,
+        [
+            [735, 139.148],
+            [735, 130.362],
+            [735, 125.499],
+        ],
+    ],
+    [
         2430,
         [
             [686, 129.966],
@@ -50,7 +58,8 @@ const approaches = new Map([
     ],
 ]);
 
-export const insideDoor = id => (id === 2430 || id === 2432 ? [2, 8.536] : [1, -9.434]);
+export const insideDoor = id =>
+    id === 2430 || id === 2432 || id === 2483 ? [2, 8.536] : [1, -9.434];
 
 const prepareDoor = (cityData, helpers, building, edge, x, i) => {
     const {block, frame, glow, path} = helpers;
@@ -74,7 +83,7 @@ const prepareDoor = (cityData, helpers, building, edge, x, i) => {
 export const prepareCornerHouses = (cityData, helpers) => {
     const {frame, block, path} = helpers;
 
-    for (const id of cornerHouses) {
+    for (const id of approaches.keys()) {
         const b = cityData.architecture[id];
         const [inner, x] = insideDoor(id);
         prepareDoor(cityData, helpers, b, 1, porchOffset, 0);

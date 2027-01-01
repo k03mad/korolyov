@@ -186,6 +186,7 @@ import {buildDzerzhinskogo4A} from '../streets/dzerzhinskogo/house-4a.js';
 import {buildFrunze1DK2, buildFrunze1DK1} from '../streets/frunze/colosseum.js';
 import {buildFrunze21Notary, buildFrunze21AAvangard} from '../streets/frunze/corner-21.js';
 import {buildFrunzeCornerHouse, buildFrunzeVilla} from '../streets/frunze/heritage-houses.js';
+import {registerFrunzeCourt} from '../streets/frunze/historic-court/block.js';
 import {
     buildFrunze4Podmoskovie,
     buildFrunze17Asia,
@@ -1057,6 +1058,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerSouthCourt(block, site, createSiteFrame);
     registerHistoricCourt(block, site, createSiteFrame);
     registerBerezka(block, site, createSiteFrame);
+    registerFrunzeCourt(block, site, createSiteFrame);
     registerMarksaNorth(block, site, createSiteFrame);
     registerClinicBlock(block, site, createSiteFrame);
     registerKostinoPalaceQuarterBuildings(block);

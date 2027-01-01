@@ -816,7 +816,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     alignGardenDrives(links);
     alignGardenGate(links);
     alignPreschoolParking(links);
-    alignHistoricCourt(links);
+    alignHistoricCourt(links, sides);
     const marksaVerge = links[638][2] * 0.05;
     alignMarksaStreet(links, sides);
     alignBerezkaPaths(sides);
@@ -924,7 +924,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     streets[638].vergeHalf = marksaVerge;
 
     // расстановка за пределами двора не зависит от ширины местных проездов
-    for (const id of [683, 688, 689, 741, 759, 760]) {
+    for (const id of [683, 688, 689, 690, 723, 735, 741, 759, 760]) {
         streets[id].vergeHalf = 2.55;
     }
 

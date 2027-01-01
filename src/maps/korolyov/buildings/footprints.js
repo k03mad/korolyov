@@ -2288,9 +2288,9 @@ export const prepareKorolyovBuildings = createStagedTask(function* () {
             building.street = 'Октябрьская улица';
         }
 
-        if (i === 2413) {
+        if (i === 2413 || i === 2427) {
             building.street = 'улица Карла Маркса';
-            building.number = '10А';
+            building.number = i === 2413 ? '10А' : '3А';
         }
 
         if (i === 1689) {

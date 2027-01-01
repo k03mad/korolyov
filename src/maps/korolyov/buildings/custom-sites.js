@@ -276,18 +276,17 @@ import {registerPokoleniePervykhSites} from '../streets/kaliningradskaya/pokolen
 import {buildKarlaMarksaApartments} from '../streets/karla-marksa/apartments.js';
 import {registerMarksaFlats} from '../streets/karla-marksa/brick-flats.js';
 import {registerClinicBlock} from '../streets/karla-marksa/clinic/block.js';
+import {registerMarketWings} from '../streets/karla-marksa/dom-byta-entrance.js';
 import {buildKarlaMarksa1A} from '../streets/karla-marksa/dom-byta.js';
 import {registerHistoricCourt} from '../streets/karla-marksa/historic-court/block.js';
 import {buildMarksa6A} from '../streets/karla-marksa/house-6a.js';
+import {buildStrekalovaKiosks} from '../streets/karla-marksa/market-pavilions.js';
 import {registerMarksaNorth} from '../streets/karla-marksa/north-block.js';
 import {buildRocketDesignersHouse} from '../streets/karla-marksa/rocket-designers-houses.js';
 import {registerSouthCourt} from '../streets/karla-marksa/south-court/block.js';
 import {buildStationPlayground} from '../streets/karla-marksa/station-playground.js';
 import {stationYard, substationPosition} from '../streets/karla-marksa/station-yard-plan.js';
-import {
-    buildStrekalovaKiosks,
-    buildStrekalovaShopRow,
-} from '../streets/karla-marksa/strekalova-shops.js';
+import {buildStrekalovaShopRow} from '../streets/karla-marksa/strekalova-shops.js';
 import {buildSubstation27} from '../streets/karla-marksa/substation-27.js';
 import {
     buildKarlaMarksa18,
@@ -1459,6 +1458,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     site(createSiteFrame(...kalininaYard), buildKalininaPlayground, 346, 15);
     site(createSiteFrame(...garagePosition), buildKalininaGarage, 413, 31);
     block(2523, buildKarlaMarksa1A, 0, 1328);
+    registerMarketWings(block);
 
     for (const id of [2521, 2409]) {
         block(id, buildKarlaMarksaApartments, 0, 1354);

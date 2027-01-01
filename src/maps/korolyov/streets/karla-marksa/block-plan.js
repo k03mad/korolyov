@@ -1,6 +1,34 @@
-import {createPromenadeLayout} from '../../buildings/courtyard-layout.js';
+import {createPromenadeLayout, getCourtyardEdgeFrame} from '../../buildings/courtyard-layout.js';
 import {rasterizeLandPolygon} from '../../terrain/rasterization.js';
 import {addBuildingVolumes} from '../prospekt-korolyova/arcades/arcade-plan.js';
+
+// отсчёт вдоль западной стены Дома быта, от железной дороги к улице Стрекалова
+export const marketOrigin = [-2917.55, -1210.35, 1.699189];
+export const marketDepth = 4.491;
+
+export const marketWings = [
+    [15_191, '3В', -18.346, -3.559, -7.129, 19.402],
+    [15_192, '3Г', 3.559, 22.94, 15.884, 20.584],
+];
+
+export const addMarketWings = add => {
+    for (const [, number, l, r, x, d] of marketWings) {
+        add({
+            origin: marketOrigin,
+            loop: [
+                [l, 0.108],
+                [r, 0.108],
+                [r, marketDepth],
+                [l, marketDepth],
+            ],
+            height: 4.181,
+            street: 'улица Карла Маркса',
+            number,
+            focus: [x, marketDepth],
+            entry: [746, d],
+        });
+    }
+};
 
 export const karlaMarksaBuildings = [
     [2415, [3, 2, 9.355]],
@@ -22,7 +50,7 @@ export const karlaMarksaBuildings = [
 
 export const prepareKarlaMarksaGrounds = (
     cityData,
-    {estate, tiles, path, apron, glow, pad, hedge, block, entry},
+    {estate, tiles, path, apron, glow, pad, hedge, block, entry, frame},
 ) => {
     const half = Math.PI * 0.5,
         {PI} = Math;
@@ -60,13 +88,18 @@ export const prepareKarlaMarksaGrounds = (
 
     addBuildingVolumes(homes[2428], f, [
         [2.082, -46.013, 17.266, -41.097, 4.19],
-        [14.167, -41.314, 20.268, -22.197, 4.16],
+        [14.167, -41.314, 20.268, -24.451, 4.16],
     ]);
 
     // вход в Дом быта за рядом припаркованных машин
     entry(746, -1, 18.418, 65.811);
     apron(f, -31.179, -21.086, -25.265, 16.414);
     apron(f, -32.674, 16.213, -5.098, 26.721);
+    apron(f, -5.142, 16.131, 17.432, 24.016, -0.024, cityData.plantingCover);
+    apron(f, -29.629, 15.524, -24.373, 17.83, -0.024, cityData.plantingCover);
+    block(f, -24.638, 16.129, 0.12, 0.12, 3.124, 'metal');
+    block(f, -20.347, 26.547, 2.994, 0.148, 2.691, 'metal');
+    block(f, -20.301, 19.354, 2.98, 0.149, 2.744, 'metal');
     tiled(-25.636, -22.771, -22.904, 16.432);
     tiled(-30.873, -46.911, -23.271, -21.442);
     tiled(-23.259, -41.516, -2.411, -35.044);
@@ -74,25 +107,49 @@ export const prepareKarlaMarksaGrounds = (
     tiled(-26.161, -22.998, 22.663, -16.019);
     tiled(-10.835, -41.221, 14.023, -22.448);
     path(f, -26.611, -40.521, -26.622, -21.418, 2.214, 2);
-    path(f, -23.878, -21.119, -23.907, 15.518, 1.611, 2);
-    path(f, -26.662, -20.483, 14.665, -19.602, 2.221, 2);
-    path(f, -8.554, -19.636, -8.417, -39.404, 2.031, 2);
+    path(f, -23.916, -21.119, -23.927, 17.838, 1.087, 2);
+    const west = frame(...marketOrigin);
+    path(west, 26.469, 6.197, 10.135, 6.196, 1.07, 2);
+    path(west, 10.135, 6.196, 8.243, 8.511, 1.118, 2);
+    path(west, 8.243, 8.511, -10.841, 8.517, 2.104, 2);
+    path(west, 8.243, 8.511, 8.421, 23.181, 2.031, 2);
+    path(west, -10.841, 6.176, -10.929, 15.106, 1.718, 2);
+    path(west, 26.469, 21.737, -10.929, 21.549, 1.933, 2);
+    tiled(8.613, -41.24, 15.611, -20.347);
+    block(west, 0, 2.277, 7.114, 4.542, 7.361);
+    block(west, 0, 5.866, 7.121, 2.786, 0.566, 'stone');
+    block(west, -4.812, 5.943, 2.532, 1.457, 1.148, 'rail');
+    block(west, -7.129, 5.091, 1.773, 1.217, 0.291, 'stone');
+    block(west, 15.884, 5.019, 2.413, 1.067, 0.258, 'stone');
+    block(f, -21.474, 17.582, 3.126, 2.789, 3.564);
+    const fruit = getCourtyardEdgeFrame(frame, homes[2427], 2);
+    block(fruit, 6.621, 1.027, 6.696, 1.981, 1.012, 'wood');
+    block(fruit, -0.973, 0.61, 6.233, 1.254, 0.863, 'wood');
+    const stalls = getCourtyardEdgeFrame(frame, homes[2427], 0);
+    block(stalls, -4.067, 0.869, 3.241, 1.714, 0.934, 'wood');
+    const beer = getCourtyardEdgeFrame(frame, homes[2428], 2);
+    block(beer, 5.991, 0.487, 1.731, 0.899, 0.227, 'stone');
     walk(f, -26.814, -37.474, -26.674, -22.874, 2);
     walk(f, -23.92, -18.439, -23.913, 14.167, 4);
-    walk(f, -22.221, -19.593, 12.284, -19.668, 3);
-    walk(f, -8.549, -20.221, -8.409, -37.684, 2);
+    walk(west, 24.955, 6.191, 11.917, 6.198, 2);
+    walk(west, 7.232, 8.349, -8.163, 8.361, 2);
+    walk(west, 8.235, 8.697, 8.338, 22.776, 2);
     bays(-26.987, -2.235, half, '1101111001111', 2.624);
-    block(f, -22.454, 20.953, 0.608, 7.583, 1.313, 'metal');
+    block(f, -21.781, 23.169, 0.608, 7.693, 1.313, 'metal');
 
     for (const [x, z] of [
         [-23.497, -12.695],
         [-23.326, -6.848],
         [-23.248, 4.175],
         [-23.312, 12.319],
-        [-21.2, 16.986],
-        [-20.198, -22.866],
+        [-23.283, 17.602],
+        [-20.198, -22.294],
+        [-15.894, -21.841],
+        [0, -21.538],
+        [7.129, -21.987],
+        [-21.947, -23.768],
         [-17.872, -41.113],
-        [-9.997, -32.733],
+        [-10.917, -32.733],
     ]) {
         glow(f, x, z, 2.843);
     }
@@ -229,8 +286,6 @@ export const prepareKarlaMarksaGrounds = (
         [-101.421, -35.227, 0],
         [-104.959, -32.207, 0],
         [-126.667, 28.374, 6],
-        [-23.127, -51.669, 0],
-        [-10.338, -52.203, 0],
         [4.734, -50.668, 6],
         [24.645, -32.741, 4],
         [32.371, -38.945, 6],

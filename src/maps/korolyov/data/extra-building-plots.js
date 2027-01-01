@@ -22,6 +22,7 @@ import {addCentralSubstation} from '../streets/kalinina/central-courts/court-pla
 import {addPaintedSubstation} from '../streets/kalinina/yard-plan.js';
 import {addKaliningradskaya9Plots} from '../streets/kaliningradskaya/houses-9-plan.js';
 import {addPokoleniePlots} from '../streets/kaliningradskaya/pokolenie-pervykh-plan.js';
+import {addMarketWings} from '../streets/karla-marksa/block-plan.js';
 import {addClinicSubstations} from '../streets/karla-marksa/clinic/substations-plan.js';
 import {addHistoricCourtSubstation} from '../streets/karla-marksa/historic-court/substation-plan.js';
 import {addVillaGarage} from '../streets/karla-marksa/historic-court/villa-plan.js';
@@ -143,5 +144,6 @@ export const addKorolyovBuildingPlots = (structures, individual) => {
     addHistoricCourtSubstation(add);
     addVillaGarage(add);
     addBerezkaSubstation(add);
+    addMarketWings(add);
     return plots;
 };

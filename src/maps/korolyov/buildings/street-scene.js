@@ -953,15 +953,7 @@ export const buildStreetDetails = (world, cityData, pool, handles, lights) => {
         }
 
         for (const item of items) {
-            const {x, flat, y, w: width = regular, space = side.near - 0.25} = item;
-
-            if (flat) {
-                if (d < 156 ** 2) {
-                    entrance(building, side, d, x, 1.98);
-                }
-
-                continue;
-            }
+            const {x, y, w: width = regular, space = side.near - 0.25} = item;
 
             const delta = y - base;
             const height = Math.max(2.78, h - delta);

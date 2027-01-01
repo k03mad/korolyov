@@ -544,6 +544,11 @@ const orchards = function* (cityData, tree) {
             rng = random(3_301_559_787);
         }
 
+        // changes to the path at Malaya Komitetskaya 11 must not move neighbouring gardens
+        if (b.id === 3287) {
+            rng = random(2_023_398_926);
+        }
+
         if (
             b.type !== 2 ||
             !b.number ||

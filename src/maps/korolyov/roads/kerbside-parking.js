@@ -1,3 +1,30 @@
+// keep the kerb clear at front doors and on narrow pavements regardless of nearby shops
+// road id, side (zero for both), centre of the parked car in metres along the road
+const clearKerbs = new Map([
+    [294, [-1, 23, 86]],
+    [388, [1, 42, 72]],
+    [505, [-1, 63, 101]],
+    [792, [0, 0, Infinity]],
+    [798, [-1, 50, 102]],
+    [924, [1, 6, 43]],
+    [1206, [-1, 0, 88]],
+    [1213, [1, 293, 341]],
+    [1606, [1, 424, 456]],
+    [2267, [1, 70, 93]],
+    [2281, [0, 0, Infinity]],
+    [2282, [0, 0, Infinity]],
+    [2284, [0, 0, Infinity]],
+    [2670, [-1, 312, 343]],
+    [2704, [-1, 0, 41]],
+    [2720, [-1, 592, 606]],
+    [2871, [1, 501, 510]],
+]);
+
+export const isKerbReserved = (roadId, side, d) => {
+    const span = clearKerbs.get(roadId);
+    return Boolean(span && (!span[0] || side === span[0]) && d > span[1] && d < span[2]);
+};
+
 // measured along a single carriageway, including the two rounded ends of the bay
 // road, kerb side, first and last metre, slant away from the perpendicular, empty spaces, parallel footway, depth
 // a null slant denotes parallel parking on unmarked asphalt

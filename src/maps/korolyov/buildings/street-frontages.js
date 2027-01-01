@@ -4,7 +4,7 @@ import {addCourtyardWalkway} from './courtyard-layout.js';
 import {forEachFootprintEdge, customBuildingIds} from './footprints.js';
 import {registerShopPremises, shopPremisesByBuilding} from './shops/premises.js';
 
-// choose a front door or a row of shops on the side that actually faces the road
+// rank the unobstructed walls facing the road
 export const getStreetFacingWalls = (building, cityData) => {
     if (building.faces) {
         return building.faces;
@@ -94,16 +94,15 @@ export const getStreetFacingWalls = (building, cityData) => {
     return (building.faces = list);
 };
 
-const units = (building, side) => {
+const commercialWindows = (building, side) => {
     const {l, base, a, rank, near} = side;
-    const shop = building.type === 5;
     const floor = Math.max(2.15, (building.height - 0.376) / building.levels);
 
     const h = Math.min(
         4.524,
         building.height - 0.123,
         building.height - 0.073 - base,
-        floor * (shop ? 1 : 0.97) + 0.37 - base,
+        floor + 0.37 - base,
     );
 
     if (
@@ -118,34 +117,19 @@ const units = (building, side) => {
         return;
     }
 
-    if (
-        !shop &&
-        !(
-            rank > 0 &&
-            building.seed > 0.48 &&
-            near < 24 &&
-            l > 10.9 &&
-            building.levels >= 4 &&
-            (side.front || (rank > 1 && !side.angled))
-        )
-    ) {
-        return;
-    }
-
     const serial =
         Math.floor(building.seed * 1031) + building.id * 5 + Math.floor(Math.abs(a) * 33);
 
-    const count = Math.max(1, Math.round(l / (shop ? 10.3 + (serial % 5) : 11.69 + (serial % 7))));
+    const count = Math.max(1, Math.round(l / (10.3 + (serial % 5))));
     const w = l / count;
     const items = [];
 
     for (let i = 0; i < count; i++) {
         const x = (i + 0.5 - 0.5 * count) * w;
         const n = serial + i * 11;
-        const flat = !shop && count >= 3 && (n + 3) % 5 === 0;
         const room = getWindowInterior(serial, i);
-        const door = x + (flat ? 0 : getShopUnitPlan(room, w, n).door);
-        items.push({room, x, n, flat, door});
+        const door = x + getShopUnitPlan(room, w, n).door;
+        items.push({room, x, n, door});
     }
 
     return {w, h, items};
@@ -162,9 +146,9 @@ export const prepareStreetFrontages = function* (cityData) {
         }
 
         const shops = shopPremisesByBuilding.get(building.id);
-        const generic = building.type === 5 || (building.type === 3 && building.seed > 0.48);
+        const isCommercial = building.type === 5;
 
-        if (!shops && !generic) {
+        if (!shops && !isCommercial) {
             continue;
         }
 
@@ -174,7 +158,7 @@ export const prepareStreetFrontages = function* (cityData) {
             registerShopPremises(building, cityData, sides, shops);
         }
 
-        if (!generic) {
+        if (!isCommercial) {
             continue;
         }
 
@@ -183,7 +167,7 @@ export const prepareStreetFrontages = function* (cityData) {
                 continue;
             }
 
-            const row = units(building, side);
+            const row = commercialWindows(building, side);
 
             if (!row) {
                 continue;

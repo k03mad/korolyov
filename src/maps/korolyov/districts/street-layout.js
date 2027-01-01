@@ -32,7 +32,7 @@ import {prepareKorolyovRailNetwork} from '../railway/tracks/network.js';
 import {prepareBolshevoApproaches} from '../roads/bolshevo-approaches.js';
 import {prepareKorolyovBusRoutes} from '../roads/bus-routes.js';
 import {prepareInterchangeApproaches} from '../roads/highway-interchanges.js';
-import {placeAngledParkingSpaces} from '../roads/kerbside-parking.js';
+import {isKerbReserved, placeAngledParkingSpaces} from '../roads/kerbside-parking.js';
 import {isOboldinoRoad} from '../roads/oboldino.js';
 import {
     addPedestrianCrossing,
@@ -1361,15 +1361,7 @@ const parking = function* (cityData, rnd) {
                 continue;
             }
 
-            if (road.id === 792 || road.id === 2281 || road.id === 2282 || road.id === 2284) {
-                continue;
-            }
-
-            if (
-                (road.id === 798 && side < 0 && d > 50 && d < 102) ||
-                (road.id === 2267 && side > 0 && d > 70 && d < 93) ||
-                (road.id === 1206 && side < 0 && d < 88)
-            ) {
+            if (isKerbReserved(road.id, side, d)) {
                 continue;
             }
 

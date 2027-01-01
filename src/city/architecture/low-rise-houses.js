@@ -306,6 +306,7 @@ export const buildLowRiseHouse = (builder, building, options) => {
         portal,
         paintedRails,
         endWall,
+        omitGroundWindow,
     } = options;
 
     const {box, metal: steel, matte} = builder;
@@ -327,12 +328,18 @@ export const buildLowRiseHouse = (builder, building, options) => {
 
     const coat = options.lower;
 
-    const facing = where => {
-        if (!coat) {
+    const facing = (where, blank = false) => {
+        if (!coat && !blank) {
             return buildElevation(builder, where);
         }
 
-        buildElevation(builder, {...where, rows: 1, color: coat});
+        buildElevation(builder, {
+            ...where,
+            rows: 1,
+            width: blank ? 0 : where.width,
+            color: coat ?? where.color,
+        });
+
         buildElevation(builder, {...where, base: base + h, rows: levels - 1});
     };
 
@@ -399,7 +406,10 @@ export const buildLowRiseHouse = (builder, building, options) => {
                             height: 1.083,
                         });
                     } else {
-                        facing({...common, w: bay, x, seed: step, width});
+                        facing(
+                            {...common, w: bay, x, seed: step, width},
+                            omitGroundWindow?.(x, rear),
+                        );
                     }
 
                     if (panel) {

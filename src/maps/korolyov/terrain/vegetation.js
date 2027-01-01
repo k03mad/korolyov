@@ -1335,7 +1335,11 @@ const nature = function* (cityData) {
                     continue;
                 }
 
-                const p = road.at(d, (road.half + road.walk + 1.34 + 0.84 * rnd()) * side);
+                const p = road.at(
+                    d,
+                    ((road.vergeHalf ?? road.half) + road.walk + 1.34 + 0.84 * rnd()) * side,
+                );
+
                 // sample the original verge where new bays replaced a strip of grass
                 const kind = road.vergeCover?.get(index(p.x, p.z)) ?? at(p.x, p.z);
 

@@ -214,6 +214,8 @@ export const prepareKorolyovSpeedBumps = cityData => {
     install(-15, plan.roads[771], 194.113, 1);
     install(-16, plan.roads[762], 219.416, 1);
     install(-17, plan.roads[762], 275.851, 1);
+    // перед переходом к детской поликлинике на Карла Маркса
+    install(-18, plan.roads[638], 106.393, 0);
 
     cityData.ridges = ridges;
     cityData.humpsAt = grid.at;

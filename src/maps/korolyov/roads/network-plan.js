@@ -62,6 +62,7 @@ import {alignZaryaAccess} from '../streets/kalinina/novaya-zarya-plan.js';
 import {alignRoundCourt} from '../streets/kalinina/round-court-plan.js';
 import {alignStationFlatsDrive} from '../streets/kalinina/station-flats-plan.js';
 import {alignMarksaDrives} from '../streets/karla-marksa/brick-flats-plan.js';
+import {alignMarksaStreet} from '../streets/karla-marksa/north-plan.js';
 import {alignStationYardPaths} from '../streets/karla-marksa/station-yard-plan.js';
 import {alignKominterna17} from '../streets/kominterna/house-17-plan.js';
 import {alignKomitetskayaCourt} from '../streets/komitetskaya/houses-5-plan.js';
@@ -805,6 +806,8 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     );
 
     alignMarksaDrives(links);
+    const marksaVerge = links[638][2] * 0.05;
+    alignMarksaStreet(links, sides);
     const streets = [];
 
     for (const [id, [ni, rank, w, lanes, flags, points, stops]] of links.entries()) {
@@ -906,6 +909,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     streets[621].kerbLength = postOfficeKerb.length;
     streets[673].kerbLength = kalininaKerb;
     streets[642].kerbLength = courtKerb;
+    streets[638].vergeHalf = marksaVerge;
 
     for (const [i, id] of marksaLanes.entries()) {
         streets[id].kerbLength = marksaKerbs[i];

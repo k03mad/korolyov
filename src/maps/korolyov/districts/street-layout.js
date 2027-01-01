@@ -896,7 +896,11 @@ const roadside = function* (cityData, rnd) {
                 const central = p.x < 352 && p.x > -3661 && p.z < 221 && p.z > -1202;
 
                 const tallBow =
-                    road.id === 643 || road.id === 644 || road.id === 580 || road.id === 637;
+                    road.id === 643 ||
+                    road.id === 644 ||
+                    road.id === 580 ||
+                    road.id === 637 ||
+                    road.id === 638;
 
                 const classic =
                     !tallBow &&
@@ -922,7 +926,7 @@ const roadside = function* (cityData, rnd) {
                 const light = {
                     ...p,
                     curved,
-                    concrete: campus || Boolean(arcadeSide),
+                    concrete: campus || road.id === 638 || Boolean(arcadeSide),
                     twin: road.id === 439,
                     y: land(p.x, p.z) + b.layer,
                     h: getBuildingHeight(classic, tallBow, road),
@@ -1357,13 +1361,15 @@ const parking = function* (cityData, rnd) {
         for (let d = 8.33 + sample() * 8.2; d < span - 7; d += 8.33) {
             if (
                 sample() > density ||
-                road.crosses.some(j => Math.abs(j.d - d) < j.node.max + 4.3)
+                (road.vergeJunctions ?? road.crosses).some(
+                    j => Math.abs(j.d - d) < j.node.max + 4.3,
+                )
             ) {
                 continue;
             }
 
             const side = sample() < 0.5 ? 1 : -1;
-            const p = road.at(d, (road.half + 1.628) * side);
+            const p = road.at(d, ((road.vergeHalf ?? road.half) + 1.628) * side);
             const type = road.vergeCover?.get(getLandIndex(p.x, p.z)) ?? at(p.x, p.z);
 
             if (type !== 12 && type !== 13 && type !== 6 && type !== 11 && type !== 10) {
@@ -1491,7 +1497,7 @@ const parking = function* (cityData, rnd) {
     placeSidingCars(cityData, park);
 
     placeAngledParkingSpaces(
-        plan.roads.filter(road => road.shoulders && road.id !== 643),
+        plan.roads.filter(road => road.shoulders && road.id !== 643 && road.id !== 638),
         park,
         borders,
     );
@@ -1553,6 +1559,7 @@ const parking = function* (cityData, rnd) {
     placeKominternaCars(cityData, park, createSiteFrame);
     placeCentralCourtCars(park, createSiteFrame);
     placeMarksaCars(park, createSiteFrame);
+    placeAngledParkingSpaces([plan.roads[638]], park, borders);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

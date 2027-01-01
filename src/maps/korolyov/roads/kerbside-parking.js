@@ -4,6 +4,7 @@ const clearKerbs = new Map([
     [294, [-1, 23, 86]],
     [388, [1, 42, 72]],
     [505, [-1, 63, 101]],
+    [638, [0, 0, Infinity]],
     [673, [0, 0, Infinity]],
     [792, [0, 0, Infinity]],
     [798, [-1, 50, 102]],
@@ -30,6 +31,12 @@ export const isKerbReserved = (roadId, side, d) => {
 // road, kerb side, first and last metre, slant away from the perpendicular, empty spaces, parallel footway, depth
 // a null slant denotes parallel parking on unmarked asphalt
 const aisles = [
+    [638, 1, 11.917, 41.153, null, [], null, 2.736],
+    [638, -1, 42.223, 89.482, null, [2, 4], null, 2.754],
+    [638, -1, 99.071, 114.147, null, [], null, 2.783],
+    [638, -1, 123.032, 137.865, 0.055, [], null, 5.482],
+    [638, -1, 137.865, 154.923, null, [], null, 2.763],
+    [638, -1, 154.923, 176.112, 0.041, [1], null, 5.45],
     [571, -1, 22.129, 57.721, 0.283, [1, 5], 735, 5.742],
     [571, -1, 64.776, 142.592, 0.174, [3, 7, 9, 16, 19], 735, 5.681],
     [571, -1, 148.509, 181.187, 0.336, [3], 735, 5.574],
@@ -301,7 +308,9 @@ export const prepareParkingLayBys = (grid, paths) => {
         const road = grid.roads[id];
         let taper;
 
-        if (tilt === null) {
+        if (id === 638 && start > 122) {
+            taper = 1.521;
+        } else if (tilt === null) {
             taper = 3.307;
         } else {
             taper = depth < 6 ? 5.746 : ramp;
@@ -374,7 +383,12 @@ const parallelSpaces = (road, park, {side, start, end, empty, ramp: parallelSpac
         const t = i * 0.893 + road.id * 0.271 + start;
         const d = center + (i + 0.5 - count * 0.5) * pitch + Math.sin(t * 7.12) * 0.164;
         const p = road.at(d, side * (road.half + depth * 0.5 + 0.068 + 0.061 * Math.cos(t)));
-        const a = p.a + (Math.sin(t * 1.83) < 0.441 ? Math.PI : 0) + 0.017 * Math.cos(t * 3.764);
+
+        const a =
+            p.a +
+            (road.id !== 638 && Math.sin(t * 1.83) < 0.441 ? Math.PI : 0) +
+            0.017 * Math.cos(t * 3.764);
+
         park(p.x, p.z, a, false, -0.028, true);
     }
 };

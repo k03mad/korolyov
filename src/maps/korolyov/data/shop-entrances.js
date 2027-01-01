@@ -446,6 +446,7 @@ export const shopEntranceRecords = new Map([
             ['clothingWork', -2937.2, -1160.6],
         ],
     ],
+    [2411, [['estate', -2962.28, -1162.31]]],
     [
         2422,
         [

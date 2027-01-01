@@ -168,6 +168,12 @@ const channels = function* (plan, land) {
             road.greenRight = [15.14, 88.68];
         }
 
+        // по обеим сторонам Карла Маркса тротуар идёт за газоном
+        if (road.id === 638) {
+            road.greenRight = [10.572, 419.129];
+            road.greenLeft = [12.572, 419.129];
+        }
+
         if (road.id === 643) {
             road.greenRight = [143.227, 329.413];
         }

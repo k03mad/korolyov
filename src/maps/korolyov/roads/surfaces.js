@@ -248,6 +248,9 @@ const acrossRoad = (data, a, b, offset, sidewalk) => {
     return false;
 };
 
+const offsetKerb = (p, offset) =>
+    offset ? {...p, x: p.x + p.c * offset, z: p.z + p.s * offset} : p;
+
 // the centre line on Oktyabrskaya stops at each side road and there are no painted shoulders
 const rank = road => {
     if (road.dirt) {
@@ -565,14 +568,48 @@ const ribbons = function* (cityData) {
                     yard => yard.side === sign && middle >= yard.start && middle <= yard.end,
                 );
 
+                const sa = r.shoulders ? r.layBy(a.d, sign) - (r.merge ? r.layBy(a.d) : 0) : 0;
+                const sb = r.shoulders ? r.layBy(b.d, sign) - (r.merge ? r.layBy(b.d) : 0) : 0;
+
+                // карман остаётся асфальтовым и на участках с газоном за бордюром
+                const ribbonsStart = offsetKerb(a, sign * sa);
+                const ribbonsEnd = offsetKerb(b, sign * sb);
+
+                if (sa || sb) {
+                    road.add(a.x, a.z, ({vertex, quad}) => {
+                        const one = asphalt(r, a, v, vertex, -5, -5),
+                            two = asphalt(r, a, v + sign * sa, vertex, -5, -5);
+
+                        const three = asphalt(r, b, v, vertex, -5, -5);
+                        const four = asphalt(r, b, v + sign * sb, vertex, -5, -5);
+
+                        if (sign > 0) {
+                            quad(one, two, three, four);
+                        } else {
+                            quad(two, one, four, three);
+                        }
+                    });
+                }
+
                 if (hasGrassVerge(r, sign, middle)) {
                     if (!driveway && Math.min(da, eb) > 0.262) {
-                        strip(walk, a, b, v, v + sign * 0.028, -0.087, 0.097, shade, 2.77, true);
+                        strip(
+                            walk,
+                            ribbonsStart,
+                            ribbonsEnd,
+                            v,
+                            v + sign * 0.028,
+                            -0.087,
+                            0.097,
+                            shade,
+                            2.77,
+                            true,
+                        );
 
                         strip(
                             walk,
-                            a,
-                            b,
+                            ribbonsStart,
+                            ribbonsEnd,
                             v + sign * 0.026,
                             v + sign * 0.218,
                             0.097,
@@ -583,8 +620,8 @@ const ribbons = function* (cityData) {
 
                         strip(
                             walk,
-                            a,
-                            b,
+                            ribbonsStart,
+                            ribbonsEnd,
                             v + sign * 0.218,
                             v + sign * 0.239,
                             0.084,
@@ -653,9 +690,6 @@ const ribbons = function* (cityData) {
 
                 const u = sign * (edge + Math.max(0.09, sidewalk));
 
-                const sa = r.shoulders ? r.layBy(a.d, sign) - (r.merge ? r.layBy(a.d) : 0) : 0;
-                const sb = r.shoulders ? r.layBy(b.d, sign) - (r.merge ? r.layBy(b.d) : 0) : 0;
-
                 // broad shop pavements run level from the parking bays to the door thresholds
                 const forecourt =
                     sign > 0 &&
@@ -694,29 +728,6 @@ const ribbons = function* (cityData) {
                 }
 
                 if (sa || sb) {
-                    const shifted = (p, m) => ({
-                        ...p,
-                        x: p.x + sign * p.c * m,
-                        z: p.z + sign * p.s * m,
-                    });
-
-                    const ribbonsStart = shifted(a, sa);
-                    const ribbonsEnd = shifted(b, sb);
-
-                    road.add(a.x, a.z, ({vertex, quad}) => {
-                        const one = asphalt(r, a, v, vertex, -5, -5),
-                            two = asphalt(r, a, v + sign * sa, vertex, -5, -5);
-
-                        const three = asphalt(r, b, v, vertex, -5, -5);
-                        const four = asphalt(r, b, v + sign * sb, vertex, -5, -5);
-
-                        if (sign > 0) {
-                            quad(one, two, three, four);
-                        } else {
-                            quad(two, one, four, three);
-                        }
-                    });
-
                     // driveways also interrupt the kerb behind a parking bay
                     if (
                         driveway &&

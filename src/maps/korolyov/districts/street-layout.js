@@ -52,6 +52,7 @@ import {isTorfTurn} from '../roads/settlement-turns.js';
 import {prepareKorolyovSpeedBumps} from '../roads/speed-bumps.js';
 import {placeLaneCars} from '../streets/1-y-grazhdansky/gardens-plan.js';
 import {parkShkolnyCars, parkAlongPath} from '../streets/1-y-grazhdansky/shkolny-plan.js';
+import {parkShkolnyYards} from '../streets/1-y-grazhdansky/shkolny-yards-plan.js';
 import {placeWestApproachCars} from '../streets/bolshevskoe-shosse/west-approach-plan.js';
 import {placeClinicYardCars} from '../streets/dzerzhinskogo/clinic-plan.js';
 import {placeDzerzhinskogoCars} from '../streets/dzerzhinskogo/street-plan.js';
@@ -1720,6 +1721,7 @@ const parking = function* (cityData, rnd) {
     placeMarketYardCars(park, createSiteFrame);
     parkSchoolYards(park, createSiteFrame);
     parkStreetGarages(park, createSiteFrame);
+    parkShkolnyYards(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

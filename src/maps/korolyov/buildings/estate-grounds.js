@@ -64,6 +64,7 @@ import {prepareOboldinoTerminus} from '../roads/oboldino.js';
 import {prepareSettlementTurns} from '../roads/settlement-turns.js';
 import {prepareGrazhdanskyGardens} from '../streets/1-y-grazhdansky/gardens-plan.js';
 import {prepareShkolnyCorner} from '../streets/1-y-grazhdansky/shkolny-plan.js';
+import {prepareShkolnyLaneYards} from '../streets/1-y-grazhdansky/shkolny-yards-plan.js';
 import {
     prepareCampusGrounds,
     prepareCampusParking,
@@ -595,6 +596,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareShkolnyCorner(cityData, helpers);
     prepareSchoolYards(cityData, helpers);
     prepareSchoolStreet(cityData, helpers);
+    prepareShkolnyLaneYards(cityData, helpers);
     prepareWorkersHouses(cityData, helpers);
     prepareSchool2(cityData, helpers);
     prepareStadium(cityData, helpers);

@@ -9,7 +9,7 @@ const light = 0xf1_ef_e1;
 const brown = 0x61_3d_34;
 const boards = [0x96_6d_5c, 0x96_63_4b, 0x95_6b_53, 0x84_5d_4a, 0x99_69_53];
 
-const buildTimberFence = (builder, points, high) => {
+export const buildTimberFence = (builder, points, high) => {
     const {box, matte, ground, pose, level} = builder;
     const [[x, z], [u, v]] = points;
     const span = Math.hypot(u - x, v - z);
@@ -98,7 +98,7 @@ const buildPost = (builder, high, isBrick, hasLight = false) => {
     level();
 };
 
-const buildMetalGate = (builder, w, h, tint, trim, isWicket = false) => {
+export const buildMetalGate = (builder, w, h, tint, trim, isWicket = false) => {
     const {box, metal, level} = builder;
 
     for (const dir of [-1, 1]) {

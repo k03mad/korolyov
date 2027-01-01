@@ -43,7 +43,18 @@ export const buildGardenWalls = (builder, w, l, h, tint, material = wallFinish.s
 };
 
 // у двух мансард и у кирпичного гаража ломаные скаты с коротким коньком
-const mansard = (builder, w, l, h, knee, peak, tone, roof, fascia, tile = wallFinish.siding) => {
+export const buildGardenMansard = (
+    builder,
+    w,
+    l,
+    h,
+    knee,
+    peak,
+    tone,
+    roof,
+    fascia,
+    tile = wallFinish.siding,
+) => {
     const {box, metal, level, rod} = builder;
 
     const run = w * 0.5,
@@ -141,10 +152,47 @@ const flue = (builder, x, z, top) => {
     builder.drum(builder.metal, charcoal, x, top + 0.036, z, 0.33, 0.109, 0.33, 12);
 };
 
-export const buildLeanRoof = (builder, w, l, h, angle, tone) => {
+export const buildLeanRoof = (builder, w, l, h, angle, tone, fascia = tone) => {
     const {box, metal, level} = builder;
     const length = (l + 0.298) / Math.cos(angle);
-    const y = h + Math.abs(Math.tan(angle)) * l * 0.5;
+    const slope = Math.tan(angle);
+    const rise = Math.abs(slope) * l;
+    const y = h + rise * 0.5;
+
+    // оба торца и высокая кромка закрывают просвет над стенами при любом направлении ската
+    const end = l * 0.5;
+
+    for (const dir of [-1, 1]) {
+        const x = dir * (w * 0.5 - 0.011);
+
+        builder.skin(
+            builder.matte,
+            fascia,
+            [
+                [
+                    [x, h - 0.055, -end],
+                    [x, h - 0.055, end],
+                ],
+                [
+                    [x, y + end * slope, -end],
+                    [x, y - end * slope, end],
+                ],
+            ],
+            dir > 0,
+        );
+    }
+
+    box(
+        builder.matte,
+        fascia,
+        0,
+        y - 0.024,
+        -Math.sign(angle) * (end - 0.043),
+        w - 0.023,
+        rise + 0.048,
+        0.088,
+    );
+
     box(metal, tone, 0, y, 0, w + 0.321, 0.114, length, 0, angle);
     level(175);
     const n = Math.ceil(w / 0.388);
@@ -162,7 +210,7 @@ const buildWhiteHouse = builder => {
 
     pose(2.007, 0, 0, 0, () => {
         buildGardenWalls(builder, 7.344, 12.531, 3.575, ivory);
-        mansard(builder, 7.583, 12.731, 3.507, 5.484, 6.949, ivory, 0xa2_a2_9c, wood);
+        buildGardenMansard(builder, 7.583, 12.731, 3.507, 5.484, 6.949, ivory, 0xa2_a2_9c, wood);
 
         for (const s of [-1, 1]) {
             pose(0, 0, s * 6.265, s === 1 ? 0 : PI, () => {
@@ -223,7 +271,18 @@ const buildGreenHouse = builder => {
 
     pose(0, 0, 2.279, PI * 0.5, () => {
         buildGardenWalls(builder, 6.471, 12.91, 3.54, green, wallFinish.timber);
-        mansard(builder, 6.61, 12.952, 3.526, 5.593, 6.424, 0x4c_9c_85, 0xb7_bc_be, trim);
+
+        buildGardenMansard(
+            builder,
+            6.61,
+            12.952,
+            3.526,
+            5.593,
+            6.424,
+            0x4c_9c_85,
+            0xb7_bc_be,
+            trim,
+        );
 
         pose(0, 0, 6.498, 0, () => {
             for (const x of [-1.457, 1.053]) {
@@ -330,7 +389,7 @@ const buildBrickGarage = (builder, {w, l}) => {
     buildGardenWalls(builder, w, l, 2.947, brick, wallFinish.brick);
 
     pose(0, 0, 0, PI * 0.5, () => {
-        mansard(
+        buildGardenMansard(
             builder,
             l + 0.13,
             w + 0.188,
@@ -379,7 +438,7 @@ const buildBrickGarage = (builder, {w, l}) => {
 export const buildGardenStore = (builder, w, l, h, tint, roof) => {
     const {box, metal} = builder;
     box(builder.corrugated, tint, 0, h * 0.5 - 0.165, 0, w, h + 0.322, l);
-    buildLeanRoof(builder, w, l, h, 0.072, roof);
+    buildLeanRoof(builder, w, l, h, 0.072, roof, tint);
     box(metal, charcoal, w * 0.174, 1.049, l * 0.5, 1.231, 2.138, 0.108);
     box(metal, tint, w * 0.174, 1.033, l * 0.5 + 0.058, 1.158, 2.097, 0.092);
 

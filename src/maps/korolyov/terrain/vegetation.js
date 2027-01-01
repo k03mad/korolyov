@@ -338,6 +338,18 @@ const obstacles = function* (cityData) {
 const allowed = road =>
     road.rank < 3 && !road.bridge && !road.link && !road.turnback && !road.slopes;
 
+const customGardenIds = new Set([
+    2413, 4903, 4905, 4906, 5139, 5861, 5863, 5904, 5905, 5906, 5909, 5910, 9653, 9657, 15_097,
+    15_187,
+]);
+
+const hasCustomGarden = (cityData, id) =>
+    cityData.chaikaHomes.has(id) ||
+    cityData.poetsHouses.has(id) ||
+    gardenHouses.has(id) ||
+    shosseynayaGardens.has(id) ||
+    customGardenIds.has(id);
+
 // street-facing gardens only, leaving a driveway and the full width of every mapped path
 const frontGardens = function* (cityData) {
     const {plan, land, at, occupied, touchRoad, add, registry, foot, houseAt} = cityData;
@@ -356,11 +368,7 @@ const frontGardens = function* (cityData) {
             b.w > 29 ||
             b.open ||
             b.seed < 0.066 ||
-            cityData.chaikaHomes.has(b.id) ||
-            cityData.poetsHouses.has(b.id) ||
-            gardenHouses.has(b.id) ||
-            shosseynayaGardens.has(b.id) ||
-            [2413, 4903, 4905, 4906, 5139, 5861, 5863, 9653, 9657, 15_097, 15_187].includes(b.id)
+            hasCustomGarden(cityData, b.id)
         ) {
             continue;
         }
@@ -572,8 +580,13 @@ const orchards = function* (cityData, tree) {
         [5837, 3_070_471_255],
         // Железнодорожная, 7/14 и 8/15
         [5864, 3_752_980_458],
+        // от Школьной, 5/2 до дома 9, затем участки 7 и 3 на Школьном
+        [5907, 826_835_382],
+        [5911, 3_480_639_355],
         // 1-й Гражданский переулок, 8 и 6
         [5914, 2_694_823_386],
+        // Школьный переулок, 5
+        [5919, 3_216_605_696],
         // 1-й Гражданский переулок, 8А и 10
         [5927, 1_146_522_218],
         // 1-й Гражданский переулок, 12
@@ -607,13 +620,7 @@ const orchards = function* (cityData, tree) {
             continue;
         }
 
-        if (
-            cityData.chaikaHomes.has(b.id) ||
-            cityData.poetsHouses.has(b.id) ||
-            gardenHouses.has(b.id) ||
-            shosseynayaGardens.has(b.id) ||
-            [2413, 4903, 4905, 4906, 5139, 5861, 5863, 9653, 9657, 15_097, 15_187].includes(b.id)
-        ) {
+        if (hasCustomGarden(cityData, b.id)) {
             continue;
         }
 

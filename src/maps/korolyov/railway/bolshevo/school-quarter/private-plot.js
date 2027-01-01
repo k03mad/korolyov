@@ -1,7 +1,6 @@
 import {wallFinish} from '../../../../../city/architecture/apartments/walls.js';
 import {
     buildCountryDoor,
-    buildCountryHouse,
     buildCountryWindow,
 } from '../../../../../city/architecture/country-house.js';
 import {buildGabledRoof} from '../../../../../city/architecture/gabled-facades.js';
@@ -165,23 +164,73 @@ export const buildShkolnaya3 = builder => {
     box(metal, zinc, 4.311, 11.061, -4.658, 0.57, 0.118, 0.576);
 };
 
-export const buildGardenWing = (builder, b) => {
-    buildCountryHouse(builder, b, {
-        turn: 3,
-        front: [-2.738, 0, 2.68],
-        side: 4,
-        upper: [-2.598, 2.54],
-        rear: [-2.669, 0.187, 2.758],
-        door: 0,
-        backDoor: true,
-        axis: true,
-        color: 0xa5_80_60,
-        roof: 0x66_50_40,
-        trim: 0x68_49_33,
-        frame: ivory,
-        rise: 2.626,
-        loft: 1,
-        base: 0.539,
+// левый скат и торец видны над ломаной мансардой со стороны Школьного переулка
+export const buildGardenWing = (builder, {w: length, l: width, height: h}) => {
+    const {box, metal, matte, pose, level, drum} = builder;
+    const rise = 3.642;
+    buildGardenWalls(builder, width, length, h, 0xbc_b6_a7, wallFinish.stucco);
+
+    for (const dir of [-1, 1]) {
+        pose(0, 0, dir * length * 0.5, dir > 0 ? 0 : PI, () => {
+            for (const y of [1.816, 4.516, 7.286]) {
+                for (const x of [-2.856, 0, 2.856]) {
+                    if (dir < 0 && x === 0 && y < 3) {
+                        buildCountryDoor(builder, 0, wood, charcoal);
+                    } else {
+                        buildCountryWindow(builder, x, y, 0.031, 1.429, 1.641, ivory);
+                    }
+                }
+            }
+
+            pose(
+                0,
+                h + 1.246,
+                0.077,
+                0,
+                () => {
+                    drum(metal, charcoal, 0, 0, 0, 0.444, 0.118, 0.454, 16);
+                    drum(matte, 0x3c_3c_38, 0, 0.069, 0, 0.371, 0.086, 0.371, 16);
+                },
+                1,
+                PI * 0.5,
+            );
+        });
+
+        pose(dir * width * 0.5, 0, 0, -dir * PI * 0.5, () => {
+            for (const x of [-4.806, -1.774, 1.558, 4.724]) {
+                for (const y of [1.804, 4.578, 7.292]) {
+                    buildCountryWindow(builder, x, y, 0.026, 1.283, 1.521);
+                }
+            }
+        });
+    }
+
+    pose(0, 0, 0, -PI * 0.5, () => {
+        const span = width + 1.065;
+        buildGabledRoof(builder, length + 1.345, span, h, h + rise, 0x68_5e_59, charcoal);
+        const pitch = Math.atan2(rise, span * 0.5);
+        const y = h + rise * 0.5;
+        box(metal, charcoal, -1.146, y + 0.188, span * 0.25, 1.263, 0.188, 1.877, 0, pitch);
+        box(metal, 0xa7_ae_ac, -1.146, y + 0.286, span * 0.25, 1.151, 0.089, 1.708, 0, pitch);
+        box(matte, 0x79_92_9e, -1.146, y + 0.357, span * 0.25, 1.031, 0.057, 1.565, 0, pitch);
+        level(235);
+        drum(metal, zinc, -2.628, y + 0.523, 1.97, 0.108, 2.381, 0.108, 12);
+        drum(metal, charcoal, -2.628, y + 1.747, 1.97, 0.157, 0.088, 0.157, 12);
+
+        for (let i = 0; i < 17; i++) {
+            box(
+                metal,
+                charcoal,
+                -5.551 + i * 0.691,
+                h + 0.526,
+                span * 0.5 - 0.487,
+                0.084,
+                0.162,
+                0.126,
+            );
+        }
+
+        level();
     });
 };
 

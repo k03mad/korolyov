@@ -3,6 +3,7 @@ import {buildOverheadLightWire} from '../kaliningradskaya/courtyard-lighting.js'
 import {buildCornerGarage} from './corner-garage.js';
 import {buildGardenStore} from './garden-houses.js';
 import {buildShkolnyGates} from './shkolny-gates.js';
+import {registerShkolnyYards} from './shkolny-houses.js';
 import {shkolnyCorner, lanePosts, sheds, sideBuildings} from './shkolny-plan.js';
 import {buildGardenAnnex, registerWoodenHouses} from './wooden-houses.js';
 import {registerYellowHouse} from './yellow-house.js';
@@ -125,6 +126,7 @@ export const registerShkolnyCorner = (block, site, frame) => {
         587,
     );
 
+    registerShkolnyYards(block, site, frame);
     registerWoodenHouses(block);
     registerYellowHouse(block);
     site(frame(...shkolnyCorner), buildShkolnyCorner, 536, 105);

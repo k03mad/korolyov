@@ -85,6 +85,7 @@ import {placeGymnasiumCars} from '../streets/komsomolskaya/gymnasium-plan.js';
 import {placeKaruselCars} from '../streets/komsomolskaya/karusel-plan.js';
 import {school12Crossing, gymnasiumCrossing} from '../streets/komsomolskaya/school-crossings.js';
 import {placeKomsomolskayaCars} from '../streets/komsomolskaya/square-plan.js';
+import {placeStroiteleyCars} from '../streets/kooperativny-proezd/apartment-courts-plan.js';
 import {placeCentreCars} from '../streets/kooperativny-proezd/learning-centre-plan.js';
 import {prepareKosmonavtovRoundaboutParking} from '../streets/kosmonavtov/public-spaces/roundabout-plan.js';
 import {prepareKosmonavtov11Parking} from '../streets/kosmonavtov/residential/house-11-plan.js';
@@ -1464,6 +1465,11 @@ const parking = function* (cityData, rnd) {
             park(p.x, p.z, yaw, true, road.walk > 1.412 ? 0.073 : -0.041);
         }
 
+        // у гимназии переносим обе машины с обочин на парковку, сохраняя порядок остальных
+        if (road.id === 2252) {
+            placeStroiteleyCars(park, createSiteFrame, true);
+        }
+
         // a former kerb space by the clinic now belongs to the courtyard row
         if (road.id === 575) {
             placeTrudovayaCars(cityData, park, createSiteFrame, true);
@@ -1622,6 +1628,7 @@ const parking = function* (cityData, rnd) {
     placeRailwayLaneCars(park);
     placeCentreCars(cityData, park, createSiteFrame);
     placeRailway4Cars(cityData, park, createSiteFrame);
+    placeStroiteleyCars(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

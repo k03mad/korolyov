@@ -340,6 +340,8 @@ import {registerKomsomolskayaYards} from '../streets/komsomolskaya/five-storey-h
 import {registerGymnasium11} from '../streets/komsomolskaya/gymnasium.js';
 import {registerGymnasiumPreschool} from '../streets/komsomolskaya/karusel.js';
 import {registerSchool12} from '../streets/komsomolskaya/school-12.js';
+import {registerStroiteleyFlats} from '../streets/kooperativny-proezd/brick-flats.js';
+import {registerStroiteleyYard} from '../streets/kooperativny-proezd/courtyard-playground.js';
 import {registerGymnasium9} from '../streets/kooperativny-proezd/gymnasium.js';
 import {registerStroiteleyCentre} from '../streets/kooperativny-proezd/learning-centre.js';
 import {
@@ -1062,6 +1064,8 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerStationHotelBlock(block, site, createSiteFrame);
     registerGymnasium9(block);
     registerStroiteleyCentre(block);
+    registerStroiteleyFlats(block);
+    registerStroiteleyYard(site, createSiteFrame);
     registerKostinoPalaceQuarterBuildings(block);
     registerCentralCourts(block, site, createSiteFrame);
     registerWorkersHouses(block);

@@ -78,6 +78,7 @@ import {alignKomitetskayaCourt} from '../streets/komitetskaya/houses-5-plan.js';
 import {prepareKomitetskayaApproach} from '../streets/komitetskaya/sports/approach.js';
 import {prepareKaruselDrive} from '../streets/komsomolskaya/karusel-drive.js';
 import {prepareKomsomolskayaOval} from '../streets/komsomolskaya/oval-drives.js';
+import {addStroiteleyCourts} from '../streets/kooperativny-proezd/apartment-courts-plan.js';
 import {addTableTennisGardenPath} from '../streets/kosmonavtov/public-spaces/table-tennis-plan.js';
 import {addNumberOneArcadePaths} from '../streets/kosmonavtov/residential/number-one-plan.js';
 import {addPrestigeDriveway} from '../streets/kosmonavtov/retail/prestige/grounds.js';
@@ -853,6 +854,9 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
 
     const stationAccess = centreline(links[2247][5], links[2247][6], 0, false);
     const stationGateLane = splitStationYardLane(links);
+    const courtStart = links.length;
+    addStroiteleyCourts(links);
+    const courtEnd = links.length;
 
     const streets = [];
 
@@ -959,6 +963,11 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     streets[2247].kerbLength = stationAccess.length;
     streets[2247].vergeAt = stationAccess.at;
     streets[stationGateLane].kerbLength = 0;
+
+    for (let id = courtStart; id < courtEnd; id++) {
+        streets[id].kerbLength = 0;
+    }
+
     streets[767].kerbLength = colonnadeKerb.length;
     streets[621].kerbLength = postOfficeKerb.length;
     streets[673].kerbLength = kalininaKerb;

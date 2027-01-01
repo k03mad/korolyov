@@ -99,7 +99,13 @@ export const buildStreetDetails = (world, cityData, pool, handles, lights) => {
             panel('unevenRoad', 0, 3.377, 0.046, 0.986, 0.986);
             panel('triangleBack', 0, 3.377, -0.042, -0.986, -0.986, Math.PI);
         } else {
-            part('steel', 0x90_98_97, 0, 2.858, 0, 0.756, 0.753, 0.089);
+            if (p.fluorescent) {
+                part('steel', 0x90_98_97, 0, 2.858, -0.016, 0.913, 0.913, 0.072);
+                part('trim', 0xdd_e8_41, 0, 2.858, 0.025, 0.909, 0.909, 0.021);
+            } else {
+                part('steel', 0x90_98_97, 0, 2.858, 0, 0.756, 0.753, 0.089);
+            }
+
             panel('speedTable', 0, 2.858, 0.053, 0.752, 0.752);
 
             if (p.schoolLimit) {

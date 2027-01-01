@@ -145,6 +145,7 @@ import {prepareSchool12} from '../streets/komsomolskaya/school-12-plan.js';
 import {prepareKomsomolskayaFlats} from '../streets/komsomolskaya/square-plan.js';
 import {prepareStroiteleyCourts} from '../streets/kooperativny-proezd/apartment-courts-plan.js';
 import {prepareGymnasium9} from '../streets/kooperativny-proezd/gymnasium-plan.js';
+import {prepareKooperativnaya} from '../streets/kooperativny-proezd/kooperativnaya-plan.js';
 import {prepareStroiteleyCentre} from '../streets/kooperativny-proezd/learning-centre-plan.js';
 import {preparePolevoy} from '../streets/kooperativny-proezd/polevoy-plan.js';
 import {buildBankGrounds} from '../streets/kosmonavtov/public-spaces/bank-plan.js';
@@ -531,6 +532,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareStroiteleyCentre(cityData, helpers);
     prepareStroiteleyCourts(cityData, helpers);
     preparePolevoy(cityData, helpers);
+    prepareKooperativnaya(cityData, helpers);
     prepareGymnasium9(cityData, helpers);
     prepareStationHotelBlock(cityData, helpers);
     prepareRailwayLane(cityData, helpers);

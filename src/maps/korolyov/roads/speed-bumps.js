@@ -6,7 +6,7 @@ import {getStreetDetails} from '../data/street-details.js';
 import {FOREST_WALK_CROSSING} from '../parks/greenway/crossing-access.js';
 import {school12Crossing} from '../streets/komsomolskaya/school-crossings.js';
 
-const roadsideSign = (cityData, h, dir, advance) => {
+const roadsideSign = (cityData, h, dir, advance, opposite = false) => {
     const {plan, land, touchRoad, occupied, registry, add} = cityData;
     const {r} = h;
 
@@ -56,7 +56,11 @@ const roadsideSign = (cityData, h, dir, advance) => {
             continue;
         }
 
-        const p = base.at(d, side * (base.half + 0.759));
+        const verge = opposite
+            ? -side * (base.half + base.walk + 0.38)
+            : side * (base.half + 0.759);
+
+        const p = base.at(d, verge);
         const b = rect(p.x, p.z, 0.093, 0.093, p.a);
 
         if (
@@ -69,14 +73,16 @@ const roadsideSign = (cityData, h, dir, advance) => {
 
         const a = side > 0 ? p.a : p.a + Math.PI;
         const y = land(p.x, p.z) + base.lift(d);
-        const high = advance ? 3.873 : 3.244;
+        const fluorescent = h.r.id === 2236;
+        const half = fluorescent ? 0.456 : 0.376;
+        const high = advance ? 3.873 : 2.868 + half;
 
         const schoolLimit = h.id === 347_003_451 && dir < 0 && !advance;
-        const low = advance ? 2.073 : 2.495;
+        const low = advance ? 2.073 : 2.871 - half;
 
         const body = fixture(add(b, high, 'rail'), 'sign', y, {
             a,
-            half: advance ? 0.494 : 0.376,
+            half: advance ? 0.494 : half,
             low: schoolLimit ? 1.797 : low,
             high,
             front: 0.103,
@@ -90,6 +96,7 @@ const roadsideSign = (cityData, h, dir, advance) => {
             body,
             advance,
             schoolLimit,
+            fluorescent,
             slow: h.type === 0 || h.r.id === 2683,
         });
 
@@ -221,6 +228,10 @@ export const prepareKorolyovSpeedBumps = cityData => {
     // перед переходом к детской поликлинике на Карла Маркса
     install(-18, plan.roads[638], 106.393, 0);
 
+    // на односторонней Кооперативной знаки стоят по обе стороны каждой неровности
+    install(-19, plan.roads[2236], 247.892, 1);
+    install(-20, plan.roads[2236], 339.236, 1);
+
     cityData.ridges = ridges;
     cityData.humpsAt = grid.at;
 
@@ -256,6 +267,10 @@ export const prepareKorolyovSpeedBumps = cityData => {
                 .some(r => r !== h && (r.x - h.x) ** 2 + (r.z - h.z) ** 2 < 17 ** 2);
 
             roadsideSign(cityData, h, dir, false);
+
+            if (h.r.id === 2236) {
+                roadsideSign(cityData, h, dir, false, true);
+            }
 
             if (!near && h.id !== -3 && h.r.rank > 1) {
                 roadsideSign(cityData, h, dir, true);

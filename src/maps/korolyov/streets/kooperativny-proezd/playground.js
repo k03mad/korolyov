@@ -246,6 +246,11 @@ const equipment = {
         }),
 };
 
+export const buildPlayEquipment = (builder, type, x, z, a, height = 0.053) => {
+    const scale = type === 'climber' ? 0.68 : 1;
+    builder.pose(x, builder.ground(x, z) + height, z, a, () => equipment[type](builder), scale);
+};
+
 export const buildPlayground = builder => {
     const sky = 0x69_90_c3;
     const beige = 0xe7_db_bf;
@@ -260,8 +265,7 @@ export const buildPlayground = builder => {
     builder.level(235);
 
     for (const [type, x, z, a] of yardEquipment) {
-        const scale = type === 'climber' ? 0.68 : 1;
-        builder.pose(x, builder.ground(x, z) + 0.053, z, a, () => equipment[type](builder), scale);
+        buildPlayEquipment(builder, type, x, z, a);
     }
 
     builder.level();

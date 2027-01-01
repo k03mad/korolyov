@@ -13,7 +13,7 @@ const paint = 0x8b_91_94;
 const dark = 0x32_37_3d;
 const {PI} = Math;
 
-const buildGate = (builder, width, hinge) => {
+export const buildSchoolGate = (builder, width, hinge) => {
     const {box, metal} = builder;
     const half = width * 0.5;
 
@@ -151,7 +151,7 @@ export const buildSchoolyard = builder => {
     buildPlayground(builder);
 
     for (const [x, z, width, a, hinge] of campusEntries) {
-        builder.pose(x, builder.ground(x, z), z, a, () => buildGate(builder, width, hinge));
+        builder.pose(x, builder.ground(x, z), z, a, () => buildSchoolGate(builder, width, hinge));
     }
 
     builder.pose(50.85, builder.ground(50.85, 68.81), 68.81, -0.021, () => buildCabin(builder));

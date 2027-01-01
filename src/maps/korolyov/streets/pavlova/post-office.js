@@ -1,6 +1,10 @@
 import {buildCondenser} from '../../../../city/architecture/apartments/fixtures.js';
 import {buildElevation, wallFinish} from '../../../../city/architecture/apartments/walls.js';
-import {buildLetterBox, lattice} from '../../../../city/architecture/post-office-entrance.js';
+import {
+    buildLetterBox,
+    drawPostalEmblem,
+    lattice,
+} from '../../../../city/architecture/post-office-entrance.js';
 import {buildShopBay} from '../../../../city/architecture/shopfronts/arcade.js';
 import {
     buildArchedAwning,
@@ -38,31 +42,7 @@ const postSign = (ctx, w, h) => {
     ctx.fillText('П О Ч Т А', -210, 6, 263);
     ctx.fillText('Р О С С И И', 207, 6, 264);
 
-    // narrow feathered wings on the round centre of the old blue fascia
-    for (const s of sides) {
-        ctx.save();
-        ctx.scale(s, 1);
-
-        for (let i = 0; i < 6; i++) {
-            ctx.beginPath();
-            ctx.moveTo(6, -6 + i * 5);
-            ctx.lineTo(55 - i * 3, -39 + i * 13);
-            ctx.lineTo(48 - i * 3, -25 + i * 12);
-            ctx.lineTo(10, 4 + i * 4);
-            ctx.closePath();
-            ctx.fill();
-        }
-
-        ctx.fillRect(6, -28, 6, 34);
-        ctx.fillRect(8, -33, 17, 7);
-        ctx.fillRect(12, -43, 9, 7);
-        ctx.fillRect(0, 25, 5, 21);
-        ctx.restore();
-    }
-
-    ctx.fillRect(-12, -7, 24, 32);
-    ctx.fillStyle = '#255098';
-    ctx.fillRect(-7, -3, 14, 20);
+    drawPostalEmblem(ctx, '#255098');
 };
 
 const buildPostalEntry = (builder, walkLevel) => {

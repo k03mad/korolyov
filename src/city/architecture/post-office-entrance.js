@@ -6,6 +6,38 @@ const iron = 0x8e_97_99;
 const blue = 0x12_4b_9f;
 const white = 0xe5_e4_dc;
 
+// the mark is centred at the canvas origin on a 128 × 128 square
+export const drawPostalEmblem = (ctx, background) => {
+    ctx.save();
+    ctx.fillStyle = '#f9faf7';
+
+    for (const s of [-1, 1]) {
+        ctx.save();
+        ctx.scale(s, 1);
+
+        for (let i = 0; i < 6; i++) {
+            ctx.beginPath();
+            ctx.moveTo(6, -6 + i * 5);
+            ctx.lineTo(55 - i * 3, -39 + i * 13);
+            ctx.lineTo(48 - i * 3, -25 + i * 12);
+            ctx.lineTo(10, 4 + i * 4);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        ctx.fillRect(6, -28, 6, 34);
+        ctx.fillRect(8, -33, 17, 7);
+        ctx.fillRect(12, -43, 9, 7);
+        ctx.fillRect(0, 25, 5, 21);
+        ctx.restore();
+    }
+
+    ctx.fillRect(-12, -7, 24, 32);
+    ctx.fillStyle = background;
+    ctx.fillRect(-7, -3, 14, 20);
+    ctx.restore();
+};
+
 export const buildLetterBox = (builder, x, y, z, tint = blue) => {
     const {box, metal} = builder;
     box(metal, tint, x, y, z + 0.118, 0.564, 0.691, 0.322);

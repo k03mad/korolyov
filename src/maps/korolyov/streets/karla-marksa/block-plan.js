@@ -2,6 +2,7 @@ import {createPromenadeLayout} from '../../buildings/courtyard-layout.js';
 import {addBuildingVolumes} from '../prospekt-korolyova/arcades/arcade-plan.js';
 
 export const karlaMarksaBuildings = [
+    [2415, [3, 2, 9.355]],
     [2523, [5, 5, 17.684]],
     [2427, [5, 1, 4.145]],
     [2429, [5, 1, 4.181]],

@@ -271,11 +271,15 @@ import {
 import {registerPokoleniePervykhSites} from '../streets/kaliningradskaya/pokolenie-pervykh.js';
 import {buildKarlaMarksaApartments} from '../streets/karla-marksa/apartments.js';
 import {buildKarlaMarksa1A} from '../streets/karla-marksa/dom-byta.js';
+import {buildMarksa6A} from '../streets/karla-marksa/house-6a.js';
 import {buildRocketDesignersHouse} from '../streets/karla-marksa/rocket-designers-houses.js';
+import {buildStationPlayground} from '../streets/karla-marksa/station-playground.js';
+import {stationYard, substationPosition} from '../streets/karla-marksa/station-yard-plan.js';
 import {
     buildStrekalovaKiosks,
     buildStrekalovaShopRow,
 } from '../streets/karla-marksa/strekalova-shops.js';
+import {buildSubstation27} from '../streets/karla-marksa/substation-27.js';
 import {
     buildKarlaMarksa18,
     buildTsiolkovskogo14,
@@ -1432,6 +1436,9 @@ export const registerCustomBuildingSites = (site, cityData) => {
         block(id, buildDekabristovKitchen, 0, 839);
     }
 
+    block(2415, buildMarksa6A, Math.PI, 929);
+    site(createSiteFrame(...substationPosition), buildSubstation27, 481, 6);
+    site(createSiteFrame(...stationYard), buildStationPlayground, 338, 19);
     block(2523, buildKarlaMarksa1A, 0, 1328);
 
     for (const id of [2521, 2409]) {

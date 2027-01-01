@@ -191,10 +191,7 @@ const prepareBrickHouse = (cityData, {estate, frame, block, apron, tiles, path, 
         [22.993, -18.669, 9.719, 2],
         [27.498, -16.789, 11.039, 0],
         [32.638, -16.893, 13.346, 0],
-        [38.117, -17.033, 10.916, 2],
         [42.479, -19.165, 11.407, 2],
-        [47.464, -16.771, 12.757, 0],
-        [52.401, -18.292, 16.021, 2],
         [57.107, -19.141, 12.713, 0],
         [21.594, -8.706, 11.546, 2],
         [28.887, -9.173, 11.612, 2],
@@ -229,7 +226,8 @@ const prepareBrickHouse = (cityData, {estate, frame, block, apron, tiles, path, 
         plantedBed(x, z, h, 2);
     }
 
-    for (let i = 0; i < 17; i++) {
+    // дальше кусты идут вдоль ограды на Школьной, до съезда оставляем просвет
+    for (let i = 0; i < 5; i++) {
         plantedBed(
             18.941 + i * 2.365 + 0.616 * Math.sin(i),
             -10.196 + 1.496 * Math.sin(i * 3.813),
@@ -237,7 +235,7 @@ const prepareBrickHouse = (cityData, {estate, frame, block, apron, tiles, path, 
             2,
         );
 
-        if (i !== 4 && i !== 13) {
+        if (i !== 4) {
             plantedBed(
                 19.153 + i * 2.286 + 0.584 * Math.cos(i),
                 -16.927 + 1.285 * Math.cos(i * 1.73),

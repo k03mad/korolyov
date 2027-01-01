@@ -4,12 +4,10 @@ import {random} from '../../../core/planar.js';
 import {createGeometryBuilder} from '../../../engine/geometry/assembly.js';
 import {forEachFootprintEdge} from '../buildings/footprints.js';
 import {createSiteFrame} from '../landmarks/site-frames.js';
-import {
-    buildKanyonShoppingCentre,
-    buildKanyonOfficeAnnex,
-    buildGrabinaOverheadWire,
-} from '../streets/grabina/kanyon.js';
+import {buildKanyonShoppingCentre, buildGrabinaOverheadWire} from '../streets/grabina/kanyon.js';
 import {buildGrabinaShop} from '../streets/grabina/shops.js';
+import {buildFrameStudio} from '../streets/grabina/station-lane/frame.js';
+import {registerFrameLane} from '../streets/grabina/station-lane/trade-carts.js';
 import {buildIsaevaShoppingPassage} from '../streets/isaeva/shopping-passage.js';
 import {buildIsaevaStationFair} from '../streets/isaeva/station-fair.js';
 import {
@@ -824,7 +822,8 @@ export const buildKorolyovRailwayStations = (site, cityData) => {
     site(cityData.podlipki, p => buildStationSeats(p, cityData.podlipkiSeats), 231, 87);
     site(createSiteFrame(...kanyonPosition), buildKanyonShoppingCentre, 745, 34);
     const annex = cityData.architecture[2610];
-    site(createSiteFrame(annex.x, annex.z), p => buildKanyonOfficeAnnex(p, annex), 601, 22);
+    site(createSiteFrame(annex.x, annex.z), p => buildFrameStudio(p, annex), 601, 22);
+    registerFrameLane(site, createSiteFrame, cityData.podlipki);
     site(cityData.podlipki, buildGrabinaOverheadWire, 669, 381);
 
     for (const [id] of podlipkiArcadeBuildings) {

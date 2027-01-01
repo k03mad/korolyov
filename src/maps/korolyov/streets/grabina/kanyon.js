@@ -6,7 +6,6 @@ import {
 } from '../../../../city/architecture/apartments/walls.js';
 import {buildArcadeShell, buildShopBay} from '../../../../city/architecture/shopfronts/arcade.js';
 import {
-    buildShopShell,
     buildShutter,
     buildShopRails,
     buildBladeSign,
@@ -74,12 +73,7 @@ const places = [
     ['СЫР ДА МАСЛО', '1876b6', 'ffc432', 'ЭКОЛОГИЧЕСКИ ЧИСТЫЕ ПРОДУКТЫ', '900 93px Arial', moon],
     ['FIX price', '82b32d', 'ffffff', 'ТОВАРЫ ДЛЯ ДОМА', '900 96px Arial', fix],
     ['СТОМАТОЛОГИЯ', '383234', 'e7e6dd', 'АЛЬФА-ДЕНТ'],
-    ['КОФЕ С СОБОЙ', '504032', 'fff8db', 'КАПУЧИНО     ЛАТТЕ     АМЕРИКАНО'],
-    ['ЗАЛ ТРЕНИРОВОК', 'a73432', 'fffaf1', 'КАПОЭЙРА'],
-    'berries',
-    ['БОЛЬШИЕ РАЗМЕРЫ', '8d1635', 'fbf8e6'],
-    ['ПУНКТ ВЫДАЧИ', '67246a', 'f1f0eb'],
-    ['РЕМОНТ', '333e49', 'f0da54', 'ТЕЛЕВИЗОРОВ И ЭЛЕКТРОНИКИ'],
+    ['ТРЕНИРОВОЧНЫЙ ЦЕНТР', '995641', 'fff8ef', 'ПРИГЛАШАЕТ ДЕТЕЙ И ВЗРОСЛЫХ'],
     ['F', 'e9fcdf', '194a72'],
     ['С', '148562', 'e7fcf6'],
 ];
@@ -207,7 +201,7 @@ const underpass = (builder, l, r, z, sign, bank = false) => {
             0.738,
             green,
             (buildBladeSignWidth, buildBladeSignHeight) =>
-                sign(10, 0, 0, 0.046, buildBladeSignWidth, buildBladeSignHeight, 0),
+                sign(5, 0, 0, 0.046, buildBladeSignWidth, buildBladeSignHeight, 0),
         );
 
         for (const [u, k] of [
@@ -232,7 +226,7 @@ const underpass = (builder, l, r, z, sign, bank = false) => {
             0.736,
             lime,
             (buildBladeSignWidth, buildBladeSignHeight) =>
-                sign(9, 0, 0, 0.025, buildBladeSignWidth * 0.861, buildBladeSignHeight * 0.88, 0),
+                sign(4, 0, 0, 0.025, buildBladeSignWidth * 0.861, buildBladeSignHeight * 0.88, 0),
         );
 
         builder.pose(r + 0.015, 0, -2.36, -PI * 0.5, () => sign(2, 0, 4.251, 0.071, 4.711, 1.177));
@@ -347,8 +341,6 @@ export const buildKanyonShoppingCentre = builder => {
                         id: 25,
                         frame: ice,
                     });
-
-                    sign(2, w * 0.5 - 3.022, 3.517, 0.264, 5.337, 0.739);
                 } else if (i === 0) {
                     buildShutter(builder, 12.681, 0.206, 2.466, 0.154, 2.623, steel, true);
                 } else if (i === 9) {
@@ -469,61 +461,6 @@ export const buildKanyonShoppingCentre = builder => {
             builder.rod(metal, iron, [x, 7.831, v], [x, 10.531, -13.764], 0.208);
         }
     }
-};
-
-export const buildKanyonOfficeAnnex = (builder, building) => {
-    const sign = buildStoreStrips(builder, 'grabina-kanyon', places);
-
-    buildShopShell(
-        builder,
-        building,
-        (i, w, y) => {
-            buildElevation(builder, {
-                w,
-                z: 0.009,
-                base: 0.072,
-                h: 3.691,
-                rows: 2,
-                n: Math.ceil(w / 4.212),
-                tile: wallFinish.silicate,
-                color: 0xd9_bb_95,
-                width: i === 2 ? 1.544 : 2.088,
-                height: 1.842,
-            });
-
-            if (i === 0 || i === 1) {
-                const x = i === 0 ? 0 : -w * 0.5 + 3.287;
-
-                buildShopBay(builder, x, 0.086, 6.262, 0.224, 2.981, {
-                    id: 24,
-                    n: 5,
-                    door: 1,
-                    frame: 0x58_41_52,
-                });
-
-                sign(i === 0 ? 5 : 7, x, 3.324, 0.247, 6.56, 0.773);
-
-                if (i === 1) {
-                    sign(6, x + 6.788, 3.38, 0.231, 5.542, 0.639);
-                }
-            }
-
-            if (i === 2) {
-                buildShutter(builder, 1.244, 0.104, 1.383, y + 0.136);
-            }
-
-            if (i === 1) {
-                buildCondenser(builder, -4.927, 3.492, 0.153);
-            }
-
-            if (i === 1) {
-                sign(4, 4.962, 7.096, 0.245, 6.741, 0.786);
-            }
-
-            builder.box(builder.metal, 0x59_70_57, 0, 7.433, 0.062, w + 0.166, 0.358, 0.413);
-        },
-        0xbb_9c_77,
-    );
 };
 
 export const buildGrabinaOverheadWire = builder => {

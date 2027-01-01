@@ -1,5 +1,7 @@
 import {setSquarePaths} from '../../../parks/paths.js';
 
+import {frameLaneWalk} from './frame-plan.js';
+
 const axis = [-2966.05, -1310.65, -0.0184];
 export const grabina8A = {width: 20.66, depth: 16.664, wing: 3.141, eaves: 6.873};
 export const backRoom = {left: -15.476, right: -7.741, front: -12.613, end: -5.318, top: 3.273};
@@ -62,7 +64,7 @@ export const addGrabina8APaths = (sides, origin) => {
     setSquarePaths(sides, origin, [
         [
             901,
-            1.732,
+            1.512,
             [
                 [262.2, -33.3],
                 [269.1, -33.5],
@@ -71,7 +73,7 @@ export const addGrabina8APaths = (sides, origin) => {
                 [293.337, -35.54],
                 [297.54, -39.51],
                 [300.621, -41.706],
-                [307.7, -42.1],
+                ...frameLaneWalk,
                 [end[0] * 0.1 - origin.x, end[1] * 0.1 - origin.z],
             ],
         ],

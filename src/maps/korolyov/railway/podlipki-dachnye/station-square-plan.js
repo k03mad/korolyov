@@ -1,5 +1,9 @@
 import {getCourtyardEdgeFrame} from '../../buildings/courtyard-layout.js';
 import {
+    addFrameLanePaths,
+    prepareFrameLane,
+} from '../../streets/grabina/station-lane/frame-plan.js';
+import {
     addGrabina8APaths,
     grabina8AOutline,
 } from '../../streets/grabina/station-lane/house-8a-plan.js';
@@ -258,6 +262,7 @@ export const addPodlipkiStationApproaches = (links, sides) => {
     addPlatformLanePaths(sides, {x: X, z: Z});
     addPlatformCarParkPaths(sides, {x: X, z: Z});
     addGrabina8APaths(sides, {x: X, z: Z});
+    addFrameLanePaths(sides, {x: X, z: Z});
 
     // connect to the bakery side of the covered boarding platform
     sides[780][1].splice(
@@ -696,6 +701,7 @@ export const preparePodlipkiStationGarden = (cityData, helpers) => {
     prepareNorthForecourt(f, helpers);
     pavePlatformLane(cityData, f, helpers);
     preparePlatformParking(cityData, attributes, helpers);
+    prepareFrameLane(cityData, attributes, helpers);
 
     pad(
         f,

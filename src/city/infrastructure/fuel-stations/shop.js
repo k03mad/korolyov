@@ -265,6 +265,69 @@ const buildServiceBay = (builder, x, z) => {
     });
 };
 
+// the entrance faces the dispensers, with the two blue service doors facing the road
+const optiShop = (builder, e, tone) => {
+    const {box, metal, matte, glass, level, pose} = builder;
+    const front = e.d * 0.5;
+    const side = e.w * 0.5;
+    box(matte, 0xca_cd_d0, 0, e.h * 0.5 - 0.215, 0, e.w, e.h + 0.416, e.d);
+    box(metal, tone, 0, e.h - 0.482, 0, e.w + 0.303, 0.954, e.d + 0.298);
+    box(metal, 0x0b_50_95, 0, e.h - 0.968, 0, e.w + 0.305, 0.063, e.d + 0.301);
+    box(metal, steel, 0, e.h + 0.027, 0, e.w + 0.267, 0.055, e.d + 0.255);
+
+    pose(0, 0, front, 0, () => {
+        level(223);
+        builder.panel(builder.letters('Магазин'), white, -1.307, e.h - 0.482, 0.16, 2.218, 0.329);
+        box(metal, edge, -1.307, 1.228, 0.029, 1.832, 2.517, 0.182);
+
+        for (const dir of [-1, 1]) {
+            const u = -1.307 + dir * 0.426;
+            box(metal, ivory, u, 1.246, 0.143, 0.843, 2.329, 0.073);
+            box(glass, 0x36_44_44, u, 1.284, 0.182, 0.707, 2.042, 0.029);
+            box(metal, white, u - dir * 0.264, 1.118, 0.224, 0.059, 0.464, 0.053);
+
+            for (const h of [0.916, 1.321]) {
+                box(metal, steel, u - dir * 0.264, h, 0.218, 0.048, 0.052, 0.086);
+            }
+        }
+
+        box(matte, steel, -1.307, 0.073, 0.262, 2.197, 0.168, 0.569);
+        box(metal, steel, -3.491, 1.581, 0.043, 1.197, 1.448, 0.187);
+        box(glass, 0x36_42_49, -3.491, 1.596, 0.167, 1.026, 1.276, 0.082);
+        box(metal, white, -3.487, 0.89, 0.172, 1.311, 0.073, 0.295);
+        box(metal, tone, 1.758, 1.488, 0.124, 3.588, 1.594, 0.129);
+        buildShutter(builder, 1.758, 0.199, 3.423, 0.773, 1.461, 0x8e_94_94, true);
+        level();
+    });
+
+    level(154);
+
+    for (const dir of [-1, 1]) {
+        pose(dir * side, 0, 0, -dir * PI * 0.5, () => {
+            for (let j = 1; j < 10; j++) {
+                box(metal, steel, (j / 10 - 0.5) * e.d, 1.414, 0.008, 0.019, 2.853, 0.024);
+            }
+
+            for (let j = 1; j < 4; j++) {
+                box(metal, steel, 0, j * 0.712, 0.011, e.d, 0.021, 0.022);
+            }
+
+            if (dir > 0) {
+                return;
+            }
+
+            for (const x of [2.242, 4.646]) {
+                box(metal, edge, x, 1.274, 0.036, 1.206, 2.37, 0.132);
+                box(metal, 0x14_48_8d, x, 1.256, 0.112, 1.089, 2.267, 0.093);
+                box(metal, steel, x - 0.413, 1.156, 0.183, 0.129, 0.054, 0.072);
+                box(matte, steel, x, 0.062, 0.197, 1.432, 0.142, 0.514);
+            }
+        });
+    }
+
+    level();
+};
+
 const outlet = (builder, s, art, e) => {
     const {level, metal, matte, box, lamp, light, pose} = builder;
     const {i, tone} = art;
@@ -377,25 +440,7 @@ const outlet = (builder, s, art, e) => {
             box(metal, tone, 0, k, 0.125, e.w * (bay ? 0.398 : 1.029), top + 0.126, 0.24);
             level(265);
 
-            if (i === 2) {
-                box(lamp, light(0xf9_1c_35, 1.177), 0, k - 0.424, 0.202, e.w + 0.414, 0.062, 0.105);
-                art.face(art.logo, -x + 2.55, k, 0.257, 3.492, 0.671);
-
-                buildChannelLetters(
-                    builder,
-                    'МАРКЕТ',
-                    x - 2.234,
-                    k,
-                    0.25,
-                    2.669,
-                    0.415,
-                    white,
-                    0x98_16_21,
-                    0.059,
-                );
-            } else {
-                art.face(art.logo, 0, k, 0.257, Math.min(e.w * 0.641, 4.176), 0.609);
-            }
+            art.face(art.logo, 0, k, 0.257, Math.min(e.w * 0.641, 4.176), 0.609);
         }
 
         level(124);
@@ -576,6 +621,8 @@ export const buildFuelStationShop = (builder, s, art) => {
         builder.pose(e.x, builder.ground(e.x, e.z), e.z, e.a, () => {
             if (e === s.office) {
                 office(builder, e);
+            } else if (art.i === 2) {
+                optiShop(builder, e, art.tone);
             } else {
                 outlet(builder, s, art, e);
             }

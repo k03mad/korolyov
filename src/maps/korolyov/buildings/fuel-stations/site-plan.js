@@ -167,16 +167,23 @@ const sites = [
         ],
     },
     {
-        name: 'ЛУКОЙЛ',
+        name: 'ОПТИ',
         street: 'Болшевское шоссе',
         number: '31А',
         origin: [-3244.92, -1919.82, -0.052],
         entry: [783, 34.65],
-        shop: shop(2612, -7.9, -2.1, 13.71, 9.1, 0.008, 3.815),
+        shop: shop(2612, -7.9, -2.1, 9.1, 13.71, east + 0.008, 3.815),
         roof: roof(null, 5.78, -0.496, 14.73, 9.58, 4.673),
         pumps: islands([3.06, 9.47], -0.737),
-        sign: [12.27, 25.19, 0],
-        notices: [[-13.468, 20.338, -0.06, 1]],
+        sign: [1.579, 24.068, 0],
+        refuge: {
+            hut: [-12.839, 21.789, 0.854],
+            beams: [
+                [-13.673, 27.188, 19.858, 26.895],
+                [-23.153, 26.489, -16.957, 16.267],
+                [21.288, 11.459, 34.298, 24.318],
+            ],
+        },
         paving: [
             [-15.81, -7.58, 18.11, 12.82],
             [-21.13, 3.21, -8.64, 19.27],
@@ -464,7 +471,6 @@ const surrounds = (data, s, {estate, hedge, apron, block, entry, frame}) => {
         case 6: {
             screen(-26.564, -11.824, 22.356, -12.53, 11, 13.11);
             screen(23.61, -12, 24.54, 10.96, 5, 11.1);
-            hedge(f, -7.42, 14.18, 7.96, 14.18, 0.843, 11);
             break;
         }
 
@@ -633,6 +639,22 @@ export const prepareFuelStationGrounds = (cityData, parts) => {
         for (const [pumpsX, pumpsZ, pumpsAngle] of s.pumps) {
             add(pumpsX, pumpsZ, pumpsAngle, 1.202, 4.696, cap, 'rail');
             glow(f, pumpsX, pumpsZ, cap - 0.193, 0xf2_f7_ff);
+        }
+
+        if (s.refuge) {
+            add(...s.refuge.hut, 1.764, 1.764, 2.757, 'wall');
+
+            for (const [x1, z1, x2, z2] of s.refuge.beams) {
+                add(
+                    (x1 + x2) / 2,
+                    (z1 + z2) / 2,
+                    Math.atan2(z2 - z1, x2 - x1),
+                    Math.hypot(x2 - x1, z2 - z1),
+                    0.172,
+                    0.623,
+                    'rail',
+                );
+            }
         }
 
         const [u, v, turn] = s.sign;

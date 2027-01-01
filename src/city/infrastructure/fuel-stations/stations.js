@@ -89,19 +89,15 @@ const rim = (builder, art, width, side) => {
             box(metal, grey, 0, 1.754, 0, 0.071, 1.849, 0.076);
         }
     } else if (i === 2) {
-        let shift;
+        box(metal, tone, 0, 0.444, 0.087, width + 0.134, 0.903, 0.142);
+        box(metal, art.base, 0, 0.092, 0.139, width + 0.143, 0.147, 0.117);
+        box(lamp, light(0xd0_fa_ff, 1.229), 0, 0.473, 0.186, width + 0.25, 0.047, 0.085);
 
-        if (low) {
-            shift = 0;
-        } else {
-            shift = side === 0 ? -inset + 0.342 : inset - 0.342;
+        if (side === 0) {
+            const shift = width * 0.307;
+            box(metal, art.base, shift, 0.468, 0.206, 1.414, 1.012, 0.158);
+            face(logo, shift, 0.471, 0.291, 1.359, 0.941, light(0xff_ff_ff, 0.996));
         }
-
-        box(metal, 0xb3_b4_b1, 0, 0.129, 0.072, width + 0.075, 0.143, 0.085);
-        box(metal, tone, 0, 0.534, 0.086, width + 0.117, 0.642, 0.129);
-        box(lamp, light(0xff_13_32, 1.228), 0, 0.193, 0.153, width + 0.124, 0.069, 0.056);
-        box(lamp, light(0xff_f9_f2, 0.782), 0, 0.245, 0.155, width + 0.124, 0.022, 0.053);
-        face(logo, shift, 0.55, 0.161, 3.396, 0.577, light(0xff_ff_ff, 0.965));
     } else if (i === 3) {
         box(metal, art.base, 0, 0.196, 0.083, width, 0.245, 0.152);
         box(lamp, light(0x27_8b_ff, 1.411), 0, 0.193, 0.162, width, 0.105, 0.023);

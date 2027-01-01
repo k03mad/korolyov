@@ -556,7 +556,8 @@ const orchards = function* (cityData, tree) {
 
         if (
             b.type !== 2 ||
-            !b.number ||
+            // the garden behind the workshop at Bolshevskoe 29 shares its street number
+            (!b.number && b.id !== 2339) ||
             !b.street ||
             b.open ||
             b.plot < 39 ||
@@ -1228,11 +1229,19 @@ const nature = function* (cityData) {
                 }
             }
 
+            if (x > -3528 && x < -3516 && z > -1857 && z < -1848) {
+                return;
+            }
+
             if (x > -3441 && x < -3378 && z > -1897 && z < -1883) {
                 return;
             }
 
             if (x > -3300 && x < -3277 && z > -1909 && z < -1881) {
+                return;
+            }
+
+            if (x > -3254 && x < -3226 && z > -1906 && z < -1890) {
                 return;
             }
         }

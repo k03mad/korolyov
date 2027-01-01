@@ -220,6 +220,64 @@ const dock = (builder, recipe) => {
     }
 };
 
+// the closed octagonal booth has an empty sign frame above a folded metal skirt
+const refugeIsland = (builder, {hut, beams}) => {
+    const {box, metal, matte, drum, rod, level, pose} = builder;
+    const [x, z, a] = hut;
+
+    pose(x, builder.ground(x, z), z, a, () => {
+        const yellow = 0xda_b2_57;
+        drum(matte, yellow, 0, 1.101, 0, 0.965, 2.526, 0.965, 8, PI / 8);
+        drum(metal, white, 0, 2.365, 0, 1.201, 0.164, 1.201, 24);
+        drum(metal, white, 0, 2.562, 0, 1.201, 0.308, 0.994, 24);
+        level(154);
+        box(metal, white, 0, 1.317, 0.906, 0.594, 1.033, 0.067);
+        box(metal, 0xb6_b6_ba, 0, 1.317, 0.943, 0.514, 0.913, 0.018);
+
+        for (let i = 0; i < 24; i++) {
+            const angle = (PI * i) / 12;
+
+            const c = Math.cos(angle),
+                s = Math.sin(angle);
+
+            rod(metal, steel, [1.012 * c, 2.701, 1.012 * s], [1.231 * c, 2.32, 1.231 * s], 0.034);
+        }
+
+        for (const u of [-0.806, 0.806]) {
+            box(metal, 0x33_35_32, u, 3.051, 0, 0.027, 0.79, 0.026);
+        }
+
+        box(metal, 0x33_35_32, 0, 3.436, 0, 1.644, 0.033, 0.026);
+        level();
+    });
+
+    for (const [x1, z1, x2, z2] of beams) {
+        const len = Math.hypot(x2 - x1, z2 - z1);
+        const angle = Math.atan2(z2 - z1, x2 - x1);
+        const count = Math.ceil(len / 1.697);
+        const step = len / count;
+
+        for (let i = 0; i < count; i++) {
+            const q = (i + 0.5) / count;
+
+            const u = x1 + q * (x2 - x1),
+                v = z1 + q * (z2 - z1);
+
+            const c = i % 2 ? 0x2d_2b_2a : white;
+
+            pose(u, builder.ground(u, v), v, angle, () => {
+                box(metal, c, 0, 0.49, 0, step + 0.011, 0.264, 0.098);
+                box(metal, c, 0, 0.437, 0.048, step + 0.011, 0.083, 0.061);
+                box(metal, c, 0, 0.581, 0.049, step + 0.011, 0.07, 0.07);
+
+                if (i % 2 === 0) {
+                    box(metal, 0x3c_3c_3c, 0, 0.219, -0.064, 0.082, 0.611, 0.089);
+                }
+            });
+        }
+    }
+};
+
 export const buildFuelStationFittings = (builder, s, art) => {
     const table = arrows[s.index];
     const service = deliveries.find(v => v.site === s.index);
@@ -237,6 +295,10 @@ export const buildFuelStationFittings = (builder, s, art) => {
 
     level(293);
     forecourtLocker(builder, s);
+
+    if (s.refuge) {
+        refugeIsland(builder, s.refuge);
+    }
 
     for (const [x, z, a, kind] of s.notices || []) {
         level(175);

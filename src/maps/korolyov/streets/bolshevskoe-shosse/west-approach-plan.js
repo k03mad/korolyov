@@ -11,19 +11,20 @@ export const westApproachForecourts = [
 ];
 
 export const westApproachBillboards = [
-    [-3392.114, -1893.764, 1.354, 6.077, 0],
-    [-3284.407, -1894.784, 1.398, 5.723, 1],
-    [-3523.45, -1884.102, -1.551, 6.593, 2],
+    {x: -3393.254, z: -1890.071, a: 1.415, bottom: 5.346, kind: 'faith'},
+    {x: -3286.025, z: -1896.132, a: 1.394, bottom: 5.134, kind: 'service', offset: 1.203},
+    {x: -3521.821, z: -1852.497, a: 1.489, bottom: 5.178, kind: 'station', offset: 1.17},
+    {x: -3380.615, z: -1868.024, a: 1.54, bottom: 4.744, kind: 'junction'},
 ];
 
 export const prepareWestServiceRoad = (
     cityData,
-    {estate, frame, block, glow, entry, apron, hedge, tiles, lot},
+    {estate, frame, block, glow, entry, apron, hedge, tiles, lot, pave},
 ) => {
     const walk = createPromenadeLayout(cityData, 45_634);
 
-    for (const [x, z, a, h] of westApproachBillboards) {
-        block(frame(x, z, a), 0, 0, 0.359, 0.353, h + 3.038, 'rail');
+    for (const {x, z, a, bottom} of westApproachBillboards) {
+        block(frame(x, z, a), 0, 0, 0.369, 0.369, bottom + 3.038, 'rail');
     }
 
     {
@@ -35,7 +36,47 @@ export const prepareWestServiceRoad = (
             return f.local(p.x, p.z);
         };
 
-        apron(f, -13.68, 14.971, 11.967, 32.715);
+        // keep the asphalt mask used for citywide planting when cutting the garden into the yard
+        pave(f, 6.682, 14.971, 11.967, 28.003, 6);
+        pave(f, 6.682, 14.971, 11.967, 28.003, 2, cityData.plantingCover);
+        apron(f, -13.68, 14.971, 6.682, 23.658);
+
+        tiles(
+            f,
+            [
+                [-13.68, 23.642],
+                [6.682, 23.642],
+                [11.967, 28.003],
+                [-13.68, 28.003],
+            ],
+            'asphalt',
+        );
+
+        apron(f, -13.68, 27.991, 11.967, 32.715);
+
+        tree(8.573, 17.716, 10.521, 2, true);
+        tree(7.866, 22.351, 8.514, 0, true);
+        tree(11.315, 23.763, 11.412, 6, true);
+
+        for (let i = 0; i < 11; i++) {
+            const t = i * 0.976;
+
+            plantedBed(
+                7.66 + Math.max(0, t - 6.948) * 1.163,
+                16.914 + t,
+                1.87 + Math.sin(i) * 0.45,
+                2,
+                1.542,
+            );
+
+            plantedBed(
+                10.016 + Math.max(0, t - 6.584) * 1.172,
+                16.286 + t,
+                2.184 + Math.cos(i) * 0.533,
+                3,
+                1.953,
+            );
+        }
 
         tiles(
             f,
@@ -72,7 +113,8 @@ export const prepareWestServiceRoad = (
             }
         }
 
-        block(f, 8.774, 48.76, 1.954, 0.239, 0.716, 'rail');
+        block(f, 8.789, 48.756, 2.457, 0.119, 1.525, 'rail');
+        block(f, 3.19, 15.753, 6.464, 1.093, 5.816);
 
         for (let i = 0; i < 24; i++) {
             plantedBed(
@@ -133,6 +175,8 @@ export const prepareWestServiceRoad = (
         }
 
         block(f, -8.179, 3.646, 1.782, 8.957, 5.437);
+        block(f, 5.541, 8.136, 5.655, 0.694, 3.575);
+        block(f, 10.221, 3.724, 3.291, 7.573, 2.767);
         glow(f, -5.66, 8.811, 4.869, 0xf5_eb_d7);
         glow(f, 5.589, 8.342, 4.566, 0xe7_ef_f8);
 

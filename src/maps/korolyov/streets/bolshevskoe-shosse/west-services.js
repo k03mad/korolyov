@@ -13,10 +13,7 @@ import {
     buildCladdingSheets,
     buildShutter,
 } from '../../../../city/architecture/shopfronts/fittings.js';
-import {
-    buildStoreStrips,
-    buildRecessedEntry,
-} from '../../../../city/architecture/shopfronts/store-strips.js';
+import {buildRecessedEntry} from '../../../../city/architecture/shopfronts/store-strips.js';
 import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
 
 const {PI} = Math,
@@ -102,56 +99,112 @@ const wetBay = (builder, x, z, i) => {
     level();
 };
 
-const roundel = (builder, x, y, z) => {
-    const {box, metal, level, drum, pose} = builder;
+const washBadge = (builder, x, y, z) => {
+    const {metal, pose, drum} = builder;
 
     pose(x, y, z, 0, () => {
-        for (const [color, r, d] of [
-            [gun, 1.051, 0],
-            [zinc, 0.988, 0.084],
-            [0x23_24_23, 0.893, 0.127],
-            [0xe9_de_ba, 0.541, 0.148],
-            [0x46_3c_36, 0.397, 0.183],
-            [ivory, 0.136, 0.213],
+        for (const [d, r, color] of [
+            [0, 0.864, zinc],
+            [0.051, 0.81, ivory],
+            [0.095, 0.647, 0x68_ac_d2],
+            [0.127, 0.52, ivory],
         ]) {
-            pose(0, 0, d, 0, () => drum(metal, color, 0, 0, 0, r, 0.152, r, 28), 1, PI * 0.5);
+            pose(0, 0, d, 0, () => drum(metal, color, 0, 0, 0, r, 0.143, r, 24), 1, PI * 0.5);
         }
 
-        level(126);
+        builder.panel(builder.letters('24'), red, 0, 0, 0.214, 0.94, 0.699);
+    });
+};
 
-        for (let i = 0; i < 22; i++) {
-            const a = (i / 22) * PI * 2;
+// the blue barrel awning shelters the waiting room next to the two wash bays
+const awningPoint = i => [
+    3.61 - 0.887 * (1 - Math.cos((i * PI) / 16)),
+    0.112 + 1.614 * Math.sin((i * PI) / 16),
+];
+
+const washEntrance = (builder, front) => {
+    const {box, metal, glass, pose} = builder;
+
+    pose(5.472, 0, front + 0.12, 0, () => {
+        box(metal, ivory, 0, 1.376, 0.11, 5.58, 3.319, 0.173);
+
+        for (let i = 0; i < 5; i++) {
+            const x = (i - 2) * 1.09;
+            const door = i === 1;
 
             box(
-                metal,
-                0x97_92_85,
-                0.779 * Math.cos(a),
-                0.779 * Math.sin(a),
-                0.23,
-                0.177,
-                0.045,
-                0.089,
-                0,
-                0,
-                a + 0.35,
+                glass,
+                0x39_4c_51,
+                x,
+                door ? 1.202 : 1.829,
+                0.205,
+                0.966,
+                door ? 2.283 : 1.105,
+                0.036,
             );
 
-            if (i % 2 === 0) {
-                box(
-                    metal,
-                    0xb7_bd_be,
-                    0.286 * Math.cos(a),
-                    0.286 * Math.sin(a),
-                    0.27,
-                    0.361,
-                    0.059,
-                    0.067,
-                    0,
-                    0,
-                    a,
-                );
+            box(metal, ivory, x, 2.619, 0.194, 1.08, 0.087, 0.113);
+
+            if (door) {
+                box(metal, zinc, -1.412, 1.052, 0.282, 0.065, 0.351, 0.102);
             }
         }
+
+        for (const x of [-2.856, 0, 2.856]) {
+            builder.line(
+                metal,
+                ivory,
+                Array.from({length: 9}, (_, i) => [x, ...awningPoint(i)]),
+                0.065,
+                0.061,
+            );
+        }
+
+        builder.skin(
+            metal,
+            blue,
+            Array.from({length: 9}, (_, i) => [
+                [-2.814, ...awningPoint(i)],
+                [2.814, ...awningPoint(i)],
+            ]),
+        );
+
+        box(metal, azure, 0, 2.622, 1.727, 5.822, 0.176, 0.083);
+    });
+};
+
+const tyreWorkshop = builder => {
+    const {box, metal, matte, glass, level, pose, drum} = builder;
+    const cream = 0xdd_d4_ba;
+    const front = 3.785;
+
+    pose(10.221, builder.ground(10.221, 7.51), 3.724, 0, () => {
+        box(matte, cream, 0, 1.193, 0, 3.291, 2.99, 7.573);
+        box(metal, 0xbf_ba_a7, 0, 2.668, 0, 3.621, 0.109, 7.932);
+        box(metal, ivory, 0, 2.724, 0, 3.697, 0.047, 8.018);
+        box(matte, 0xa9_9e_88, 0, 0.097, 0, 3.32, 0.282, 7.615);
+        level(207);
+
+        for (const z of [-2.341, 0.34, 2.577]) {
+            const door = z === 0.34;
+            const y = door ? 1.147 : 1.591;
+            const h = door ? 2.283 : 1.038;
+            box(metal, ivory, -1.649, y, z, 0.076, h + 0.137, 0.972);
+            box(glass, 0x43_4d_49, -1.692, y, z, 0.043, h, 0.823);
+            box(metal, ivory, -1.727, y, z, 0.049, h, 0.042);
+        }
+
+        pose(0.548, 1.594, front + 0.102, 0, () => {
+            for (const [z, r, color] of [
+                [0, 0.941, 0x9d_82_50],
+                [0.06, 0.857, ivory],
+            ]) {
+                pose(0, 0, z, 0, () => drum(metal, color, 0, 0, 0, r, 0.134, r, 24), 1, PI * 0.5);
+            }
+
+            box(metal, ivory, 0, 0, 0.17, 3.194, 0.438, 0.088);
+            builder.panel(builder.letters('ШИНОМОНТАЖ'), 0x84_6b_47, 0, 0, 0.223, 3.042, 0.351);
+        });
 
         level();
     });
@@ -216,7 +269,13 @@ export const buildWestApproachCarWash = builder => {
     wetBay(builder, -6.574, front, 0);
     wetBay(builder, -0.258, front, 1);
     box(matte, 0xdd_da_ce, -3.593, 1.633, 7.46, 2.575, 3.693, 1.237);
-    buildShutter(builder, -3.383, front, 1.03, -0.103, 2.172, 0xa9_a8_9f);
+
+    for (const x of [-4.086, -2.812, 1.916]) {
+        box(metal, ivory, x, 1.769, front + 0.029, 0.864, 3.713, 0.155);
+        box(metal, zinc, x, 2.426, front + 0.116, 0.782, 1.979, 0.063);
+        box(builder.glass, 0x39_47_4b, x, 2.428, front + 0.158, 0.681, 1.87, 0.043);
+        box(metal, ivory, x, 1.418, front + 0.188, 0.805, 0.067, 0.219);
+    }
 
     buildCladdingSheets(
         builder,
@@ -248,13 +307,30 @@ export const buildWestApproachCarWash = builder => {
 
     box(metal, ivory, -0.394, 5.616, front + 0.115, 18.393, 0.115, 0.484);
 
-    const sign = buildStoreStrips(builder, 'шины', [
-        ['Ш И Н О М О Н Т А Ж', '192134', 'ffdf77'],
-        ['24 ч', '0c427a', 'f1e8c9'],
-        ['БЕСКОНТАКТНАЯ МОЙКА', 'efe8dc', '344359'],
-    ]);
+    box(metal, 0xf1_cf_47, -3.548, 6.141, front + 0.29, 9.743, 0.948, 0.213);
 
-    sign(0, -4.257, 6.212, front + 0.271, 9.52, 1.323);
+    builder.panel(
+        builder.letters('Ш И Н О М О Н Т А Ж'),
+        coal,
+        -3.999,
+        6.263,
+        front + 0.406,
+        7.914,
+        0.542,
+    );
+
+    builder.panel(
+        builder.letters('к о л ё с а   м о е м   б е с п л а т н о'),
+        coal,
+        -3.986,
+        5.936,
+        front + 0.406,
+        6.818,
+        0.195,
+    );
+
+    builder.orb(metal, coal, 0.438, 6.156, front + 0.407, 0.381, 0.361, 0.088, 16);
+    builder.panel(builder.letters('24'), red, 0.438, 6.151, front + 0.503, 0.582, 0.418);
 
     buildChannelLetters(
         builder,
@@ -270,11 +346,24 @@ export const buildWestApproachCarWash = builder => {
         1.58,
     );
 
-    roundel(builder, 2.189, 5.72, front + 0.54);
+    washBadge(builder, 2.189, 5.72, front + 0.54);
+    washEntrance(builder, front);
+    tyreWorkshop(builder);
     level(267);
-    sign(1, -2.324, 2.451, front + 0.106, 1.038, 0.711);
-    sign(2, 5.464, 3.673, front + 0.134, 4.508, 0.599);
-    buildShutter(builder, 5.383, front - 0.013, 4.942, -0.112, 3.116, 0x93_9f_a3, true);
+    builder.panel(builder.letters('ШИНОМОНТАЖ'), red, -6.591, 3.713, front + 0.429, 3.721, 0.317);
+    box(metal, azure, -8.836, 1.235, front + 0.237, 0.633, 2.533, 0.181);
+
+    for (const [i, title] of [...'ШИНЫ'].entries()) {
+        builder.panel(
+            builder.letters(title),
+            ivory,
+            -8.836,
+            2.194 - i * 0.571,
+            front + 0.343,
+            0.477,
+            0.426,
+        );
+    }
 
     for (const x of [-8.698, -4.312, -2.333, 1.866, 3.331, 7.812]) {
         box(metal, gun, x, 4.084, front + 0.44, 0.134, 0.139, 0.393);
@@ -470,7 +559,7 @@ export const buildWestApproachWorkshop = (builder, building) => {
     pose(0, 0, 0, PI * 0.5, () =>
         buildGabledRoof(
             builder,
-            building.w + 1.262,
+            building.w + 0.178,
             building.l + 1.257,
             5.336,
             7.911,
@@ -493,11 +582,13 @@ export const buildWestApproachWorkshop = (builder, building) => {
                 ],
             ]);
 
+            if (s > 0) {
+                return;
+            }
+
             for (let j = -1; j <= 1; j++) {
                 casement(builder, j * 3.077, 0.069, 2.474, 3.884, 1.424, 2, 1, 0.256 + j);
             }
-
-            box(metal, 0x7c_60_37, 0, 5.583, 0.088, 7.64, 0.886, 0.161);
         });
 
         pose(s * half, 0, 0, -s * PI * 0.5, () => {
@@ -510,154 +601,114 @@ export const buildWestApproachWorkshop = (builder, building) => {
     box(metal, brown, -2.564, 1.477, depth + 0.441, 8.109, 3.434, 0.887);
     buildShutter(builder, -3.072, depth + 0.915, 4.558, base, 3.353, 0x43_3e_37, true);
     buildShutter(builder, 0.162, depth + 0.918, 1.132, base, 2.177, 0x67_43_38);
-    box(metal, gun, -3.736, 4.978, depth + 0.632, 11.247, 0.219, 3.953, 0, 0.38);
+    // corrugated lean-to on the left bay and a stepped yellow end wall on the right
+    box(metal, gun, -4.048, 4.319, depth + 0.532, 9.266, 0.269, 3.578, 0, 0, 0.409);
+    box(metal, zinc, -4.048, 4.418, depth + 2.317, 9.271, 0.204, 0.145, 0, 0, 0.409);
 
-    for (const x of [-7.922, -6.446, 1.173]) {
-        rod(metal, brown, [x, base, depth + 1.409], [x, 4.463, depth + 1.353], 0.136);
+    for (const x of [-8.016, -4.42, -0.128]) {
+        const summit = 6.01 + 0.431 * x;
+        rod(metal, brown, [x, base, depth + 1.846], [x, summit, depth + 1.846], 0.102);
     }
 
-    box(matte, gun, 3.939, 5.875, depth + 0.948, 6.354, 1.885, 0.208);
+    const yellow = 0xb3_90_2d;
+    box(metal, yellow, 3.19, 2.841, depth + 0.521, 6.464, 6.037, 1.093);
+    box(metal, 0x9b_9a_93, 3.08, 6.952, depth + 1.127, 6.827, 0.228, 3.113, 0, 0.819);
+    box(metal, gun, 3.083, 5.807, depth + 2.189, 6.878, 0.16, 0.135);
+    box(metal, brown, 3.126, 6.263, depth + 0.544, 6.584, 1.097, 1.033);
+    box(metal, gun, 3.126, 5.723, depth + 1.569, 6.617, 0.199, 1.236);
 
-    const ad = buildStoreStrips(builder, 'шоссе-31', [
-        ['БОЛШЕВСКОЕ ШОССЕ', '154278', 'fffdf3'],
-        ['29', 'faf9ef', '0e1c2a'],
-        ['АВТОСЕРВИС', '44372d', 'e7c256'],
-    ]);
+    for (const dir of [-1, 1]) {
+        const u = 3.08 + dir * 3.371;
 
-    ad(2, 3.968, 5.87, depth + 1.082, 6.241, 1.781);
-    level(236);
+        builder.skin(
+            metal,
+            0x87_86_82,
+            [
+                [
+                    [u, 5.732, depth - 0.017],
+                    [u, 5.732, depth + 2.227],
+                ],
+                [
+                    [u, 8.118, depth + 0.045],
+                    [u, 8.118, depth + 0.079],
+                ],
+            ],
+            true,
+        );
+    }
+
+    level(195);
+
+    for (let i = 0; i < 34; i++) {
+        box(
+            metal,
+            0x81_81_7b,
+            -0.201 + 0.2 * i,
+            7.043,
+            depth + 1.219,
+            0.018,
+            0.062,
+            3.083,
+            0,
+            0.819,
+        );
+    }
+
+    for (let i = 0; i < 20; i++) {
+        box(metal, 0x88_68_27, 0.043 + i * 0.33, 2.922, depth + 1.081, 0.031, 5.661, 0.024);
+    }
+
+    for (const y of [1.507, 3.037, 4.55]) {
+        box(metal, brown, 3.189, y, depth + 1.096, 6.553, 0.074, 0.113);
+    }
+
+    for (const x of [-0.045, 6.321]) {
+        box(metal, brown, x, 2.841, depth + 1.117, 0.12, 6.045, 0.109);
+    }
+
+    box(metal, gun, 3.466, 3.074, depth + 1.328, 0.381, 0.36, 0.359);
+    builder.orb(metal, ivory, 3.466, 3.079, depth + 1.561, 0.143, 0.143, 0.092, 10);
+    level();
+
     const u = 8.789;
     const v = 48.756;
     const h = builder.ground(u, v);
-    box(matte, 0xbc_b2_a7, u, h + 0.249, v, 1.963, 0.593, 0.498);
 
-    for (const x of [u - 1.026, u + 1.058]) {
-        box(metal, gun, x, h + 0.546, v, 0.049, 1.247, 0.065);
-    }
+    pose(u, h, v, 0, () => {
+        for (const x of [-1.184, 1.184]) {
+            box(metal, 0x84_52_3e, x, 0.637, 0, 0.044, 1.357, 0.049);
+        }
 
-    ad(0, u, h + 0.958, v + 0.113, 2.502, 0.46);
-    ad(1, u + 1.657, h + 1.381, v + 0.069, 0.753, 0.626);
-    level();
-};
+        builder.orb(matte, 0xe3_bd_52, -1.184, 0, 0, 0.244, 0.157, 0.211, 8);
+        box(metal, ivory, 0, 1.381, 0, 2.473, 0.747, 0.085);
+        box(metal, ivory, 1.571, 1.766, 0, 0.697, 0.546, 0.079);
 
-export const buildWestApproachBillboard = (builder, h, k) => {
-    const {box, metal, matte, level, light, lamp, pose} = builder;
+        builder.skin(
+            metal,
+            ivory,
+            [
+                [
+                    [1.222, 2.036, 0.039],
+                    [1.92, 2.036, 0.039],
+                ],
+                [
+                    [1.569, 2.198, 0.039],
+                    [1.573, 2.198, 0.039],
+                ],
+            ],
+            true,
+        );
 
-    const area = source =>
-        builder.graphic(`шоссе-афиша-${source}`, 1024, 504, (ctx, w, t) => {
-            const palette = [
-                ['#1973bf', '#55b8d7'],
-                ['#364352', '#0d1728'],
-                ['#215041', '#23785f'],
-            ][source];
+        level(214);
+        box(metal, gun, 0, 1.764, 0, 2.482, 0.032, 0.119);
 
-            const fill = ctx.createLinearGradient(0, 0, w, t);
-            fill.addColorStop(0, palette[0]);
-            fill.addColorStop(1, palette[1]);
-            ctx.fillStyle = fill;
-            ctx.fillRect(0, 0, w, t);
-            ctx.textBaseline = 'middle';
+        for (const s of sides) {
+            box(metal, zinc, 1.571 + 0.17 * s, 2.133, 0, 0.414, 0.047, 0.116, 0, 0, -s * 0.437);
+        }
 
-            if (!source) {
-                ctx.strokeStyle = '#e7e5cd';
-                ctx.lineWidth = 7;
-                ctx.beginPath();
-                ctx.arc(61, 680, 526, 4, 6);
-                ctx.stroke();
-                ctx.save();
-                ctx.translate(83, 96);
-                ctx.fillStyle = '#fffcf4';
-
-                for (let i = 0; i < 5; i++) {
-                    ctx.fillRect(-6, -47, 12, 94);
-                    ctx.rotate(Math.PI * 0.2);
-                }
-
-                ctx.restore();
-                ctx.fillStyle = '#fffcf4';
-                ctx.font = 'bold 59px Arial';
-                ctx.fillText('КОРОЛЁВ', 146, 88);
-                ctx.font = '500 47px Arial';
-                ctx.fillText('МЫ СОГРЕВАЕМ ГОРОД', 162, 228, 768);
-                ctx.font = '800 152px Arial';
-                ctx.fillText('ДОБРОМ', 143, 373, 719);
-
-                for (let i = 0; i < 4; i++) {
-                    ctx.beginPath();
-                    ctx.arc(997 - i * 29, 422, 92 + i * 31, 2, 5);
-                    ctx.stroke();
-                }
-            } else if (source === 1) {
-                ctx.fillStyle = '#d42927';
-                ctx.fillRect(0, 141, 680, 237);
-                ctx.fillStyle = '#ebede2';
-                ctx.font = '900 62px Arial';
-                ctx.fillText('ШИНЫ И ДИСКИ', 44, 81, 621);
-                ctx.font = 'bold 146px Arial';
-                ctx.fillText('СЕЗОН', 40, 268, 622);
-                ctx.font = 'bold 57px Arial';
-                ctx.fillText('УЖЕ НА ДОРОГЕ', 38, 432, 661);
-                ctx.translate(903, 252);
-
-                for (const [color, r] of [
-                    ['#293440', 294],
-                    ['#16191d', 274],
-                    ['#c2cacd', 219],
-                    ['#232429', 197],
-                    ['#c9c4bd', 82],
-                    ['#364251', 32],
-                ]) {
-                    ctx.fillStyle = color;
-                    ctx.beginPath();
-                    ctx.arc(0, 0, r, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-
-                for (let j = 0; j < 12; j++) {
-                    ctx.fillStyle = '#d8d1c5';
-                    ctx.fillRect(-16, 77, 32, 124);
-                    ctx.fillStyle = '#1b1b1c';
-                    ctx.fillRect(-11, 255, 22, 44);
-                    ctx.rotate(Math.PI / 6);
-                }
-            } else {
-                ctx.fillStyle = '#0a362d';
-
-                for (let i = 0; i < 23; i++) {
-                    const x = i * 47 + 12,
-                        y = 229 + Math.sin(i * 1.442) * 107;
-
-                    ctx.beginPath();
-                    ctx.moveTo(x, y);
-                    ctx.lineTo(x - 102, 515);
-                    ctx.lineTo(x + 102, 515);
-                    ctx.fill();
-                }
-
-                ctx.fillStyle = '#fefad7';
-                ctx.font = '900 91px Arial';
-                ctx.fillText('БЕРЕГИТЕ ЛЕС', 89, 106, 842);
-                ctx.font = 'bold 53px Arial';
-                ctx.fillText('ОТКРЫТЫЙ ОГОНЬ ОПАСЕН', 76, 413, 901);
-            }
-        });
-
-    box(matte, 0x97_92_8a, 0, 0.079, 0, 1.289, 0.317, 1.012);
-    box(metal, 0x74_7d_83, 0, h * 0.5 + 0.52, 0, 0.228, h + 1.348, 0.321);
-    box(metal, 0x9c_9b_95, 0, h + 1.49, 0, 6.214, 3.126, 0.223);
-
-    for (const s of sides) {
-        pose(0, h + 1.49, 0, s > 0 ? 0 : PI, () => {
-            builder.panel(area(s > 0 ? k : (k + 2) % 3), 0xff_ff_ff, 0, 0, 0.127, 6.046, 2.994);
-            level(162);
-
-            for (const x of [-1.992, 1.989]) {
-                box(metal, gun, x, 1.621, 0.532, 0.055, 0.063, 1.072);
-                box(metal, gun, x, 1.678, 0.982, 0.453, 0.104, 0.216, 0, -0.469);
-                box(lamp, light(0xe4_eb_e2), x, 1.627, 0.931, 0.371, 0.038, 0.15, 0, -0.469);
-            }
-
-            level();
-        });
-    }
+        box(metal, 0x24_3d_69, 0, 1.379, 0.05, 1.856, 0.268, 0.026);
+        builder.panel(builder.letters('Болшевское шоссе'), ivory, 0, 1.38, 0.067, 1.708, 0.19);
+        builder.panel(builder.letters('29'), coal, 1.571, 1.815, 0.047, 0.487, 0.518);
+        level();
+    });
 };

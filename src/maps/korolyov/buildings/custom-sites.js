@@ -134,6 +134,7 @@ import {
 } from '../streets/boldyreva/houses-and-offices.js';
 import {buildBoldyreva5} from '../streets/boldyreva/tower-5.js';
 import {buildUltramarinCentre} from '../streets/boldyreva/ultramarin.js';
+import {buildWestApproachBillboard} from '../streets/bolshevskoe-shosse/approach-billboards.js';
 import {buildDelfinFitnessClub} from '../streets/bolshevskoe-shosse/delfin.js';
 import {
     buildDvoryanskoeGnezdoAnnex,
@@ -157,7 +158,6 @@ import {
     buildWestApproachWorkshop,
     buildWestApproachCarWash,
     buildMalinki,
-    buildWestApproachBillboard,
 } from '../streets/bolshevskoe-shosse/west-services.js';
 import {
     buildBolshevskoeTyreShop,
@@ -1660,8 +1660,15 @@ export const registerCustomBuildingSites = (site, cityData) => {
         );
     }
 
-    for (const [x, z, a, h, k] of westApproachBillboards) {
-        site(createSiteFrame(x, z, a), p => buildWestApproachBillboard(p, h, k), 468, 9);
+    for (const board of westApproachBillboards) {
+        const {x, z, a} = board;
+
+        site(
+            createSiteFrame(x, z, a),
+            builder => buildWestApproachBillboard(builder, board),
+            468,
+            9,
+        );
     }
 
     for (const [id, turn, tint, base] of tikhomirovoyHouseRow) {

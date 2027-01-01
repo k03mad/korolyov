@@ -4,6 +4,9 @@ const aluminium = 0xb6_ba_b7;
 const steel = 0x8c_93_93;
 const rubber = 0x1a_1b_1b;
 
+const gradeSets = {2: [0, 1, 3], 7: [1, 2]};
+const regularGrades = [0, 1, 2, 3];
+
 const filler = (builder, art, bay) => {
     const {box, rod, metal, matte, line, pose} = builder;
     const {face, grade, terminal, base} = art;
@@ -15,7 +18,8 @@ const filler = (builder, art, bay) => {
 
     for (const s of [-1, 1]) {
         pose(0, 0, 0, s === 1 ? 0 : PI, () => {
-            const count = art.i === 7 ? 2 : 4;
+            const grades = gradeSets[art.i] ?? regularGrades;
+            const count = grades.length;
             const u = s * 0.336;
             const head = -s * 0.435;
             box(metal, base, head, 0.627, 0.289, 0.733, 0.87, 0.084);
@@ -28,7 +32,7 @@ const filler = (builder, art, bay) => {
 
             for (let j = 0; j < count; j++) {
                 const x = u + (j - 0.5 * (count - 1)) * 0.202;
-                const n = (j + (art.i === 7 ? 1 : 0)) % 4;
+                const n = grades[j];
                 const col = [0x14_7b_36, 0x24_83_d6, 0xe2_55_27, 0x25_27_31][n];
                 box(metal, aluminium, x, 1.601, 0.343, 0.142, 1.314, 0.066);
                 box(matte, 0x23_26_27, x, 1.087, 0.365, 0.127, 0.477, 0.094);
@@ -180,13 +184,15 @@ export const buildFuelDispenser = (builder, s, art, [x, z, a], k) => {
                         0.191,
                     );
 
+                    const width = single ? 2.3 : 2.181;
+
                     face(
-                        logo,
+                        i === 2 ? [1282, 1154, 252, 124] : logo,
                         -side * offset,
                         innerY,
                         0.256,
-                        single ? 2.3 : 2.181,
-                        i === 2 ? 0.566 : 1.011,
+                        i === 2 ? 1.744 : width,
+                        i === 2 ? 0.929 : 1.011,
                         under,
                     );
 
@@ -228,7 +234,7 @@ export const buildFuelDispenser = (builder, s, art, [x, z, a], k) => {
             }
 
             // the front edge of the canopy carries a number for each direction
-            if (!single || side === (reverse ? -1 : 1)) {
+            if (i !== 2 && (!single || side === (reverse ? -1 : 1))) {
                 const sign = n + (side === 1 ? 0 : 1);
 
                 pose(0, h * 0.553, deep, side > 0 ? 0 : PI, () => {
@@ -239,13 +245,7 @@ export const buildFuelDispenser = (builder, s, art, [x, z, a], k) => {
 
             level(126);
             const tip = side * 2.16;
-            let hand;
-
-            if (i === 2) {
-                hand = tone;
-            } else {
-                hand = i === 3 || i === 7 ? 0xc3_38_23 : ivory;
-            }
+            const hand = i === 2 || i === 3 || i === 7 ? 0xc3_38_23 : ivory;
 
             line(
                 metal,
@@ -327,7 +327,7 @@ export const buildFuelPriceBoard = (builder, s, art) => {
                     let lightColor;
 
                     if (i === 2) {
-                        lightColor = 0xfb_16_31;
+                        lightColor = 0x7d_b9_e7;
                     } else {
                         lightColor = i === 3 ? 0x25_8c_fd : 0xe6_e9_ff;
                     }

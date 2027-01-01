@@ -6,7 +6,7 @@ const blue = '#0b3e8c',
 const inks = [
     ['TEBOIL', '#ce152c', offWhite, 'TEBOIL café', '#10287e', 0x12_1f_79, 0xc0_19_30],
     ['ТАТНЕФТЬ', '#009650', offWhite, 'Магазин', '#008152', 0x03_75_3a, 0xd7_30_27],
-    ['ЛУКОЙЛ', '#ce0d31', offWhite, 'ЭКТО', '#bc1330', 0xd0_09_27, 0xae_11_25],
+    ['ОПТИ', '#0475ce', offWhite, '', '#0b6ccb', 0x03_70_c8, 0x09_53_a7],
     ['Газпромнефть', '#f5f5f2', '#0c4eb5', 'G-Drive', blue, 0x00_52_ab, 0x08_47_8e],
     ['nps', '#e94634', offWhite, '24 часа', '#309939', 0x52_a9_25, 0xce_35_30],
     ['ПЕНТАН-К', offWhite, blue, 'АЗС', blue, 0x2a_55_9e, 0x34_4c_8c],
@@ -35,26 +35,55 @@ const plates = ctx => {
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
 
-    const monogram = (x, y, size) => {
+    const optiMark = (x, y, w, reverse = false) => {
         ctx.save();
         ctx.translate(x, y);
-        ctx.scale(size / 100, size / 100);
-        rect(inks[2][1], 0, 0, 100, 100);
-        ctx.strokeStyle = offWhite;
-        ctx.lineWidth = 10.4;
+        ctx.scale(w / 200, w / 200);
+        const [, blueInk, paper] = inks[2];
+        ctx.fillStyle = reverse ? paper : blueInk;
         ctx.beginPath();
-        ctx.moveTo(18, 19);
-        ctx.lineTo(18, 76);
-        ctx.quadraticCurveTo(18, 82, 24, 82);
-        ctx.lineTo(88, 82);
-        ctx.lineTo(70, 46);
-        ctx.lineTo(84, 19);
-        ctx.moveTo(37, 19);
-        ctx.lineTo(37, 58);
-        ctx.bezierCurveTo(37, 70, 56, 70, 56, 58);
-        ctx.lineTo(56, 19);
-        ctx.stroke();
+        ctx.ellipse(0, 0, 100, 51, -0.283, 0, 2 * Math.PI);
+        ctx.fill();
+        type(inks[2][0], 0, 2, 63, 148, reverse ? blueInk : paper, '900');
         ctx.restore();
+    };
+
+    const optiBoard = () => {
+        const [, panel] = inks[2];
+        rect(panel, 0, 0, 256, 896);
+        rect(offWhite, 0, 0, 256, 205);
+        optiMark(128, 101, 197);
+        type('ПАРТНЁР', 128, 239, 24, 198);
+        type('ГАЗПРОМ НЕФТИ', 128, 291, 24, 210);
+        type('Магазин', 128, 652, 28, 183);
+
+        for (const y of [265, 319, 607, 695, 758]) {
+            rect('#0055a8', 0, y, 256, 3);
+            rect('#2797df', 0, y + 3, 256, 2);
+        }
+
+        // only three of the five recesses contain a display
+        for (let i = 0; i < 5; i++) {
+            const y = 328 + i * 54;
+            rect('#0755ab', 32, y, 192, 46);
+            rect('#0b68ba', 34, y + 10, 187, 36);
+
+            if (i === 0 || i === 4) {
+                continue;
+            }
+
+            rect('#172539', 34, y + 5, 187, 39);
+            rect(i === 3 ? '#1e2b3d' : '#26446b', 36, y + 6, 51, 37);
+            type(['95', '92', 'D'][i - 1], 61, y + 27, 23, 39);
+
+            for (let k = 0; k < 4; k++) {
+                rect('#dfeaf7', 97 + k * 30, y + 22, 16, 4);
+            }
+        }
+
+        for (let i = 0; i < 5; i++) {
+            rect(i === 1 ? '#064f9d' : offWhite, 31 + i * 40, 776, 34, 19);
+        }
     };
 
     const logo = (i, x, y, w, h) => {
@@ -65,8 +94,7 @@ const plates = ctx => {
         rect(bg, 0, 0, 512, 128);
 
         if (i === 2) {
-            monogram(6, 5, 118);
-            type(label, 313, 72, 95, 361, offWhite, '900');
+            optiMark(256, 64, 178, true);
         } else if (i === 3) {
             // blue flame and the round, tapered left stroke
             ctx.fillStyle = ink;
@@ -130,18 +158,19 @@ const plates = ctx => {
         logo(i, (i % 4) * 512, 896 + Math.floor(i / 4) * 128, 512, 128);
         ctx.save();
         ctx.translate(i * 256, 0);
+
+        if (i === 2) {
+            optiBoard();
+            ctx.restore();
+            continue;
+        }
+
         rect('#bbc1c5', 0, 0, 256, 896);
         rect(offWhite, 4, 4, 248, 888);
         rect(base, 11, 11, 234, 874);
         rect(bg, 11, 11, 234, 169);
 
-        if (i === 2) {
-            rect(offWhite, 11, 11, 234, 169);
-            monogram(71, 12, 114);
-            type('ЛУКОЙЛ', 128, 154, 42, 203, '#1c1c1d', '900');
-        } else {
-            logo(i, 11, 64, 234, 64);
-        }
+        logo(i, 11, 64, 234, 64);
 
         rect(offWhite, 12, 177, 232, 6);
         rect(i === 3 ? '#1e2d36' : base, 11, 183, 234, 101);
@@ -182,14 +211,7 @@ const plates = ctx => {
 
         rect(i === 0 ? '#b81e32' : base, 11, 611, 234, 99);
 
-        let signText;
-
-        if (i === 0) {
-            signText = 'TEBOIL+';
-        } else {
-            signText = i === 2 ? 'ЛИКАРД' : '24  ЧАСА';
-        }
-
+        const signText = i === 0 ? 'TEBOIL+' : '24  ЧАСА';
         type(signText, 128, 665, 36, 201, offWhite, 'italic bold');
 
         for (let k = 0; k < 4; k++) {
@@ -200,6 +222,9 @@ const plates = ctx => {
         type('БЕНЗИН   •   ДИЗЕЛЬ', 128, 840, 18, 209);
         ctx.restore();
     }
+
+    rect(offWhite, 1280, 1152, 256, 128);
+    optiMark(1408, 1216, 186);
 
     // white pump numbers and product selection modules
     for (let i = 0; i < 10; i++) {
@@ -291,7 +316,11 @@ export const createFuelStationGraphics = (builder, s) => {
     const atlas = builder.graphic('Табло и марки топлива', sheetW, sheetH, plates, true);
     const i = editions[s.index];
 
-    const logo = cut((i % 4) * 512, 896 + Math.floor(i / 4) * 128, 512, 128);
+    const logo =
+        i === 2
+            ? cut(1152, 896, 256, 128)
+            : cut((i % 4) * 512, 896 + Math.floor(i / 4) * 128, 512, 128);
+
     const pylon = cut(i * 256, 0, 256, 896);
     const tag = n => cut((n - 1) * 128, 1152, 128, 128);
     const grade = n => cut(512 + 128 * n, 1280, 128, 128);

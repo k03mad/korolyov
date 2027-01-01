@@ -124,6 +124,7 @@ import {prepareClinicParking} from '../streets/karla-marksa/clinic/yard-plan.js'
 import {prepareMarksaNorth} from '../streets/karla-marksa/north-plan.js';
 import {prepareSouthCourt} from '../streets/karla-marksa/south-court/court-plan.js';
 import {prepareGardenHouses} from '../streets/karla-marksa/south-court/dachas-plan.js';
+import {preparePreschoolGrounds} from '../streets/karla-marksa/south-court/preschool-plan.js';
 import {prepareStationYard} from '../streets/karla-marksa/station-yard-plan.js';
 import {prepareKirovaWalks} from '../streets/kirova/block-ends-plan.js';
 import {prepareShapkinFronts} from '../streets/kirova/shapkin-plan.js';
@@ -633,6 +634,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareMarksaFlats(cityData, helpers);
     prepareSouthCourt(cityData, helpers);
     prepareGardenHouses(cityData, helpers);
+    preparePreschoolGrounds(cityData, helpers);
     prepareKalininaYard(cityData, helpers);
     prepareCentralCourts(cityData, helpers);
     prepareGarageExits(cityData, helpers);

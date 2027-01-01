@@ -68,6 +68,7 @@ import {placeKaliningradskyPassageCars} from '../streets/kaliningradskaya/passag
 import {placeMarksaCars} from '../streets/karla-marksa/brick-flats-plan.js';
 import {placeClinicCars} from '../streets/karla-marksa/clinic/yard-plan.js';
 import {placeGardenCars} from '../streets/karla-marksa/south-court/court-plan.js';
+import {placePreschoolCars} from '../streets/karla-marksa/south-court/preschool-plan.js';
 import {placeStationYardCars} from '../streets/karla-marksa/station-yard-plan.js';
 import {placeKominternaCars} from '../streets/kominterna/house-17-plan.js';
 import {deltaOrigin} from '../streets/komitetskaya/garages/cooperatives-plan.js';
@@ -1324,6 +1325,8 @@ const parking = function* (cityData, rnd) {
             road.id === 3157 ||
             road.id === 3158 ||
             road.id === 3161 ||
+            road.id === 3164 ||
+            road.id === 3165 ||
             road.length < 24
         ) {
             continue;
@@ -1579,6 +1582,7 @@ const parking = function* (cityData, rnd) {
     placeAngledParkingSpaces([plan.roads[638]], park, borders);
     placeClinicCars(park, createSiteFrame);
     placeGardenCars(park, createSiteFrame);
+    placePreschoolCars(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

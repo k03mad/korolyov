@@ -264,6 +264,11 @@ export const prepareSportsGrounds = cityData => {
             continue;
         }
 
+        // площадки вокруг детского сада на Карла Маркса расставлены вместе с верандами
+        if (i >= 811 && i <= 816) {
+            continue;
+        }
+
         // the preschool has separate play areas either side of the entrance
         if (i === 698) {
             continue;

@@ -124,6 +124,14 @@ export const getBolshevoStationOutline = (i, xy) => {
         return [-3532, -16_702, -3573, -16_599, -3689, -16_645, -3649, -16_748];
     }
 
+    if (i === 5850) {
+        return [-299, -16_612, -217, -16_572, -266, -16_470, -348, -16_510];
+    }
+
+    if (i === 5899) {
+        return [-359, -16_731, -383, -16_689, -473, -16_742, -448, -16_783];
+    }
+
     if (i === 5852) {
         return [-967, -16_016, -932, -16_099, -823, -16_053, -858, -15_970];
     }
@@ -696,6 +704,19 @@ export const alignBolshevoVerges = ({roads}) => {
     // промежутки в посадках у старого проезда остаются у входа на тропу
     const lane = roads[2305],
         shortLane = roads[2304];
+
+    // разрывы между посадками и местами у бордюра остались за узкой кромкой асфальта
+    const east = roads[2223];
+
+    for (const id of [2223, 2387, 2391]) {
+        const approach = roads[id];
+
+        approach.vergeJunctions = approach.crosses.map(j =>
+            j.node.max < east.vergeHalf && j.node.joins.some(e => e.road === east)
+                ? {d: j.d, node: {max: east.vergeHalf}}
+                : j,
+        );
+    }
 
     const verge = {max: shortLane.vergeHalf};
     shortLane.vergeJunctions = shortLane.crosses.with(0, {d: 0, node: verge});

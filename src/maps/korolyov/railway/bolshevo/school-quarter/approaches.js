@@ -1,5 +1,5 @@
 // два въезда со Школьной соединены проездом вдоль торца дома 6/3
-export const addBolshevoSchoolDrives = links => {
+export const addBolshevoSchoolDrives = (links, dirt) => {
     const school = links[2302];
     const byLogHouse = [-2266, -15_157];
     const byBrickHouse = [-2733, -14_651];
@@ -25,5 +25,9 @@ export const addBolshevoSchoolDrives = links => {
         [0, 0, 35, 1, 0, [...yard, -1674, -14_652, -1403, -14_656], [0, 2]],
     );
 
-    return verge;
+    // за Гражданской асфальт чуть уже, проезд наискосок к бакам грунтовый
+    const eastVerge = links[2223][2] * 0.05;
+    links[2223][2] = 57;
+    links[2303][4] |= dirt;
+    return [verge, eastVerge];
 };

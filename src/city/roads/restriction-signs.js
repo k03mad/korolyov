@@ -388,6 +388,29 @@ const plates = ctx => {
     ctx.font = '700 146px Arial';
     ctx.fillStyle = ink;
     ctx.fillText('40', 0, 50, 157);
+
+    tile(34);
+    slab(248, 129, 12, white);
+    slab(240, 121, 10, ink);
+    slab(233, 114, 9, white);
+
+    for (const x of [-92, 92]) {
+        line(
+            ink,
+            0,
+            [x - 7, 29],
+            [x - 7, -3],
+            [x - 16, -3],
+            [x, -34],
+            [x + 16, -3],
+            [x + 7, -3],
+            [x + 7, 29],
+        );
+    }
+
+    ctx.font = '600 52px Arial';
+    ctx.fillStyle = ink;
+    ctx.fillText('50 м', 0, 17, 127);
 };
 
 // offset along the outward normal so the mounting tube stays behind the sign
@@ -429,7 +452,7 @@ const posts = builder => {
             } else if (!front && id === 18) {
                 frac = 0.437;
             } else {
-                frac = !front && (id === 20 || id === 22) ? 0.52 : 1;
+                frac = !front && (id === 20 || id === 22 || id === 34) ? 0.52 : 1;
             }
 
             const left = ((k % 5) + 0.008) * 0.2;
@@ -485,6 +508,11 @@ const yardSigns = {
         [27, 3.664, 0.996],
         [33, 2.733, 0.814],
     ],
+    prioritySchool50: [
+        [25, 4.118, 1.036],
+        [27, 3.126, 0.942],
+        [34, 2.407, 0.871],
+    ],
     children: [[27, 2.929, 0.996]],
     priority: [[25, 2.875, 1.046]],
     oneWay: [[26, 2.763, 0.866]],
@@ -527,7 +555,7 @@ export const buildRoadSignGroup = (builder, table, range = 218) => {
 
         if (platesAtPost) {
             const [id, centre, width] = platesAtPost.at(-1);
-            low = centre - width * (id === 22 ? 0.26 : 0.5);
+            low = centre - width * (id === 22 || id === 34 ? 0.26 : 0.5);
         }
 
         streetPart(

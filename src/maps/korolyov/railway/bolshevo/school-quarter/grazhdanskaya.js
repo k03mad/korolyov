@@ -17,7 +17,7 @@ const chocolate = 0x63_51_4d;
 const slate = 0x71_69_67;
 const beige = 0xd7_c5_a4;
 
-const buildGable = (builder, w, base, peak, tone, tile) => {
+export const buildGable = (builder, w, base, peak, tone, tile) => {
     buildElevation(builder, {
         w,
         base: base - 0.046,

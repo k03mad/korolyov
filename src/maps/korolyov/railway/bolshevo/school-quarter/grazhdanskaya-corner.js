@@ -90,7 +90,7 @@ const buildGrazhdanskayaGate = builder => {
 };
 
 // девичий виноград спускается по стыкам листов
-const buildClimbingVine = (builder, length, phase) => {
+export const buildClimbingVine = (builder, length, phase) => {
     const {rod, matte, skin, level} = builder;
     const greens = [0x4c_72_2c, 0x79_93_36, 0x68_8b_2e, 0x48_6e_24];
     level(101);

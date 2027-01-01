@@ -18,6 +18,7 @@ import {FOREST_WALK_CROSSING} from '../parks/greenway/crossing-access.js';
 import {placeMarketYardCars} from '../railway/bolshevo/forecourt/market-yard-plan.js';
 import {placeBolshevoForecourtCars} from '../railway/bolshevo/forecourt/plan.js';
 import {placeBolshevoMarketCars} from '../railway/bolshevo/north-market-plan.js';
+import {parkEastCorner} from '../railway/bolshevo/school-quarter/east-corner-plan.js';
 import {parkGrazhdanskayaCorner} from '../railway/bolshevo/school-quarter/grazhdanskaya-plan.js';
 import {parkStreetGarages} from '../railway/bolshevo/school-quarter/street-plan.js';
 import {parkSchoolYards} from '../railway/bolshevo/school-quarter/yard-plan.js';
@@ -871,7 +872,7 @@ const roadside = function* (cityData, rnd) {
                 continue;
             }
 
-            const hasGardenVerge = Boolean(road.gardenHalf);
+            const hasGardenVerge = road.noWalk && Boolean(road.gardenHalf);
             const clearance = hasGardenVerge || pairedLights ? road.vergeHalf : 0;
 
             const lightJunctions = road.id === 2302 ? road.vergeJunctions : road.crosses;
@@ -1388,6 +1389,10 @@ const parking = function* (cityData, rnd) {
             sample = random(1_539_387_411);
         }
 
+        if (road.id === 2223 || road.id === 2233) {
+            parkEastCorner(park, createSiteFrame, road.id);
+        }
+
         if (road.id === 2302) {
             parkSchoolYards(park, createSiteFrame, true);
             parkGrazhdanskayaCorner(park, createSiteFrame);
@@ -1421,7 +1426,7 @@ const parking = function* (cityData, rnd) {
             (!road.local && road.rank > 2) ||
             road.gate ||
             road.slopes ||
-            road.dirt ||
+            (road.dirt && road.id !== 2303) ||
             road.link ||
             road.id === 2246 ||
             // the lanes under the galleries and along the school have dedicated parking

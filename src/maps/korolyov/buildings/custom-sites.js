@@ -93,6 +93,7 @@ import {
 } from '../parks/tsvetaeva/museum-dacha.js';
 import {buildOmegaHouse, buildUritskogo10} from '../parks/tsvetaeva/omega-houses.js';
 import {registerBolshevoForecourt} from '../railway/bolshevo/forecourt/pavilions.js';
+import {registerEastCorner} from '../railway/bolshevo/school-quarter/east-corner.js';
 import {registerGrazhdanskayaCorner} from '../railway/bolshevo/school-quarter/grazhdanskaya.js';
 import {registerBolshevoSchoolQuarter} from '../railway/bolshevo/school-quarter/railway-houses.js';
 import {registerSchoolGardens} from '../railway/bolshevo/school-quarter/school-gardens.js';
@@ -1038,6 +1039,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerSchoolStreet(block, site, createSiteFrame);
     registerSchoolGardens(block, site, createSiteFrame);
     registerGrazhdanskayaCorner(block, site, createSiteFrame);
+    registerEastCorner(block, site, createSiteFrame);
     registerCampusHouses(block);
     registerInstitutskayaYards(site, createSiteFrame);
     registerInstituteBuildings(block);

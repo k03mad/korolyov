@@ -362,6 +362,22 @@ const brand = (ctx, shop) => {
 };
 
 // 512 × 90 sign, with the first 90 pixels also used on projecting signs
+export const drawOzonLetters = (ctx, bg, color = light) => {
+    const oval = (x, y, w, h, turn, col) => {
+        ctx.beginPath();
+        ctx.ellipse(x, y, w, h, turn, 0, 2 * PI);
+        ctx.fillStyle = col;
+        ctx.fill();
+    };
+
+    oval(152, 45, 34, 34, 0, color);
+    oval(152, 45, 19, 19, 0, bg);
+    path(ctx, 'M196 14 H267 L223 62 H266 V76 H189 L232 28 H196 Z', color);
+    oval(329, 45, 61, 33, -0.177, color);
+    oval(329, 45, 46, 18, -0.177, bg);
+    path(ctx, 'M402 76 V12 L456 49 V14 H472 V79 L418 42 V76 Z', color);
+};
+
 export const drawChainSign = (ctx, shop, bare = false) => {
     const {name, title, tag, bg, fg} = shop;
     ctx.beginPath();
@@ -445,19 +461,7 @@ export const drawChainSign = (ctx, shop, bare = false) => {
     } else if (name === 'cdek') {
         main(fg, 'italic 900 79px Arial', 264, 57);
     } else if (name === 'ozon') {
-        const oval = (x, y, w, h, turn, col) => {
-            ctx.beginPath();
-            ctx.ellipse(x, y, w, h, turn, 0, 2 * PI);
-            ctx.fillStyle = col;
-            ctx.fill();
-        };
-
-        oval(152, 45, 34, 34, 0, light);
-        oval(152, 45, 19, 19, 0, bg);
-        path(ctx, 'M196 14 H267 L223 62 H266 V76 H189 L232 28 H196 Z', light);
-        oval(329, 45, 61, 33, -0.177, light);
-        oval(329, 45, 46, 18, -0.177, bg);
-        path(ctx, 'M402 76 V12 L456 49 V14 H472 V79 L418 42 V76 Z', light);
+        drawOzonLetters(ctx, bg);
     } else if (name === 'chizh') {
         main(fg, 'italic 900 78px Arial', 301, 59, -1.9);
     } else if (name === 'five') {

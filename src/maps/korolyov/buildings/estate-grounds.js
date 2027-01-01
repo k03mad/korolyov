@@ -119,6 +119,8 @@ import {prepareKaliningradskyPassageCourt} from '../streets/kaliningradskaya/pas
 import {preparePokolenieYard} from '../streets/kaliningradskaya/pokolenie-pervykh-plan.js';
 import {prepareKarlaMarksaGrounds} from '../streets/karla-marksa/block-plan.js';
 import {prepareMarksaFlats} from '../streets/karla-marksa/brick-flats-plan.js';
+import {prepareClinicGrounds} from '../streets/karla-marksa/clinic/grounds.js';
+import {prepareClinicParking} from '../streets/karla-marksa/clinic/yard-plan.js';
 import {prepareMarksaNorth} from '../streets/karla-marksa/north-plan.js';
 import {prepareStationYard} from '../streets/karla-marksa/station-yard-plan.js';
 import {prepareKirovaWalks} from '../streets/kirova/block-ends-plan.js';
@@ -512,6 +514,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareTorfyankaGrounds(helpers);
     prepareTorfMemorial(cityData, helpers);
     prepareSettlementTurns(cityData, helpers);
+    prepareClinicGrounds(cityData, helpers);
     prepareMarksaNorth(cityData, helpers);
     prepareVesta(cityData, helpers);
     prepareChamber(cityData, helpers);
@@ -623,6 +626,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareKosmonavtovRetailYards(cityData, helpers);
     prepareDekabristovGrounds(cityData, helpers);
     prepareKarlaMarksaGrounds(cityData, helpers);
+    prepareClinicParking(cityData, helpers);
     prepareStationYard(cityData, helpers);
     prepareMarksaFlats(cityData, helpers);
     prepareKalininaYard(cityData, helpers);

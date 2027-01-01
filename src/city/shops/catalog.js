@@ -31,6 +31,7 @@ const catalog = {
     tooth: [25, 'Стоматология', '', '17608c', 'ffffff', 'market', 'tooth'],
     vision: [12, 'ОПТИКА', '', '243842', 'abf2e8', 'rustic', 'glasses'],
     clinic: [25, 'Медцентр', 'для всей семьи', 'e7f2ef', '0e686b', 'round', 'plus'],
+    vetClinic: [25, 'Ветклиника', '', 'c9e6ef', '3163ad', 'round', 'paw'],
     specs: [12, 'Мир очков', '', '282645', 'eeaece', 'round', 'glasses'],
     florals: [8, 'ЦВЕТЫ', '', '306844', 'f8daac', 'serif', 'flower'],
     bouquet: [8, 'Букет', 'студия цветов', '833645', 'ffe3cf', 'italic', 'flower'],

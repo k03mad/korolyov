@@ -12,6 +12,11 @@ export const getAdjustedBuildingFootprint = (id, xy) => {
     }
 
     switch (id) {
+        case 2407: {
+            // крыльцо на южном торце выходит на тротуар Лесной
+            return xy.map((v, i) => (i % 2 ? v - 36 : v + 4));
+        }
+
         case 2337: {
             return [...chamberOutline];
         }

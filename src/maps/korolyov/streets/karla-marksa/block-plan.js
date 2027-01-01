@@ -1,4 +1,5 @@
 import {createPromenadeLayout} from '../../buildings/courtyard-layout.js';
+import {rasterizeLandPolygon} from '../../terrain/rasterization.js';
 import {addBuildingVolumes} from '../prospekt-korolyova/arcades/arcade-plan.js';
 
 export const karlaMarksaBuildings = [
@@ -21,12 +22,12 @@ export const karlaMarksaBuildings = [
 
 export const prepareKarlaMarksaGrounds = (
     cityData,
-    {estate, tiles, path, apron, glow, pad, hedge, block, pave, entry},
+    {estate, tiles, path, apron, glow, pad, hedge, block, entry},
 ) => {
     const half = Math.PI * 0.5,
         {PI} = Math;
 
-    const {f, tree, plantedBed, bench, railing} = estate(2523);
+    const {f, tree, plantedBed} = estate(2523);
     const walk = createPromenadeLayout(cityData, 3_232_429);
     const homes = cityData.architecture;
 
@@ -173,36 +174,36 @@ export const prepareKarlaMarksaGrounds = (
 
     hedge(f, -18.767, 134.233, -18.661, 151.191, 1.749);
     hedge(f, -30.336, 135.316, -18.053, 135.682, 1.749);
-    // два брусчатых тротуара вдоль пятиэтажек по обе стороны проезда
-    pave(f, -110.33, -11.435, -74.655, -5.37, 9);
-    tiled(-114.781, -14.873, -45.148, -9.41, 1);
-    tiled(-113.384, 11.441, -44.479, 16.475, 1);
-    tiled(-45.891, -27.234, -38.207, -9.239, 1);
-    tiled(-45.417, 11.051, -38.944, 29.628, 1);
-    path(f, -111.883, -10.575, -40.746, -10.964, 1.944);
-    path(f, -112.465, 12.242, -40.871, 12.245, 1.948);
-    walk(f, -108.646, -10.531, -42.623, -10.849, 4);
-    walk(f, -109.074, 12.114, -42.528, 12.158, 3);
 
-    for (const s of [-1, 1]) {
-        for (const x of [-103.691, -87.857, -71.367, -55.175]) {
-            path(f, x, s * 3.514, x + 0.176, s * 10.969, 1.49);
-        }
+    // сохраняем маску посадок под прежними широкими тротуарами у домов 1 и 3
+    for (const [x, z, u, v] of [
+        [-114.781, -14.873, -45.148, -9.41],
+        [-113.384, 11.441, -44.479, 16.475],
+    ]) {
+        const edge = [
+            [x, z],
+            [u, z],
+            [u, v],
+            [x, v],
+        ];
+
+        rasterizeLandPolygon(
+            edge.flatMap(pair => f.at(...pair).map(t => t * 10)),
+            null,
+            (from, to) => {
+                for (let i = from; i < to; i++) {
+                    cityData.plantingCover.set(i, 7);
+                }
+            },
+        );
     }
 
-    tiled(-40.927, -33.337, -38.315, 32.627);
+    // северные входы домов 1 и 3 со стороны улицы Стрекалова
+    tiled(-45.891, -27.234, -38.207, -19.239, 1);
+    tiled(-45.417, 14.351, -38.944, 29.628, 1);
     path(f, -39.376, -39.484, -39.758, 31.428, 2.133);
-    walk(f, -39.455, -34.474, -39.598, -4.132, 2);
-    walk(f, -39.458, 3.113, -39.476, 30.762, 2);
-    block(f, -59.277, -13.477, 7.994, 3.356, 2.691, 'metal', -0.023);
-    block(f, -44.987, -22.513, 1.608, 3.977, 2.729, 'metal');
-    apron(f, -102.165, 2.325, -90.31, 9.356);
-    apron(f, -85.136, 2.387, -73.434, 9.352);
-    apron(f, -68.967, 2.497, -57.09, 9.224);
-
-    for (const x of [-96.248, -79.17, -62.891]) {
-        bays(x, 6.992, PI, '1101', 2.743);
-    }
+    walk(f, -39.455, -34.474, -39.598, -11.773, 2);
+    walk(f, -39.458, 13.919, -39.476, 30.762, 2);
 
     for (const [x, z] of [
         [-52.903, -14.896],
@@ -216,37 +217,11 @@ export const prepareKarlaMarksaGrounds = (
         glow(f, x, z, 2.46);
     }
 
-    for (const [x, z, a] of [
-        [-81.873, -8.873, PI],
-        [-98.303, -8.422, PI],
-        [-47.415, 9.732, 0],
-    ]) {
-        bench(x, z, a);
-    }
-
-    for (const [x, u] of [
-        [-112.536, -105.018],
-        [-102.415, -89.347],
-        [-86.537, -75.717],
-    ]) {
-        railing(x, -4.54, u, -4.533, 0x99_3c_32, 0.596);
-    }
-
     for (const [x, z, k] of [
         [-44.238, 6.053, 6],
-        [-42.711, -8.55, 0],
         [-46.731, -4.396, 0],
-        [-48.167, 8.635, 0],
         [-50.932, 5.921, 6],
         [-54.021, -7.545, 0],
-        [-65.193, -5.662, 0],
-        [-68.448, -7.757, 6],
-        [-72.977, -5.925, 0],
-        [-89.776, 9.942, 0],
-        [-111.228, -8.965, 6],
-        [-110.265, 6.717, 0],
-        [-112.707, -4.664, 0],
-        [-118.606, 7.456, 0],
         [-44.149, -32.212, 6],
         [-61.822, -35.402, 0],
         [-69.612, -34.802, 0],

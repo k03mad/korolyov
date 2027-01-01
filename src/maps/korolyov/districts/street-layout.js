@@ -66,6 +66,7 @@ import {placeStationFlatsCars} from '../streets/kalinina/station-flats-plan.js';
 import {placeKalininaYardCars} from '../streets/kalinina/yard-plan.js';
 import {placeKaliningradskyPassageCars} from '../streets/kaliningradskaya/passage-plan.js';
 import {placeMarksaCars} from '../streets/karla-marksa/brick-flats-plan.js';
+import {placeClinicCars} from '../streets/karla-marksa/clinic/yard-plan.js';
 import {placeStationYardCars} from '../streets/karla-marksa/station-yard-plan.js';
 import {placeKominternaCars} from '../streets/kominterna/house-17-plan.js';
 import {deltaOrigin} from '../streets/komitetskaya/garages/cooperatives-plan.js';
@@ -371,7 +372,8 @@ const junctions = (cityData, rnd) => {
     cityData.boarding = [];
 
     for (const [item, [kind, u, v]] of plan.furniture.entries()) {
-        if (kind > 3) {
+        // у поликлиники и со стороны Лесной отмечены пересечения тротуара с проездами без зебры
+        if (kind > 3 || item === 201 || item === 204) {
             continue;
         }
 
@@ -779,7 +781,13 @@ const roadside = function* (cityData, rnd) {
             // the median opens up for the left turn to Kaliningradskiy proezd
             let d;
 
-            if (road.id === 1178 && j === 0) {
+            if (road.id === 746 && j === 0) {
+                d = 22.435;
+            } else if (road.id === 749 && j === 3) {
+                d = 197.349;
+            } else if ((road.id === 746 && j === 1) || (road.id === 749 && j === 2)) {
+                continue;
+            } else if (road.id === 1178 && j === 0) {
                 d = 13.187;
             } else if (along) {
                 d = along[j];
@@ -1431,6 +1439,10 @@ const parking = function* (cityData, rnd) {
             placeMarksaCars(park, createSiteFrame, true);
         }
 
+        if (road.id === 669 || road.id === 757) {
+            placeClinicCars(park, createSiteFrame, road.id);
+        }
+
         if (road.id === 777) {
             placeColonnadeCars(cityData, park, createSiteFrame, road.id);
             placeCornerCars(cityData, park, createSiteFrame, true);
@@ -1560,6 +1572,7 @@ const parking = function* (cityData, rnd) {
     placeCentralCourtCars(park, createSiteFrame);
     placeMarksaCars(park, createSiteFrame);
     placeAngledParkingSpaces([plan.roads[638]], park, borders);
+    placeClinicCars(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

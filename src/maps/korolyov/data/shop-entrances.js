@@ -438,12 +438,14 @@ export const shopEntranceRecords = new Map([
             ['clinic', -3176.74, -1045.38],
         ],
     ],
+    [2407, [['clinic', -2951.39, -1048.53]]],
     [
         2409,
         [
-            ['ozon', -2921.5, -1155.3],
-            ['drivingCourse', -2920.6, -1151.9],
-            ['clothingWork', -2937.2, -1160.6],
+            ['ozon', -2921, -1149.99],
+            ['drivingCourse', -2921, -1149.99],
+            ['clothingWork', -2921, -1149.99],
+            ['vetClinic', -2928.64, -1167.2],
         ],
     ],
     [2411, [['estate', -2962.28, -1162.31]]],
@@ -547,7 +549,7 @@ export const shopEntranceRecords = new Map([
             ['capitalDrug', -2844.3, -1160.4],
         ],
     ],
-    [2521, [['opticClub', -2891.7, -1158.9]]],
+    [2521, [['opticClub', -2892.01, -1158.77]]],
     [
         2523,
         [

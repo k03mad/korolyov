@@ -416,6 +416,15 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     alignStationFlatsDrive(links);
     alignKalininaWalk(sides);
     alignStationYardPaths(sides);
+
+    // дворовая петля обходит тротуары и крыльца Калинина, 4 и Коминтерна, 16
+    const kalininaLane = links[673];
+    const kalininaKerb = centreline(kalininaLane[5], kalininaLane[6], 0, false).length;
+    kalininaLane[2] = 40;
+    kalininaLane[5].splice(2, 2, -32_213, -11_117, -32_288, -10_428, -32_295, -10_415);
+    kalininaLane[5].splice(-4, 2, -32_592, -10_487, -32_494, -11_154);
+    kalininaLane[6] = [0, 4, 5, 8];
+    sides[811][1].splice(-2, 2, -32_295, -10_415);
     turnarounds(links);
     const connect = applyAqueductDetour(links, sides, furniture);
     connectDzerzhinskogoYards(links);
@@ -865,6 +874,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     yield;
     streets[767].kerbLength = colonnadeKerb.length;
     streets[621].kerbLength = postOfficeKerb.length;
+    streets[673].kerbLength = kalininaKerb;
     streets[625].kerbLength = fireKerb[0];
     streets[626].kerbLength = fireKerb[1];
     adjustSlipRoadGeometry(streets);

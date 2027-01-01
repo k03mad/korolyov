@@ -1,5 +1,6 @@
 import {createPromenadeLayout} from '../../buildings/courtyard-layout.js';
 import {prepareKalinina3Shops} from '../kalinina/house-3-plan.js';
+import {getKalininaTurn} from '../kalinina/yard-plan.js';
 import {addBuildingVolumes} from '../prospekt-korolyova/arcades/arcade-plan.js';
 
 export const kominternaBuildingSpecs = [
@@ -314,8 +315,8 @@ export const prepareKominternaGrounds = (
     }
 
     for (const id of [2241, 2245, 2246, 2247, 2248, 2232, 2391, 2390, 2395]) {
-        const {f, tree, plantedBed, bench} = estate(id, id === 2241 || id === 2390 ? PI : 0);
         const b = cityData.architecture[id];
+        const {f, tree, plantedBed, bench} = estate(id, id === 2241 ? PI : getKalininaTurn(b));
         const w = b.w * 0.5;
         const d = b.l * 0.5;
         const row = id < 2300 && id !== 2232;
@@ -324,7 +325,7 @@ export const prepareKominternaGrounds = (
         let rearOffset;
 
         if (narrow) {
-            rearOffset = 1.208;
+            rearOffset = id === 2246 ? 1.208 : 2.462;
         } else {
             rearOffset = row ? 3.11 : 2.498;
         }

@@ -2,6 +2,7 @@ import {wallFinish} from '../../../../city/architecture/apartments/walls.js';
 import {buildLowRiseHouse} from '../../../../city/architecture/low-rise-houses.js';
 
 import {buildKalinina3Shops} from './house-3-shops.js';
+import {buildYardPortal} from './yard-portal.js';
 
 const {PI} = Math;
 const iron = 0x34_36_33;
@@ -43,6 +44,7 @@ export const buildKalininaFlats = (builder, building) => {
     const pale = id === 2390;
     const corner = id === 2395;
     const tall = id === 2232;
+    const yard = pale || id === 2391;
 
     let color;
 
@@ -66,8 +68,8 @@ export const buildKalininaFlats = (builder, building) => {
         sections: 4,
         color,
         fronts: tall || corner || pale ? [1, 4] : [1],
-        backs: corner || pale ? [1, 5] : [0],
-        portal: kalininaDoor,
+        backs: corner || yard ? [1, 5] : [0],
+        portal: yard ? (p, x, y, i) => buildYardPortal(p, x, y, i, pale) : kalininaDoor,
         base: 0.812,
         h: tall ? 2.945 : 2.808,
         cornice: 0.451,

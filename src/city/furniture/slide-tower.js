@@ -160,9 +160,9 @@ export const buildSeesaw = builder => {
     }
 };
 
-export const buildRoundabout = builder => {
+export const buildRoundabout = (builder, rail = green, floor = green) => {
     const {drum, rod, metal} = builder;
-    drum(metal, green, 0, 0.216, 0, 0.932, 0.129, 0.932, 16);
+    drum(metal, floor, 0, 0.216, 0, 0.932, 0.129, 0.932, 16);
     drum(metal, iron, 0, 0.38, 0, 0.098, 1.075, 0.085, 9);
 
     for (let i = 0; i < 16; i++) {
@@ -175,7 +175,7 @@ export const buildRoundabout = builder => {
         if (i % 4 !== 3) {
             rod(
                 metal,
-                green,
+                rail,
                 [x, 0.878, z],
                 [0.812 * Math.cos(b), 0.878, 0.812 * Math.sin(b)],
                 0.06,
@@ -183,7 +183,7 @@ export const buildRoundabout = builder => {
         }
 
         if (i % 4 === 0 || i % 4 === 3) {
-            rod(metal, green, [x, 0.233, z], [x, 0.886, z], 0.058);
+            rod(metal, rail, [x, 0.233, z], [x, 0.886, z], 0.058);
         }
     }
 };

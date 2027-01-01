@@ -252,10 +252,13 @@ import {buildIsaeva5, buildIsaeva6A} from '../streets/isaeva/polevoy-shops.js';
 import {buildKalininaFlats} from '../streets/kalinina/houses.js';
 import {buildMegalitComplex} from '../streets/kalinina/megalit.js';
 import {buildNovayaZarya} from '../streets/kalinina/novaya-zarya.js';
+import {buildPaintedStation} from '../streets/kalinina/painted-substation.js';
 import {registerPostOfficeBlock} from '../streets/kalinina/post-office-block.js';
 import {buildSigmaBusinessCenter} from '../streets/kalinina/sigma-center.js';
 import {buildStationFlats} from '../streets/kalinina/station-flats.js';
 import {buildKalininaTower} from '../streets/kalinina/towers.js';
+import {getKalininaTurn, paintedStation, kalininaYard} from '../streets/kalinina/yard-plan.js';
+import {buildKalininaPlayground} from '../streets/kalinina/yard-playground.js';
 import {buildKaliningradskayaYardFixtures} from '../streets/kaliningradskaya/courtyard-lighting.js';
 import {buildHardwareStore} from '../streets/kaliningradskaya/hardware-store.js';
 import {buildKaliningradskaya17Block1} from '../streets/kaliningradskaya/house-17-1.js';
@@ -1231,7 +1234,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     block(2406, buildStationFlats, 0, 1212);
 
     for (const id of [2390, 2391, 2395, 2232]) {
-        block(id, buildKalininaFlats, id === 2390 ? Math.PI : 0, 1212);
+        block(id, buildKalininaFlats, getKalininaTurn(cityData.architecture[id]), 1212);
     }
 
     block(2466, buildUltramarinCentre, 0, 1263);
@@ -1439,6 +1442,8 @@ export const registerCustomBuildingSites = (site, cityData) => {
     block(2415, buildMarksa6A, Math.PI, 929);
     site(createSiteFrame(...substationPosition), buildSubstation27, 481, 6);
     site(createSiteFrame(...stationYard), buildStationPlayground, 338, 19);
+    site(createSiteFrame(...paintedStation), buildPaintedStation, 477, 8);
+    site(createSiteFrame(...kalininaYard), buildKalininaPlayground, 346, 15);
     block(2523, buildKarlaMarksa1A, 0, 1328);
 
     for (const id of [2521, 2409]) {

@@ -6,6 +6,7 @@ const blue = '#0e459c';
 const white = '#eff5fa';
 const red = '#bf2421';
 const gold = '#ffd124';
+const atlasRows = 7;
 
 const plates = ctx => {
     const tile = id => {
@@ -345,7 +346,7 @@ const plates = ctx => {
     slab(229, 229, 7, blue);
     line(white, 0, [-25, 98], [-25, -8], [-65, -8], [0, -99], [65, -8], [25, -8], [25, 98]);
     tile(27);
-    slab(249, 249, 12, '#ffc500');
+    slab(249, 249, 12, '#dcf226');
     triangle(27, white);
 
     for (const [dx, dy, k] of [
@@ -373,12 +374,26 @@ const plates = ctx => {
     ctx.rotate(Math.PI * 0.25);
     slab(168, 168, 7, grey);
     ctx.restore();
+
+    disc(30, blue);
+    line(red, 23, [-65, -65], [65, 65]);
+    tile(31);
+    slab(108, 242, 11, white);
+    slab(104, 238, 9, ink);
+    slab(94, 228, 7, white);
+    line(ink, 0, [-10, -88], [10, -88], [10, 37], [34, 37], [0, 95], [-34, 37], [-10, 37]);
+    tile(32);
+    slab(108, 242, 11, grey);
+    disc(33, white);
+    ctx.font = '700 146px Arial';
+    ctx.fillStyle = ink;
+    ctx.fillText('40', 0, 50, 157);
 };
 
 // offset along the outward normal so the mounting tube stays behind the sign
 const metalGrey = 0x9e_a4_a6;
 
-const signAtlas = builder => builder.graphic('road signs', 1280, 1536, plates, true);
+const signAtlas = builder => builder.graphic('road signs', 1280, 256 * atlasRows, plates, true);
 
 const posts = builder => {
     const {box, metal, skin} = builder;
@@ -392,7 +407,9 @@ const posts = builder => {
 
         if (id === 25) {
             back = 29;
-        } else if (id === 28) {
+        } else if (id === 31) {
+            back = 32;
+        } else if (id === 28 || id === 30 || id === 33) {
             back = 13;
         } else if ((id >= 3 && id <= 5) || id === 16) {
             back = 14;
@@ -416,7 +433,7 @@ const posts = builder => {
             }
 
             const left = ((k % 5) + 0.008) * 0.2;
-            const bottom = 1 - (Math.floor(k / 5) + 0.992) / 6;
+            const bottom = 1 - (Math.floor(k / 5) + 0.992) / atlasRows;
             const offset = depth - (front ? 0 : 0.026);
 
             const point = (i, j) => {
@@ -427,7 +444,7 @@ const posts = builder => {
                     h + (j - 0.5) * width * frac,
                     v + s * x + c * offset,
                     left + 0.1968 * (reverse ? 1 - i : i),
-                    bottom + 0.164 * j,
+                    bottom + (0.984 * j) / atlasRows,
                 ];
             };
 
@@ -462,6 +479,20 @@ const posts = builder => {
     return mount;
 };
 
+// дополнительные таблички под знаком и нижняя кромка для столкновений со стойкой
+const yardSigns = {
+    school40: [
+        [27, 3.664, 0.996],
+        [33, 2.733, 0.814],
+    ],
+    children: [[27, 2.929, 0.996]],
+    parkingEnd: [
+        [30, 3.584, 0.779],
+        [31, 2.813, 0.763],
+        [22, 2.228, 0.733],
+    ],
+};
+
 // shoulders with the same small group of plates share one set of posts
 export const buildRoadSignGroup = (builder, table, range = 218) => {
     const mount = posts(builder);
@@ -473,16 +504,24 @@ export const buildRoadSignGroup = (builder, table, range = 218) => {
         const crossing = type === 'cross',
             parking = type === 'access' || type === 'park';
 
-        const h = crossing ? 2.729 : 2.875;
+        const platesAtPost = yardSigns[type];
+        const h = platesAtPost?.[0][1] ?? (crossing ? 2.729 : 2.875);
         let half;
 
-        if (crossing) {
+        if (platesAtPost) {
+            half = platesAtPost[0][2] * 0.5;
+        } else if (crossing) {
             half = 0.48;
         } else {
             half = parking ? 0.36 : 0.386;
         }
 
-        const low = h - (type === 'access' || type === 'tow' ? 0.838 : half);
+        let low = h - (type === 'access' || type === 'tow' ? 0.838 : half);
+
+        if (platesAtPost) {
+            const [id, centre, width] = platesAtPost.at(-1);
+            low = centre - width * (id === 22 ? 0.26 : 0.5);
+        }
 
         streetPart(
             builder,
@@ -502,7 +541,11 @@ export const buildRoadSignGroup = (builder, table, range = 218) => {
                     8,
                 );
 
-                if (crossing) {
+                if (platesAtPost) {
+                    for (const [id, centre, width] of platesAtPost) {
+                        mount(x, y + centre, z, a, id, width);
+                    }
+                } else if (crossing) {
                     mount(x, y + h, z, a, 23, 0.961);
                     mount(x, y + h, z, a + Math.PI, 23, 0.961, 0.094, true);
                 } else {
@@ -613,7 +656,7 @@ export const paintAccessibleParkingSymbols = (builder, places) => {
                 builder.ground(u, v) + 0.026,
                 v,
                 0.8016 + 0.1968 * i,
-                (1.008 + 0.984 * j) / 6,
+                1 - (4.992 - 0.984 * j) / atlasRows,
             ];
         };
 

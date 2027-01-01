@@ -101,6 +101,7 @@ import {placeBrickRowCars} from '../streets/sadovaya/brick-row-plan.js';
 import {placeSadovayaCars} from '../streets/sadovaya/courts-plan.js';
 import {placeShopHouseCars, crossingByDixy} from '../streets/sadovaya/shop-house-plan.js';
 import {placeCornerCars} from '../streets/sadovaya/trudovaya-corner-plan.js';
+import {placeWestCars} from '../streets/stroiteley/west-courts-plan.js';
 import {placeElaytParkedCars} from '../streets/tikhonravova/elayt-plan.js';
 import {placeChamberCars} from '../streets/trudovaya/chamber-plan.js';
 import {placeTrudovayaCars} from '../streets/trudovaya/houses-plan.js';
@@ -807,6 +808,9 @@ const roadside = function* (cityData, rnd) {
                 d = 197.349;
             } else if ((road.id === 746 && j === 1) || (road.id === 749 && j === 2)) {
                 continue;
+            } else if (road.id === 2222 && j === 1) {
+                // опора на стороне стоянки у дома 3, до выезда со двора
+                d = 67.258;
             } else if (road.id === 1178 && j === 0) {
                 d = 13.187;
             } else if (along) {
@@ -840,7 +844,10 @@ const roadside = function* (cityData, rnd) {
                 continue;
             }
 
-            const useRight = (!along || campus) && (road.oneWay || j % 2 !== 0);
+            const useRight =
+                (!along || campus) &&
+                (road.oneWay || j % 2 !== 0) &&
+                !(road.id === 2222 && j === 1);
 
             for (const side of wide ? [-1, 1] : [useRight ? 1 : -1]) {
                 // the gate on Pushkinskaya has its own lights and an unobstructed path through the fence
@@ -1467,6 +1474,10 @@ const parking = function* (cityData, rnd) {
             park(p.x, p.z, yaw, true, road.walk > 1.412 ? 0.073 : -0.041);
         }
 
+        if (road.id === 2163) {
+            placeWestCars(park, createSiteFrame, true);
+        }
+
         if (road.id === 2209 || road.id === 2236) {
             placeKooperativnayaCars(park, createSiteFrame, road.id);
         }
@@ -1641,6 +1652,7 @@ const parking = function* (cityData, rnd) {
     placeStroiteleyCars(park, createSiteFrame);
     placePolevoyCars(park, createSiteFrame);
     placeKooperativnayaCars(park, createSiteFrame);
+    placeWestCars(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

@@ -649,6 +649,8 @@ import {
     buildRazinaMuralBuildings,
     buildRazinaYardUtilityBuilding,
 } from '../streets/stepana-razina/yard-murals.js';
+import {registerWestCourts} from '../streets/stroiteley/west-courts.js';
+import {registerWestFlats} from '../streets/stroiteley/west-flats.js';
 import {suvorovaCourtyardBuildings, suvorovaSlabBlocks} from '../streets/suvorova/block-plan.js';
 import {buildSuvorovaBoilerHouse} from '../streets/suvorova/boiler-house.js';
 import {
@@ -1071,6 +1073,8 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerStationHotelBlock(block, site, createSiteFrame);
     registerGymnasium9(block);
     registerStroiteleyCentre(block);
+    registerWestFlats(block);
+    registerWestCourts(block, site, createSiteFrame);
     registerStroiteleyFlats(block);
     block(5670, buildKooperativnayaPost, Math.PI, 1087);
     registerPostYard(site, createSiteFrame);

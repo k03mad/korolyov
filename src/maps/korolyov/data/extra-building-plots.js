@@ -43,6 +43,7 @@ import {addSvetlyachokShed} from '../streets/sadovaya/svetlyachok/grounds.js';
 import {addServicePlot} from '../streets/shosseynaya/service-yard-plan.js';
 import {addMarketPlots} from '../streets/sovetskaya/market-plan.js';
 import {addSubstationPlot} from '../streets/sovetskaya/service-plan.js';
+import {addWestSubstation} from '../streets/stroiteley/west-courts-plan.js';
 import {addGardenPlots} from '../streets/svobodnaya/gardens-plan.js';
 import {addOgonyokPlots} from '../streets/trudovaya/ogonyok-plots.js';
 import {addCanalWorkshop} from '../streets/tsiolkovskogo-proezd/canal-plan.js';
@@ -153,5 +154,6 @@ export const addKorolyovBuildingPlots = (structures, individual) => {
     addBolshevoMarketWing(add);
     addRailwayGardenPlots(add);
     addCentreSubstation(add);
+    addWestSubstation(add);
     return plots;
 };

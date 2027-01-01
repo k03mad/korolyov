@@ -90,6 +90,7 @@ import {alignCanalFootway} from '../streets/prospekt-korolyova/residential/canal
 import {alignSadovayaShops} from '../streets/sadovaya/shop-house-plan.js';
 import {addMarketWalks} from '../streets/sovetskaya/market-plan.js';
 import {addServiceDrives} from '../streets/sovetskaya/service-plan.js';
+import {alignStroiteleyExit} from '../streets/stroiteley/west-courts-plan.js';
 import {prepareSvobodnayaApproach} from '../streets/svobodnaya/approach.js';
 import {addChamberApproach} from '../streets/trudovaya/chamber-plan.js';
 import {addOgonyokAisle} from '../streets/trudovaya/ogonyok-plots.js';
@@ -855,6 +856,13 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     const stationAccess = centreline(links[2247][5], links[2247][6], 0, false);
     const stationGateLane = splitStationYardLane(links);
     const courtStart = links.length;
+
+    const westCourts = [2151, 2163].map(id => [
+        id,
+        centreline(links[id][5], links[id][6], 0, false),
+    ]);
+
+    alignStroiteleyExit(links);
     addStroiteleyCourts(links);
     const courtEnd = links.length;
 
@@ -960,6 +968,12 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     }
 
     yield;
+
+    for (const [id, axis] of westCourts) {
+        streets[id].kerbLength = axis.length;
+        streets[id].vergeAt = axis.at;
+    }
+
     streets[2247].kerbLength = stationAccess.length;
     streets[2247].vergeAt = stationAccess.at;
     streets[stationGateLane].kerbLength = 0;

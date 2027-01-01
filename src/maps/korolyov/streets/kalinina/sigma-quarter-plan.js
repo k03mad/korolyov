@@ -1,5 +1,8 @@
 import {createPromenadeLayout} from '../../buildings/courtyard-layout.js';
+import {rasterizeLandPolygon} from '../../terrain/rasterization.js';
 import {addBuildingVolumes} from '../prospekt-korolyova/arcades/arcade-plan.js';
+
+import {kalininaYard} from './yard-plan.js';
 
 export const sigmaQuarterBuildings = [
     [2226, [3, 9, 28.06]],
@@ -267,8 +270,31 @@ export const prepareSigmaQuarterGrounds = (
 
             bench(-26.211, 1.091, -PI * 0.5);
             hedge(f, -31.686, -15.483, -31.847, 19.203, 0.922, 11);
-            pad(f, -9.596, 27.084, 0, used('10011'));
-            pad(f, 9.107, 27.873, 0, used('011011'));
+            const drive = frame(...kalininaYard);
+            // для рассеянных по городу деревьев сохранить прежнюю маску стоянки
+            const cover = cityData.plantingCover;
+
+            const formerBays = [
+                [-9.35, 49.34],
+                [9.059, 49.51],
+                [9.013, 56.74],
+                [-9.324, 56.726],
+            ];
+
+            rasterizeLandPolygon(
+                formerBays.flatMap(p => drive.at(...p).map(m => m * 10)),
+                null,
+                (start, end) => {
+                    for (let index = start; index < end; index++) {
+                        cover.set(index, 6);
+                    }
+                },
+            );
+
+            apron(drive, 16.128, 39.47, 33.844, 46.336, -0.024, cover);
+            apron(drive, 17.425, 49.893, 25.745, 56.372, -0.024, cover);
+            pad(drive, 25.194, 42.42, PI, used('111111'), 2.783, cover);
+            pad(drive, 21.464, 53.637, 0, used('010'), 2.83, cover);
         }
     }
 

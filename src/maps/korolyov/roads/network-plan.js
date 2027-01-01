@@ -424,7 +424,20 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     kalininaLane[5].splice(2, 2, -32_213, -11_117, -32_288, -10_428, -32_295, -10_415);
     kalininaLane[5].splice(-4, 2, -32_592, -10_487, -32_494, -11_154);
     kalininaLane[6] = [0, 4, 5, 8];
-    sides[811][1].splice(-2, 2, -32_295, -10_415);
+
+    sides[811][1].splice(
+        2,
+        4,
+        -32_090,
+        -10_335,
+        -32_100,
+        -10_374,
+        -32_266,
+        -10_394,
+        -32_295,
+        -10_415,
+    );
+
     turnarounds(links);
     const connect = applyAqueductDetour(links, sides, furniture);
     connectDzerzhinskogoYards(links);

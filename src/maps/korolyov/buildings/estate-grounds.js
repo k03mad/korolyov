@@ -103,6 +103,7 @@ import {prepareGrabinaTowers} from '../streets/grabina/tower-courts-plan.js';
 import {prepareUyut} from '../streets/grabina/uyut/grounds.js';
 import {prepareIsaevaPanelHousesGrounds} from '../streets/isaeva/houses-2-10-plan.js';
 import {prepareIsaevaNorthSide} from '../streets/isaeva/north-side-plan.js';
+import {prepareGarageExits} from '../streets/kalinina/garage-plan.js';
 import {prepareMegalitPlaza} from '../streets/kalinina/megalit-plan.js';
 import {preparePostOfficeGrounds} from '../streets/kalinina/post-office-plan.js';
 import {prepareSigmaQuarterGrounds} from '../streets/kalinina/sigma-quarter-plan.js';
@@ -373,11 +374,11 @@ export const prepareKorolyovEstateGrounds = (
     const pads = [];
     cityData.courtPads = pads;
 
-    const pad = (f, x, z, a, used, step = 2.83) => {
+    const pad = (f, x, z, a, used, step = 2.83, previousCover = null) => {
         const axes = frame(...f.at(x, z), f.a + a);
         const half = used.length * step * 0.5 + 0.336;
         pads.push({f: axes, half, used, step});
-        pave(axes, -half - 0.412, -3.22, half + 0.415, 4.121, 6);
+        pave(axes, -half - 0.412, -3.22, half + 0.415, 4.121, 6, previousCover);
     };
 
     const helpers = {
@@ -620,6 +621,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareKarlaMarksaGrounds(cityData, helpers);
     prepareStationYard(cityData, helpers);
     prepareKalininaYard(cityData, helpers);
+    prepareGarageExits(cityData, helpers);
     buildRazinaGrounds(cityData, helpers);
     prepareGorkogo64(cityData, helpers);
     prepareLawInstitute(cityData, helpers);

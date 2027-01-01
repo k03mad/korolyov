@@ -249,6 +249,8 @@ import {isaevaEastRow} from '../streets/isaeva/houses-2-10-plan.js';
 import {buildIsaevaPanelHouses} from '../streets/isaeva/houses-2-10.js';
 import {buildIsaeva3B, buildIsaeva7} from '../streets/isaeva/north-side.js';
 import {buildIsaeva5, buildIsaeva6A} from '../streets/isaeva/polevoy-shops.js';
+import {buildKalininaGarage} from '../streets/kalinina/garage-exits.js';
+import {garagePosition} from '../streets/kalinina/garage-ramp.js';
 import {buildKalininaFlats} from '../streets/kalinina/houses.js';
 import {buildMegalitComplex} from '../streets/kalinina/megalit.js';
 import {buildNovayaZarya} from '../streets/kalinina/novaya-zarya.js';
@@ -1444,6 +1446,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     site(createSiteFrame(...stationYard), buildStationPlayground, 338, 19);
     site(createSiteFrame(...paintedStation), buildPaintedStation, 477, 8);
     site(createSiteFrame(...kalininaYard), buildKalininaPlayground, 346, 15);
+    site(createSiteFrame(...garagePosition), buildKalininaGarage, 413, 31);
     block(2523, buildKarlaMarksa1A, 0, 1328);
 
     for (const id of [2521, 2409]) {

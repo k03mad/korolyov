@@ -9,6 +9,7 @@ import {
 } from '../railway/chelyuskinskaya/line.js';
 import {bolshevoViaductGrades} from '../roads/bolshevo-viaduct-deck.js';
 import {prepareKorolyovRoadNetwork} from '../roads/network-plan.js';
+import {garageDeckLift} from '../streets/kalinina/garage-ramp.js';
 import {createKomitetskayaBank} from '../streets/komitetskaya/sports/approach.js';
 import {createKorolyova28Bank} from '../streets/prospekt-korolyova/house-28-bank.js';
 
@@ -307,7 +308,7 @@ export const prepareKorolyovElevation = createStagedTask(function* () {
         const base = land(x, z),
             cut = valley.depth(x, z);
 
-        let target = base - cut;
+        let target = base - cut + garageDeckLift(x, z, (y ?? base) - base);
         let cost = Infinity;
 
         for (const seg of high.at(x, z)) {

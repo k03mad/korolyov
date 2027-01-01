@@ -103,6 +103,7 @@ import {placeBrickRowCars} from '../streets/sadovaya/brick-row-plan.js';
 import {placeSadovayaCars} from '../streets/sadovaya/courts-plan.js';
 import {placeShopHouseCars, crossingByDixy} from '../streets/sadovaya/shop-house-plan.js';
 import {placeCornerCars} from '../streets/sadovaya/trudovaya-corner-plan.js';
+import {placeAmbulanceYardCars} from '../streets/stroiteley/ambulance-station-plan.js';
 import {placeWestCars} from '../streets/stroiteley/west-courts-plan.js';
 import {placeElaytParkedCars} from '../streets/tikhonravova/elayt-plan.js';
 import {placeChamberCars} from '../streets/trudovaya/chamber-plan.js';
@@ -1666,6 +1667,7 @@ const parking = function* (cityData, rnd) {
     placeKooperativnayaCars(park, createSiteFrame);
     placeWestCars(park, createSiteFrame);
     placeClinicYardCars(park, createSiteFrame);
+    placeAmbulanceYardCars(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

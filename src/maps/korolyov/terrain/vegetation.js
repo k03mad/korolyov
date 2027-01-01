@@ -81,6 +81,11 @@ const obstacles = function* (cityData) {
                 continue;
             }
 
+            // на стороне Строителей ворота разделяют двор подстанции, её гаражи и стоянку
+            if (id === 530 && k >= 16 && k <= 24) {
+                continue;
+            }
+
             if (id === 162 && (k === 80 || k === 82)) {
                 continue;
             }

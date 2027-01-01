@@ -3,13 +3,9 @@ import {
     wallStyle,
     wallFinish,
 } from '../../../../city/architecture/apartments/walls.js';
-import {
-    buildRecessedEntry,
-    buildStoreStrips,
-} from '../../../../city/architecture/shopfronts/store-strips.js';
+import {buildRecessedEntry} from '../../../../city/architecture/shopfronts/store-strips.js';
 import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
 import {buildShopInterior} from '../../../../city/shops/interior-glass.js';
-import {handDisplay} from '../../../../city/shops/window-displays.js';
 import {buildShopEntranceSteps, buildShopWindowDisplay} from '../../buildings/shops/storefronts.js';
 
 import {buildKorolyova24Facade} from './library-house.js';
@@ -313,38 +309,55 @@ const hall = builder => {
     builder.level();
 };
 
-// a small freestanding deli occupies the eastern half of the library apron
 const delicatessen = builder => {
     const {box, metal, matte} = builder;
     const width = 11.812;
-
-    const logo = buildStoreStrips(builder, 'library-kiosk', [
-        ['Рыба', '793421', 'ffdda4', '', 'italic bold 78px Georgia'],
-        ['Сыры', '793421', 'ffdda4', '', 'italic bold 78px Georgia'],
-        ['Колбасы', '793421', 'ffdda4', '', 'italic bold 78px Georgia'],
-        ['ВЕЛИКАТЕС', 'ac432e', 'f7e9b0', '', 'bold 83px Georgia'],
-    ]);
-
-    const {poster} = handDisplay(builder);
-    box(metal, 0x60_61_5e, 0, 1.527, 1.742, width, 4.342, 3.529);
+    const frame = 0x42_47_4c;
+    const wood = 0x95_63_3b;
+    box(metal, 0x73_77_7b, 0, 1.369, 1.742, width, 3.719, 3.529);
 
     for (const s of [-1, 1]) {
         builder.pose((width * 0.5 + 0.005) * s, 0, 1.778, -PI * 0.5 * s, () => {
             buildElevation(builder, {
                 w: 3.514,
-                h: 3.313,
+                h: 3.107,
                 base: -0.245,
-                color: 0xab_b3_b4,
+                color: 0x9a_9e_a2,
                 tile: wallFinish.metal,
                 width: 0,
             });
 
-            box(metal, 0x82_51_32, 0, 3.389, 0.092, 3.728, 0.841, 0.266);
-            box(metal, 0xa8_a7_a4, 0, 0.07, 0.092, 3.588, 0.171, 0.187);
+            box(metal, frame, 0, 2.977, 0.092, 3.728, 0.587, 0.266);
+            box(metal, frame, 0, 0.137, 0.092, 3.588, 0.369, 0.187);
 
-            if (s === -1) {
-                builder.orb(metal, 0xe5_b5_59, 0, 2.187, 0.129, 0.794, 0.794, 0.119, 24);
-                logo(3, 0, 2.176, 0.273, 1.133, 0.396);
+            if (s < 0) {
+                buildChannelLetters(
+                    builder,
+                    'МЯСНОЙ ГУРМАН',
+                    0,
+                    2.976,
+                    0.247,
+                    3.15,
+                    0.282,
+                    cream,
+                    iron,
+                    0.043,
+                );
+
+                box(builder.concrete, 0xb5_b5_b2, -0.496, 1.485, 0.071, 2.185, 2.39, 0.064);
+                box(metal, 0xbf_b8_ab, 1.089, 1.454, 0.073, 0.83, 2.262, 0.093);
+                box(metal, 0xa7_a2_97, 1.089, 2.571, 0.171, 0.874, 0.133, 0.179);
+                builder.level(168);
+
+                for (let j = 0; j < 29; j++) {
+                    box(metal, zinc, 1.089, 0.368 + j * 0.074, 0.128, 0.826, 0.014, 0.025);
+                }
+
+                builder.level();
+            }
+
+            for (const i of [-1, 1]) {
+                box(metal, wood, i * 1.638, 1.36, 0.108, 0.166, 2.864, 0.129);
             }
         });
     }
@@ -353,61 +366,54 @@ const delicatessen = builder => {
         buildShopWindowDisplay(builder, null, width, {
             id: 20,
             frame: 0xb4_bb_bc,
-            paint: 0x76_42_25,
+            paint: frame,
             tone: 0xd9_d3_ba,
             inset: 0.261,
             y: 0.111,
-            top: 2.938,
-            sill: 0.512,
+            top: 2.683,
+            sill: 0.477,
             door: 0.5,
-            step: 1.69,
+            step: 1.689,
             entrance: 2.46,
             rise: 0.205,
             count: 1,
             depth: 0.494,
-            awning: 3.779,
+            awning: 3.263,
         });
 
         for (const s of [-1, 1]) {
-            for (let i = 0; i < 3; i++) {
-                const x = s * (i + 1) * 1.612;
-                box(matte, 0xe4_cf_71, x, 1.047, 0.236, 1.47, 0.621, 0.038);
-                logo(i, x, 1.087, 0.275, 1.431, 0.328, 0.017);
-                box(metal, 0xee_cc_55, s * (3.074 + i * 0.653), 3.351, 0.524, 0.456, 0.307, 0.057);
+            box(metal, wood, s * 5.783, 1.369, 0.253, 0.227, 2.743, 0.344);
 
-                box(
-                    metal,
-                    i === 1 ? 0x79_32_22 : 0x9a_81_3e,
-                    s * (3.073 + i * 0.653),
-                    3.349,
-                    0.557,
-                    0.218,
-                    0.173,
-                    0.027,
-                    0,
-                    0,
-                    s * 0.512,
-                );
+            for (let i = 0; i < 2; i++) {
+                const x = s * (2.021 + i * 2.091);
+                box(matte, s > 0 ? 0xdb_b8_74 : 0x7f_39_36, x, 0.872, 0.246, 1.887, 0.622, 0.038);
+                builder.orb(matte, 0x8c_2c_32, x, 2.382, 0.247, 0.303, 0.253, 0.034, 12);
 
-                if (i === 2 || (!i && s < 0)) {
-                    box(matte, 0xef_ed_e3, x, 1.892, 0.214, 0.941, 1.029, 0.056);
-                    poster(i ? 1 : 6, x, 1.917, 0.253, 0.852, 0.934);
+                for (let j = 0; j < 2; j++) {
+                    box(matte, cream, x, 2.411 - 0.082 * j, 0.283, 0.312 - 0.102 * j, 0.043, 0.017);
                 }
             }
-
-            box(metal, 0x71_44_2b, s * 5.783, 1.493, 0.253, 0.27, 2.952, 0.344);
         }
 
-        buildChannelLetters(builder, 'ВЕЛИКАТЕС', 0.363, 3.357, 0.541, 2.667, 0.455, 0xf5_eb_ca);
-        builder.orb(metal, 0xc4_4a_2b, -1.754, 3.357, 0.562, 0.607, 0.267, 0.098, 16);
-        logo(3, -1.754, 3.357, 0.681, 0.977, 0.212, 0.025);
+        buildChannelLetters(
+            builder,
+            'МЯСНОЙ ГУРМАН',
+            0,
+            2.977,
+            0.534,
+            5.576,
+            0.393,
+            0xf5_f2_ea,
+            iron,
+            0.082,
+        );
     });
 };
 
 const basement = builder => {
     const {box, metal} = builder;
 
-    const h = 2.735,
+    const h = 2.178,
         span = 5.716;
 
     const steps = 17;
@@ -502,14 +508,7 @@ const readingWing = builder => {
                 }
             }
 
-            if (s < 0) {
-                builder.pose(-9.113, 0, 0, 0, () => basement(builder));
-
-                builder.pose(-2.688, 0, 0.823, 0, () => {
-                    box(metal, 0xa5_25_24, 0, 4.277, 0.044, 1.542, 2.299, 0.173);
-                    handDisplay(builder).poster(6, 0, 4.277, 0.137, 1.474, 2.199);
-                });
-            }
+            builder.pose(s * 9.113, 0, 0, 0, () => basement(builder));
         });
     }
 

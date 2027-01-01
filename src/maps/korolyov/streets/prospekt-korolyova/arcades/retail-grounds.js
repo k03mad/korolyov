@@ -1,4 +1,5 @@
-import {addBuildingVolumes} from './arcade-plan.js';
+import {addBuildingVolumes, marketChain} from './arcade-plan.js';
+import {herbShopWalls, prepareHerbShop} from './herb-shop-plan.js';
 
 const walk = x => -53.874 + x * 0.0041;
 
@@ -159,7 +160,7 @@ export const prepareProspektRetailGrounds = (cityData, {estate, pave, hedge, blo
             [-39.22, -12.452, 22.43, 1.788, 5.921],
             [22.273, -18.747, 39.113, -2.61, 15.542],
             [22.106, -2.677, 39.051, 18.653, 12.915],
-            [-45.118, -14.989, -39.067, -4.809, 5.987],
+            ...herbShopWalls,
         ]);
 
         pave(f, -48.223, -23.992, 120.918, -10.947);
@@ -170,15 +171,14 @@ export const prepareProspektRetailGrounds = (cityData, {estate, pave, hedge, blo
         pave(f, 114.278, -22.378, 127.426, 3.126);
         block(f, 119.877, -12.226, 2.904, 1.629, 0.321, 'wall', -PI * 0.75);
 
-        for (let i = 0; i < 5; i++) {
-            block(f, 114.891 - 2.146 * i, -13.039, 0.146, 0.146, 0.657, 'rail');
-        }
+        const {start, end, z} = marketChain;
+        block(f, (start + end) * 0.5, z, end - start + 0.128, 0.146, 0.535, 'rail');
 
         block(f, 82.514, -12.849, 3.151, 1.724, 3.94);
         glow(f, 82.741, -13.619, 3.233, 0xff_d4_80);
         glow(f, 119.489, -11.934, 3.319, 0xff_e6_c6);
         glow(f, 120.904, -6.115, 3.386, 0xf1_ed_fc);
-        block(f, -42.161, -9.769, 5.918, 10.204, 5.916);
+        prepareHerbShop(f, block);
         block(f, -36.694, -14.024, 5.112, 3.484, 7.605);
         block(f, 29.873, -19.019, 7.596, 0.79, 0.217);
 

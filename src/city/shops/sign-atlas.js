@@ -282,26 +282,6 @@ export const getSignMaterial = world => {
     return mat;
 };
 
-export const getPosterMaterial = world => {
-    if (world.adverts) {
-        return world.adverts;
-    }
-
-    const ads = new T.Texture(world.posters);
-    ads.colorSpace = T.SRGBColorSpace;
-    ads.anisotropy = 4;
-    ads.needsUpdate = true;
-    world.adverts = createAtlasMaterial(world, 'poster', ads, 0.135);
-    return world.adverts;
-};
-
-export const getPosterRect = n => [
-    ((n % 4) + 0.009) * 0.25,
-    (1 - Math.floor(n / 4) + 0.007) * 0.5,
-    0.2455,
-    0.493,
-];
-
 export const buildStorePlate = (builder, shop, x, y, z, width, height, a = 0, blade = false) => {
     const mat = getSignMaterial(builder.w);
 

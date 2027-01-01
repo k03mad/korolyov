@@ -7,7 +7,6 @@ import {buildShopInterior} from '../../../../../../city/shops/interior-glass.js'
 import {CLAY, fanlight} from '../../../../buildings/facades/mansard-roofs.js';
 import {edgePose, sheetWall} from '../../../../buildings/facades/precast.js';
 import {buildShopEntranceSteps} from '../../../../buildings/shops/storefronts.js';
-import {buildBankWindowPoster} from '../../../prospekt-korolyova/arcades/arcade-bank.js';
 
 import {
     redResidenceFrontage,
@@ -45,7 +44,7 @@ const display = (
     x,
     w,
     id,
-    {bars = false, blind = false, finance = -1, tone = white, y = 1.332, h = 2.237} = {},
+    {bars = false, blind = false, bankWindow = false, tone = white, y = 1.332, h = 2.237} = {},
 ) => {
     const {box, metal} = builder;
     const high = y + h * 0.5;
@@ -67,22 +66,17 @@ const display = (
         blind ? 0xaa_a1_9b : 0xec_f1_f3,
     );
 
-    if (finance >= 0) {
-        box(metal, 0x32_66_ac, x, high, 0.193, w * 0.917, h * 0.943, 0.016);
-        buildBankWindowPoster(builder, finance, x, high, 0.208, w * 0.907, h * 0.917);
-    }
-
     for (const s of [-1, 1]) {
         box(metal, tone, x + s * w * 0.5, high, z, 0.078, h + 0.093, 0.098);
     }
 
-    if (finance < 0) {
-        const n = Math.max(2, Math.round(w / 0.857));
+    const n = bankWindow ? 2 : Math.max(2, Math.round(w / 0.857));
 
-        for (let i = 1; i < n; i++) {
-            box(metal, tone, x + w * (i / n - 0.5), high, z, 0.059, h, 0.083);
-        }
+    for (let i = 1; i < n; i++) {
+        box(metal, tone, x + w * (i / n - 0.5), high, z, 0.059, h, 0.083);
+    }
 
+    if (!bankWindow) {
         box(metal, tone, x, y + h - 0.527, z, w, 0.071, 0.064);
     }
 
@@ -212,13 +206,23 @@ const portals = (builder, w, s, ground) => {
     }
 
     if (left) {
-        box(metal, 0x39_2b_2b, 0, 4.53, 0.397, 4.515, 0.615, 0.134);
+        box(metal, 0x5c_37_32, 0, 4.53, 0.397, 4.515, 0.661, 0.134);
+
+        builder.panel(
+            builder.letters('ЦЕНТР ЕСТЕСТВЕННОГО ОМОЛОЖЕНИЯ'),
+            white,
+            0,
+            4.259,
+            0.515,
+            4.106,
+            0.151,
+        );
 
         buildChannelLetters(
             builder,
             'VITAPLASTICA',
             0.189,
-            4.527,
+            4.621,
             0.48,
             3.693,
             0.353,
@@ -245,7 +249,6 @@ const portals = (builder, w, s, ground) => {
         );
 
         box(metal, 0x27_54_83, -1.971, 2.323, 0.111, 0.68, 0.899, 0.149);
-        builder.panel(builder.letters('9–21'), white, -1.971, 2.45, 0.201, 0.501, 0.269);
 
         for (let k = 0; k < 4; k++) {
             box(metal, 0xc0_cb_dc, -1.971, 2.259 - k * 0.057, 0.193, 0.431, 0.023, 0.011);
@@ -365,7 +368,7 @@ const doubleEntry = (builder, w, s, ground) => {
         builder.pose(-1.862, 0, 0.623, 0.191, () => {
             buildChannelLetters(
                 builder,
-                'ФОРМАТ',
+                'ФАРМАТ',
                 0,
                 4.207,
                 0.267,
@@ -378,6 +381,8 @@ const doubleEntry = (builder, w, s, ground) => {
         });
 
         builder.pose(2.139, 0, 0.53, -0.214, () => {
+            builder.orb(builder.metal, 0xff_cb_36, -1.483, 4.251, 0.163, 0.187, 0.219, 0.051, 12);
+
             buildChannelLetters(
                 builder,
                 'ДВЕ',
@@ -386,8 +391,8 @@ const doubleEntry = (builder, w, s, ground) => {
                 0.141,
                 0.854,
                 0.312,
-                0xff_bb_33,
-                0x73_42_25,
+                white,
+                iron,
                 0.073,
             );
 
@@ -426,14 +431,40 @@ const cross = (builder, x, z) => {
     }
 };
 
-const brand = (builder, x, scale) => {
+const brand = (builder, x, scale, isEntrance = false) => {
     builder.pose(
         x,
         4.141,
         0.089,
         0,
         () => {
-            builder.box(builder.metal, blue, 0.012, -0.01, 0.026, 2.022, 0.728, 0.117);
+            if (!isEntrance) {
+                buildChannelLetters(
+                    builder,
+                    'БАНК',
+                    1.567,
+                    0.106,
+                    0.092,
+                    1.005,
+                    0.287,
+                    white,
+                    blue,
+                    0.057,
+                );
+
+                builder.line(
+                    builder.metal,
+                    0x24_9c_ea,
+                    [
+                        [1.123, -0.19, 0.151],
+                        [2.104, -0.19, 0.151],
+                        [2.289, 0.303, 0.151],
+                    ],
+                    0.099,
+                    0.088,
+                );
+            }
+
             buildChannelLetters(builder, 'ВТБ', 0.297, 0, 0.092, 1.173, 0.467, white, blue, 0.068);
 
             for (let j = 0; j < 3; j++) {
@@ -453,6 +484,54 @@ const brand = (builder, x, scale) => {
     );
 };
 
+const buildBankWindow = (builder, x, frosted) => {
+    const {box, metal, lamp} = builder;
+    display(builder, x, 2.061, 6, {tone: zinc, bankWindow: true});
+    const glow = builder.light(0x69_7f_ff);
+
+    for (const s of [-1, 1]) {
+        box(lamp, glow, x + s * 0.977, 2.454, 0.271, 0.032, 2.196, 0.027);
+        box(lamp, glow, x, 2.454 + s * 1.082, 0.271, 1.966, 0.034, 0.027);
+
+        if (frosted) {
+            box(metal, 0xaa_bd_c6, x + s * 0.497, 2.454, 0.218, 0.932, 2.133, 0.029);
+            continue;
+        }
+
+        builder.level(158);
+        const u = x + s * 0.504;
+        box(metal, 0x23_62_af, u, 2.386, 0.221, 0.838, 1.153, 0.024);
+        box(metal, 0x1b_46_88, u, 2.184, 0.242, 0.831, 0.422, 0.024);
+
+        builder.orb(
+            metal,
+            s > 0 ? 0xc3_8d_5a : 0x39_8b_d1,
+            u - 0.046,
+            2.532,
+            0.248,
+            0.18,
+            0.184,
+            0.023,
+            9,
+        );
+
+        for (let i = 0; i < 3; i++) {
+            box(
+                metal,
+                0xb3_c8_dc,
+                u - 0.048,
+                2.186 - i * 0.073,
+                0.261,
+                0.567 - i * 0.073,
+                0.023,
+                0.013,
+            );
+        }
+
+        builder.level();
+    }
+};
+
 const bank = (builder, w, x, ground) => {
     const y = 0.882;
     gate(builder, -w * 0.5 + 2.331, ground, 3.696);
@@ -467,16 +546,16 @@ const bank = (builder, w, x, ground) => {
 
     builder.box(builder.lamp, builder.light(0xff_ed_b5), x, 4.285, 0.086, 0.283, 0.118, 0.196);
 
-    for (const [i, d] of [3.776, 9.361, 12.516, 16.387, 19.472].entries()) {
-        display(builder, x + d, 2.061, 6, {tone: zinc, finance: i === 4 ? 0 : i});
+    for (const d of [3.776, 9.361, 12.516, 16.387, 19.472]) {
+        buildBankWindow(builder, x + d, d === 16.387);
     }
 
-    brand(builder, x + 2.003, 0.866);
-    brand(builder, x + 10.918, 1.037);
-    brand(builder, x + 18.071, 0.947);
+    brand(builder, x + 2.003, 0.866, true);
+    brand(builder, x + 10.363, 1.037);
+    brand(builder, x + 17.568, 0.947);
 
-    for (const u of [x + 9.174, x + 15.32]) {
-        buildCondenser(builder, u, 4.36, 0.052, 1, 0.843);
+    for (const u of [x + 5.057, x + 10.553, x + 18.364]) {
+        buildCondenser(builder, u, 4.691, 0.052, 1, 0.754);
     }
 };
 
@@ -490,7 +569,7 @@ const labCanopy = (builder, x, ground) => {
     const arch = (v, high, r) =>
         Array.from({length: 17}, (_, j) => {
             const a = (j * Math.PI) / 16;
-            return [x - r * Math.cos(a), high + 0.887 * Math.sin(a), v];
+            return [x - r * Math.cos(a), high + 0.594 * Math.sin(a), v];
         });
 
     const steel = 0x38_2a_29;
@@ -514,22 +593,66 @@ const labCanopy = (builder, x, ground) => {
     }
 
     box(metal, steel, x, 3.224, 2.344, 2.915, 0.08, 0.121);
-    box(metal, 0xbf_35_27, x, 4.457, 0.216, 4.129, 0.873, 0.314);
+    box(metal, 0xbf_35_27, x, 4.465, 0.216, 4.129, 0.97, 0.314);
     box(metal, 0xbf_35_27, x + 5.312, 4.444, 0.219, 6.531, 0.808, 0.321);
-    buildChannelLetters(builder, 'АНАЛИЗЫ', x, 4.482, 0.418, 3.306, 0.397, white, basalt, 0.091);
 
-    buildChannelLetters(
-        builder,
-        'NacExLab',
-        x + 5.081,
-        4.476,
-        0.446,
-        4.271,
-        0.411,
-        white,
-        basalt,
-        0.082,
+    const logo = builder.graphic('laboratory-29', 576, 162, (c, w, h) => {
+        c.fillStyle = '#be332d';
+        c.fillRect(0, 0, w, h);
+        c.beginPath();
+        c.roundRect(15, 9, w - 30, h - 18, 72);
+        c.fillStyle = '#f6ede6';
+        c.fill();
+        c.fillStyle = '#491f36';
+        c.fillRect(47, 39, 29, 81);
+        c.fillStyle = '#9e2129';
+        c.beginPath();
+        c.moveTo(81, 112);
+        c.quadraticCurveTo(132, 111, 146, 69);
+        c.quadraticCurveTo(154, 49, 185, 48);
+        c.lineTo(498, 48);
+        c.arc(496, 81, 33, -Math.PI * 0.5, Math.PI * 0.5);
+        c.closePath();
+        c.fill();
+        c.fillStyle = '#fff4ef';
+        c.font = '900 44px Arial';
+        c.textAlign = 'center';
+        c.fillText('АНАЛИЗЫ.РФ', 336, 96, 301);
+    });
+
+    builder.panel(logo, 0xff_ff_ff, x, 4.466, 0.404, 3.719, 0.978);
+    builder.level(168);
+
+    const schedule = builder.graphic(
+        'laboratory-29-hours',
+        126,
+        181,
+        c => {
+            c.fillStyle = '#aa1424';
+            c.beginPath();
+            c.moveTo(63, 1);
+            c.bezierCurveTo(49, 42, 4, 91, 4, 121);
+            c.arc(63, 121, 59, Math.PI, 0, true);
+            c.bezierCurveTo(122, 91, 77, 42, 63, 1);
+            c.fill();
+            c.fillStyle = '#fff4f1';
+            c.textAlign = 'center';
+            c.font = 'bold 23px Arial';
+
+            for (const [i, label] of ['с', '8:00', 'до', '20:00'].entries()) {
+                c.fillText(label, 63, 77 + i * 26);
+            }
+        },
+        true,
     );
+
+    builder.panel(schedule, white, x + 2.519, 3.93, 0.437, 0.724, 1.062);
+
+    for (const s of [-1, 1]) {
+        box(metal, zinc, x - 0.628 + s * 0.232, 0.298, 1.376, 0.098, 0.047, 1.507, 0, 0.457);
+    }
+
+    builder.level();
 };
 
 const lab = (builder, w, x, ground) => {
@@ -607,6 +730,32 @@ export const buildRedResidenceShops = builder => {
                             white,
                             iron,
                             0.139,
+                        );
+                    } else {
+                        buildChannelLetters(
+                            builder,
+                            'ЯЗЫКОВОЙ ЦЕНТР',
+                            -1.383,
+                            4.177,
+                            0.131,
+                            2.822,
+                            0.237,
+                            white,
+                            iron,
+                            0.076,
+                        );
+
+                        buildChannelLetters(
+                            builder,
+                            'НОУ ХАУ',
+                            1.422,
+                            4.193,
+                            0.131,
+                            2.414,
+                            0.387,
+                            0xdb_44_31,
+                            iron,
+                            0.087,
                         );
                     }
 

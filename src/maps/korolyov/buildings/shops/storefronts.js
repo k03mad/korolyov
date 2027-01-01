@@ -1,15 +1,12 @@
 import {buildRecessedEntry} from '../../../../city/architecture/shopfronts/store-strips.js';
 import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
 import {buildShopInterior} from '../../../../city/shops/interior-glass.js';
-import {handDisplay} from '../../../../city/shops/window-displays.js';
-import {buildBankWindowPoster} from '../../streets/prospekt-korolyova/arcades/arcade-bank.js';
 import {getSteppedShopFootprint} from '../../streets/prospekt-korolyova/residential/stepped-block-shops.js';
 
 const white = 0xeb_ea_e5;
 const stone = 0x91_91_8b;
 const zinc = 0xb3_b6_b7;
 const iron = 0x52_4c_48;
-const bright = 0xef_f4_f4;
 
 // railings have level ends at the landing and a continuous handrail along the incline
 const rail = (builder, u, v, z, y, lift, edge = true) => {
@@ -191,7 +188,6 @@ export const buildShopWindowDisplay = (builder, sign, w, options = {}) => {
         size = 1.142,
         awning = 4.702,
         ink = white,
-        poster = -1,
         blind = false,
         inset = 0,
         flats = 1,
@@ -203,7 +199,6 @@ export const buildShopWindowDisplay = (builder, sign, w, options = {}) => {
     const {center, entrance, count, n, k} = getSteppedShopFootprint(options, w);
     const glazed = w - 2 * inset;
     const dx = glazed / n;
-    const details = handDisplay(builder);
 
     box(
         matte,
@@ -361,32 +356,6 @@ export const buildShopWindowDisplay = (builder, sign, w, options = {}) => {
                         h * 0.814,
                         0.018,
                         0.169,
-                    );
-                }
-            }
-
-            if (poster >= 0 && (j % 4 === 2 || (n < 5 && j === 0))) {
-                const high = bottom + 0.397 * h;
-                box(metal, bright, x, high, 0.226, 0.863, 1.19, 0.041);
-
-                if (id === 6) {
-                    buildBankWindowPoster(
-                        builder,
-                        (poster === 3 ? 2 : 0) + (Math.floor(j / 4) % 2),
-                        x,
-                        high,
-                        0.253,
-                        0.789,
-                        1.117,
-                    );
-                } else {
-                    details.poster(
-                        poster === 1 && j % 8 === 6 ? 6 : poster,
-                        x,
-                        high,
-                        0.253,
-                        0.789,
-                        1.117,
                     );
                 }
             }

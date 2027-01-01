@@ -6,7 +6,6 @@ import {buildElevation, wallFinish} from '../../../../city/architecture/apartmen
 import {buildGlassRoof} from '../../../../city/architecture/curtain-wall.js';
 import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
 import {buildShopInterior} from '../../../../city/shops/interior-glass.js';
-import {handDisplay} from '../../../../city/shops/window-displays.js';
 
 import {dzerzhinskogo4AArch} from './house-4a-plan.js';
 
@@ -68,6 +67,101 @@ const serviceDoor = (builder, x, y, z, color) => {
     box(metal, 0x4e_51_4f, x - 0.629, y + 1.176, z + 0.12, 0.102, 0.164, 0.066);
 };
 
+const buildTravelWindows = builder => {
+    const {box, metal} = builder;
+
+    const beach = builder.graphic('4a-palm', 228, 414, (c, w, h) => {
+        const sky = c.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, '#468dac');
+        sky.addColorStop(0.61, '#a5cfda');
+        sky.addColorStop(0.62, '#477e98');
+        sky.addColorStop(0.76, '#7cbec7');
+        sky.addColorStop(0.85, '#dcdac8');
+        sky.addColorStop(1, '#b2bcc2');
+        c.fillStyle = sky;
+        c.fillRect(0, 0, w, h);
+        c.strokeStyle = '#4c656b';
+        c.beginPath();
+        c.moveTo(w + 3, 315);
+        c.quadraticCurveTo(158, 262, 109, 173);
+        c.lineWidth = 7;
+        c.stroke();
+
+        for (let i = 0; i < 9; i++) {
+            const t = i * 0.62;
+            c.beginPath();
+            c.moveTo(109, 173);
+
+            c.quadraticCurveTo(
+                132 + 74 * Math.cos(t),
+                116 + 67 * Math.sin(t),
+                109 + 96 * Math.cos(t),
+                163 + 78 * Math.sin(t),
+            );
+
+            c.quadraticCurveTo(122 + 63 * Math.cos(t), 119 + 69 * Math.sin(t), 109, 173);
+            c.fillStyle = i % 2 ? '#386b60' : '#387275';
+            c.fill();
+        }
+    });
+
+    const tower = builder.graphic('4a-tower', 208, 414, (c, w, h) => {
+        c.fillStyle = '#7798c8';
+        c.fillRect(0, 0, w, h);
+        c.fillStyle = '#eadabe';
+        c.fillRect(0, 343, w, 71);
+        c.fillRect(73, 121, 55, 231);
+        c.fillStyle = '#bc8e60';
+
+        for (const y of [145, 197, 269, 341]) {
+            c.fillRect(68, y, 65, 11);
+        }
+
+        for (let j = 0; j < 4; j++) {
+            c.fillRect(78 + j * 13, 211, 6, 56);
+        }
+
+        c.fillRect(89, 96, 23, 26);
+        c.beginPath();
+        c.arc(101, 86, 17, 0, PI * 2);
+        c.fill();
+        c.fillStyle = '#4c4a5d';
+
+        for (const s of [-1, 1]) {
+            c.beginPath();
+            c.moveTo(104 + 104 * s, 0);
+            c.lineTo(104 + 104 * s, 109);
+            c.quadraticCurveTo(104 + 98 * s, 36, 104, 0);
+            c.fill();
+        }
+    });
+
+    for (const [x, w, picture] of [
+        [2.759, 1.352, beach],
+        [4.097, 1.09, tower],
+    ]) {
+        box(metal, zinc, x, 1.84, -0.203, w, 2.184, 0.157);
+        builder.panel(picture, 0xff_ff_ff, x, 1.84, -0.104, w - 0.082, 2.075);
+    }
+
+    const shutter = 0xd2_d5_d4;
+    box(metal, shutter, 1.479, 1.807, -0.039, 1.149, 2.357, 0.117);
+    box(metal, light, 1.479, 3.073, 0.022, 1.341, 0.227, 0.259);
+    builder.level(126);
+
+    for (let i = 0; i < 30; i++) {
+        box(metal, zinc, 1.479, 0.689 + i * 0.077, 0.026, 1.119, 0.013, 0.022);
+    }
+
+    for (let i = 0; i < 5; i++) {
+        const x = 3.676 + i * 0.183;
+        box(metal, iron, x, 2.293, -0.048, 0.033, 1.22, 0.041);
+        box(metal, iron, 4.047, 2.764 - i * 0.239, -0.048, 0.955, 0.027, 0.039);
+    }
+
+    builder.level();
+};
+
 const streetOffices = builder => {
     const {box, matte, metal} = builder;
 
@@ -89,6 +183,7 @@ const streetOffices = builder => {
 
     const green = 0x3a_96_6e;
     buildChannelLetters(builder, 'РЕСО', -3.277, 3.924, 0.106, 1.458, 0.414, green);
+    sign('ГАРАНТИЯ', -3.277, 3.669, 1.406, 0.119, green);
     buildChannelLetters(builder, 'СТРАХОВАНИЕ', -1.566, 3.923, 0.106, 1.613, 0.214, green);
 
     for (const s of [-1, 1]) {
@@ -104,8 +199,23 @@ const streetOffices = builder => {
         );
     }
 
-    sign('travelata', 1.792, 4.031, 2.021, 0.448, 0x37_80_c6);
-    sign('.ru', 3.042, 4.031, 0.522, 0.442, 0xd9_65_3d);
+    const logo = builder.graphic(
+        'travelata-4a',
+        576,
+        117,
+        c => {
+            c.font = 'italic 900 101px Arial';
+            c.shadowColor = 'rgba(0,0,0,.52)';
+            c.shadowOffsetY = 6;
+            c.fillStyle = '#2671b8';
+            c.fillText('travelata', 6, 91, 432);
+            c.fillStyle = '#e65d42';
+            c.fillText('.ru', 436, 91, 134);
+        },
+        true,
+    );
+
+    builder.panel(logo, 0xff_ff_ff, 1.857, 4.039, 0.154, 2.839, 0.557);
     sign('ТУРАГЕНТСТВО', 4.096, 4.046, 1.488, 0.187, 0x33_5d_a2);
     shield(builder, -1.976, 6.157, -1.057);
     shield(builder, -3.428, 3.118, -0.966, 0xb3_b4_b2, wallFinish.metal);
@@ -144,17 +254,8 @@ const streetOffices = builder => {
     serviceDoor(builder, -1.031, 0.116, -0.919, 0x58_39_29);
     box(matte, 0x4b_43_43, 0.815, 1.747, -0.514, 0.321, 3.848, 1.054);
     serviceDoor(builder, 1.479, 0.614, -0.191, light);
-    buildShopInterior(builder, 13, 1.479, 1.708, -0.042, 0.906, 1.886);
+    buildTravelWindows(builder);
     box(metal, 0xb5_45_34, 2.633, 3.261, -0.124, 4.231, 0.662, 0.176);
-    const glass = handDisplay(builder);
-
-    for (const [x, w, k] of [
-        [2.759, 1.352, 5],
-        [4.097, 1.09, 0],
-    ]) {
-        box(metal, zinc, x, 1.836, -0.209, w, 2.222, 0.163);
-        glass.poster(k, x, 1.84, -0.093, w - 0.092, 2.069);
-    }
 
     box(builder.concrete, 0x51_52_54, 2.783, 0.199, 0.388, 4.317, 1.019, 1.718);
 
@@ -180,19 +281,6 @@ const streetOffices = builder => {
         box(metal, 0x9c_a5_a3, -4.77 + i * 0.12, 0.91, 2.098, 0.041, 1.269, 0.058);
     }
 
-    for (let i = 0; i < 6; i++) {
-        box(
-            matte,
-            i % 2 ? 0xa9_d0_b1 : 0xef_bc_7c,
-            1.307 + (i % 2) * 0.383,
-            2.196 - Math.floor(i / 2) * 0.373,
-            0.042,
-            0.294,
-            0.311,
-            0.018,
-        );
-    }
-
     builder.level();
 };
 
@@ -215,7 +303,6 @@ const workshop = builder => {
     const x = 2.204;
     serviceDoor(builder, x, 0.479, 0.054, 0x64_4c_3f);
     barred(builder, 4.116, 2.314, 1.361);
-    box(metal, 0x56_4f_49, x, 2.931, 0.484, 1.822, 0.095, 1.024, 0, 0.095);
 
     for (let j = 0; j < 3; j++) {
         box(metal, 0x90_6e_51, x, 0.437 - 0.164 * j, 0.483 + j * 0.32, 1.26, 0.092, 0.386);
@@ -252,23 +339,38 @@ const workshop = builder => {
         box(metal, zinc, u, 0.879, 0.49, 0.038, 1.015, 0.043);
     }
 
-    box(matte, 0x49_32_35, x, 3.236, 0.134, 2.144, 0.493, 0.213);
+    box(matte, 0xea_b5_70, x - 0.222, 3.349, 0.048, 2.388, 0.697, 0.091);
 
-    builder.panel(
-        builder.letters('MISS  BEAUTY'),
-        builder.light(0xee_cc_ab),
-        x,
-        3.238,
-        0.268,
-        1.932,
-        0.318,
-    );
-
-    box(metal, 0xb8_4d_30, 3.16, 2.049, 0.153, 0.496, 0.707, 0.068);
-
-    for (let j = 0; j < 4; j++) {
-        box(matte, 0xf5_df_bf, 3.16, 2.15 - 0.071 * j, 0.201, 0.292, 0.036, 0.023);
+    for (let i = 0; i < 4; i++) {
+        box(
+            matte,
+            [0xd8_96_61, 0xe0_7a_62, 0xd8_60_62, 0xb6_4c_5d][i],
+            x - 1.026,
+            0.755 + i * 0.642,
+            0.056,
+            0.781,
+            0.646,
+            0.077,
+        );
     }
+
+    box(metal, zinc, x, 3.213, 0.453, 2.229, 0.115, 1.14, 0, 0.419);
+    box(metal, zinc, x, 2.988, 0.993, 2.229, 0.291, 0.097);
+    box(matte, 0x53_51_52, x + 1.285, 1.503, 0.136, 0.922, 3.011, 0.209);
+    builder.level(118);
+
+    for (const [v, h, col] of [
+        [2.153, 0.546, 0xe1_df_d0],
+        [1.576, 0.502, 0xae_67_50],
+    ]) {
+        box(matte, col, x + 1.285, v, 0.265, 0.753, h, 0.036);
+
+        for (let i = 0; i < 3; i++) {
+            box(matte, 0xe9_bf_a5, x + 1.334, v + 0.067 - i * 0.082, 0.293, 0.386, 0.034, 0.029);
+        }
+    }
+
+    builder.level();
 };
 
 const tunnel = builder => {

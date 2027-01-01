@@ -81,3 +81,12 @@ export const getPorticoPositions = core => {
     const w = (right - left) / 6;
     return Array.from({length: 6}, (_, i) => left + (i + 0.5) * w);
 };
+
+export const cornerMarketFront = {x: 110.17, z: -12.316};
+
+export const marketChain = {
+    start: 102.969,
+    end: 117.332,
+    z: cornerMarketFront.z - 0.723,
+    spans: 12,
+};

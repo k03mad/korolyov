@@ -705,9 +705,9 @@ export const shopEntranceRecords = new Map([
     [
         3133,
         [
-            ['mobileBee', -1605.4, -759.8],
-            ['ozon', -1547.6, -766.2],
-            ['dixy', -1542, -768],
+            ['mobileBee', -1593.07, -763.64],
+            ['dixy', -1537.45, -770.65],
+            ['berries', -1586.6, -764.56],
         ],
     ],
     [

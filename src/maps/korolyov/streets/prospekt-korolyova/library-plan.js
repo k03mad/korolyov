@@ -14,17 +14,21 @@ export const prepareKorolyova24Grounds = (
     addBuildingVolumes(b, f, [
         [-78.016, -2.708, 50.551, 10.172, 27.54],
         [50.551, -15.828, 77.662, 16.097, 11.653],
-        [77.662, 4.224, 81.346, 15.986, 3.8],
+        [77.662, 4.224, 81.346, 15.986, 3.263],
     ]);
 
     const door = frame(...f.at(77.662, 0.867), f.a - PI * 0.5);
     block(door, 0, 1.091, 3.43, 2.786, 0.341);
     block(door, 5.234, 0.986, 7.37, 2.773, 1.057, 'rail');
-    block(door, -9.263, 1.842, 11.812, 3.684, 3.72);
+    block(door, -9.263, 1.842, 11.812, 3.684, 3.263);
     block(door, -9.263, 4.274, 2.576, 1.332, 0.217);
-    block(f, 73.222, -16.741, 5.882, 1.831, 2.072);
+
+    for (const z of [-16.741, 17.009]) {
+        block(f, 73.222, z, 5.882, 1.831, 2.677);
+    }
+
     glow(door, 0, 1.615, 2.992, 0xc2_eb_ff);
-    glow(door, -9.263, 4.147, 3.357, 0xff_d2_94);
+    glow(door, -9.263, 4.147, 2.757, 0xff_d2_94);
     // the lower ground-floor windows stand just above the paved forecourt
     apron(f, 49.834, -20.908, 78.697, -15.587);
 
@@ -48,6 +52,23 @@ export const prepareKorolyova24Grounds = (
             [48.741, 19.03],
         ],
         true,
+    );
+
+    // the path bends around the covered stair at the Kommunalnaya end
+    const verge = cityData.plantingCover;
+    cityData.plan.roads[1205].vergeCover = verge;
+
+    tiles(
+        f,
+        [
+            [65.441, 18.841],
+            [81.657, 18.841],
+            [78.403, 20.183],
+            [68.916, 20.148],
+        ],
+        true,
+        -0.023,
+        verge,
     );
 
     path(f, 78.17, 0.637, 95.621, -3.375, 3.367, 1);

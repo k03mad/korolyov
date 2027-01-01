@@ -3,7 +3,7 @@ import * as T from 'three';
 import {stores} from './catalog.js';
 import {buildShopInterior} from './interior-glass.js';
 import {getShopUnitPlan} from './layout.js';
-import {buildStorePlate, getPosterRect, getPosterMaterial} from './sign-atlas.js';
+import {buildStorePlate} from './sign-atlas.js';
 
 const dark = 0x32_3d_45;
 const bright = 0xf5_eb_df;
@@ -42,13 +42,6 @@ export const handDisplay = (builder, limit = 146) => ({
     },
     brand(shop, ...args) {
         buildStorePlate(builder, shop, ...args);
-    },
-    poster(id, x, y, z, w, h, a = 0) {
-        const mat = getPosterMaterial(builder.w);
-
-        builder.part(mat, 'detail', getPosterRect(id), () =>
-            builder.panel(mat, 0xff_ff_ff, x, y, z, w, h, a),
-        );
     },
     fine() {
         builder.level(limit);

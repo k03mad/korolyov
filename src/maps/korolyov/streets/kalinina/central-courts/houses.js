@@ -1,3 +1,7 @@
+import {
+    buildLandingWindow,
+    buildEntrancePlate,
+} from '../../../../../city/architecture/apartments/fixtures.js';
 import {buildElevation, wallFinish} from '../../../../../city/architecture/apartments/walls.js';
 import {buildLowRiseHouse} from '../../../../../city/architecture/low-rise-houses.js';
 import {buildYardBins} from '../../../../../city/furniture/covered-bins.js';
@@ -23,16 +27,6 @@ const frameColor = 0x61_3a_32;
 const steel = 0x55_54_56;
 const base = 1.048;
 const floor = 2.795;
-
-const buildEntrancePlate = (builder, i, x, y, inverted) => {
-    const ink = 0x25_3e_61;
-    const {box, metal, panel, letters} = builder;
-    const text = inverted ? ink : ivory;
-    box(metal, text, x, y, 0.169, 0.48, 0.231, 0.036);
-    box(metal, inverted ? ivory : ink, x, y, 0.187, 0.458, 0.212, 0.018);
-    panel(letters(`Подъезд ${i + 1}`), text, x, y + 0.047, 0.204, 0.381, 0.078);
-    panel(letters(`кв. ${20 * i + 1}-${20 * (i + 1)}`), text, x, y - 0.048, 0.204, 0.361, 0.071);
-};
 
 const buildSteps = (builder, isHouse5, isHouse9) => {
     const {box, concrete, metal, line} = builder;
@@ -173,22 +167,13 @@ const buildPortal = (builder, id, x, y, i) => {
 
 // вытянутые лестничные окна разделены горизонтальными переплётами
 const buildStairWindows = (builder, w, isHouse9) => {
-    const {box, metal, glass} = builder;
-
     for (let j = 0; j < 4; j++) {
         const x = w * (j - 1.5) * 0.25;
 
         for (let i = 1; i < 5; i++) {
             const y = base + i * floor + 1.133;
             const paint = isHouse9 ? ivory : frameColor;
-            box(metal, paint, x, y, 0.068, 1.337, 2.205, 0.08);
-            box(glass, 0x49_55_5d, x, y, 0.115, 1.232, 2.084, 0.033);
-
-            for (let k = -1; k <= 1; k++) {
-                box(metal, paint, x, y + k * 0.521, 0.144, 1.268, 0.065, 0.035);
-            }
-
-            box(builder.concrete, 0x9e_95_89, x, y + 1.19, 0.084, 1.792, 0.175, 0.146);
+            buildLandingWindow(builder, x, y, paint);
         }
 
         if (isHouse9) {

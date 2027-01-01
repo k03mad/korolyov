@@ -492,6 +492,29 @@ export const buildEntrance = (
     });
 };
 
+export const buildEntrancePlate = (builder, i, x, y, inverted) => {
+    const ivory = 0xe7_e5_d6;
+    const ink = 0x25_3e_61;
+    const {box, metal, panel, letters} = builder;
+    const text = inverted ? ink : ivory;
+    box(metal, text, x, y, 0.169, 0.48, 0.231, 0.036);
+    box(metal, inverted ? ivory : ink, x, y, 0.187, 0.458, 0.212, 0.018);
+    panel(letters(`Подъезд ${i + 1}`), text, x, y + 0.047, 0.204, 0.381, 0.078);
+    panel(letters(`кв. ${20 * i + 1}-${20 * (i + 1)}`), text, x, y - 0.048, 0.204, 0.361, 0.071);
+};
+
+export const buildLandingWindow = (builder, x, y, paint) => {
+    const {box, metal, glass} = builder;
+    box(metal, paint, x, y, 0.068, 1.337, 2.205, 0.08);
+    box(glass, 0x49_55_5d, x, y, 0.115, 1.232, 2.084, 0.033);
+
+    for (let k = -1; k <= 1; k++) {
+        box(metal, paint, x, y + k * 0.521, 0.144, 1.268, 0.065, 0.035);
+    }
+
+    box(builder.concrete, 0x9e_95_89, x, y + 1.19, 0.084, 1.792, 0.175, 0.146);
+};
+
 export const addAddressPlate = (builder, title, number, x, y, z = 0.093) => {
     const name = builder.graphic(`plate ${title}${number}`, 640, 123, (ctx, w, h) => {
         ctx.fillStyle = '#153153';

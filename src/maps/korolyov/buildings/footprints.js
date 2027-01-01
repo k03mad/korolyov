@@ -195,6 +195,8 @@ import {tradingCourtBuildings} from './shops/trading-courts-plan.js';
 
 // these buildings supply their own complete volumes as well as detailed street elevations
 export const customBuildingIds = new Set([
+    2398,
+    2400,
     27,
     2343,
     2344,
@@ -849,6 +851,8 @@ const streetNumbers = new Map([
 
 // floor schedules for distinctive civic buildings in the local extract
 const exceptions = new Map([
+    [2398, [3, 5, 16.106]],
+    [2400, [3, 5, 16.106]],
     [2343, [1, 1, 3.187]],
     [2344, [1, 1, 3.025]],
     [2345, [1, 1, 2.978]],
@@ -2363,7 +2367,8 @@ export const prepareKorolyovBuildings = createStagedTask(function* () {
 
         // на Аржакова контур обозначает навес, на Космонавтов два старых павильона уступили место тротуару
         // у Подлипок на месте двух павильонов теперь стоянка и открытый металлический каркас
-        if (i === 2889 || i === 5252 || i === 5238 || i === 2601 || i === 2606) {
+        // во дворе Карла Маркса, 4 на месте старого сарая осталась открытая площадка
+        if (i === 2414 || i === 2889 || i === 5252 || i === 5238 || i === 2601 || i === 2606) {
             building.platform = true;
             continue;
         }

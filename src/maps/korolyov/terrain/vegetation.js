@@ -341,6 +341,7 @@ const frontGardens = function* (cityData) {
 
         if (
             b.type !== 2 ||
+            b.platform ||
             b.plot < 48 ||
             b.w > 29 ||
             b.open ||

@@ -24,6 +24,7 @@ import {
 import {prepareRailCrossingGrounds} from '../railway/crossings/grounds.js';
 import {placePodlipkiMinibuses} from '../railway/podlipki-dachnye/concourse-plan.js';
 import {placePlatformCars} from '../railway/podlipki-dachnye/east-parking-plan.js';
+import {placeCrossingCars} from '../railway/podlipki-dachnye/market-plan.js';
 import {
     addForecourtCrossing,
     placeNorthMinibuses,
@@ -1502,6 +1503,7 @@ const parking = function* (cityData, rnd) {
     placeMasterCars(cityData, park);
     placeStoreCars(cityData, park);
     placeForecourtCars(cityData, park);
+    placeCrossingCars(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

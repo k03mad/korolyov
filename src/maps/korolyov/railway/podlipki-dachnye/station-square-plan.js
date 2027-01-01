@@ -13,6 +13,12 @@ import {preparePairedHouses} from '../../streets/grabina/station-lane/paired-hou
 import {prepareStoreCourts} from '../../streets/grabina/station-lane/store-courts-plan.js';
 
 import {addPlatformCarParkPaths, preparePlatformParking, shedHeight} from './east-parking-plan.js';
+import {
+    alignMarketWalks,
+    marketOutlines,
+    podlipkiMarketPosition,
+    prepareStationMarket,
+} from './market-plan.js';
 import {prepareNorthForecourt} from './north-forecourt-plan.js';
 import {
     addPlatformLanePaths,
@@ -157,32 +163,6 @@ export const podlipkiVestaPosts = [
     line(78.719, -79.631, 78.765, -86.386, 4),
 ];
 
-export const podlipkiMarketPosition = [X + 87.587, Z + 86.137, -PI + 0.1249];
-
-export const podlipkiMarketWalls = [
-    [-21.111, -20.71],
-    [7.012, -20.71],
-    [7.012, -5.921],
-    [4.014, -5.921],
-    [4.014, -0.911],
-    [3.177, -0.911],
-    [3.177, 0.103],
-    [-2.965, 0.103],
-    [-2.965, -0.861],
-    [-6.59, -0.861],
-    [-6.59, -1.301],
-    [-21.111, -1.301],
-];
-
-export const podlipkiMarketStalls = [
-    [-21.111, -1.301],
-    [-6.59, -1.301],
-    [-6.59, 2.06],
-    [-10.731, 12.068],
-    [-12.03, 16.734],
-    [-21.111, 16.734],
-];
-
 export const addPodlipkiStationApproaches = (links, sides) => {
     // углы у чайханы и длинного дворового фасада «Зари» не совпадают с осями проездов
     links[596][5].splice(4, 4, -33_279, -10_535, -33_193, -10_415);
@@ -266,6 +246,7 @@ export const addPodlipkiStationApproaches = (links, sides) => {
     links[763][5].splice(2, 6, -31_620, -13_121, -31_766, -13_117, -31_937, -13_116);
     links[787][2] = 51;
 
+    alignMarketWalks(sides);
     addPlatformLanePaths(sides, {x: X, z: Z});
     addPlatformCarParkPaths(sides, {x: X, z: Z});
     addGrabina8APaths(sides, {x: X, z: Z});
@@ -491,18 +472,13 @@ export const getPodlipkiEntranceOutline = (i, xy) => {
         ]);
     }
 
-    if (i === 2442 || i === 2443 || i === 2600) {
-        const [x, z, a] = i === 2600 ? kanyonPosition : podlipkiMarketPosition,
-            c = Math.cos(a),
+    if (marketOutlines.has(i) || i === 2600) {
+        const [x, z, a] = i === 2600 ? kanyonPosition : podlipkiMarketPosition;
+
+        const c = Math.cos(a),
             s = Math.sin(a);
 
-        let selectedOutline;
-
-        if (i === 2600) {
-            selectedOutline = kanyonWallOutline;
-        } else {
-            selectedOutline = i === 2442 ? podlipkiMarketWalls : podlipkiMarketStalls;
-        }
+        const selectedOutline = i === 2600 ? kanyonWallOutline : marketOutlines.get(i);
 
         return selectedOutline.flatMap(([u, v]) => [
             (x + c * u - s * v) * 10,
@@ -528,7 +504,6 @@ export const podlipkiStationSigns = [
 ];
 
 export const preparePodlipkiStationPaving = (cityData, {frame, pave, block, glow}) => {
-    const f = frame(...podlipkiMarketPosition);
     const south = frame(X, Z);
     const mall = frame(...kanyonPosition);
 
@@ -722,9 +697,6 @@ export const preparePodlipkiStationPaving = (cityData, {frame, pave, block, glow
         glow(south, x, x < 128 ? 37.304 : 40.212, 2.807, 0xff_e8_c2);
     }
 
-    block(f, 0, 1.479, 7.621, 2.764, 0.667, 'wall');
-    block(f, -8.416, 7.313, 7.993, 0.558, 0.819, 'wall', -1.189);
-
     for (const [x, z] of podlipkiStationPoles) {
         block(south, x, z, 0.287, 0.287, 8.48, 'rail');
         glow(south, x, z + 2, 7.764, 0xff_ef_d7);
@@ -733,10 +705,6 @@ export const preparePodlipkiStationPaving = (cityData, {frame, pave, block, glow
     for (const [x, z] of podlipkiStationSigns) {
         block(south, x, z, 0.109, 0.111, 3.257, 'rail');
     }
-
-    glow(f, 0, 1.117, 3.519, 0xff_d5_a5);
-    glow(f, -10.141, 13.314, 3.342, 0xff_eb_ce);
-    glow(f, 4.846, -7.521, 2.54, 0xff_de_b7);
 };
 
 export const preparePodlipkiStationGarden = (cityData, helpers) => {
@@ -748,6 +716,7 @@ export const preparePodlipkiStationGarden = (cityData, helpers) => {
     pave(f, 43, 36, 113, 80);
     pave(f, 70.4, 71, 112, 92);
     pave(f, 89.3, 46, 182, 70);
+    prepareStationMarket(cityData, helpers);
     pavePlatformLane(cityData, f, helpers);
     preparePlatformParking(cityData, attributes, helpers);
     prepareFrameLane(cityData, attributes, helpers);
@@ -964,19 +933,19 @@ export const preparePodlipkiStationGarden = (cityData, helpers) => {
         [33.053, -90.646, 17.332, 2],
         [24.424, -87.839, 15.77, 0],
         [15.335, -89.734, 17.946, 1],
-        [111.681, 76.66, 17.89, 0],
+        [114.714, 84.128, 17.89, 0],
         [114.618, 81.346, 17.293, 2],
-        [117.129, 73.64, 15.742, 0],
-        [120.454, 78.468, 9.24, 2],
+        [122.341, 75.668, 15.742, 0],
+        [124.978, 77.388, 9.24, 2],
         [117.197, 87.406, 17.881, 0],
         [112.216, 87.617, 12.664, 1],
         [110.205, 94.776, 15.218, 2],
         [110.523, 99.288, 12.453, 2],
         [81.276, 89.986, 6.463, 0],
-        [79.426, 95.436, 3.588, 0],
-        [82.661, 95.381, 7.712, 0],
-        [77.213, 107.815, 14.116, 2],
-        [77.924, 102.231, 5.61, 0],
+        [81.248, 93.564, 3.588, 0],
+        [83.741, 114.133, 7.712, 0],
+        [72.132, 108.721, 14.116, 2],
+        [79.331, 114.657, 5.61, 0],
         [96.355, 110.146, 15.316, 0],
         [103.896, 111.671, 13.149, 1],
         [187.184, 38.67, 14.741, 2],
@@ -1015,9 +984,9 @@ export const preparePodlipkiStationGarden = (cityData, helpers) => {
     for (const [x, z] of [
         [81.81, 90.415],
         [92.633, 87.011],
-        [111.122, 82.915],
-        [108.713, 87.38],
-        [78.137, 98.91],
+        [116.922, 85.661],
+        [110.914, 90.413],
+        [78.583, 94.271],
         [80.83, 91.063],
     ]) {
         plantedBed(x, z, 1.411, 2);

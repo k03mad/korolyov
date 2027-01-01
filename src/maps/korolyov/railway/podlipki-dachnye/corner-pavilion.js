@@ -13,7 +13,7 @@ const titles = [
     ['Smoking Shop', '212125', 'eae8db', '', 'italic bold 102px Georgia'],
 ];
 
-const counterLights = (builder, w, y, top, sides) => {
+export const buildCounterLights = (builder, w, y, top, sides) => {
     const {box, lamp, metal, light, level} = builder;
     const edge = top - 0.66;
     const bulbs = light(warm, 1.335);
@@ -222,7 +222,7 @@ export const buildCornerPavilion = (builder, i, w, y, top) => {
     if (i === 0) {
         grillWindow(builder, y, top);
         sign(0, 0.585, top - 0.306, 0.311, 4.632, 0.568, 0);
-        counterLights(builder, w, y, top, [1]);
+        buildCounterLights(builder, w, y, top, [1]);
     } else if (i === 1) {
         sign(1, 0, top - 0.306, 0.31, 1.821, 0.567, 0);
 
@@ -238,7 +238,7 @@ export const buildCornerPavilion = (builder, i, w, y, top) => {
         });
 
         steps(builder, 0, y, 1.514, true);
-        counterLights(builder, w, y, top, [-1]);
+        buildCounterLights(builder, w, y, top, [-1]);
     } else if (i === 2) {
         sign(2, 0.18, top - 0.309, 0.314, 3.617, 0.569, 0);
 
@@ -284,7 +284,7 @@ export const buildCornerPavilion = (builder, i, w, y, top) => {
             sill: 0.061,
         });
 
-        counterLights(builder, w, y, top, [-1]);
+        buildCounterLights(builder, w, y, top, [-1]);
         pose(0.29, y - 0.198, 0.723, 0, () => buildProduceTable(builder, 3.476, 0.924, 4));
         builder.level(126);
 

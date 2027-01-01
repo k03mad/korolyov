@@ -285,8 +285,8 @@ export const prepareBusStopPlatforms = (plan, sides, items) => {
             const a = 1.0328;
 
             Object.assign(stop.loc, {
-                x: -3156.989,
-                z: -1181.984,
+                x: -3157.282,
+                z: -1182.507,
                 a,
                 c: Math.cos(a),
                 s: Math.sin(a),

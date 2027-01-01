@@ -5,7 +5,7 @@ import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
 import {drawMagnitLogo} from '../../../../city/shops/retail-logos.js';
 import {buildBouquetDisplay} from '../../streets/tereshkovoy/flower-shop.js';
 
-import {podlipkiMarketWalls, podlipkiMarketStalls} from './station-square-plan.js';
+import {flowerShelves, marketHall, marketWing, marketYard, marketStalls} from './market-plan.js';
 
 const zinc = 0x8c_8f_89;
 const steel = 0x97_97_97;
@@ -75,6 +75,190 @@ const stairs = builder => {
     level();
 };
 
+const buildWestWing = (builder, sign) => {
+    const {box, metal, matte, level, rod} = builder;
+
+    buildArcadeShell(builder, marketWing, 3.911, 0xb6_b6_b4, (i, w) => {
+        if (i !== 1 && i !== 2) {
+            return;
+        }
+
+        const side = i === 1;
+        box(metal, blue, 0, 3.416, 0.289, w + 0.252, 0.892, 0.701);
+
+        for (let j = 0; j < 5; j++) {
+            box(metal, 0x1e_62_95, 0, 3.013 + j * 0.189, 0.647, w + 0.224, 0.022, 0.023);
+        }
+
+        if (side) {
+            // со стороны Калинина половина витрины закрыта светлыми панелями
+            buildShopBay(builder, -2.262, 0.048, 5.668, 0.091, 2.833, {
+                id: 20,
+                frame: blue,
+                door: 2,
+                n: 5,
+                sill: 0.078,
+                transom: 2.223,
+            });
+
+            for (let j = 0; j < 5; j++) {
+                const x = 0.534 + (j + 0.5) * 0.943;
+                box(metal, 0xaa_b3_be, x, 1.493, 0.063, 0.906, 2.871, 0.087);
+                box(metal, blue, x - 0.464, 1.493, 0.1, 0.041, 2.886, 0.086);
+            }
+
+            for (const y of [0.873, 2.285]) {
+                box(metal, blue, 2.921, y, 0.112, 4.632, 0.045, 0.086);
+            }
+
+            buildChannelLetters(
+                builder,
+                'У ПАЛЫЧА',
+                -0.313,
+                3.438,
+                0.693,
+                4.159,
+                0.48,
+                white,
+                iron,
+                0.083,
+            );
+
+            for (let j = 0; j < 6; j++) {
+                const x = -1.13 + j * 1.158;
+                box(metal, 0x40_56_67, x, 0.078, 0.297, 0.046, 0.563, 0.051);
+            }
+
+            box(metal, 0x3e_4d_5d, 1.765, 0.334, 0.296, 5.83, 0.063, 0.072);
+        } else {
+            buildShopBay(builder, -1.908, 0.054, 4.115, 0.123, 2.835, {
+                id: 3,
+                frame: blue,
+                n: 4,
+                door: 2,
+                sill: 0.183,
+            });
+
+            box(metal, brown, -1.916, 3.414, 0.662, 4.238, 0.822, 0.09);
+            sign(1, -1.924, 3.409, 0.722, 4.17, 0.758, 0);
+
+            buildShopBay(builder, 1.517, 0.045, 2.663, 0.077, 2.865, {
+                id: 17,
+                frame: white,
+                n: 3,
+                door: 1,
+                sill: 0.094,
+                transom: 2.231,
+            });
+
+            buildChannelLetters(
+                builder,
+                'ТАБАК',
+                1.494,
+                3.41,
+                0.701,
+                2.019,
+                0.383,
+                berry,
+                iron,
+                0.06,
+            );
+
+            buildShopBay(builder, 3.452, 0.058, 1.049, 0.091, 2.831, {
+                id: 20,
+                n: 1,
+                door: 0,
+                frame: blue,
+                sill: 0.043,
+            });
+
+            rod(metal, brown, [3.411, 3.442, 0.658], [3.411, 3.442, 0.737], 0.655, 0.66, 16);
+            sign(2, 3.411, 3.445, 0.748, 0.599, 0.336, 0);
+            box(metal, 0xd1_a7_3d, 2.959, 1.402, 0.521, 0.063, 3.119, 0.061);
+        }
+
+        level(153);
+
+        for (let j = 0; j < 4; j++) {
+            box(
+                builder.lamp,
+                builder.light(0xff_f1_ca, 1.113),
+                (w * (j - 1.5)) / 4,
+                2.957,
+                0.39,
+                0.166,
+                0.024,
+                0.139,
+            );
+        }
+
+        level();
+    });
+
+    // у угла между двумя дверями стоит высокий уличный автомат
+    box(metal, 0x32_48_5b, 12.827, 1.2, -10.787, 1.177, 2.585, 1.155);
+    box(metal, 0x25_44_62, 12.827, 2.513, -10.787, 1.228, 0.122, 1.243);
+    box(matte, 0x22_27_30, 12.827, 1.223, -10.188, 1.108, 2.332, 0.065);
+    box(metal, 0x77_9e_45, 12.827, 2.221, -10.139, 1.084, 0.242, 0.067);
+    box(metal, steel, 12.693, 0.853, -10.141, 0.522, 1.143, 0.073);
+    box(matte, 0x32_3b_3d, 12.693, 0.94, -10.087, 0.416, 0.673, 0.057);
+    box(metal, tin, 12.699, 0.593, -10.028, 0.476, 0.066, 0.148);
+    box(matte, 0x58_94_42, 13.191, 1.232, -10.13, 0.263, 0.821, 0.086);
+
+    for (let j = 0; j < 3; j++) {
+        const [x, z] = marketYard[j],
+            [u, v] = marketYard[j + 1];
+
+        const length = Math.hypot(u - x, v - z);
+        const turn = Math.atan2(v - z, u - x);
+
+        builder.pose((x + u) * 0.5, 0, (z + v) * 0.5, turn, () => {
+            box(builder.corrugated || metal, 0x96_9b_9d, 0, 0.941, 0, length + 0.039, 2.293, 0.134);
+            box(metal, zinc, 0, 2.102, 0, length + 0.059, 0.063, 0.172);
+            const n = Math.ceil(length / 2.103);
+
+            for (let k = 0; k <= n; k++) {
+                box(metal, iron, (k / n - 0.5) * length, 0.945, 0, 0.079, 2.361, 0.171);
+            }
+        });
+    }
+};
+
+const buildMarketBillboard = builder => {
+    const face = builder.graphic('podlipki-frunze-advert', 640, 410, (ctx, w, h) => {
+        ctx.fillStyle = '#bd1b2b';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#fff5db';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = 'bold 68px Georgia';
+        ctx.fillText('ЦИРЮЛЬНИКЪ', 320, 54, 594);
+        ctx.font = 'bold 24px Arial';
+        ctx.fillText('ФЕДЕРАЛЬНАЯ СЕТЬ САЛОНОВ КРАСОТЫ', 320, 99, 585);
+        ctx.fillRect(23, 118, 594, 3);
+        ctx.fillRect(23, 278, 594, 3);
+        ctx.font = 'bold 59px Arial';
+        ctx.fillText('СТРИЖКА', 186, 167, 313);
+        ctx.fillText('МАНИКЮР', 186, 235, 313);
+        ctx.font = 'bold 143px Arial';
+        ctx.fillText('499', 476, 208, 223);
+        ctx.font = 'bold 38px Arial';
+        ctx.fillText('Р', 607, 244);
+        ctx.fillStyle = '#f3cb3d';
+        ctx.fillRect(114, 316, 437, 68);
+        ctx.beginPath();
+        ctx.moveTo(77, 348);
+        ctx.lineTo(117, 301);
+        ctx.lineTo(117, 394);
+        ctx.fill();
+        ctx.fillStyle = '#34241b';
+        ctx.font = 'bold 34px Arial';
+        ctx.fillText('ул. Фрунзе 1Д, корп. 2', 325, 351, 413);
+    });
+
+    builder.panel(face, white, 0, 5.49, 0.309, 4.357, 2.78);
+};
+
 const gate = (builder, sign) => {
     const {box, metal, matte, level} = builder;
     box(metal, red, 0.106, 3.487, 0.166, 6.37, 1.094, 0.967);
@@ -83,7 +267,7 @@ const gate = (builder, sign) => {
 
     buildShopBay(builder, 0.01, 0.16, 2.324, 0.583, 2.381, {
         n: 3,
-        id: 1,
+        id: 16,
         door: 1,
         leaves: 2,
         frame: tin,
@@ -112,8 +296,43 @@ const gate = (builder, sign) => {
     }
 
     box(metal, berry, 0, 5.49, 0.239, 4.446, 2.852, 0.101);
-    sign(1, 0, 6.12, 0.308, 4.355, 1.414, 0);
-    sign(2, 0, 4.735, 0.308, 4.355, 1.284, 0);
+    buildMarketBillboard(builder);
+
+    builder.pose(3.266, 0, -0.115, -Math.PI * 0.5, () => {
+        box(metal, red, 0, 3.487, 0.006, 1.498, 1.094, 0.405);
+        sign(0, 0, 3.476, 0.217, 1.467, 0.548, 0);
+
+        buildShopBay(builder, 0.254, -0.028, 0.948, 0.584, 2.359, {
+            id: 16,
+            n: 1,
+            frame: tin,
+            door: 0,
+            sill: 0.042,
+        });
+    });
+
+    for (const side of [-1, 1]) {
+        const a = side * 2.995;
+        builder.rod(metal, iron, [a, 6.11, 0.041], [0, 7.344, 0.041], 0.085, 0.102);
+        box(metal, 0xb8_b8_af, a * 0.5, 6.74, -1.604, 3.261, 0.113, 3.334, 0, 0, -side * 0.39);
+
+        builder.skin(
+            matte,
+            0xca_c9_c5,
+            [
+                [
+                    [a, 6.096, 0.021, 0, 0],
+                    [0, 6.096, 0.021, 1, 0],
+                ],
+                [
+                    [0, 7.29, 0.021, 0, 1],
+                    [0.001 * side, 7.29, 0.021, 1, 1],
+                ],
+            ],
+            side > 0,
+        );
+    }
+
     level(224);
 
     for (let i = 0; i <= 7; i++) {
@@ -139,7 +358,7 @@ const snackBar = (builder, w, h) => {
 
     if (w > 6) {
         buildShopBay(builder, 1.814, 0.094, 4.736, 0.161, 2.693, {
-            id: 5,
+            id: 11,
             n: 4,
             door: 2,
             frame: cream,
@@ -147,7 +366,7 @@ const snackBar = (builder, w, h) => {
         });
     } else {
         buildShopBay(builder, 0, 0.103, w - 0.214, 0.145, 2.662, {
-            id: 5,
+            id: 11,
             n: 4,
             door: 1,
             frame: cream,
@@ -161,29 +380,42 @@ const snackBar = (builder, w, h) => {
     if (w >= 6) {
         buildChannelLetters(
             builder,
-            'КОФЕ',
-            0.648,
-            3.288,
-            0.362,
-            width * 0.328,
-            0.407,
+            'Шаурма',
+            -0.821,
+            3.289,
+            0.363,
+            width * 0.51,
+            0.484,
             white,
             iron,
-            0.054,
+            0.052,
         );
 
         buildChannelLetters(
             builder,
-            'ХОТ-ДОГ',
-            2.828,
-            3.288,
-            0.362,
-            width * 0.358,
-            0.346,
+            'кофе',
+            2.634,
+            3.291,
+            0.364,
+            width * 0.35,
+            0.455,
             white,
             iron,
-            0.054,
+            0.052,
         );
+
+        const ring = Array.from({length: 25}, (_, j) => [
+            1.097 + 0.303 * Math.cos((j * Math.PI) / 12),
+            3.292 + 0.324 * Math.sin((j * Math.PI) / 12),
+            0.374,
+        ]);
+
+        builder.line(metal, cream, ring, 0.022, 0.022, 5);
+        box(metal, tin, 1.103, 3.256, 0.38, 0.108, 0.262, 0.034, 0, 0, -0.287);
+
+        for (let i = 0; i < 3; i++) {
+            box(metal, white, 0.984 + 0.064 * i, 3.447, 0.383, 0.038, 0.129, 0.036, 0, 0, -0.31);
+        }
 
         return;
     }
@@ -248,34 +480,61 @@ const flowerStall = (builder, w) => {
         0.084,
     );
 
-    buildShopBay(builder, 0.411, 0.06, w - 1.236, 0.091, 2.906, {
-        n: 8,
-        door: 1,
+    buildShopBay(builder, 1.293, 0.06, w - 3.037, 0.091, 2.906, {
+        n: 7,
+        door: 4,
         frame: blue,
         id: 8,
         sill: 0.32,
     });
 
-    level(203);
-
-    for (const x of [-3.566, 0.138, 3.843]) {
-        box(metal, iron, x, 0.538, 0.686, 0.047, 1.002, 0.048);
-        box(metal, iron, x, 0.284, 0.434, 0.057, 0.063, 0.563);
+    for (let i = 0; i < 3; i++) {
+        box(metal, 0xb7_b5_ac, -4.865 + i * 0.971, 1.512, 0.062, 0.956, 2.917, 0.141);
     }
 
-    for (const h of [0.309, 0.786]) {
-        box(matte, 0x71_62_4c, 0.124, h, 0.465, 7.697, 0.047, 0.552);
-        box(metal, blue, 0.124, h + 0.073, 0.728, 7.697, 0.106, 0.057);
+    builder.rod(metal, 0x15_45_78, [-0.193, 3.317, 0.39], [-0.193, 3.317, 0.547], 0.645, 0.654, 18);
+
+    for (let j = 0; j < 5; j++) {
+        const a = (2 * Math.PI * j) / 5;
+
+        builder.rod(
+            matte,
+            berry,
+            [-0.193 + 0.149 * Math.cos(a), 3.317 + 0.152 * Math.sin(a), 0.547],
+            [-0.193 + 0.149 * Math.cos(a), 3.317 + 0.152 * Math.sin(a), 0.591],
+            0.211,
+            0.217,
+            9,
+        );
     }
 
-    level(99);
+    builder.rod(metal, 0xf2_b7_4e, [-0.193, 3.317, 0.592], [-0.193, 3.317, 0.628], 0.17, 0.169, 9);
 
-    for (let i = 0; i < 14; i++) {
-        const x = -3.285 + i * 0.511;
-        buildBouquetDisplay(builder, x, 0.474, 0.498, 3, 0);
+    for (const [center, span] of flowerShelves) {
+        level(203);
+        const supports = Math.ceil(span / 3.092);
 
-        if (i % 5 !== 0) {
-            buildBouquetDisplay(builder, x, 0.938, 0.429, 5, 0);
+        for (let i = 0; i <= supports; i++) {
+            const x = center + (0.5 - i / supports) * (span - 0.178);
+            box(metal, iron, x, 0.538, 0.686, 0.047, 1.002, 0.048);
+            box(metal, iron, x, 0.284, 0.434, 0.057, 0.063, 0.563);
+        }
+
+        for (const h of [0.309, 0.786]) {
+            box(matte, 0x71_62_4c, center, h, 0.465, span, 0.047, 0.552);
+            box(metal, blue, center, h + 0.073, 0.728, span, 0.106, 0.057);
+        }
+
+        level(99);
+        const n = Math.floor(span / 0.504);
+
+        for (let i = 0; i < n; i++) {
+            const x = center + span * ((i + 0.5) / n - 0.5);
+            buildBouquetDisplay(builder, x, 0.474, 0.498, 3, 0);
+
+            if (i % 5 !== 0) {
+                buildBouquetDisplay(builder, x, 0.938, 0.429, 5, 0);
+            }
         }
     }
 
@@ -287,25 +546,22 @@ export const buildPodlipkiStationMarket = builder => {
 
     const sign = buildStoreStrips(builder, 'station market', [
         ['МАГНИТ', 'd51e23', 'ffffff', '', '900 99px Arial', drawMagnitLogo],
-        ['ЦИРЮЛЬНИКЪ', 'c3272c', 'ffffff', 'САЛОН КРАСОТЫ', 'bold 77px Georgia'],
-        ['СТРИЖКА  499 ₽', 'bf1c24', 'fff4d8', 'ВХОД ВО ДВОРЕ   →'],
-        ['У Палыча', '225e94', 'fff5cc', '', 'italic 87px Georgia'],
-        ['АЛИРА', '2389ba', 'dd2338'],
-        ['ТАБАК', '3b3031', 'fff3bb'],
+        ['ЛАВКА ТРАВ', '452e27', 'fffdeb'],
+        ['У Палыча', '563a32', 'fff4c2', '', 'italic bold 102px Georgia'],
     ]);
 
-    buildArcadeShell(builder, podlipkiMarketWalls, 5.129, 0xba_b5_b0, (i, w) => {
+    buildArcadeShell(builder, marketHall, 5.129, 0xba_b5_b0, (i, w) => {
         if (i === 5 || i === 6 || i === 7) {
             buildTowerWindows(builder, 0, 0.056, w, 0.091, 4.763, 1, cream);
         }
 
-        if (i === 8 || i === 3) {
+        if (i === 8 || i === 3 || i === 2) {
             buildTowerWindows(builder, 0, 0.032, w, 0.089, 4.739, 1, 0xc3_bd_b8);
 
             buildShopBay(builder, 0, 0.055, w - 0.596, 1.325, 2.529, {
                 frame: tin,
                 n: 2,
-                id: 1,
+                id: 16,
                 transom: 1.829,
             });
 
@@ -314,60 +570,31 @@ export const buildPodlipkiStationMarket = builder => {
             for (let j = 1; j <= 2; j++) {
                 box(metal, berry, ((j - 1.5) * w) / 2, 4.921, 0.697, 0.023, 0.999, 0.014);
             }
-        } else if (i === 4 || i === 9 || i === 2) {
+        } else if (i === 4 || i === 9) {
             box(metal, red, 0, 4.935, 0.094, w + 0.636, 0.989, 0.742);
         }
 
-        if (i === 2) {
-            buildShopBay(builder, 0, 0.03, w - 0.152, 0.116, 2.966, {
-                frame: blue,
-                id: 20,
-                n: 3,
-                door: 1,
-                sill: 0.076,
-            });
-
-            box(metal, blue, 0, 3.499, 0.144, w + 0.233, 0.918, 0.594);
-            sign(3, 0, 3.461, 0.463, w - 0.027, 0.677, 0);
-        }
-
-        if (i === 1) {
-            box(metal, blue, 0, 3.477, 0.237, w, 0.788, 0.618);
-
-            for (let j = 0; j < 3; j++) {
-                const span = w / 3,
-                    x = (j - 1) * span;
-
-                sign(j + 3, x, 3.477, 0.568, span - 0.277, 0.642, 0);
-
-                buildShopBay(builder, x, 0.043, span - 0.489, 0.128, 2.93, {
-                    frame: j ? blue : cream,
-                    n: 4,
-                    door: 1,
-                    id: [20, 8, 17][j],
-                });
-            }
-        }
-
-        if (i === 0 || i === 11) {
-            for (let j = 0; j < Math.floor(w / 6); j++) {
-                const x = ((j + 0.5) * w) / Math.floor(w / 6) - w * 0.5;
-
-                buildShopBay(builder, x, 0.035, 3.818, 0.863, 2.215, {
-                    id: 1,
-                    n: 3,
-                    frame: tin,
-                    transom: 1.649,
-                });
-            }
+        if (i === 11) {
+            box(builder.corrugated || metal, 0xa9_a7_9c, 0, 1.737, 0.06, w, 3.722, 0.146);
+            box(metal, zinc, 0, 3.568, 0.126, w, 0.144, 0.271);
+            box(metal, iron, 6.36, 1.145, 0.165, 1.146, 2.563, 0.093);
+            box(metal, 0x6a_6c_6c, 6.368, 1.157, 0.217, 1.03, 2.438, 0.074);
         }
     });
+
+    buildWestWing(builder, sign);
+    box(metal, 0x38_83_56, -6.073, 0.639, 1.743, 1.095, 1.428, 0.419);
+
+    for (let j = 0; j < 3; j++) {
+        box(metal, 0x4a_81_51, -6.073, 0.361 + j * 0.44, 1.884, 1.16, 0.101, 0.462);
+        buildBouquetDisplay(builder, -6.073, 0.445 + j * 0.44, 1.844, 4, j % 2);
+    }
 
     box(metal, tin, 0, 5.635, -1.48, 6.113, 1.126, 3.261);
     box(metal, steel, 0, 6.237, -1.486, 6.298, 0.187, 3.393);
     gate(builder, sign);
 
-    buildArcadeShell(builder, podlipkiMarketStalls, 3.904, 0xbe_b9_b1, (i, w) => {
+    buildArcadeShell(builder, marketStalls, 3.904, 0xbe_b9_b1, (i, w) => {
         if (i === 2) {
             flowerStall(builder, w);
         }
@@ -377,6 +604,7 @@ export const buildPodlipkiStationMarket = builder => {
         }
 
         if (i === 5) {
+            box(builder.corrugated || metal, 0x66_62_5c, 0, 1.544, 0.047, w - 0.039, 3.666, 0.098);
             box(metal, iron, 0, 1.224, 0.013, 1.351, 2.355, 0.083);
             box(metal, zinc, 0, 1.247, 0.099, 1.239, 2.248, 0.092);
         }

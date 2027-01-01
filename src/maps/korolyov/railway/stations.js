@@ -64,15 +64,16 @@ import {
 } from './platforms/arched-canopy.js';
 import {buildPlatformRailing, buildPlatformRoof, buildPlatformLamp} from './platforms/fixtures.js';
 import {buildPlatformStair} from './platforms/side-stairs.js';
+import {buildCrossingPavilion} from './podlipki-dachnye/crossing-pavilion.js';
 import {buildParkingCanopy} from './podlipki-dachnye/east-parking.js';
 import {buildPodlipkiFootbridge} from './podlipki-dachnye/footbridge.js';
+import {podlipkiMarketPosition, crossingCorner} from './podlipki-dachnye/market-plan.js';
 import {buildPodlipkiStationMarket} from './podlipki-dachnye/market.js';
 import {buildPlatformClock} from './podlipki-dachnye/platform-clock.js';
 import {buildPlatformShelter} from './podlipki-dachnye/platform-shelter.js';
 import {buildPodlipkiShopGallery} from './podlipki-dachnye/shop-gallery.js';
 import {buildPodlipkiShoppingArcade} from './podlipki-dachnye/shopping-arcade.js';
 import {
-    podlipkiMarketPosition,
     grabinaStoreIds,
     kanyonPosition,
     podlipkiArcadeBuildings,
@@ -713,7 +714,8 @@ export const buildKorolyovRailwayStations = (site, cityData) => {
     site(cityData.podlipki, buildPodlipkiHotel, 649, 78);
     site(cityData.podlipki, buildPodlipkiStationSquare, 659, 103);
     site(cityData.podlipki, buildPodlipkiShopGallery, 711, 180);
-    site(createSiteFrame(...podlipkiMarketPosition), buildPodlipkiStationMarket, 422, 24);
+    site(createSiteFrame(...podlipkiMarketPosition), buildPodlipkiStationMarket, 422, 34);
+    site(createSiteFrame(...crossingCorner), buildCrossingPavilion, 436, 24);
     site(cityData.bolshevoWalk.f, buildBolshevoFootbridge, 752, 61);
     site(createSiteFrame(...bolshevoWarehousePosition), buildBolshevoWarehouseSite, 532, 83);
     site(cityData.bolshevoWalk.f, buildBolshevoGoodsYard, 611, 176);

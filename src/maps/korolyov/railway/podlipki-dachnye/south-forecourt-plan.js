@@ -2,6 +2,7 @@ import {fixture} from '../../../../city/furniture/fixtures.js';
 import {rect} from '../../../../core/planar.js';
 
 import {podlipkiStationAxis} from './concourse-plan.js';
+import {prepareCrossingPavilion} from './market-plan.js';
 
 const [X, Z] = podlipkiStationAxis;
 const world = ([x, z]) => [X + x, Z + z];
@@ -24,7 +25,9 @@ export const forecourtWorks = [
     [74.997, 69.684, 0.06, 40, 25],
 ];
 
-export const prepareSouthForecourt = (cityData, f, {entry, tiles, kerb, block}) => {
+export const prepareSouthForecourt = (cityData, f, helpers) => {
+    const {entry, tiles, kerb, block} = helpers;
+
     // полосы на площади разделены краской, бордюры идут только вдоль места посадки
     for (const id of [639, 645, 648, 651, 657, 658, 659, 660, 661, 662, 663]) {
         const road = cityData.plan.roads[id];
@@ -81,6 +84,7 @@ export const prepareSouthForecourt = (cityData, f, {entry, tiles, kerb, block}) 
     }
 
     kerb(f, marketKerb, 1.211);
+    prepareCrossingPavilion(cityData, f, helpers);
 
     kerb(
         f,

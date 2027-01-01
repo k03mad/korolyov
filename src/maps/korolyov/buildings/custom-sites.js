@@ -183,6 +183,8 @@ import {
     buildLenina10AProductionWing,
     buildDzerzhinskogo4AOffice,
 } from '../streets/dzerzhinskogo-passage/industrial-buildings.js';
+import {registerClinicServices} from '../streets/dzerzhinskogo/clinic-services.js';
+import {buildDzerzhinskogoClinic} from '../streets/dzerzhinskogo/clinic.js';
 import {buildDzerzhinskogo4A} from '../streets/dzerzhinskogo/house-4a.js';
 import {registerDzerzhinskogoCorner} from '../streets/dzerzhinskogo/house-9.js';
 import {buildFrunze19Corvette} from '../streets/frunze/clinic-19.js';
@@ -1075,6 +1077,8 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerGymnasium9(block);
     registerStroiteleyCentre(block);
     registerWestFlats(block);
+    block(5086, buildDzerzhinskogoClinic, 0, 1621);
+    registerClinicServices(block, site, createSiteFrame);
     registerDzerzhinskogoCorner(block, site, createSiteFrame);
     registerWestCourts(block, site, createSiteFrame);
     registerStroiteleyFlats(block);

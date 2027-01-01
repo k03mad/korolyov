@@ -401,6 +401,58 @@ export const buildStreetDetails = (world, cityData, pool, handles, lights) => {
         const {style: t, h, l, pitch} = b;
         orient(b);
 
+        if (t === 21) {
+            const {tint} = b;
+
+            for (const sign of [-1, 1]) {
+                const z = sign * l * 0.5;
+                part('steel', tint, 0, h * 0.47 - z * pitch, z, 0.088, h + 0.138, 0.09);
+            }
+
+            for (const y of [0.102, h - 0.439, h - 0.025]) {
+                part('steel', tint, 0, y, 0, 0.043, 0.037, l + 0.009, 0, pitch);
+            }
+
+            if (m < 147 ** 2) {
+                pool.pickets.put(
+                    tint,
+                    b.x,
+                    b.y + (h - 0.308) * 0.5,
+                    b.z,
+                    l - 0.051,
+                    h - 0.518,
+                    l - 0.051,
+                    b.a,
+                    0,
+                    0,
+                    0,
+                    0,
+                    pitch,
+                );
+
+                for (const sign of [-1, 1]) {
+                    const z = sign * (l * 0.5 - 0.209);
+
+                    part(
+                        'steel',
+                        tint,
+                        0,
+                        h - 0.232 - sign * 0.104,
+                        0,
+                        0.026,
+                        0.029,
+                        l - 0.42,
+                        0,
+                        pitch,
+                    );
+
+                    part('steel', tint, 0, h - 0.233 - z * pitch, z, 0.03, 0.225, 0.031);
+                }
+            }
+
+            return;
+        }
+
         // две трубы на оцинкованных стойках у школьных переходов
         if (t === 20) {
             for (const y of [h - 0.05, h * 0.481]) {

@@ -48,6 +48,7 @@ import {
 import {isTorfTurn} from '../roads/settlement-turns.js';
 import {prepareKorolyovSpeedBumps} from '../roads/speed-bumps.js';
 import {placeWestApproachCars} from '../streets/bolshevskoe-shosse/west-approach-plan.js';
+import {placeClinicYardCars} from '../streets/dzerzhinskogo/clinic-plan.js';
 import {placeDzerzhinskogoCars} from '../streets/dzerzhinskogo/street-plan.js';
 import {placeFrunzeCourtCars} from '../streets/frunze/historic-court/block-plan.js';
 import {placeColonnadeCars} from '../streets/grabina/colonnades/grounds.js';
@@ -1283,7 +1284,7 @@ const parking = function* (cityData, rnd) {
 
     const boundary = (b, loop) => {
         const {c, s, x, z} = b;
-        const mapped = cityData.yardLots.some(p => (p.x - x) ** 2 + (p.z - z) ** 2 < 3.51 ** 2);
+        const mapped = cityData.yardLots.find(p => (p.x - x) ** 2 + (p.z - z) ** 2 < 3.51 ** 2);
 
         const nx = Math.min(43, Math.floor(b.w / 2.98)),
             nz = Math.min(8, Math.floor(b.l / 7.31));
@@ -1322,6 +1323,9 @@ const parking = function* (cityData, rnd) {
                 }
             }
         }
+
+        // сохраняем порядок машин на остальных парковках при уточнении одного двора
+        mapped?.placeCars?.(park);
     };
 
     for (const [kind, loop] of zones) {
@@ -1661,6 +1665,7 @@ const parking = function* (cityData, rnd) {
     placePolevoyCars(park, createSiteFrame);
     placeKooperativnayaCars(park, createSiteFrame);
     placeWestCars(park, createSiteFrame);
+    placeClinicYardCars(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

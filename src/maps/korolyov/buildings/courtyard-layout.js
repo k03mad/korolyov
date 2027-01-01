@@ -163,9 +163,9 @@ export const createCourtyardLayout = (cityData, pave) => {
         road.driveways.push({side, start, end});
     };
 
-    const lot = (f, x, z, lotPath) => {
+    const lot = (f, x, z, lotPath, placeCars) => {
         const [u, v] = f.at(x, z);
-        manual.push({x: u, z: v});
+        manual.push({x: u, z: v, placeCars});
 
         if (lotPath !== null && lotPath !== undefined) {
             painted.add(lotPath);

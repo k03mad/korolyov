@@ -76,6 +76,11 @@ const obstacles = function* (cityData) {
         }
 
         for (let k = 2; k < xy.length; k += 2) {
+            // от служебных ворот на Дзержинского до двора за поликлиникой ограда идёт вдоль проездов
+            if (id === 530 && k >= 4 && k <= 12) {
+                continue;
+            }
+
             if (id === 162 && (k === 80 || k === 82)) {
                 continue;
             }

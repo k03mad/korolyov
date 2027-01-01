@@ -1,10 +1,10 @@
 import {createLetterAtlas} from '../../../../../city/architecture/mall-parts.js';
 import {buildShopBay} from '../../../../../city/architecture/shopfronts/arcade.js';
 import {buildStoreStrips} from '../../../../../city/architecture/shopfronts/store-strips.js';
+import {buildMagazineRack} from '../../../../../city/shops/magazine-rack.js';
 import {buildShowcase} from '../../../../../city/shops/showcase.js';
-import {buildWestApproachBillboard} from '../../bolshevskoe-shosse/west-services.js';
 
-import {floristRow, localPress, motorPool, gates} from './bank-plan.js';
+import {floristRow, localPress, motorPool, gates, bankDisplay} from './bank-plan.js';
 
 const {PI} = Math;
 const cream = 0xee_e9_d9;
@@ -133,71 +133,72 @@ const stand = builder => {
     }
 };
 
+// the newspaper kiosk has a continuous strip of windows round two chamfered corners
 const press = builder => {
-    const {box, metal} = builder;
-    box(metal, 0x73_70_6c, 0, 1.376, 0, 3.742, 2.872, 2.395);
-    box(metal, cream, 0, 2.861, 0.104, 3.936, 0.518, 2.832);
-    box(metal, red, 0, 3.144, 0.122, 4.109, 0.117, 2.913);
+    const {box, metal, pose} = builder;
+    box(metal, steel, 0, 1.271, -0.216, 4.745, 2.668, 1.932);
+    box(metal, steel, 0, 1.271, 0.961, 3.773, 2.668, 0.426);
+    box(metal, chrome, 0, 2.656, 0, 4.876, 0.16, 2.561);
+    box(metal, steel, 0, 3.049, 0, 5.047, 0.095, 2.742);
 
-    buildShopBay(builder, 0.152, 1.193, 3.276, 0.231, 2.443, {
-        n: 4,
-        sill: 0.492,
-        frame: chrome,
-        id: 5,
-    });
+    const pane = (x, width, offset, isCounter = false) => {
+        box(metal, iron, x, 1.351, 0, width, 2.114, 0.076);
+        buildMagazineRack(builder, x, 0.744, 0.049, width - 0.042, 0.804, offset);
+        buildMagazineRack(builder, x, 2.075, 0.049, width - 0.042, 0.547, offset);
 
-    for (const s of sides) {
-        builder.pose(1.898 * s, 0, 0, -s * PI * 0.5, () => {
-            buildShopBay(builder, 0, 0.051, 2.175, 0.229, 2.464, {
-                n: 3,
-                sill: 0.362,
-                frame: steel,
-                id: 5,
-            });
+        if (isCounter) {
+            box(metal, chrome, x, 1.203, 0.143, width + 0.069, 0.051, 0.318);
+        } else {
+            box(builder.glass, 0x47_50_57, x, 1.476, 0.049, width, 0.609, 0.019);
+        }
 
-            builder.panel(builder.letters('ПРЕССА'), red, 0, 2.872, 0.192, 1.887, 0.339);
-        });
+        for (const y of [0.328, 1.158, 1.786, 2.346]) {
+            box(metal, chrome, x, y, 0.063, width, 0.035, 0.037);
+        }
+
+        box(metal, white, x - width * 0.5, 1.329, 0.066, 0.044, 2.087, 0.046);
+    };
+
+    for (let i = 0; i < 4; i++) {
+        const x = (i - 1.5) * 0.944;
+        pose(x, 0, 1.182, 0, () => pane(0, 0.944, 2 * i, i === 1));
     }
 
-    builder.panel(builder.letters('ПЕЧАТЬ'), red, -0.893, 2.881, 1.566, 1.472, 0.283);
-    builder.panel(builder.letters('ПРЕССА'), red, 1.014, 2.881, 1.566, 1.461, 0.283);
-    builder.level(114);
+    for (const side of sides) {
+        pose(side * 2.131, 0, 0.961, (-side * PI) / 4, () => {
+            box(metal, steel, 0, 1.27, -0.115, 0.677, 2.622, 0.232);
+            pane(0, 0.67, side > 0 ? 8 : 1);
+        });
 
-    for (let j = 0; j < 3; j++) {
-        for (let i = 0; i < 8; i++) {
-            if (i === 3 || i === 4) {
-                continue;
-            }
+        pose(side * 2.369, 0, -0.211, (-side * PI) / 2, () => {
+            pane(-0.445, 0.894, 4);
+            pane(0.445, 0.894, 0);
+        });
 
-            const color = [0xb8_65_50, 0xa9_9e_82, 0x97_aa_a6, 0xa9_a0_b7, 0x64_6d_77][
-                (i + j * 3) % 5
-            ];
+        for (const [x, z, w, a] of [
+            [0, 1.316 * side, 5.026, side > 0 ? 0 : PI],
+            [2.465 * side, 0, 2.641, (-side * PI) / 2],
+        ]) {
+            pose(x, 2.851, z, a, () => {
+                box(metal, cream, 0, 0, 0, w, 0.435, 0.11, 0, 0.243);
+                box(metal, red, 0, 0, 0.061, w - 0.12, 0.307, 0.025, 0, 0.243);
 
-            box(
-                builder.matte,
-                color,
-                -1.315 + i * 0.419,
-                0.846 + 0.535 * j,
-                1.323,
-                0.357,
-                0.491,
-                0.049,
-            );
-
-            box(
-                builder.metal,
-                white,
-                -1.315 + i * 0.419,
-                0.988 + 0.535 * j,
-                1.359,
-                0.285,
-                0.051,
-                0.035,
-            );
+                for (const u of [-0.281, 0.281]) {
+                    box(metal, chrome, w * u, 0, 0.082, 0.046, 0.355, 0.024, 0, 0.243);
+                }
+            });
         }
     }
+};
 
-    builder.level();
+const buildStreetDisplay = builder => {
+    const {box, metal} = builder;
+    box(metal, steel, 0, 2.964, 0, 0.344, 6.097, 0.421);
+    box(metal, iron, 0, 5.674, 0, 6.018, 3.012, 0.294);
+
+    for (const side of sides) {
+        box(builder.matte, 0x24_25_2e, 0, 5.674, 0.154 * side, 5.897, 2.895, 0.027);
+    }
 };
 
 const screen = (y, w, z) => [
@@ -397,7 +398,7 @@ export const buildBankVehicleYard = builder => {
 
     at(floristRow, stand);
     at(localPress, press);
-    at([59.948, 33.589, -1.425], () => buildWestApproachBillboard(builder, 4.267, 0));
+    at(bankDisplay, () => buildStreetDisplay(builder));
 
     for (const t of gates) {
         at(t, gate);

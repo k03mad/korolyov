@@ -217,101 +217,6 @@ const stencil = (builder, building) => {
     }
 };
 
-const wayfinding = (ctx, w, h) => {
-    ctx.fillStyle = '#eff0dc';
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#0d4250';
-    ctx.fillRect(0, 0, w, 193);
-    ctx.fillStyle = '#efc977';
-    ctx.font = '700 18px Arial';
-    ctx.fillText('КОРОЛЁВ', 31, 46);
-    ctx.fillStyle = '#fff';
-    ctx.font = '700 47px Arial';
-    ctx.fillText('ПО ЗЕЛЁНОЙ', 29, 108);
-    ctx.fillText('АЛЛЕЕ', 29, 157);
-    ctx.strokeStyle = '#218075';
-    ctx.lineWidth = 8;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(75, 773);
-    ctx.lineTo(75, 534);
-    ctx.lineTo(52, 496);
-    ctx.lineTo(52, 414);
-    ctx.lineTo(75, 370);
-    ctx.lineTo(75, 229);
-    ctx.stroke();
-
-    const labels = [
-        ['Улица Тихонравова', 'Комитетский лес'],
-        ['Болшевское шоссе', 'Деревянный настил'],
-        ['Железная дорога', 'Подлипки-Дачные'],
-        ['Улица Циолковского', 'К проспекту Королёва'],
-        ['Пионерская улица', 'К Лосиному Острову'],
-    ];
-
-    for (const [i, [name, tag]] of labels.entries()) {
-        const k = 251 + i * 121,
-            x = i === 2 ? 52 : 75;
-
-        ctx.fillStyle = '#ffd05a';
-        ctx.strokeStyle = '#0e5148';
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.arc(x, k, 13, 0, 2 * PI);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#0d4250';
-        ctx.font = '700 24px Arial';
-        ctx.fillText(name, 113, k + 4, 302);
-        ctx.fillStyle = '#46a197';
-        ctx.font = '20px Arial';
-        ctx.fillText(tag, 113, k + 35, 299);
-    }
-
-    ctx.fillStyle = '#218075';
-    ctx.fillRect(0, 794, w, 62);
-    ctx.fillStyle = '#fff';
-    ctx.font = '700 16px Arial';
-    ctx.fillText('ВЕЛОПЕШЕХОДНЫЙ МАРШРУТ', 31, 831);
-};
-
-const lightbox = (builder, building) => {
-    const {box, metal, lamp} = builder;
-
-    builder.pose(0, 0, 0, building.side * PI * 0.5, () => {
-        box(metal, graphite, 0, 0.133, 0, 0.536, 0.591, 0.301);
-        box(metal, 0x14_1d_22, 0, -0.013, 0, 1.117, 0.12, 0.593);
-        box(metal, 0x41_44_46, 0, 1.304, 0, 1.228, 2.073, 0.216);
-        box(metal, graphite, 0, 1.308, 0, 1.186, 2.016, 0.246);
-        box(lamp, builder.light(0xff_ec_c9, 0.85), 0, 2.305, 0.126, 1.107, 0.023, 0.024);
-        builder.level(139);
-        const sheet = builder.graphic('Пешеходная аллея', 448, 856, wayfinding);
-
-        const paper = builder.graphic('Афиши аллеи', 1280, 944, (ctx, w, h) => {
-            const image = builder.w.posters;
-            ctx.drawImage(image, 0, 0, w, h);
-        });
-
-        builder.panel(sheet, 0xff_ff_ff, 0, 1.311, 0.13, 1.021, 1.934);
-        const k = building.poster;
-
-        const point = (i, j) => [
-            (0.5 - i) * 1.046,
-            0.381 + 1.86 * j,
-            -0.129,
-            ((k % 4) + i * 0.99 + 0.005) * 0.25,
-            (1 - Math.floor(k / 4) + j * 0.99 + 0.005) * 0.5,
-        ];
-
-        builder.skin(paper, 0xff_ff_ff, [
-            [point(0, 0), point(1, 0)],
-            [point(0, 1), point(1, 1)],
-        ]);
-
-        builder.level();
-    });
-};
-
 // laser-cut lock plates beside an inlaid patch of coloured rubber
 const stand = (builder, building) => {
     const {box, matte} = builder;
@@ -391,13 +296,12 @@ const stand = (builder, building) => {
 };
 
 export const registerGreenwaySigns = (site, cityData) => {
-    const {signs, decals, booths, stands} = cityData.greenway;
+    const {signs, decals, stands} = cityData.greenway;
     const groups = new Map();
 
     for (const [list, build] of [
         [signs, guide],
         [decals, stencil],
-        [booths, lightbox],
         [stands, stand],
     ]) {
         for (const b of list) {

@@ -25,7 +25,7 @@ export const getAngledBlockLayout = () => {
 // the planted walk joins the recessed entrance to the main pavement, between pairs of parking pockets
 const gardens = (id, t, helpers) => {
     const {f, tree, plantedBed, railing, bench} = t;
-    const {hedge, block} = helpers;
+    const {hedge} = helpers;
     const first = id === 2841;
     const corner = id === 56;
     let colour;
@@ -177,7 +177,6 @@ const gardens = (id, t, helpers) => {
 
     path(-51.469, 4.042, -30.918, 3.461, 2.173);
     path(-32.472, corner ? 3.291 : 2.284, -34.131, 16.739, 1.849);
-    // mature trees, a waist-high railing and the poster case at the exposed end of the avenue
     fence(-51.017, 13.774, -35.457, 15.829);
     fence(-32.767, 16.014, -14.079, 18.539);
     fence(-11.108, 18.819, -5.063, 19.747);
@@ -212,8 +211,6 @@ const gardens = (id, t, helpers) => {
         const z = 18.559 + x * 0.121;
         plantedBed(x, z, 0.446 + 0.352 * Math.cos(i * 0.641), 2);
     }
-
-    block(f, -56.723, 5.277, 0.296, 2.876, 3.541, 'rail');
 };
 
 // similar apartments, but the end house has businesses above a raised service floor

@@ -1,8 +1,21 @@
-import {crescentStairFrame, crescentCourtyardEdge, getCrescentSide} from './crescent-plan.js';
+import {
+    crescentStairFrame,
+    crescentCourtyardEdge,
+    getCrescentSide,
+    labSteps,
+    columnOffsets,
+    porticoDepth,
+} from './crescent-plan.js';
 
 const {PI} = Math;
-export const megapolisStall = [-25.561, -80.889, 2.944];
-export const megapolisEnclosure = [-64.932, -65.774, -0.19];
+
+// the low shops face the kerb, with a second pair set diagonally across the square
+export const megapolisKiosks = [
+    {kind: 'newspapers', x: -28.431, z: -82.077, a: 2.96, w: 4.826, d: 2.43},
+    {kind: 'corner', x: -73.568, z: -66.347, a: 2.963, w: 13.044, d: 5.173},
+    {kind: 'dairy', x: 57.968, z: -86.117, a: 2.229, w: 10.305, d: 5.475},
+    {kind: 'tobacco', x: 66.873, z: -93.169, a: 2.229, w: 5.798, d: 4.232},
+];
 
 export const megapolisTreeGrates = [
     [-68.831, -60.683, 10.941, 0],
@@ -11,7 +24,6 @@ export const megapolisTreeGrates = [
 ];
 
 export const megapolisSigns = [
-    [-70.298, -70.875, 1.395, 'park'],
     [6.519, -84.33, 1.371, 'park'],
     [-66.229, -42.987, 1.633, 'park'],
     [39.113, -77.696, -1.873, 'park'],
@@ -27,17 +39,6 @@ export const megapolisBins = [
     [56.173, -66.274],
     [-63.726, -56.61],
     [-38.711, -66.309],
-];
-
-export const megapolisAtm = [-19.997, -78.397, 2.866];
-export const megapolisPosterColumn = [-47.479, -69.711, -0.18];
-
-export const megapolisSignStands = [
-    [-54.123, -60.214, 2.49],
-    [-61.615, -55.513, 2.47],
-    [51.698, -70.698, -2.337],
-    [26.143, -74.172, -2.91],
-    [7.165, -68.081, -2.413],
 ];
 
 export const prepareMegapolisGrounds = (
@@ -92,6 +93,20 @@ export const prepareMegapolisGrounds = (
     square([-78.094, -69.181], [-71.084, -70.122], [-70.442, -73.898], [-77.292, -75.182]);
     square([-10.358, -82.571], [-6.097, -83.512], [-6.832, -88.624], [-11.408, -87.745]);
     square([34.633, -88.961], [39.071, -89.482], [38.114, -96.989], [33.057, -95.84]);
+
+    tiles(
+        f,
+        [
+            [51.21, -84.141],
+            [68.18, -99.213],
+            [75.633, -98.421],
+            [72.992, -73.541],
+        ],
+        true,
+        0.018,
+        cityData.plantingCover,
+    );
+
     const p = axis(f, -10.005, -35.789, -0.087);
     apron(p, -23.717, -8.311, 39.602, 18.234, -0.025);
     apron(p, -7.365, -15.08, 18.11, -7.91, -0.028);
@@ -134,7 +149,7 @@ export const prepareMegapolisGrounds = (
         door(east, s * 24.99, 0, -s * PI * 0.5, 3.491, 2.126);
     }
 
-    door(east, -24.972, 5.764, PI * 0.5, 2.678, 2.043);
+    door(east, 24.972, -5.764, -PI * 0.5, 2.678, 2.043);
 
     for (const {f: arcade} of [estate(3126), estate(3129)]) {
         for (const x of [-12.49, 1.872, 10.717]) {
@@ -142,19 +157,10 @@ export const prepareMegapolisGrounds = (
         }
     }
 
-    // green market enclosure, press kiosk and single cash machine by the shelter
-    for (const [[x, z, a], w, l, h] of [
-        [megapolisEnclosure, 5.423, 3.364, 2.589],
-        [megapolisStall, 3.941, 2.284, 2.998],
-        [megapolisAtm, 1.69, 1.52, 2.362],
-        [megapolisPosterColumn, 1.383, 1.383, 2.771],
-    ]) {
-        block(f, x, z, w, l, h, 'wall', a);
-        glow(f, x, z, 2.831, 0xff_de_b6);
-    }
-
-    for (const [x, z, a] of megapolisSignStands) {
-        block(f, x, z, 0.714, 0.594, 1.249, 'rail', a);
+    for (const {x, z, a, w, d} of megapolisKiosks) {
+        const kiosk = axis(f, x, z, a);
+        block(kiosk, 0, 0, w, d, 3.126);
+        glow(kiosk, 0, d * 0.5 + 0.47, 2.54, 0xff_de_b6);
     }
 
     for (const [x, z] of megapolisBins) {
@@ -197,6 +203,16 @@ export const prepareMegapolisGrounds = (
     cityData.plan.roads[1112].treeGaps = [{side: 1, from: 236.19, to: 311.477}];
     tree(49.993, -99.537, 10.949, 2);
     const front = axis(f, 0, crescentStairFrame.z, crescentStairFrame.a);
+    door(front, -0.319, -1.609, PI, 2.573, 1.307);
+    apron(front, -43.719, -14.577, -23.143, -2.131, -0.021, cityData.plantingCover);
+    const {round} = getCrescentSide(-1, 18);
+
+    for (let i = labSteps.start; i < labSteps.end; i++) {
+        const step = span(front, round[i], round[i + 1]);
+        block(step, 0, labSteps.depth * 0.5, 1.138, labSteps.depth, 0.459);
+    }
+
+    glow(span(front, round[8], round[11]), 0, 0.985, 3.148, 0xff_e8_d3);
 
     for (const s of [-1, 1]) {
         const [, b, c] = getCrescentSide(s).pier;
@@ -204,7 +220,22 @@ export const prepareMegapolisGrounds = (
         const length = Math.hypot(c[0] - b[0], c[1] - b[1]);
         path(facade, -length * 0.5, 3.518, length * 0.5, 3.518, 3.731);
         path(facade, 0, 2.991, 0, 6.57, 3.179);
-        door(facade, 0, 0, 0, 5.124, 2.078);
+        block(facade, 0, 0.436, 4.149, 0.894, 3.249);
+
+        for (const x of columnOffsets) {
+            block(facade, x, porticoDepth(x) - 0.323, 0.417, 0.417, 5.93);
+        }
+
+        if (s < 0) {
+            const {pier} = getCrescentSide(-1);
+            door(span(front, pier[3], pier[4]), 0, 0, 0, 2.527, 2.076);
+        }
+
+        door(facade, -4.626, 0, 0, 2.553, 1.824);
+
+        if (s > 0) {
+            door(facade, 4.024, 0, 0, 2.553, 1.824);
+        }
 
         tiles(facade, [
             [-14.248, -0.081],

@@ -139,7 +139,6 @@ export const prepareGreenwayPaths = (cityData, {frame, glow, block}) => {
     const rest = [];
     const signs = [];
     const steps = [];
-    const booths = [];
     const pads = [];
     const stands = [];
     const decals = [];
@@ -332,21 +331,6 @@ export const prepareGreenwayPaths = (cityData, {frame, glow, block}) => {
         stands.push({f, parked});
     };
 
-    const timetable = (r, d, side) => {
-        const f = position(r, d, (r.r + 0.884) * side);
-
-        if (!clear(f, 1.661, 2.21) || !open(f, 1.2)) {
-            return;
-        }
-
-        if (!block(f, 0, 0, 0.603, 1.521, 2.364, 'rail')) {
-            return;
-        }
-
-        booths.push({f, side, poster: [7, 0, 6, 2, 4, 5][booths.length]});
-        glow(f, -side * 0.26, 0, 1.595, 0xe6_f5_ff);
-    };
-
     const spans = [
         [1092, 6.947, 850, 23.863],
         [1355, 4.59, 586, 22.72],
@@ -407,17 +391,6 @@ export const prepareGreenwayPaths = (cityData, {frame, glow, block}) => {
         stencil(r, start + 0.678);
         stencil(r, end - 2.774);
         stroll(r, start, end);
-    }
-
-    for (const [id, d, k] of [
-        [1092, 18.79, 1],
-        [1355, 43.616, 1],
-        [1355, 348, -1],
-        [861, 334, 1],
-        [861, 655, 1],
-        [872, 969, -1],
-    ]) {
-        timetable(lines.get(id), d, k);
     }
 
     for (const [id, d] of [
@@ -666,7 +639,6 @@ export const prepareGreenwayPaths = (cityData, {frame, glow, block}) => {
         rest,
         signs,
         steps,
-        booths,
         timber,
         pads,
         stands,

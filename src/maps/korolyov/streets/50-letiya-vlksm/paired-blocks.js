@@ -332,7 +332,7 @@ const stairwell = (builder, building, fold) => {
     });
 };
 
-const plumbing = builder => {
+const airConditionerShop = builder => {
     const {metal, box, pose, level, matte, concrete} = builder;
 
     const x = -34.09,
@@ -350,7 +350,7 @@ const plumbing = builder => {
 
         buildChannelLetters(
             builder,
-            'САНТЕХНИКА',
+            'КОНДИЦИОНЕРЫ',
             0,
             4.504,
             0.552,
@@ -532,27 +532,6 @@ const slab = (builder, building, part) => {
                                 1.333,
                                 0.173,
                             );
-
-                            box(
-                                builder.metal,
-                                0x76_33_44,
-                                1.438,
-                                base + 2.344,
-                                0.232,
-                                3.085,
-                                0.53,
-                                0.296,
-                            );
-
-                            builder.panel(
-                                builder.letters('СЕРВИС'),
-                                0xe7_da_ce,
-                                1.438,
-                                base + 2.363,
-                                0.389,
-                                2.387,
-                                0.299,
-                            );
                         }
 
                         return true;
@@ -574,46 +553,6 @@ const slab = (builder, building, part) => {
     });
 };
 
-// narrow street information case on the end wall side
-const board = builder => {
-    const {pose, metal, box} = builder;
-
-    pose(-56.723, builder.ground(-56.723, 5.277), 5.277, PI * 0.5, () => {
-        box(metal, 0x26_37_3e, 0, 1.452, 0, 2.814, 2.92, 0.291);
-        box(metal, 0x37_48_50, 0, 2.967, 0, 3.056, 0.144, 0.493);
-
-        for (const s of [-1, 1]) {
-            box(metal, zinc, s * 1.436, 1.411, 0, 0.053, 3.169, 0.349);
-        }
-
-        builder.level(177);
-
-        const paper = builder.graphic('Афиши аллеи', 1280, 944, (ctx, w, canvasHeight) =>
-            ctx.drawImage(builder.w.posters, 0, 0, w, canvasHeight),
-        );
-
-        for (const [x, k] of [
-            [-0.64, 2],
-            [0.64, 0],
-        ]) {
-            const point = (i, j) => [
-                x + (i - 0.5) * 1.187,
-                0.499 + 2.139 * j,
-                0.151,
-                (k + i * 0.99 + 0.005) * 0.25,
-                0.5025 + 0.495 * j,
-            ];
-
-            builder.skin(paper, 0xe2_e1_d8, [
-                [point(0, 0), point(1, 0)],
-                [point(0, 1), point(1, 1)],
-            ]);
-        }
-
-        builder.level();
-    });
-};
-
 export const buildVlksmPairedBlocks = (builder, building) => {
     const plan = getAngledBlockLayout();
     stairwell(builder, building, plan);
@@ -623,7 +562,6 @@ export const buildVlksmPairedBlocks = (builder, building) => {
     }
 
     if (building.id === 56) {
-        plumbing(builder);
-        board(builder);
+        airConditionerShop(builder);
     }
 };

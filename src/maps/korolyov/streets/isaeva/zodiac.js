@@ -1,11 +1,11 @@
 import {buildRainPipe, buildCondenser} from '../../../../city/architecture/apartments/fixtures.js';
 import {buildGlassRoof, buildGlassRibbon} from '../../../../city/architecture/curtain-wall.js';
+import {createLetterAtlas} from '../../../../city/architecture/mall-parts.js';
 import {buildArcadeShell, buildShopBay} from '../../../../city/architecture/shopfronts/arcade.js';
 import {
     buildCladdingSheets,
     buildShutter,
 } from '../../../../city/architecture/shopfronts/fittings.js';
-import {buildStoreStrips} from '../../../../city/architecture/shopfronts/store-strips.js';
 import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
 
 import {zodiacFloorOutline, zodiacCornerWindows} from './station-square-plan.js';
@@ -21,18 +21,6 @@ const smoke = 0xbf_c4_c1;
 const silver = 0x87_8a_88;
 const green = 0x53_c6_41;
 
-const names = [
-    ['ЗДЕСЬ', '87898a', 'ffffff', 'АПТЕКА'],
-    'fixGreen',
-    ['Ярче!', '4d9b27', 'fffec2'],
-    ['ДОБРОФЛОТ', '3b616a', 'f6fffb', '', 'bold 86px Arial'],
-    ['КОФЕ', '463533', 'ffffff', 'С СОБОЙ'],
-    ['Красная икра', '952c2d', 'ffe3a2', '', 'bold 88px Georgia'],
-    ['Алёнка', 'a82c23', 'fff3ce', '', 'bold italic 98px Georgia'],
-    ['ОПТИКА', '393934', 'ffffff'],
-    ['МОРЕПРОДУКТЫ', '3b616a', 'ffffff'],
-];
-
 const cross = (builder, x, y, z, size) => {
     const light = builder.light(0x43_f5_17, 1.127);
 
@@ -45,7 +33,23 @@ const cross = (builder, x, y, z, size) => {
     }
 };
 
-const pickup = (builder, tag) => {
+const pharmacy = (builder, x, z) => {
+    cross(builder, x - 1.159, 4.026, z, 0.829);
+
+    for (const [i, t] of ['здесь', 'аптека'].entries()) {
+        builder.panel(
+            builder.letters(t),
+            ice,
+            x + 0.429,
+            4.232 - i * 0.449,
+            z + 0.054,
+            2.079,
+            0.493,
+        );
+    }
+};
+
+const pickup = builder => {
     const {box, metal, lamp, light, rod} = builder;
     buildCladdingSheets(builder, lead, 13.114, 0.031, 10.356, -0.061, 3.713);
     buildCladdingSheets(builder, smoke, 15.416, 0.227, 14.993, 3.276, 1.479, 1.421, 0.727, silver);
@@ -70,7 +74,6 @@ const pickup = (builder, tag) => {
     box(builder.concrete, ash, 13.137, 0.089, 0.428, 10.412, 0.348, 1.049);
     box(metal, silver, 13.137, 0.269, 0.432, 10.451, 0.049, 1.072);
     box(metal, ash, 13.151, 0.189, 1.163, 10.453, 0.066, 0.401);
-    tag(4, 9.023, 1.414, 0.235, 1.122, 0.561, 0.017);
     const letters = 'WILDBERRIES';
 
     const palette = [
@@ -134,14 +137,27 @@ const pickup = (builder, tag) => {
         doorFrame: silver,
     });
 
-    tag(1, 16.531, 4.047, 0.367, 4.517, 0.782);
+    pharmacy(builder, 16.498, 0.459);
     box(metal, smoke, 21.975, 4.009, 0.276, 3.636, 1.472, 0.269);
-    cross(builder, 20.62, 4.022, 0.613, 0.903);
-    tag(0, 22.296, 4.012, 0.459, 2.169, 0.861, 0.023);
-    cross(builder, 18.922, 1.552, 0.395, 0.817);
+    pharmacy(builder, 21.968, 0.538);
+
+    for (const [i, text] of ['аптека', 'ОПТИКА'].entries()) {
+        box(
+            metal,
+            i === 0 ? 0x17_77_50 : 0x15_59_8e,
+            19.423,
+            2.594 - i * 0.462,
+            0.291,
+            2.079,
+            0.462,
+            0.068,
+        );
+
+        builder.panel(builder.letters(text), ice, 19.423, 2.594 - i * 0.462, 0.339, 1.839, 0.352);
+    }
 };
 
-const dairy = (builder, tag) => {
+const grocery = builder => {
     const {metal, box} = builder;
 
     for (let j = 0; j < 6; j++) {
@@ -181,35 +197,37 @@ const dairy = (builder, tag) => {
                 silver,
             );
 
-            if (j === 4 || j === 5) {
-                if (j === 4) {
-                    for (let k = 0; k < 3; k++) {
-                        const t = k * 0.319;
+            if (j === 4) {
+                builder.panel(
+                    createLetterAtlas(
+                        builder,
+                        'zodiac-yarche',
+                        'Ярче!',
+                        'italic 900 142px Georgia',
+                    ),
+                    0x54_bb_21,
+                    0,
+                    3.951,
+                    0.205,
+                    1.739,
+                    0.939,
+                );
 
-                        builder.orb(
-                            builder.matte,
-                            k === 2 ? 0x2c_ab_54 : 0x46_8f_44,
-                            -0.774 + t,
-                            3.918 + 0.464 * t,
-                            0.302,
-                            0.328,
-                            0.142,
-                            0.08,
-                            9,
-                        );
-
-                        builder.rod(
-                            metal,
-                            green,
-                            [-0.966, 3.602, 0.235],
-                            [-0.385 + t, 4.017 + t * 0.374, 0.235],
-                            0.036,
-                        );
-                    }
-
-                    tag(8, 0.412, 3.943, 0.189, 1.423, 0.45, 0.021);
-                } else {
-                    tag(3, 0, 3.952, 0.164, w, 0.684, 0.021);
+                box(metal, 0x54_bb_21, 0.213, 3.641, 0.207, 1.412, 0.047, 0.057, 0, 0, 0.141);
+            } else if (j === 5) {
+                for (const [i, text] of ['ПРОДУКТЫ', 'КАЖДЫЙ ДЕНЬ'].entries()) {
+                    buildChannelLetters(
+                        builder,
+                        text,
+                        i === 0 ? -0.211 : 0.036,
+                        4.092 - i * 0.326,
+                        0.192,
+                        i === 0 ? 1.371 : 1.865,
+                        0.214,
+                        ice,
+                        lead,
+                        0.053,
+                    );
                 }
             }
         });
@@ -217,7 +235,7 @@ const dairy = (builder, tag) => {
 };
 
 // the brick entrance to the passage runs underneath a cantilevered ribbon of office windows
-const walls = (builder, tag) => {
+const walls = builder => {
     const {box, matte} = builder;
 
     buildArcadeShell(builder, zodiacFloorOutline, 4.512, lead, (i, w, b) => {
@@ -240,15 +258,13 @@ const walls = (builder, tag) => {
         } else if (i === 3) {
             buildCladdingSheets(builder, ash, 0, 0.044, w, b - 0.218, 4.536);
             buildShopBay(builder, 0, 0.128, w - 0.487, b + 0.123, 3.098, {n: 13, id: 4, door: 3});
-            cross(builder, -5.188, 3.937, 0.382, 0.972);
-            tag(0, -3.376, 3.897, 0.196, 2.393, 0.834);
-            tag(7, -3.242, 2.579, 0.254, 2.178, 0.389);
+            pharmacy(builder, -4.094, 0.372);
             buildCondenser(builder, 2.743, 3.971, 0.109);
             buildRainPipe(builder, 6.57, 4.63, 0.163);
         } else if (i === 15) {
             buildCladdingSheets(builder, cocoa, 0, 0.064, w, b - 0.167, 4.872);
 
-            for (const [j, key] of [2, 6, 5].entries()) {
+            for (let j = 0; j < 3; j++) {
                 const x = ((j - 1) * w) / 3;
 
                 buildShopBay(builder, x, 0.152, w / 3 - 0.286, b + 0.276, 2.931, {
@@ -257,8 +273,6 @@ const walls = (builder, tag) => {
                     frame: silver,
                     id: 2 + j,
                 });
-
-                tag(key, x, 3.639, 0.188, 3.492, 0.556);
             }
 
             box(matte, silver, 0, b + 0.088, 0.537, w, 0.311, 1.139);
@@ -269,8 +283,8 @@ const walls = (builder, tag) => {
         }
     });
 
-    pickup(builder, tag);
-    dairy(builder, tag);
+    pickup(builder);
+    grocery(builder);
 };
 
 const glazing = [
@@ -533,7 +547,7 @@ const fascia = builder => {
 };
 
 export const buildZodiacCentre = builder => {
-    walls(builder, buildStoreStrips(builder, 'zodiac', names));
+    walls(builder);
     offices(builder);
     fascia(builder);
 };

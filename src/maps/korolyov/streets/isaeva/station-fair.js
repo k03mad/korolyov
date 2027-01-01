@@ -9,8 +9,8 @@ const linen = 0xe6_e1_d7;
 const ochre = 0xc0_76_44;
 const iron = 0x57_52_50;
 
-const fabric = builder =>
-    builder.graphic('melon-stalls', 1024, 348, ctx => {
+const fabric = (builder, isCounter = false) =>
+    builder.graphic(isCounter ? 'produce-tables' : 'produce-stalls', 1024, 348, ctx => {
         const gradient = ctx.createLinearGradient(0, 0, 500, 348);
         gradient.addColorStop(0, '#a3dc2e');
         gradient.addColorStop(1, '#f3d81c');
@@ -70,15 +70,16 @@ const fabric = builder =>
             ctx.restore();
         }
 
+        if (isCounter) {
+            return;
+        }
+
         ctx.textAlign = 'center';
         ctx.font = 'bold italic 213px Georgia';
         ctx.fillStyle = '#ffe296';
         ctx.fillText('Лето', 507, 232, 672);
         ctx.fillStyle = '#24532d';
         ctx.fillText('Лето', 504, 226, 672);
-        ctx.fillStyle = '#384b24';
-        ctx.font = 'bold 34px Arial';
-        ctx.fillText('АРБУЗЫ И ДЫНИ', 507, 292);
     });
 
 export const buildIsaevaProduceTent = builder => {
@@ -143,20 +144,31 @@ export const buildIsaevaProduceTent = builder => {
                     0.186,
                 );
 
-                box(matte, sand, 0, 0.442, -0.392, d - 0.056, 0.921, 0.897);
+                box(metal, iron, 0, 0.023, -3.58, d + 0.09, 0.217, w + 0.161);
 
                 for (const innerSide of [-1, 1]) {
-                    box(matte, lead, innerSide * 1.287, 0.851, -0.367, 2.247, 0.167, 0.771);
+                    const centre = innerSide * 1.537;
+                    box(matte, sand, centre, 0.483, -0.423, 1.969, 0.811, 0.839);
+                    box(matte, lead, centre, 0.851, -0.367, 2.017, 0.167, 0.771);
 
-                    for (const h of [0.121, 0.187, 0.412, 0.764]) {
-                        box(matte, ochre, innerSide * 1.283, h, 0.066, 2.471, 0.071, 0.037);
-                    }
+                    builder.panel(
+                        fabric(builder, true),
+                        0xff_ff_ff,
+                        centre,
+                        0.521,
+                        0.028,
+                        1.997,
+                        0.67,
+                    );
 
                     level(148);
 
-                    for (let j = 0; j < 7; j++) {
-                        const l = innerSide * (0.267 + j * 0.33);
-                        const color = innerSide > 0 ? 0xca_aa_47 : 0x48_67_37;
+                    for (let j = 0; j < 6; j++) {
+                        const l = innerSide * (0.714 + j * 0.325);
+
+                        const color = [0xad_28_25, 0xe3_a4_39, 0x82_94_42, 0x82_23_34][
+                            Math.floor(j / 3) + (innerSide > 0 ? 0 : 2)
+                        ];
 
                         for (const z of [-0.226, -0.564]) {
                             builder.orb(matte, color, l, 1.078, z, 0.169, 0.182, 0.171, 7);

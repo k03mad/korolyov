@@ -21,6 +21,10 @@ export const crescentCourtyardEdge = [
     [42.951, 2.185],
 ];
 
+export const columnOffsets = [-2.822, -1.078, 1.078, 2.822];
+export const porticoDepth = x => Math.sqrt(4.321 ** 2 - x * x) - 2.178;
+export const labSteps = {start: 5, end: 14, depth: 2.059};
+
 // the near ends of both rotundas follow the walls used by vehicle and camera collision
 export const getCrescentSide = (s, steps = 9) => {
     const round = [];

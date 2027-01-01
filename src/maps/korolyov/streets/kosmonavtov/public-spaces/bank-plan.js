@@ -2,7 +2,8 @@ import {createPromenadeLayout} from '../../../buildings/courtyard-layout.js';
 
 export const bankLots = [[5981, [6, 3, 16.287]]];
 export const floristRow = [-55.283, 34.367, 0.018];
-export const localPress = [64.121, 35.374, 0.041];
+export const localPress = [62.42, 34.171, 0.017];
+export const bankDisplay = [60.765, 32.428, -1.425];
 
 export const motorPool = [
     [47.118, 25.628, 1.485],
@@ -226,7 +227,7 @@ export const buildBankGrounds = (
 
     for (const [spot, w, d] of [
         [floristRow, 9.592, 3.933],
-        [localPress, 3.754, 2.473],
+        [localPress, 4.775, 2.473],
     ]) {
         const [x, z, a] = spot;
         const base = frame(...f.at(x, z), f.a + a);
@@ -247,7 +248,7 @@ export const buildBankGrounds = (
         glow(base, 0, d * 0.5 + 0.52, 2.568);
     }
 
-    block(f, 59.948, 33.589, 0.384, 0.426, 7.011, 'metal');
+    block(f, bankDisplay[0], bankDisplay[1], 0.384, 0.426, 7.011, 'metal', bankDisplay[2]);
 
     for (let i = 0; i < 8; i++) {
         plantedBed(-61.576, 32.636 + i * 0.663, 0.752, i % 3 ? 1 : 0);

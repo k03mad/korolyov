@@ -139,17 +139,13 @@ const bakery = (builder, w, z) => {
         ctx.lineWidth = 7;
         ctx.stroke();
         ctx.lineWidth = 12;
+        ctx.translate(0, 34);
 
         ctx.stroke(
             new Path2D(
                 'M226 115 C214 139 156 131 149 79 C143 24 231 56 194 108 C156 151 139 64 203 48 C273 30 243 133 162 122',
             ),
         );
-
-        ctx.fillStyle = '#773f32';
-        ctx.font = 'bold 34px Georgia';
-        ctx.textAlign = 'center';
-        ctx.fillText('ХЛЕБНЫЙ', 192, 180, 273);
     });
 
     builder.orb(builder.metal, 0x82_69_59, 0, 2.98, z + 0.133, 0.764, 0.493, 0.107, 24);
@@ -224,7 +220,7 @@ const meat = (builder, w, z) => {
 
     buildChannelLetters(
         builder,
-        'МЯСНОЙ ГУРМАН',
+        'МЯСНОЙ·ГУРМАН',
         -0.398,
         2.965,
         z + 0.15,

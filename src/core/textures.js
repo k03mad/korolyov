@@ -23,7 +23,6 @@ import reliefCarving from '../../assets/textures/art/relief.webp';
 import smalt from '../../assets/textures/art/smalt.webp';
 import dayImage from '../../assets/textures/environment/day.webp';
 import panorama from '../../assets/textures/environment/ringday.webp';
-import posters from '../../assets/textures/shops/posters.webp';
 import shopPhotos from '../../assets/textures/shops/retail-photos.webp';
 import retail from '../../assets/textures/shops/retail.webp';
 import streetShops from '../../assets/textures/shops/shops-highstreet.webp';
@@ -57,7 +56,6 @@ const manifest = ({quality}) => {
         asphalt,
         heritage,
         shops,
-        posters,
         interiors,
         localShops,
         streetShops,

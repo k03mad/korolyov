@@ -1,7 +1,6 @@
 import {corners} from '../../../../city/architecture/apartments/brick-sections.js';
 import {addAddressPlate} from '../../../../city/architecture/apartments/fixtures.js';
-import {lattice} from '../../../../city/architecture/post-office-entrance.js';
-import {buildArcadeShell, buildShopBay} from '../../../../city/architecture/shopfronts/arcade.js';
+import {buildArcadeShell} from '../../../../city/architecture/shopfronts/arcade.js';
 import {
     buildShowcaseBay,
     buildCondensers,
@@ -14,7 +13,6 @@ import {
     buildStoop,
 } from '../../../../city/architecture/shopfronts/fixtures.js';
 import {buildStoreStrips} from '../../../../city/architecture/shopfronts/store-strips.js';
-import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
 
 const {PI} = Math,
     half = PI * 0.5;
@@ -22,11 +20,9 @@ const {PI} = Math,
 const brown = 0x5b_39_30;
 const oak = 0x80_4d_36;
 const ink = 0x23_25_2c;
-const red = 0xa2_3f_46;
 const white = 0xe6_e5_de;
+const creamText = 0xef_ee_d8;
 const zinc = 0x97_9e_9f;
-const yellow = 0xec_d3_54;
-const olive = 0x6a_94_1e;
 const iron = 0x34_39_36;
 
 const carving = builder => {
@@ -201,7 +197,7 @@ export const buildHalvaTeahouse = (builder, building) => {
 
     const sign = buildStoreStrips(builder, 'komintern14a', [
         ['ЧАЙХАНА  ❁  ХАЛВА', '303031', '95cf84'],
-        ['ЗОООПТТОРГ.РФ', '333334', '98c535', 'ЗООМАГАЗИН • ВЕТАПТЕКА'],
+        ['ЗОООПТТОРГ.РФ', '333334', '98c535', 'ЗООМАГАЗИН ВЕТАПТЕКА'],
         ['WILDBERRIES', '353439', 'ea80be', '', 'bold 86px Arial'],
     ]);
 
@@ -240,12 +236,26 @@ export const buildHalvaTeahouse = (builder, building) => {
         if (k === 0) {
             sign(1, -3.993, 3.906, 0.415, 5.481, 0.878);
             sign(2, 3.617, 3.892, 0.421, 6.544, 0.869);
-            buildShowcaseBay(builder, -3.897, 0.189, 6.571, 0.114, 19, 6, 2, iron, 3.146, 2);
+            buildShowcaseBay(builder, -3.897, 0.189, 6.571, 0.114, 14, 6, 2, iron, 3.146, 2);
             buildShowcaseBay(builder, 3.541, 0.195, 7.387, 0.118, 24, 6, 2, iron, 3.138, 2);
 
             for (const dx of [-5.724, -2.324]) {
                 builder.orb(builder.matte, 0xba_9c_28, dx, 2.936, 0.221, 0.46, 0.322, 0.03, 15);
-                builder.panel(builder.letters('−15%'), white, dx, 2.909, 0.264, 0.739, 0.26);
+                builder.orb(builder.matte, creamText, dx, 2.879, 0.267, 0.115, 0.084, 0.013, 8);
+
+                for (const offset of [-0.135, -0.045, 0.045, 0.135]) {
+                    builder.orb(
+                        builder.matte,
+                        creamText,
+                        dx + offset,
+                        3.065 - Math.abs(offset) * 0.53,
+                        0.268,
+                        0.035,
+                        0.048,
+                        0.009,
+                        7,
+                    );
+                }
             }
 
             for (const u of [-3.866, 3.528]) {
@@ -253,7 +263,7 @@ export const buildHalvaTeahouse = (builder, building) => {
             }
         } else if (k === 2) {
             sign(0, 0, 3.907, 0.428, 7.219, 0.878);
-            buildShowcaseBay(builder, 0, 0.194, w - 0.247, 0.218, 3, 6, 2, ink, 3.055, 2);
+            buildShowcaseBay(builder, 0, 0.194, w - 0.247, 0.218, 0, 6, 2, ink, 3.055, 2);
 
             for (let i = -1; i < 2; i++) {
                 lace((i * w) / 3, 2.734, 0.293, w / 3 - 0.17, 1.112);
@@ -270,7 +280,7 @@ export const buildHalvaTeahouse = (builder, building) => {
                 0.186,
                 width,
                 0.207,
-                3,
+                0,
                 k === 3 ? 9 : 3,
                 k === 3 ? 4 : -1,
                 ink,
@@ -307,120 +317,110 @@ export const buildHalvaTeahouse = (builder, building) => {
     buildCondensers(builder, -8.595, -3.182, 4.483, 2);
 };
 
-const creamText = 0xef_ee_d8;
+// two alternating prints across the corner glazing on Kominterna
+const windowPrint = (builder, layout) =>
+    builder.graphic(`victoria-window-${layout}`, 278, 442, (ctx, w, h) => {
+        ctx.fillStyle = '#efece1';
+        ctx.fillRect(0, 0, w, h);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#593e37';
 
-const officeLightsForShop = builder => {
-    buildShopBay(builder, 6.409, 4.017, 6.281, 3.932, 0.518, {
-        id: 17,
-        n: 4,
-        sill: 0.025,
-        transom: 0,
-        frame: white,
-    });
-};
+        const slogan = (a, b, y) => {
+            ctx.font = '700 51px Arial';
+            ctx.fillText(a, w * 0.5, y, 238);
+            ctx.fillText(b, w * 0.5, y + 54, 238);
+        };
 
-export const buildAvocadoShop = (builder, building) => {
-    const {box, metal} = builder;
-
-    buildArcadeShell(builder, corners(building, builder.f), 3.894, yellow, (k, w) => {
-        box(metal, red, 0, 0.125, 0.132, w + 0.127, 0.636, 0.212);
-        box(metal, white, 0, 3.765, 0.171, w + 0.152, 0.174, 0.379);
-
-        if (k !== 3) {
-            return;
+        if (layout === 0) {
+            slogan('СЕКОНД', 'ХЕНД', 94);
+        } else if (layout === 1) {
+            slogan('СТОЛИЧНЫЙ', 'ГАРДЕРОБ', 89);
+        } else {
+            slogan('СТОЛИЧНЫЙ', 'ГАРДЕРОБ', 312);
         }
 
-        for (const [x, span, door] of [
-            [-5.704, 7.84, 1],
-            [1.623, 4.652, -1],
-            [6.94, 4.867, 1],
-        ]) {
-            const y = x < 0 ? 0.138 : 0.233;
-            const n = Math.round(span / 1.125);
+        const left = layout === 2 ? 78 : 13;
+        const top = layout === 2 ? 42 : 329;
+        ctx.beginPath();
+        ctx.moveTo(left, top + 119);
+        ctx.bezierCurveTo(left + 18, top - 16, left + 104, top - 18, left + 126, top + 119);
+        ctx.lineTo(left + 94, top + 119);
+        ctx.bezierCurveTo(left + 74, top + 27, left + 56, top + 25, left + 32, top + 119);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(left + 41, top + 19);
+        ctx.lineTo(left + 34, top - 17);
+        ctx.lineTo(left + 54, top - 8);
+        ctx.lineTo(left + 63, top - 25);
+        ctx.lineTo(left + 74, top - 8);
+        ctx.lineTo(left + 94, top - 17);
+        ctx.lineTo(left + 86, top + 19);
+        ctx.fill();
 
-            buildShopBay(builder, x, 0.108, span, y, 2.546, {
-                id: 17,
-                n,
-                frame: white,
-                door,
-                doorFrame: x > 0 ? yellow : white,
-                leaves: 2,
-                sill: 0.396,
-            });
+        if (layout !== 2) {
+            ctx.fillStyle = '#484a47';
 
-            for (let i = 0; i < n; i++) {
-                if (door !== -1 && (i === door || i === door + 1)) {
-                    continue;
-                }
-
-                const u = x + span * ((i + 0.5) / n - 0.5);
-                lattice(builder, u, 1.598, 0.214, span / n - 0.081, 2.069, white, true);
-            }
-
-            box(metal, 0xa3_a5_a1, x, 3.166, 0.703, span + 0.896, 0.173, 1.376, 0, 0.365);
-            builder.level(168);
-
-            for (let u = -span * 0.5; u < span * 0.5 + 0.348; u += 0.152) {
-                box(metal, 0x68_6f_70, x + u, 3.299, 0.689, 0.048, 0.045, 1.478, 0, 0.365);
-            }
-
-            builder.level();
-
-            if (door >= 0) {
-                buildEntryLights(builder, x, 2.781, 0.684, 2.735, 2);
+            for (let i = 0; i < 34; i++) {
+                const v = 26 + Math.abs(Math.cos(i * 13.02) * 33) + (i % 9 === 1 ? 52 : 0);
+                ctx.fillRect(i * 8.418, h - v, 8.868, v);
             }
         }
-
-        buildChannelLetters(builder, 'ПРОДУКТЫ', -6.089, 3.784, 1.224, 4.545, 0.589, white, iron);
-        buildChannelLetters(builder, 'АВОКАДО', -1.397, 3.821, 1.239, 4.351, 0.696, olive, iron);
-        builder.orb(metal, olive, 1.422, 3.777, 1.241, 0.411, 0.413, 0.094, 12);
-        builder.panel(builder.letters('24'), creamText, 1.422, 3.777, 1.354, 0.526, 0.42);
-        buildAirConditioner(builder, 3.11, 3.135, 0.338);
     });
-
-    box(metal, 0xdb_bc_49, 6.398, 4.108, -0.741, 7.061, 0.841, 9.403);
-    officeLightsForShop(builder);
-
-    for (const s of [-1, 1]) {
-        box(metal, 0x81_85_85, 6.442, 4.759, -0.6 + s * 2.568, 7.579, 0.144, 5.551, 0, s * 0.188);
-    }
-};
 
 export const buildVictoriaShop = (builder, building) => {
-    const sign = buildStoreStrips(builder, 'second-hand', [
-        ['ВИКТОРИЯ-5', 'c8af97', '423733'],
-        ['СЕКОНД ХЕНД', 'eee5d9', '924a34'],
-        ['ОДЕЖДА', 'd0cfc3', '786954'],
-    ]);
-
+    const prints = [0, 1, 2].map(n => windowPrint(builder, n));
     const {metal, box} = builder;
 
-    buildArcadeShell(builder, corners(building, builder.f), 3.84, creamText, (k, w) => {
-        box(metal, 0x77_40_38, 0, 0.194, 0.042, w, 0.657, 0.127);
-        box(metal, 0x39_45_3b, 0, 3.843, 0.293, w + 0.766, 0.382, 0.847);
+    buildArcadeShell(builder, corners(building, builder.f), 3.466, creamText, (k, w) => {
+        box(metal, 0x86_4a_37, 0, 0.017, 0.041, w, 0.719, 0.147);
+        box(metal, 0x6d_3a_31, 0, 3.456, 0.113, w + 0.283, 0.134, 0.327);
 
         if (k !== 3 && k !== 0) {
+            buildCladding(builder, 0, 0.061, w, 0.299, 3.362, 0xe6_da_bc, w, 0.193);
             return;
         }
 
-        const n = Math.round(w / 1.289);
-        buildShowcaseBay(builder, 0, 0.102, w - 0.478, 0.227, 7, n, k ? 4 : -1, white, 2.883);
+        const pane = (x, width, n, layout) => {
+            const step = width / n;
+            buildShowcaseBay(builder, x, 0.105, width, 0.193, 15, n, -1, white, 3.057);
 
-        for (let i = -1; i <= 1; i++) {
-            if (k === 3 && i === 0) {
-                continue;
+            for (let i = 0; i < n; i++) {
+                const u = x + (i - (n - 1) * 0.5) * step;
+                builder.panel(prints[layout[i]], 0xfc_fb_f2, u, 1.658, 0.175, step - 0.076, 2.127);
+                box(metal, creamText, u, 1.638, 0.211, step, 0.046, 0.039);
             }
-
-            sign(i > 0 ? 2 : 1, w * i * 0.255, 1.76, 0.161, w * 0.241, 0.811);
-        }
+        };
 
         if (!k) {
+            const width = w * 0.39;
+            pane(w * 0.5 - width * 0.5 - 0.231, width, 3, [0, 1, 0]);
             return;
         }
 
-        box(metal, 0x91_45_3e, 0, 1.871, 0.293, 2.351, 3.566, 0.235);
-        buildShutter(builder, 0, 0.411, 1.621, 0.349, 2.136, ink);
-        sign(0, 0, 3.045, 0.506, 3.158, 0.546);
-        buildStoop(builder, 0, 0.383, 2.753, 0.349, 3, 0.12, 0.583);
+        const width = (w - 2.577) * 0.5;
+        pane(-width * 0.5 - 1.071, width, 4, [0, 2, 0, 1]);
+        pane(width * 0.5 + 1.071, width, 4, [1, 0, 2, 0]);
+        box(metal, 0x91_45_3e, 0, 1.846, 0.17, 2.132, 3.049, 0.276);
+        buildShutter(builder, 0, 0.332, 1.666, 0.346, 2.183, ink);
+        box(metal, 0xc8_af_97, 0, 3.077, 0.364, 2.129, 0.494, 0.108);
+        builder.panel(builder.letters('ВИКТОРИЯ'), 0x42_37_33, 0, 3.071, 0.432, 1.812, 0.291);
+        buildStoop(builder, 0, 0.337, 2.537, 0.349, 3, 0.12, 0.58);
     });
+
+    for (const s of [-1, 1]) {
+        const z = s * (building.l * 0.25 + 0.084);
+
+        box(
+            metal,
+            0x89_48_3a,
+            0,
+            3.649,
+            z,
+            building.w + 0.427,
+            0.114,
+            building.l * 0.5 + 0.242,
+            0,
+            s * 0.076,
+        );
+    }
 };

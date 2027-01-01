@@ -23,6 +23,8 @@ import {buildStoreStrips} from '../../../../city/architecture/shopfronts/store-s
 import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
 import {buildShowcase} from '../../../../city/shops/showcase.js';
 
+import {buildFireEscape} from './fire-escape.js';
+
 const {PI} = Math,
     half = PI * 0.5;
 
@@ -284,17 +286,61 @@ const redHip = (builder, w, d, lo, hi) => {
     box(metal, 0x53_52_50, 0, hi, 0, w - 1.534, 0.149, d - 1.534);
 };
 
+// steel escape at the south end of the arcade
+const buildAsiaEndWall = builder => {
+    const railing = 0x40_3c_3c;
+
+    buildElevation(builder, {
+        z: 0.176,
+        w: 13.681,
+        h: 6.754,
+        base: -0.247,
+        width: 0,
+        color: 0xdf_d3_b7,
+        tile: wallFinish.silicate,
+    });
+
+    for (const x of [-4.791, -1.525, 4.324]) {
+        buildShopBay(builder, x, 0.208, 2.214, 0.528, 2.274, {
+            id: 7,
+            n: 3,
+            frame: 0xbd_b0_93,
+            sill: 0.217,
+            transom: 1.324,
+            tint: 0x84_80_72,
+        });
+
+        if (x !== -1.525) {
+            buildShopBay(builder, x, 0.218, 1.957, 4.059, 1.792, {
+                id: 7,
+                n: 2,
+                frame: white,
+                sill: 0.013,
+                transom: 0,
+            });
+        }
+    }
+
+    buildShopBay(builder, -1.294, 0.211, 1.073, 3.575, 2.181, {
+        id: 7,
+        n: 1,
+        door: 0,
+        frame: white,
+        sill: 0.03,
+    });
+
+    buildFireEscape(builder, -1.261, 3.575, 8.481, 1, 2.952, railing);
+};
+
 const greySign = 0x62_5e_51;
 
 export const buildFrunze17Asia = (builder, building) => {
     const {metal, box} = builder;
 
     const sign = buildStoreStrips(builder, 'asia-frunze', [
-        ['Ч А Й Х А Н А', '34342c', 'ecc35b'],
-        ['РЕМОНТ', '25325d', 'ffffff', 'КОМПЬЮТЕРЫ И ТЕЛЕФОНЫ'],
-        ['Студия маникюра', '372e31', 'f3e8d9'],
-        ['ПАРИКМАХЕРСКАЯ', '6b342f', 'efdcc0'],
-        ['АЗИЯ', '163c35', 'ffd47a'],
+        ['Студия маникюра', '282532', 'f3e8d9', '', '600 86px Arial'],
+        ['ХОЛОДИЛЬНИКОВ', '25325d', 'ffffff', 'СТИРАЛЬНЫХ МАШИН', '800 64px Georgia'],
+        ['Донер', '25201f', 'e6ac55', '', 'italic 700 100px Georgia'],
     ]);
 
     buildArcadeShell(builder, corners(building, builder.f), 6.842, cream, (k, w) => {
@@ -327,58 +373,135 @@ export const buildFrunze17Asia = (builder, building) => {
                 );
             }
 
-            for (const [x, span, id, door] of [
-                [-6.635, 8.342, 3, 6],
-                [1.329, 6.284, 5, 3],
-                [7.538, 4.12, 17, 1],
-            ]) {
-                const y = 0.302 + 0.019 * x;
+            // the kitchen has a service window on the left and a separate entrance in the middle
+            buildShowcaseBay(builder, -6.926, 0.274, 7.165, 0.417, 0, 6, -1, ink, 2.486);
 
-                buildShowcaseBay(
-                    builder,
-                    x,
-                    0.274,
-                    span,
-                    y,
-                    id,
-                    Math.round(span),
-                    door,
-                    x > 0 ? white : ink,
-                    2.667,
-                );
+            for (const [i, x] of [-9.912, -8.713, -7.522, -6.327, -5.151, -3.966].entries()) {
+                buildShowcase(builder, [11, 9, 8, 13, 12, 8][i], x, 0.917, 0.435, 1.12, 0.549);
+
+                if (i < 3) {
+                    buildShowcase(builder, [9, 8, 13][i], x, 2.565, 0.438, 1.123, 0.523);
+                }
             }
 
-            sign(0, -7.587, 3.011, 1.601, 5.646, 0.544);
+            sign(2, -6.344, 2.584, 0.441, 1.118, 0.516);
+            box(metal, 0x88_8c_8d, -4.531, 1.572, 0.492, 2.466, 0.089, 0.581);
+            buildShowcaseBay(builder, -1.643, 0.276, 2.361, 0.371, 0, 3, 0, ink, 2.151, 2);
+            buildShowcaseBay(builder, 2.897, 0.254, 2.136, 0.376, 0, 2, -1, ink, 2.391);
+
+            for (const x of [-2.814, 4.45]) {
+                box(metal, ink, x, 1.839, 1.252, 0.092, 2.994, 0.092);
+            }
+
+            box(metal, 0x59_37_31, 0.766, 3.349, 1.614, 7.568, 0.902, 0.186);
+
+            buildChannelLetters(
+                builder,
+                'ЧАЙХАНА',
+                0.486,
+                3.343,
+                1.729,
+                6.374,
+                0.701,
+                0x28_8a_67,
+                0xd7_d4_b5,
+                0.116,
+                5.721,
+            );
 
             buildChannelLetters(
                 builder,
                 'АЗИЯ',
-                -2.606,
-                3.03,
-                1.649,
-                3.788,
-                0.844,
-                0x33_90_5e,
-                0x65_62_42,
-                0.102,
+                0.597,
+                4.141,
+                1.647,
+                1.961,
+                0.545,
+                0x36_99_73,
+                cream,
+                0.096,
             );
 
-            for (const [i, x] of [-10.004, -8.818, -7.611, -6.427, -5.199].entries()) {
-                buildShowcase(builder, [11, 9, 8, 13, 12][i], x, 0.548, 0.423, 1.102, 0.658);
+            builder.orb(metal, 0xdb_d0_90, 4.029, 3.342, 1.819, 0.352, 0.354, 0.059, 12);
+
+            // the right door has its own red tiled awning below the long roof
+            buildShowcaseBay(builder, 7.277, 0.264, 5.574, 0.457, 27, 3, 1, white, 2.508);
+            box(metal, maroon, 7.272, 2.944, 0.651, 1.996, 0.153, 1.117, 0, 0.384);
+
+            for (let i = 0; i < 13; i++) {
+                box(
+                    metal,
+                    0xa3_38_30,
+                    6.34 + 0.155 * i,
+                    3.029,
+                    0.674,
+                    0.073,
+                    0.064,
+                    1.094,
+                    0,
+                    0.384,
+                );
             }
 
-            sign(1, 13.246, 5.08, 0.242, 3.661, 0.562);
-            sign(2, 13.246, 5.89, 0.243, 4.264, 0.575);
-            sign(3, 5.617, 2.919, 1.646, 6.299, 0.448);
+            builder.panel(builder.letters('РЕМОНТ'), 0x48_66_76, 5.438, 2.406, 0.453, 1.487, 0.298);
+            builder.panel(builder.letters('РЕМОНТ'), 0xde_c2_33, 9.12, 2.366, 0.446, 1.361, 0.283);
+
+            sign(0, 13.207, 5.976, 0.247, 4.257, 0.583);
+
+            buildChannelLetters(
+                builder,
+                'ДЕПИЛЯЦИЯ',
+                13.218,
+                5.271,
+                0.226,
+                2.265,
+                0.253,
+                0x6a_46_89,
+                greySign,
+                0.076,
+            );
+
+            buildChannelLetters(
+                builder,
+                'РЕМОНТ',
+                12.353,
+                4.627,
+                0.228,
+                1.352,
+                0.288,
+                white,
+                greySign,
+                0.073,
+            );
+
+            sign(1, 13.868, 4.627, 0.269, 1.689, 0.449);
+
+            for (const [text, y, width] of [
+                ['ЮВЕЛИРНЫЕ', 4.088, 1.679],
+                ['РАБОТЫ', 3.804, 1.153],
+            ]) {
+                buildChannelLetters(
+                    builder,
+                    text,
+                    13.222,
+                    y,
+                    0.235,
+                    width,
+                    0.215,
+                    0xa0_23_21,
+                    0x62_26_1e,
+                    0.084,
+                );
+            }
 
             buildChannelLetters(
                 builder,
                 'ЛОМБАРД',
                 13.141,
-                3.299,
+                3.142,
                 0.243,
-                4.281,
-                0.686,
+                3.724,
+                0.592,
                 0xe3_e0_cc,
                 0x5d_49_38,
             );
@@ -386,23 +509,28 @@ export const buildFrunze17Asia = (builder, building) => {
             buildChannelLetters(
                 builder,
                 'ПАМЯТНИКИ',
-                -13.274,
+                -13.574,
                 3.167,
                 0.251,
-                4.194,
+                3.339,
                 0.473,
                 white,
                 greySign,
             );
 
-            for (const x of [-11.715, -5.211, 3.724]) {
+            buildAirConditioner(builder, -11.661, 2.464, 0.337);
+            buildAirConditioner(builder, 0.375, 0.807, 0.259);
+            box(metal, 0x54_7c_4b, -6.864, 0.261, 0.972, 7.604, 0.181, 1.74);
+            box(metal, 0x49_6b_45, -6.864, 0.114, 2.032, 7.685, 0.166, 0.514);
+
+            for (const x of [-3.873, 3.447]) {
                 buildAirConditioner(builder, x, 5.624, 0.449);
             }
 
             buildStoop(builder, 2.71, 0.328, 14.22, 0.433, 3, 0.155, 0.827, false);
             box(metal, stone, 11.38, 0.331, 1.261, 3.476, 0.151, 1.126, 0, 0, -0.071);
             buildEntryLights(builder, -0.102, 2.833, 1.061, 17.112, 6);
-            addAddressPlate(builder, 'Фрунзе', '17', 14.705, 2.37, 0.238);
+            addAddressPlate(builder, 'Фрунзе', '17', 14.297, 2.37, 0.238);
         } else if (!k) {
             buildElevation(builder, {
                 w,
@@ -420,48 +548,10 @@ export const buildFrunze17Asia = (builder, building) => {
             for (const x of [-7.389, 4.037]) {
                 buildShutter(builder, x, 0.261, 1.636, 0.18, 2.451);
             }
-        } else if (k === 3) {
-            buildOfficeLights(builder, 0, 0.146, 4, 4.339, 1.155, 1.618, white);
-            buildShowcaseBay(builder, 2.163, 0.169, 3.841, 0.452, 3, 3, 0, white, 2.559);
-            box(metal, 0x56_57_4c, -2.619, 3.277, 1.085, 3.941, 0.191, 2.166);
-
-            for (let j = 0; j < 13; j++) {
-                const y = 0.127 + j * 0.259;
-                box(metal, 0x5c_5b_51, -4.032 + j * 0.247, y, 1.349, 0.318, 0.074, 1.163);
-            }
-
-            builder.rod(metal, 0x52_57_4e, [-4.076, 1.018, 1.868], [-1.064, 4.176, 1.868], 0.062);
-        } else {
-            sign(4, 0.325, 3.759, 0.253, 4.173, 0.812);
+        } else if (k === 1) {
+            buildAsiaEndWall(builder);
         }
     });
 
     redHip(builder, building.w, building.l, 6.52, 8.436);
-};
-
-export const buildFrunze19Corvette = (builder, building) => {
-    const {metal, box} = builder;
-
-    const sign = buildStoreStrips(builder, 'corvette-centre', [
-        ['ВЕТЕРИНАРНАЯ КЛИНИКА', 'ecd339', '2f803e'],
-        ['ЖИЛКОМПЛЕКС', '4a5766', 'f0ece9'],
-    ]);
-
-    buildArcadeShell(builder, corners(building, builder.f), 6.886, 0xaf_90_7e, (k, w) => {
-        buildCladding(builder, 0, 0.085, w, -0.314, 6.897, 0xab_8b_78, 1.347, 1.263, 0x8c_72_65);
-        buildOfficeLights(builder, 0, 0.177, Math.round(w / 2.09), 4.189, 1.719, 1.437, 0xe5_df_da);
-
-        if (k === 3) {
-            buildShowcaseBay(builder, -3.829, 0.213, 11.521, 0.335, 29, 9, 2, white, 2.676);
-            buildShowcaseBay(builder, 6.245, 0.203, 7.719, 0.137, 2, 6, 3, white, 2.598);
-            sign(0, -4.437, 3.374, 0.352, 7.11, 0.667);
-            sign(1, 5.489, 3.188, 0.372, 5.239, 0.652);
-            buildStoop(builder, -5.891, 0.219, 3.244, 0.319, 3, 0.13, 0.765);
-            addAddressPlate(builder, 'Фрунзе', '19', 9.688, 3.455, 0.245);
-        } else if (k === 0) {
-            buildShutter(builder, 1.563, 0.213, 1.499, 0.011, 2.667);
-        }
-
-        box(metal, 0x93_68_59, 0, 6.835, 0.18, w + 0.537, 0.438, 0.554);
-    });
 };

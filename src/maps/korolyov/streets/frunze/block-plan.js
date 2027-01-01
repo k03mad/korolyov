@@ -13,7 +13,7 @@ export const frunzeBuildingSpecs = [
     [2511, [3, 12, 39.328]],
     [2473, [4, 2, 11.947]],
     [2516, [4, 2, 9.769]],
-    [2507, [5, 1, 4.14]],
+    [2507, [5, 2, 6.349]],
 ];
 
 // the two wooden shop rows run along Strekalova with a driveway between them
@@ -327,6 +327,14 @@ export const prepareFrunzeYards = (
 ) => {
     colosseumCourt(cityData, {estate, apron, block, pad, tiles, glow, path, hedge});
 
+    const gym = estate(2516);
+    block(gym.f, 13.661, 4.362, 1.186, 6.641, 4.276, 'metal');
+    glow(gym.f, -13.298, -0.781, 3.524);
+    block(gym.f, -13.688, -0.79, 1.56, 4.542, 0.24, 'stone');
+    apron(gym.f, -16.53, -3.52, -12.52, 10.971, -0.024, cityData.plantingCover);
+    apron(gym.f, 12.554, -1.786, 15.137, 11.205, -0.024, cityData.plantingCover);
+    block(estate(2473).f, -0.864, -9.848, 4.273, 1.617, 0.406, 'stone');
+
     const plaza = estate(2502),
         {f} = plaza;
 
@@ -539,7 +547,6 @@ export const prepareFrunzeYards = (
     glow(f, 61.653, 23.586, 3.324);
 
     for (const [x, z, h] of [
-        [60.051, 34.871, 8.205],
         [58.447, 30.417, 10.683],
         [67.148, 26.92, 9.583],
         [84.674, 42.783, 8.477],

@@ -8,8 +8,9 @@ import {
     buildStoop,
     buildAirConditioner,
 } from '../../../../city/architecture/shopfronts/fixtures.js';
-import {buildStoreStrips} from '../../../../city/architecture/shopfronts/store-strips.js';
 import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
+
+import {buildFireEscape} from './fire-escape.js';
 
 const {PI} = Math,
     half = PI * 0.5;
@@ -77,7 +78,7 @@ const greenHip = (builder, x, z, w, d, y, h) => {
 const rooflet = (builder, x, y, z, w, d) => {
     const {box, metal} = builder;
     box(metal, 0x39_4d_41, x, y - 0.22, z + d * 0.492, w, 0.177, d * 1.07, 0, 0.354);
-    box(metal, 0x42_64_59, x, y - d * 0.332 - 0.29, z + d, w, 0.211, 0.144);
+    box(metal, 0x42_64_59, x, y - d * 0.186 - 0.253, z + d, w, 0.211, 0.144);
 
     for (const s of [-1, 1]) {
         box(
@@ -115,14 +116,89 @@ const rooflet = (builder, x, y, z, w, d) => {
     builder.level();
 };
 
+const buildNotaryEntrance = (builder, door) => {
+    const {box, metal, panel, letters} = builder;
+    const white = 0xf2_f2_ea;
+    const board = 0x70_24_33;
+    box(metal, board, door, 3.892, 0.639, 4.613, 0.777, 1.128);
+
+    const crest = builder.graphic(
+        'frunze-notary-crest',
+        128,
+        128,
+        c => {
+            c.fillStyle = '#efece5';
+            c.beginPath();
+            c.moveTo(64, 4);
+            c.lineTo(119, 17);
+            c.quadraticCurveTo(124, 87, 64, 124);
+            c.quadraticCurveTo(4, 87, 9, 17);
+            c.fill();
+            c.fillStyle = '#8c5660';
+            c.textAlign = 'center';
+            c.font = 'bold 69px Georgia';
+            c.fillText('Н', 64, 81);
+        },
+        true,
+    );
+
+    panel(crest, white, door - 1.837, 3.89, 1.223, 0.696, 0.703);
+
+    buildChannelLetters(
+        builder,
+        'НОТАРИУС',
+        door + 0.382,
+        3.894,
+        1.217,
+        3.574,
+        0.453,
+        white,
+        board,
+        0.048,
+    );
+
+    builder.pose(door - 2.327, 3.892, 0.638, half, () => {
+        panel(letters('НОТАРИАЛЬНАЯ'), white, 0, 0.137, 0.018, 1.059, 0.173);
+        panel(letters('КОНТОРА'), white, 0, -0.116, 0.018, 0.792, 0.174);
+    });
+
+    rooflet(builder, door, 4.85, 0.128, 4.784, 1.159);
+
+    const seal = builder.graphic(
+        'frunze-translation',
+        84,
+        96,
+        c => {
+            c.fillStyle = '#292276';
+            c.beginPath();
+            c.moveTo(42, 0);
+
+            for (let i = 1; i <= 6; i++) {
+                c.lineTo(42 + 47 * Math.sin((i * PI) / 3), 48 - 48 * Math.cos((i * PI) / 3));
+            }
+
+            c.fill();
+            c.fillStyle = '#fff';
+            c.fillRect(20, 33, 18, 34);
+            c.fillRect(46, 33, 18, 34);
+        },
+        true,
+    );
+
+    panel(seal, white, -2.636, 3.914, 0.275, 0.653, 0.75);
+
+    for (const [text, x, y, w, h] of [
+        ['ЮРИДИЧЕСКИЙ', -1.234, 5.439, 3.444, 0.342],
+        ['ЦЕНТР', -1.234, 4.99, 1.392, 0.335],
+        ['БЮРО', -0.893, 4.111, 1.104, 0.316],
+        ['ПЕРЕВОДОВ', -0.893, 3.728, 2.658, 0.332],
+    ]) {
+        buildChannelLetters(builder, text, x, y, 0.177, w, h, white, iron, 0.076);
+    }
+};
+
 export const buildFrunze21Notary = builder => {
     const {box, metal} = builder;
-
-    const signs = buildStoreStrips(builder, 'notary', [
-        ['НОТАРИУС', '6e2230', 'fff0c8'],
-        ['РЕСО ГАРАНТИЯ', '176047', 'fffcef', 'СТРАХОВАНИЕ'],
-        ['ЛИНКЕР', 'f0ece2', '404964'],
-    ]);
 
     buildArcadeShell(builder, house, 7.598, sage, (i, w) => {
         const shaft = i === 1 || i === 2 || i === 3 || i === 8;
@@ -154,15 +230,15 @@ export const buildFrunze21Notary = builder => {
             const door = 3.116;
 
             buildElevation(builder, {
-                w: 8.916,
+                w: 3.949,
                 z: 0.096,
-                x: 2.678,
+                x: door,
                 base: 3.913,
                 h: 3.394,
-                n: 3,
+                n: 1,
                 color: sage,
                 tile: wallFinish.render,
-                width: 1.242,
+                width: 2.287,
                 height: 1.849,
                 seed: 3.144,
             });
@@ -171,7 +247,7 @@ export const buildFrunze21Notary = builder => {
                 n: 3,
                 door: 1,
                 frame: brown,
-                id: 11,
+                id: 6,
                 sill: 0.023,
             });
 
@@ -183,11 +259,8 @@ export const buildFrunze21Notary = builder => {
                 builder.rod(metal, iron, [x, 1.936, 1.608], [x, 3.132, 0.172], 0.075);
             }
 
-            signs(0, door, 3.756, 0.282, 4.587, 0.866);
-            signs(2, door, 4.618, 0.262, 3.638, 0.689);
-            signs(1, -2.024, 3.98, 0.271, 4.482, 0.819);
+            buildNotaryEntrance(builder, door);
             buildEntryLights(builder, door, 2.662, 1.274, 3.478);
-            addAddressPlate(builder, 'ФРУНЗЕ', '21', -0.558, 2.167, 0.271);
         } else if (i === 4 || i === 7) {
             for (const s of [-1, 1]) {
                 buildRainPipe(builder, s * (w * 0.5 - 0.31), 7.589, 0.173);
@@ -204,7 +277,7 @@ export const buildFrunze21Notary = builder => {
     greenHip(builder, 1.357, 5.576, 7.553, 7.033, 7.613, 1.518);
     greenHip(builder, -6.518, 0.958, 9.94, 7.756, 7.574, 1.478);
 
-    builder.pose(8.164, 0, -5.846, 0, () => {
+    builder.pose(8.164, 0, -6.363, 0, () => {
         const loop = [
             [-2.87, -2.883],
             [2.792, -2.883],
@@ -224,21 +297,52 @@ export const buildFrunze21Notary = builder => {
                 seed: 3.421 + i * 0.287,
                 color: sage,
                 tile: wallFinish.render,
-                width: 1.237,
+                width: i === 0 ? 0 : 1.237,
                 height: 1.987,
             });
 
             box(metal, peach, 0, 9.674, 0.106, w + 0.125, 0.293, 0.311);
 
             if (i === 0) {
-                signs(1, 0, 3.443, 0.242, 4.784, 0.846);
+                const green = 0x15_74_54;
+
+                buildElevation(builder, {
+                    w: w - 0.16,
+                    z: 0.084,
+                    h: 3.13,
+                    base: 6.541,
+                    n: 2,
+                    color: sage,
+                    tile: wallFinish.render,
+                    width: 1.088,
+                    height: 1.673,
+                    seed: 3.421,
+                });
+
+                buildShopBay(builder, -1.747, 0.106, 1.116, 0.616, 2.104, {
+                    n: 2,
+                    id: 6,
+                    frame: brown,
+                    sill: 0.274,
+                });
+
+                buildChannelLetters(builder, 'РЕСО', 0.638, 4.831, 0.219, 2.145, 0.546, green);
+                box(metal, green, -0.781, 4.818, 0.271, 0.441, 0.441, 0.086, 0, 0, PI / 4);
+
+                for (const a of [0, half]) {
+                    box(metal, cream, -0.781, 4.818, 0.327, 0.072, 0.399, 0.034, 0, 0, a);
+                }
+
+                builder.panel(builder.letters('ГАРАНТИЯ'), green, 0.638, 4.393, 0.247, 2.147, 0.17);
+                buildChannelLetters(builder, 'СТРАХОВАНИЕ', 0.3, 4.021, 0.226, 2.807, 0.241, green);
+                addAddressPlate(builder, 'ФРУНЗЕ', '21', 0.273, 3.371, 0.277);
             }
         });
 
         greenHip(builder, 0, 0.047, 6.311, 6.357, 9.986, 2.226);
     });
 
-    builder.pose(-8.448, 0, -6.587, -2.054, () => {
+    builder.pose(-8.408, 0, -6.567, 2.054, () => {
         const bay = [
             [-2.241, -2.265],
             [2.247, -2.258],
@@ -259,11 +363,15 @@ export const buildFrunze21Notary = builder => {
                 buildShopBay(builder, 0, 0.143, w - 0.117, 0.733 + j * 2.965, 2.876, {
                     n: w > 2 ? 2 : 1,
                     frame: brown,
-                    id: 15,
+                    id: 1,
                     transom: 2.106,
                     tint: 0xb5_cb_d6,
                     sill: 0.066,
                 });
+            }
+
+            if (i === 3) {
+                addAddressPlate(builder, 'ФРУНЗЕ', '21', 0, 3.588, 0.364);
             }
 
             box(metal, peach, 0, 9.837, 0.134, w + 0.129, 0.269, 0.352);
@@ -279,17 +387,47 @@ export const buildFrunze21Notary = builder => {
             buildShopBay(builder, x, 0.203, 1.778, 0.144, 2.687, {
                 n: 2,
                 frame: brown,
-                id: 11,
+                id: 6,
                 sill: 0.829,
             });
+
+            if (x < 0) {
+                continue;
+            }
 
             buildShopBay(builder, x, 0.287, 1.629, 3.841, 2.721, {
                 n: 2,
                 frame: brown,
-                id: 11,
+                id: 6,
                 sill: 0.691,
             });
         }
+
+        buildChannelLetters(
+            builder,
+            'НОТАРИАЛЬНАЯ',
+            -2.441,
+            6.775,
+            0.157,
+            3.29,
+            0.336,
+            cream,
+            iron,
+            0.087,
+        );
+
+        buildChannelLetters(
+            builder,
+            'КОНТОРА',
+            -3.142,
+            6.322,
+            0.157,
+            1.885,
+            0.336,
+            cream,
+            iron,
+            0.087,
+        );
 
         rooflet(builder, 0, 4.041, 0.217, 9.671, 1.187);
 
@@ -349,7 +487,8 @@ export const buildFrunze21AAvangard = (builder, building) => {
                 buildShopBay(builder, x, 0.488, dx - 0.507, 6.241, 2.119, {
                     n: 4,
                     frame: cream,
-                    id: 8,
+                    id: 31,
+                    tint: 0x8e_ad_c0,
                     transom: 1.552,
                     sill: 0.046,
                 });
@@ -367,7 +506,7 @@ export const buildFrunze21AAvangard = (builder, building) => {
                 1.519,
             );
 
-            const door = (i === 3 || i === 2) && j === 1;
+            const door = i === 1 && j === 1;
 
             let selectedSill;
 
@@ -381,14 +520,15 @@ export const buildFrunze21AAvangard = (builder, building) => {
                 builder,
                 x,
                 0.268,
-                dx - 0.884,
+                dx - (i === 2 && j === 3 ? 1.958 : 0.884),
                 door ? 0.234 : 0.941,
                 door ? 3.264 : 2.856,
                 {
                     n: 5,
                     door: door ? 2 : -1,
                     leaves: 2,
-                    id: 9,
+                    id: 31,
+                    tint: 0x90_a5_b3,
                     depth: 3.766,
                     frame: cream,
                     sill: selectedSill,
@@ -403,15 +543,52 @@ export const buildFrunze21AAvangard = (builder, building) => {
         }
 
         if (i === 3) {
+            box(metal, iron, 6.759, 5.406, 0.522, 1.237, 2.28, 0.157);
+            rooflet(builder, 6.759, 6.961, 0.461, 1.463, 0.943);
+            buildFireEscape(builder, 6.759, 4.292, 9.769, -1, 4.775, 0x82_40_36);
+        } else if (i === 1) {
             buildChannelLetters(builder, 'АВАНГАРД', 0, 5.667, 0.524, 6.591, 0.752, blue);
             buildChannelLetters(builder, 'ШКОЛА ЕДИНОБОРСТВ', 0, 4.731, 0.524, 11.347, 0.722, blue);
-            buildChannelLetters(builder, 'ДЖИУ-ДЖИТСУ', 4.798, 6.972, 0.523, 4.819, 0.478, red);
-            addAddressPlate(builder, 'ФРУНЗЕ', '21А', -5.683, 2.932, 0.506);
-        } else if (i === 2 || i === 0) {
-            buildChannelLetters(builder, 'САМБО', -6.596, 5.231, 0.524, 3.726, 0.745, blue);
-            buildChannelLetters(builder, 'БОЕВОЕ САМБО', 0, 5.232, 0.526, 8.547, 0.717, red);
-            buildChannelLetters(builder, 'ДЗЮДО', 6.756, 5.231, 0.523, 4.038, 0.747, blue);
-        } else {
+        } else if (i === 2) {
+            builder.pose(
+                11.997,
+                2.964,
+                0.353,
+                0,
+                () => addAddressPlate(builder, 'ФРУНЗЕ', '21А', 0, 0, 0.117),
+                0.351,
+            );
+
+            const star = builder.graphic(
+                'avangard-star',
+                96,
+                96,
+                c => {
+                    c.beginPath();
+
+                    for (let j = 0; j < 10; j++) {
+                        const r = j % 2 === 0 ? 47 : 19;
+                        const a = (PI * j) / 5;
+                        c.lineTo(48 + r * Math.sin(a), 50 - r * Math.cos(a));
+                    }
+
+                    c.clip();
+                    c.fillStyle = '#283987';
+                    c.fillRect(0, 0, 48, 96);
+                    c.fillStyle = '#b2313a';
+                    c.fillRect(48, 0, 48, 96);
+                },
+                true,
+            );
+
+            for (const x of [-4.56, 4.522]) {
+                builder.panel(star, 0xff_ff_ff, x, 5.243, 0.583, 0.837, 0.827);
+            }
+
+            buildChannelLetters(builder, 'САМБО', -6.811, 5.231, 0.524, 3.523, 0.745, blue);
+            buildChannelLetters(builder, 'БОЕВОЕ САМБО', 0, 5.232, 0.526, 7.939, 0.717, red);
+            buildChannelLetters(builder, 'ДЗЮДО', 6.919, 5.231, 0.523, 3.771, 0.747, blue);
+        } else if (i === 0) {
             for (const x of [-5.614, 3.181, 6.712]) {
                 buildAirConditioner(builder, x, 5.232, 0.471);
             }

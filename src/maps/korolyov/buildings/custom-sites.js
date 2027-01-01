@@ -183,15 +183,12 @@ import {
     buildDzerzhinskogo4AOffice,
 } from '../streets/dzerzhinskogo-passage/industrial-buildings.js';
 import {buildDzerzhinskogo4A} from '../streets/dzerzhinskogo/house-4a.js';
+import {buildFrunze19Corvette} from '../streets/frunze/clinic-19.js';
 import {buildFrunze1DK2, buildFrunze1DK1} from '../streets/frunze/colosseum.js';
 import {buildFrunze21Notary, buildFrunze21AAvangard} from '../streets/frunze/corner-21.js';
 import {buildFrunzeCornerHouse, buildFrunzeVilla} from '../streets/frunze/heritage-houses.js';
 import {registerFrunzeCourt} from '../streets/frunze/historic-court/block.js';
-import {
-    buildFrunze4Podmoskovie,
-    buildFrunze17Asia,
-    buildFrunze19Corvette,
-} from '../streets/frunze/hotel-and-shops.js';
+import {buildFrunze4Podmoskovie, buildFrunze17Asia} from '../streets/frunze/hotel-and-shops.js';
 import {buildOrionBusinessCentre, buildOrionApartments} from '../streets/frunze/orion.js';
 import {buildPodlipkiMall} from '../streets/frunze/podlipki-mall.js';
 import {buildLeonovUniversityBuilding2} from '../streets/gagarina/leonov-university.js';
@@ -311,6 +308,7 @@ import {
     buildKirovaDiagonalHouse,
     buildGagarina15CornerHouse,
 } from '../streets/kirova/south-blocks.js';
+import {buildAvocadoShop} from '../streets/kominterna/avocado-shop.js';
 import {
     buildKominternaDesignersHouse,
     buildKominternaCornerHouse,
@@ -330,11 +328,7 @@ import {
     buildTsiolkovskogoWalkup,
     buildKominterna8aMarket,
 } from '../streets/kominterna/shops.js';
-import {
-    buildHalvaTeahouse,
-    buildAvocadoShop,
-    buildVictoriaShop,
-} from '../streets/kominterna/teahouse-and-shops.js';
+import {buildHalvaTeahouse, buildVictoriaShop} from '../streets/kominterna/teahouse-and-shops.js';
 import {registerKomitetskayaGarages} from '../streets/komitetskaya/garages/cooperatives.js';
 import {registerKomitetskaya3} from '../streets/komitetskaya/house-3.js';
 import {registerKomitetskayaFlats} from '../streets/komitetskaya/houses-5.js';

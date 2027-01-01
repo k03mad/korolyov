@@ -1,5 +1,9 @@
 import {addAddressPlate} from '../../../../city/architecture/apartments/fixtures.js';
-import {buildArcadeShell, buildShopBay} from '../../../../city/architecture/shopfronts/arcade.js';
+import {
+    buildArcadeShell,
+    buildShopBay,
+    fanlight,
+} from '../../../../city/architecture/shopfronts/arcade.js';
 import {
     buildAirConditioner,
     buildCargoDoor,
@@ -615,55 +619,228 @@ export const buildFrunzeStorehouse = (builder, building) => {
     );
 };
 
-export const buildFrunzePickupPoint = (builder, building) => {
-    const {box, metal} = builder;
+const buildPickupAttic = (builder, w, d) => {
+    const {box, metal, matte, skin, rod} = builder;
 
-    buildArcadeShell(builder, rectangle(building.w, building.l), 3.188, 0xbd_96_36, (i, w) => {
-        buildCladding(builder, 0, 0.123, w, -0.314, 3.153, 0xac_81_34, 0.211, 3.494, 0x72_53_35);
+    const roof = 0x58_70_60,
+        siding = 0xd7_d4_bf,
+        wood = 0x5b_40_36;
 
-        if (i === 0) {
-            box(metal, 0x3c_35_38, 0, 1.515, 0.187, w, 3.238, 0.217);
+    const eave = d / 2 + 0.24;
 
-            buildShopBay(builder, -1.141, 0.312, 1.959, 0.143, 2.335, {
-                n: 2,
-                id: 24,
-                frame: metalGray,
-                transom: 0,
-                sill: 0.967,
-            });
+    const section = [
+        [eave, 3.575],
+        [1.381, 5.876],
+        [0, 6.349],
+    ];
 
-            buildShopBay(builder, 1.324, 0.332, 1.592, 0.124, 2.356, {
-                n: 1,
-                door: 0,
-                id: 24,
-                frame: metalGray,
-                sill: 0.086,
-            });
+    for (const s of [-1, 1]) {
+        for (let i = 1; i < section.length; i++) {
+            const [a, y] = section[i - 1],
+                [b, h] = section[i];
 
-            buildChainLetters(builder, 'berries', 0, 2.791, 0.349, 5.281, 0.69, '#ffecff');
-            buildStoop(builder, 1.299, 0.368, 1.975, 0.136, 1);
-        } else if (i === 1) {
-            buildAirConditioner(builder, 1.037, 2.124, 0.155);
-            addAddressPlate(builder, 'ФРУНЗЕ', '1', -0.48, 2.221, 0.186);
+            const length = Math.hypot(a - b, h - y);
+            const pitch = s * Math.atan2(h - y, a - b);
+
+            box(
+                metal,
+                roof,
+                0,
+                (y + h) / 2,
+                (s * (a + b)) / 2,
+                w + 0.473,
+                0.119,
+                length + 0.045,
+                0,
+                pitch,
+            );
+
+            box(
+                metal,
+                siding,
+                s * (w / 2 + 0.129),
+                (y + h) / 2,
+                (a + b) / 2,
+                0.086,
+                0.165,
+                length + 0.058,
+                0,
+                Math.abs(pitch),
+            );
+
+            box(
+                metal,
+                siding,
+                s * (w / 2 + 0.129),
+                (y + h) / 2,
+                -(a + b) / 2,
+                0.086,
+                0.165,
+                length + 0.058,
+                0,
+                -Math.abs(pitch),
+            );
+
+            builder.level(138);
+
+            for (let j = 1; j < length / 0.33; j++) {
+                const t = (j * 0.33) / length;
+
+                box(
+                    metal,
+                    0x4a_63_56,
+                    0,
+                    y + (h - y) * t + 0.038,
+                    s * (a + (b - a) * t + 0.043),
+                    w + 0.385,
+                    0.05,
+                    0.058,
+                    0,
+                    pitch,
+                );
+            }
+
+            builder.level();
         }
 
-        box(metal, black, 0, 3.221, 0.132, w + 0.414, 0.147, 0.367);
+        box(metal, siding, 0, 3.519, s * (eave - 0.096), w + 0.43, 0.191, 0.248);
+
+        builder.pose((s * w) / 2, 0, 0, -s * half, () => {
+            skin(
+                matte,
+                siding,
+                section.map(([x, y]) => [
+                    [-x - 0.002, y, 0],
+                    [x + 0.002, y, 0],
+                ]),
+            );
+
+            if (s === -1) {
+                fanlight(builder, 0, 0.042, 2.067, 3.822, 1.825, {
+                    n: 4,
+                    base: 1.074,
+                    edge: wood,
+                    rail: 0.529,
+                    tint: 0x9a_91_82,
+                    id: 24,
+                });
+            }
+        });
+    }
+
+    // слуховое окно над входом со стороны Фрунзе
+    const front = eave - 0.117;
+    box(matte, siding, 0, 4.987, front - 0.617, 2.096, 1.614, 1.233);
+
+    skin(matte, siding, [
+        [
+            [-1.048, 5.787, front],
+            [1.048, 5.787, front],
+        ],
+        [
+            [-0.001, 6.258, front],
+            [0.001, 6.258, front],
+        ],
+    ]);
+
+    fanlight(builder, 0, front + 0.036, 1.367, 4.339, 1.417, {
+        n: 3,
+        base: 0.721,
+        edge: wood,
+        tint: 0x99_99_8a,
+        id: 24,
     });
 
     for (const s of [-1, 1]) {
-        box(metal, 0x64_45_39, 0, 3.702, s * 1.246, 7.562, 0.136, 2.917, 0, s * 0.389);
+        const u = s * 1.173;
+        const edge = [u, 5.803, front + 0.139];
+        const peak = [0, 6.337, front + 0.139];
+        rod(metal, siding, peak, edge, 0.108, 0.122);
 
-        builder.pose(s * 3.481, 3.167, 0, s === 1 ? -half : half, () => {
-            builder.skin(builder.matte, 0x71_50_36, [
-                [
-                    [-2.389, 0, 0],
-                    [2.389, 0, 0],
-                ],
-                [
-                    [0, 1.046, 0],
-                    [0.001, 1.046, 0],
-                ],
-            ]);
-        });
+        skin(metal, roof, [
+            [edge, peak],
+            [
+                [u, 5.803, 0.127],
+                [0, 6.337, 0.127],
+            ],
+        ]);
+
+        box(matte, siding, s * 1.043, 5.429, front - 0.719, 0.078, 0.782, 1.469);
     }
+};
+
+export const buildFrunzePickupPoint = (builder, building) => {
+    const {box, metal, panel, light, letters} = builder;
+    const {w, l} = building;
+    const graphite = 0x30_32_3b;
+
+    buildArcadeShell(builder, rectangle(w, l), 3.548, graphite, (i, width) => {
+        box(metal, graphite, 0, 1.578, 0.064, width + 0.127, 3.837, 0.137);
+        box(metal, black, 0, 0.163, 0.127, width + 0.239, 0.411, 0.118);
+
+        if (i === 0) {
+            for (const x of [-1.52, 2.182]) {
+                buildShopBay(builder, x, 0.17, 1.328, 0.084, 2.146, {
+                    n: 2,
+                    id: 24,
+                    frame: white,
+                    sill: 0.837,
+                    transom: 0,
+                });
+            }
+
+            buildShopBay(builder, 0.373, 0.196, 1.153, 0.117, 2.17, {
+                n: 1,
+                door: 0,
+                id: 24,
+                frame: white,
+                sill: 0.048,
+            });
+
+            const title = builder.graphic(
+                'frunze-pickup-letters',
+                640,
+                116,
+                ctx => {
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 102px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('wildberries', 320, 89, 618);
+                },
+                true,
+            );
+
+            panel(title, light(white), -0.274, 2.747, 0.192, 3.367, 0.62);
+            buildStoop(builder, 0.373, 0.218, 1.51, 0.122, 1);
+
+            builder.pose(
+                -2.772,
+                2.795,
+                0.137,
+                0,
+                () => addAddressPlate(builder, 'ФРУНЗЕ', '1', 0, 0, 0.143),
+                0.426,
+            );
+        } else if (i === 1) {
+            const x = 1.307;
+
+            builder.pose(
+                x,
+                2.707,
+                0.178,
+                0,
+                () => {
+                    builder.drum(metal, 0xd4_09_8b, 0, 0, 0, 0.359, 0.145, 0.359, 24);
+                },
+                1,
+                half,
+            );
+
+            panel(letters('wb'), light(white), x, 2.714, 0.273, 0.838, 0.395);
+        }
+
+        box(metal, 0xd2_d0_c4, 0, 3.486, 0.162, width + 0.354, 0.156, 0.284);
+    });
+
+    buildPickupAttic(builder, w, l);
 };

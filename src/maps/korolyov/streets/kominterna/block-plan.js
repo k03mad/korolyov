@@ -9,7 +9,7 @@ export const kominternaBuildingSpecs = [
     [2449, [3, 9, 28.255]],
     [2276, [3, 5, 16.314]],
     [2268, [5, 1, 4.452]],
-    [2447, [5, 1, 5.03]],
+    [2447, [5, 1, 5.474]],
     [2271, [5, 1, 3.84]],
     ...[2241, 2245, 2246, 2247, 2248, 2232].map(id => [id, [3, 4, 13.7]]),
     ...[2390, 2391, 2395].map(id => [id, [3, 5, 16.036]]),
@@ -108,7 +108,7 @@ export const prepareKominternaGrounds = (cityData, helpers) => {
         path(f, w + 1.326, -d - 1.458, w + 1.337, d + 3.451, 1.831);
 
         if (id === 2447) {
-            glow(f, -7.227, 5.623, 2.819);
+            glow(f, -0.812, 5.239, 2.943);
             glow(f, 6.711, 5.689, 2.981);
             path(f, -9.29, 8.011, -13.12, 8.218, 1.763);
         } else {
@@ -191,6 +191,28 @@ export const prepareKominternaGrounds = (cityData, helpers) => {
                 tree(x - 1.331, rear + 2.86, 12.642 + Math.sin(x), 6, true);
             } else if (id !== 2395) {
                 tree(x + 1.147, -d - 1.662, 9.118 + Math.cos(i + x) * 2.477, i % 2 ? 0 : 6, true);
+            }
+
+            if (id === 2248 && i === 1) {
+                const u = (-b.w * 3) / 16;
+
+                tiles(
+                    f,
+                    [
+                        [u - 1.566, -d],
+                        [u + 4.62, -d],
+                        [u + 4.624, front],
+                        [u - 1.647, front],
+                    ],
+                    1,
+                    -0.023,
+                    cityData.plantingCover,
+                );
+
+                block(f, u, -d - 1.243, 2.131, 2.073, 0.601, 'stone');
+                block(f, u + 2.663, -d - 0.772, 3.194, 1.133, 0.481, 'stone');
+                glow(f, u, -d - 0.715, 2.886);
+                continue;
             }
 
             if (id === 2390 || id === 2248 || id === 2246) {

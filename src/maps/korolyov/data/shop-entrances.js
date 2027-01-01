@@ -405,6 +405,7 @@ export const shopEntranceRecords = new Map([
             ['zdravCity', -3415.692, -591.259, 5],
         ],
     ],
+    [2248, [['planetHealth', -3316.27, -1119.75]]],
     [
         2268,
         [
@@ -483,7 +484,7 @@ export const shopEntranceRecords = new Map([
             ['vision', -3076.079, -1221.169],
         ],
     ],
-    [2447, [['avocado', -3286, -1118.6]]],
+    [2447, [['avocado', -3295.1, -1107.93]]],
     [
         2449,
         [
@@ -541,6 +542,7 @@ export const shopEntranceRecords = new Map([
             ['fourPaws', -2803, -1104],
         ],
     ],
+    [2507, [['berries', -2733.18, -1054.98]]],
     [
         2513,
         [

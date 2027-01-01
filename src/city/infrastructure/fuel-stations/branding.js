@@ -1,24 +1,31 @@
-// price columns are part of the scenery. They never make a live request
-const blue = '#0b3e8c',
-    offWhite = '#f4f4ef',
-    orange = '#eb5809';
+import {paintFuelBoard} from './price-boards.js';
+
+const offWhite = '#f4f4ef';
 
 const inks = [
-    ['TEBOIL', '#ce152c', offWhite, 'TEBOIL café', '#10287e', 0x12_1f_79, 0xc0_19_30],
-    ['ТАТНЕФТЬ', '#009650', offWhite, 'Магазин', '#008152', 0x03_75_3a, 0xd7_30_27],
-    ['ОПТИ', '#0475ce', offWhite, '', '#0b6ccb', 0x03_70_c8, 0x09_53_a7],
-    ['Газпромнефть', '#f5f5f2', '#0c4eb5', 'G-Drive', blue, 0x00_52_ab, 0x08_47_8e],
-    ['nps', '#e94634', offWhite, '24 часа', '#309939', 0x52_a9_25, 0xce_35_30],
-    ['ПЕНТАН-К', offWhite, blue, 'АЗС', blue, 0x2a_55_9e, 0x34_4c_8c],
-    ['АЗС', '#083984', offWhite, 'Магазин', blue, 0x1b_31_53, 0x20_44_73],
-    ['УНК', '#193765', offWhite, '24 часа', '#1c3970', 0x24_38_6c, 0x23_3d_67],
+    ['TEBOIL', '#ce152c', offWhite, 0x12_1f_79, 0xc0_19_30],
+    [null, null, null, 0x03_75_3a, 0x37_3c_3c],
+    ['ОПТИ', '#0475ce', offWhite, 0x03_70_c8, 0x09_53_a7],
+    ['ГАЗПРОМНЕФТЬ', '#f5f5f2', '#0c4eb5', 0x00_52_ab, 0x08_47_8e],
+    ['nps', '#ef5429', offWhite, 0x52_a9_25, 0x26_88_37],
+    [null, null, null, 0x2a_55_9e, 0x34_4c_8c],
+    [null, null, null, 0x1b_31_53, 0x20_44_73],
+    [null, null, null, 0x24_38_6c, 0x23_3d_67],
 ];
 
-const editions = [1, 0, 0, 0, 0, 0, 2, 3, 4, 5, 6, 7];
+const grades = ['95', '92', '95+', 'ДТ', '100+', '98', 'D'];
+
+const gradeColors = [
+    0x14_7b_36, 0x24_83_d6, 0xc5_43_29, 0x25_27_31, 0xb7_3d_36, 0xc5_7a_36, 0x25_27_31,
+];
+
 const sheetW = 2048;
 const sheetH = 1536;
 
-const plates = ctx => {
+// keep all boards and pump markings in one texture
+const boardWidth = stations => Math.floor(sheetW / (stations.length + 1));
+
+const plates = (ctx, stations) => {
     const rect = (col, ...args) => {
         ctx.fillStyle = col;
         ctx.fillRect(...args);
@@ -112,12 +119,12 @@ const plates = ctx => {
             ctx.fill();
             type(label, 302, 70, 76, 373, ink, '900');
         } else if (i === 4) {
-            rect('#45ad29', 0, 0, 197, 128);
+            rect('#45bd29', 0, 0, 325, 128);
             ctx.fillStyle = offWhite;
             ctx.beginPath();
-            ctx.arc(98, 95, 67, Math.PI, 0);
+            ctx.arc(150, 128, 99, Math.PI, 0);
             ctx.fill();
-            type(label, 353, 52, 135, 234, offWhite, '900');
+            type(label, 418, 62, 109, 167, offWhite, '900');
         } else {
             if (i === 0) {
                 ctx.fillStyle = offWhite;
@@ -127,7 +134,7 @@ const plates = ctx => {
                 ctx.lineTo(477, 128);
                 ctx.lineTo(455, 128);
                 ctx.fill();
-                ctx.fillStyle = inks[i][4];
+                ctx.fillStyle = '#10287e';
                 ctx.beginPath();
                 ctx.moveTo(497, 0);
                 ctx.lineTo(512, 0);
@@ -136,91 +143,40 @@ const plates = ctx => {
                 ctx.fill();
             }
 
-            if (i === 1) {
-                rect('#d92832', 0, 100, 512, 28);
-            }
-
-            type(
-                label,
-                i === 0 ? 241 : 256,
-                i === 1 ? 52 : 69,
-                i === 0 ? 97 : 84,
-                i === 0 ? 398 : 452,
-                ink,
-                i === 0 || i === 1 ? 'italic 900' : '900',
-            );
+            type(label, 241, 69, 97, 398, ink, 'italic 900');
         }
 
         ctx.restore();
     };
 
-    for (const [i, [, bg, , sub, base]] of inks.entries()) {
-        logo(i, (i % 4) * 512, 896 + Math.floor(i / 4) * 128, 512, 128);
-        ctx.save();
-        ctx.translate(i * 256, 0);
+    for (const [i, [name]] of inks.entries()) {
+        if (name) {
+            logo(i, (i % 4) * 512, 896 + Math.floor(i / 4) * 128, 512, 128);
+        }
+    }
 
-        if (i === 2) {
-            optiBoard();
-            ctx.restore();
+    const slot = boardWidth(stations);
+
+    for (const station of stations) {
+        if (!station.sign) {
             continue;
         }
 
-        rect('#bbc1c5', 0, 0, 256, 896);
-        rect(offWhite, 4, 4, 248, 888);
-        rect(base, 11, 11, 234, 874);
-        rect(bg, 11, 11, 234, 169);
+        const spec = station.signage;
 
-        logo(i, 11, 64, 234, 64);
+        for (const reverse of spec.display ? [false, true] : [false]) {
+            ctx.save();
+            ctx.translate(slot * (reverse ? stations.length : station.index), 0);
+            ctx.scale(slot / 256, 1);
 
-        rect(offWhite, 12, 177, 232, 6);
-        rect(i === 3 ? '#1e2d36' : base, 11, 183, 234, 101);
-        type(sub, 128, 236, 39, 208, i === 3 ? orange : offWhite, 'italic bold');
-        const products = ['100', '95', '92', 'ДТ'];
-
-        for (let j = 0; j < 4; j++) {
-            const v = 289 + j * 76;
-            let tag;
-
-            if (j === 0) {
-                tag = orange;
-            } else if (j === 1) {
-                tag = '#269854';
+            if (spec.kind === 2) {
+                optiBoard();
             } else {
-                tag = j === 2 ? '#206db5' : '#343847';
+                paintFuelBoard({ctx, rect, type}, spec, reverse);
             }
 
-            rect('#0d1a26', 13, v, 230, 71);
-            rect(tag, 15, v + 2, 61, 67);
-            type(products[j], 45, v + 38, 32, 55);
-            const n = [80, 69, 63, 76][j] + (i % 2);
-
-            type(
-                `${n}.${[90, 47, 18, 14, 66, 41, 95, 10][i]}`,
-                158,
-                v + 39,
-                55,
-                142,
-                '#fff6d8',
-                'bold',
-            );
-
-            for (let y = 0; y < 69; y += 4) {
-                rect('#0d1a2636', 80, v + y, 163, 1);
-            }
+            ctx.restore();
         }
-
-        rect(i === 0 ? '#b81e32' : base, 11, 611, 234, 99);
-
-        const signText = i === 0 ? 'TEBOIL+' : '24  ЧАСА';
-        type(signText, 128, 665, 36, 201, offWhite, 'italic bold');
-
-        for (let k = 0; k < 4; k++) {
-            rect(offWhite, 16 + 57 * k, 731, 51, 53);
-            type(['Р', 'WC', 'К', 'i'][k], 42 + 57 * k, 759, 31, 43, base);
-        }
-
-        type('БЕНЗИН   •   ДИЗЕЛЬ', 128, 840, 18, 209);
-        ctx.restore();
     }
 
     rect(offWhite, 1280, 1152, 256, 128);
@@ -234,14 +190,14 @@ const plates = ctx => {
     rect('#111822', 0, 1280, 512, 256);
     rect('#47606a', 16, 1296, 321, 183);
 
-    for (const [j, label] of ['СУММА', 'ЛИТРЫ', 'ЦЕНА'].entries()) {
+    for (let j = 0; j < 3; j++) {
         const top = 1301 + j * 57;
         rect('#b9cbba', 21, top, 313, 54);
-        type(label, 86, top + 29, 20, 105, '#15212f');
-        type(['0.00', '0.00', '69.90'][j], 254, top + 29, 38, 151, '#15212f');
-    }
 
-    type('ПОСЛЕ ЗАПРАВКИ ПОВЕСЬТЕ ПИСТОЛЕТ', 176, 1509, 12, 320);
+        if (j < 2) {
+            type('0.00', 254, top + 29, 38, 151, '#15212f');
+        }
+    }
 
     for (let i = 0; i < 4; i++) {
         for (let j = 0; j < 3; j++) {
@@ -253,10 +209,10 @@ const plates = ctx => {
         }
     }
 
-    for (let i = 0; i < 4; i++) {
-        const x = 512 + 128 * i;
-        rect(['#1c8734', '#0864b6', '#d34f13', '#222a36'][i], x, 1280, 128, 128);
-        type(['95', '92', '100', 'ДТ'][i], x + 64, 1347, 78, 109);
+    for (const [i, label] of grades.entries()) {
+        const x = 512 + 64 * i;
+        rect(`#${gradeColors[i].toString(16).padStart(6, '0')}`, x, 1280, 64, 128);
+        type(label, x + 32, 1347, 78, 56);
     }
 
     rect('#172473', 1024, 1280, 224, 256);
@@ -289,10 +245,6 @@ const plates = ctx => {
         }
     }
 
-    rect('#173d6b', 1760, 1280, 288, 256);
-    type('24', 1904, 1373, 137, 231);
-    type('ЧАСА', 1904, 1478, 55, 234);
-
     for (let i = 0; i < 2; i++) {
         const x = 512 + 256 * i;
         rect('#ffd531', x, 1408, 256, 128);
@@ -312,18 +264,30 @@ const plates = ctx => {
 
 const cut = (u, v, w, h) => [u + 2, v + 2, w - 4, h - 4];
 
-export const createFuelStationGraphics = (builder, s) => {
-    const atlas = builder.graphic('Табло и марки топлива', sheetW, sheetH, plates, true);
-    const i = editions[s.index];
+export const createFuelStationGraphics = (builder, s, stations) => {
+    const atlas = builder.graphic(
+        'Табло и марки топлива',
+        sheetW,
+        sheetH,
+        ctx => plates(ctx, stations),
+        true,
+    );
+
+    const i = s.signage.kind;
 
     const logo =
         i === 2
             ? cut(1152, 896, 256, 128)
             : cut((i % 4) * 512, 896 + Math.floor(i / 4) * 128, 512, 128);
 
-    const pylon = cut(i * 256, 0, 256, 896);
+    const slot = boardWidth(stations);
+
+    const pylon = side =>
+        cut((side === -1 && s.signage.display ? stations.length : s.index) * slot, 0, slot, 896);
+
     const tag = n => cut((n - 1) * 128, 1152, 128, 128);
-    const grade = n => cut(512 + 128 * n, 1280, 128, 128);
+    const grade = n => cut(512 + 64 * n, 1280, 64, 128);
+    const fuels = s.signage.grades.map(label => grades.indexOf(label));
     const terminal = cut(0, 1280, 512, 256);
 
     const face = (region, x, y, z, w, h, tint = 0xff_ff_ff) => {
@@ -344,6 +308,20 @@ export const createFuelStationGraphics = (builder, s) => {
         );
     };
 
-    const {5: tone, 6: base} = inks[i];
-    return {i, tone, base, tag, logo, pylon, grade, terminal, face};
+    const {3: tone, 4: base} = inks[i];
+
+    return {
+        i,
+        tone,
+        base,
+        tag,
+        logo,
+        pylon,
+        grade,
+        terminal,
+        face,
+        gradeColors,
+        fuels,
+        canopy: s.signage.canopy || [],
+    };
 };

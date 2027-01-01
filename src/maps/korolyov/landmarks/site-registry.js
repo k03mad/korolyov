@@ -10,6 +10,7 @@ import {applyCityLighting} from '../../../engine/lighting/materials.js';
 import {registerCarWashBays} from '../buildings/auto-services/car-washes.js';
 import {buildCoveredServicePassages} from '../buildings/covered-passages.js';
 import {registerCustomBuildingSites} from '../buildings/custom-sites.js';
+import {buildPentanStation} from '../buildings/fuel-stations/pentan.js';
 import {registerDriveThroughRestaurant} from '../buildings/restaurants/drive-through.js';
 import {registerTerraceRestaurant} from '../buildings/restaurants/terrace-and-shops.js';
 import {registerUtilityTowers} from '../buildings/utilities/power-grid.js';
@@ -194,7 +195,7 @@ export const buildKorolyovLandmarks = (world, cityData) => {
     buildCoveredServicePassages(site, cityData);
     registerDriveThroughRestaurant(site, cityData);
     registerCarWashBays(site, cityData);
-    registerFuelStations(site, cityData);
+    registerFuelStations(site, cityData, {5020: buildPentanStation});
 
     return {
         visit(x, z) {

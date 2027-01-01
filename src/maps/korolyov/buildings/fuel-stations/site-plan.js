@@ -1,5 +1,7 @@
 import {rect} from '../../../../core/planar.js';
 
+import {stationSigns} from './signage.js';
+
 const {PI} = Math,
     east = -PI * 0.5,
     west = PI * 0.5;
@@ -16,22 +18,29 @@ const sites = [
         number: '43А',
         origin: [137.06, -3155.17, 1.759],
         entry: [2683, 314.28],
-        shop: shop(9176, 15.46, 7.921, 21.64, 12.5, west, 4.493),
-        roof: roof(null, -0.29, 0.08, 19.62, 14.61, 4.66),
-        pumps: islands([-6.72, 0.23, 7.03]),
-        sign: [22.741, 19.688, 0.13],
+        shop: shop(9176, 15.46, 10.204, 21.64, 12.5, west, 4.493),
+        roof: roof(null, 0.533, 7.263, 20.42, 14.61, 4.66),
+        pumps: [
+            [1.71, 3.713, PI],
+            [1.71, 10.813, 0],
+            [-6.019, 3.713, PI],
+            [-6.019, 10.813, 0],
+        ],
+        notices: [[8.857, 19.715, 0.038, 1]],
+        sign: [33.538, 19.374, 0.13],
         paving: [
             [-21, -11.6, 20, 20.32],
             [-22, 19, 18, 26.8],
             [-18.4, 25.9, -8.4, 33],
         ],
         cuts: [
-            [2683, 1, 330, 341],
-            [2683, 1, 304, 314],
+            [2683, 1, 312, 339],
+            [2683, 1, 276.2, 285.973],
+            [2718, -1, 35.6, 48.21],
         ],
         lot: [0.02, 0.01],
         cars: [
-            [4.34, 13.69, west],
+            [30.618, 12.941, 0.063],
             [-17.77, -4.13, 0.052],
         ],
     },
@@ -243,6 +252,7 @@ const sites = [
             [-12.91, 6.27, 17.83, 13.64],
             [-2.63, 12.43, 7.13, 25.71],
         ],
+        notices: [[2.945, 21.921, 0.037, 0]],
         cuts: [[2686, 0, 22.93, 53.76]],
         lot: [1.89, -2.61],
         cars: [[11.48, 12.73, -1.56]],
@@ -253,10 +263,44 @@ const sites = [
         number: '3',
         origin: [-146.88, 853.64, 0.188],
         entry: [1786, 65.3],
-        shop: shop(5020, 16.43, 2.12, 16.36, 9.41, 1.005, 4.72),
-        roof: roof(null, -9.93, 0.7, 30.16, 11.14, 5.083),
-        pumps: islands([-20.43, -12.33, -4.41, 3.58], 0.7),
-        sign: [15.752, 22.695, 0.071],
+        shop: {
+            ...shop(5020, 19.26, 2.52, 17.23, 9.94, 1.005, 4.72),
+            // operator's desk, curved shopfront and the adjoining drive-through bays
+            outline: [
+                [-7.41, -2.61],
+                [-1.11, -2.61],
+                [0.69, -4.28],
+                [2.98, -5.02],
+                [6.91, -4.9],
+                [9.09, -3.879],
+                [10.45, -2.09],
+                [18.84, -7.42],
+                [28.07, 7.13],
+                [19.68, 12.46],
+                [12.69, 1.43],
+                [3.3, 5.25],
+                [-7.41, 4.77],
+            ],
+        },
+        roof: {
+            ...roof(null, -16.81, -1.784, 19.36, 12.04, 5.083, 0.171),
+            outline: [
+                [-27.63, 4.55],
+                [-24.21, -10.51],
+                [-7.46, -3.52],
+                [-7.46, 4.63],
+            ],
+        },
+        pumps: [
+            [-19.68, -7.14, -1.351],
+            [-20.95, -1.51, -1.351],
+            [-22.21, 4.08, -1.351],
+        ],
+        sign: [-2.9, -50.64, -0.08],
+        supports: [
+            [-8.173, -2.08],
+            [-8.173, 3.54],
+        ],
         paving: [
             [-35.64, -12.94, 15.82, 16.31],
             [9.69, -10.63, 28.59, 15.16],
@@ -267,7 +311,7 @@ const sites = [
             [1786, -1, 26.44, 93.72],
         ],
         cars: [
-            [22.38, -2.14, 1.005],
+            [1.71, -7.496, 1.66],
             [-31.84, 3.64, PI],
         ],
     },
@@ -279,7 +323,7 @@ const sites = [
         entry: [540, 214.151],
         shop: shop(2196, -32.51, -1.09, 15.5, 10, east, 4.022),
         roof: roof(2197, -13.72, -1.26, 16.13, 6.37, 4.581),
-        pumps: islands([-19.57, -13.72, -7.87], -1.26),
+        pumps: islands([-19.57, -13.72, -7.87], -1.26, PI),
         sign: [5.165, -3.797, 0.067],
         notices: [
             [8.714, -7.274, -1.871, 0],
@@ -298,7 +342,7 @@ const sites = [
         ],
     },
     {
-        name: 'УНК',
+        name: 'UNKOIL',
         street: 'улица Орджоникидзе',
         number: '5',
         origin: [-1007.46, 912.1, -1.4877],
@@ -308,6 +352,11 @@ const sites = [
         pumps: islands([-9.47, -3.18, 3.46]),
         sign: [-14.79, -9.99, -0.358],
         notices: [[0.413, -12.731, 2.923, 1]],
+        masts: [
+            [-2.63, -10.957],
+            [0.547, -10.957],
+            [3.726, -10.957],
+        ],
         paving: [
             [-20, -12.44, 18.23, 12.53],
             [-16.75, 10, 7.71, 18],
@@ -337,20 +386,24 @@ export const prepareFuelStationPlots = original => {
     const records = new Map();
 
     const stations = sites.map((site, index) => {
-        const station = {name: 'Teboil', ...site, index};
+        const station = {name: 'Teboil', ...site, index, signage: stationSigns[index]};
 
         const insert = (kind, part) => {
             const {x, z, w, d, h, a} = part;
             const id = part.id ?? structures.length;
 
-            const xy = [
-                [-1, -1],
-                [1, -1],
-                [1, 1],
-                [-1, 1],
-            ].flatMap(([s, t]) =>
-                pose(...site.origin, ...pose(x, z, a, w * s * 0.5, d * t * 0.5)).map(v => v * 10),
-            );
+            const xy = part.outline
+                ? part.outline.flatMap(([u, v]) => pose(...site.origin, u, v).map(t => t * 10))
+                : [
+                      [-1, -1],
+                      [1, -1],
+                      [1, 1],
+                      [-1, 1],
+                  ].flatMap(([s, t]) =>
+                      pose(...site.origin, ...pose(x, z, a, w * s * 0.5, d * t * 0.5)).map(
+                          v => v * 10,
+                      ),
+                  );
 
             const owner = kind === 'shop';
             const canopy = kind === 'roof';
@@ -387,7 +440,7 @@ export const prepareFuelStationPlots = original => {
 };
 
 // verges and service entrances are laid out in the coordinates of the forecourt
-const surrounds = (data, s, {estate, hedge, apron, block, entry, frame}) => {
+const surrounds = (data, s, {estate, hedge, apron, block, entry, frame, tiles, kerb}) => {
     const {f, tree, plantedBed, railing} = estate(s.f);
     const lime = 0x9c_a5_a6;
     const blue = 0x38_75_b0;
@@ -408,6 +461,34 @@ const surrounds = (data, s, {estate, hedge, apron, block, entry, frame}) => {
 
     switch (s.index) {
         case 0: {
+            apron(f, 20, -5.27, 29.683, 20.271, -0.063, data.plantingCover);
+            // the price board stands on the grass island beyond the parking spaces
+            apron(f, 27.221, 1.936, 36.711, 16.217, -0.052, data.plantingCover);
+
+            tiles(
+                f,
+                [
+                    [35.832, 0.741],
+                    [44.012, 7.311],
+                    [45.067, 29.194],
+                    [36.381, 28.187],
+                ],
+                'asphalt',
+                -0.037,
+                data.plantingCover,
+            );
+
+            kerb(
+                f,
+                [
+                    [36.154, 22.882],
+                    [36.014, 17.091],
+                    [35.144, 16.221],
+                    [27.288, 16.221],
+                ],
+                0.174,
+            );
+
             screen(-25.61, 18.1, -21.5, -19.86, 5, 11.44);
             screen(24.55, 23.12, 47.26, 22.07, 5, 10.98);
             break;
@@ -560,10 +641,14 @@ const surrounds = (data, s, {estate, hedge, apron, block, entry, frame}) => {
         [-4.711, -8.458, PI],
         [-20.583, -18.52, 0],
         [12.15, -10.173, PI],
-        [-27.722, -7.269, 0],
+        null,
         [-3.73, 9.439, PI],
         [11.52, 9.283, west],
     ][s.index];
+
+    if (!lockers) {
+        return;
+    }
 
     const [u, v, a] = lockers;
 
@@ -636,6 +721,14 @@ export const prepareFuelStationGrounds = (cityData, parts) => {
             cityData.add(b, h, material);
         };
 
+        for (const [u, v] of s.masts || []) {
+            add(u, v, 0, 0.139, 0.139, 7.597, 'rail');
+        }
+
+        for (const [u, v] of s.supports || []) {
+            add(u, v, 0, 0.691, 0.691, cap, 'rail');
+        }
+
         for (const [pumpsX, pumpsZ, pumpsAngle] of s.pumps) {
             add(pumpsX, pumpsZ, pumpsAngle, 1.202, 4.696, cap, 'rail');
             glow(f, pumpsX, pumpsZ, cap - 0.193, 0xf2_f7_ff);
@@ -657,11 +750,14 @@ export const prepareFuelStationGrounds = (cityData, parts) => {
             }
         }
 
-        const [u, v, turn] = s.sign;
-        add(u, v, turn, 0.612, 1.931, 7.583, 'rail');
+        if (s.sign) {
+            const [u, v, turn] = s.sign;
+            add(u, v, turn, 0.612, 1.931, 7.583, 'rail');
+            glow(f, u, v, 3.247, s.name === 'Teboil' ? 0xc1_dc_ff : 0x9e_c2_ff);
+        }
+
         const e = s.shop;
         glow(f, ...pose(e.x, e.z, e.a, 0, e.d * 0.5 + 0.851), 3.037, 0xff_dd_b5);
-        glow(f, u, v, 3.247, s.name === 'Teboil' ? 0xc1_dc_ff : 0x9e_c2_ff);
     }
 };
 

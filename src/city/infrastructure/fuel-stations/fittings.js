@@ -8,8 +8,9 @@ const steel = 0x9c_a1_a1,
 
 const arrows = [
     [
-        [-12.31, 13.479, 0],
-        [0.5, 19.1, PI * 0.5],
+        [-11.018, 16.414, PI * 0.5],
+        [-2.388, 16.434, PI * 0.5],
+        [4.041, 16.429, PI * 0.5],
     ],
     [
         [-5.31, 6.724, -PI * 0.5],
@@ -377,32 +378,12 @@ export const buildFuelStationFittings = (builder, s, art) => {
         });
     }
 
-    if (s.index === 11) {
-        for (let i = 0; i < 3; i++) {
-            const x = -12.92 + i * 3.47,
-                z = -10.957;
-
-            pose(x, builder.ground(x, z), z, PI, () => {
-                drum(metal, steel, 0, 3.722, 0, 0.072, 7.58, 0.027, 7);
-                box(metal, steel, -0.364, 7.467, 0, 0.936, 0.034, 0.031);
-
-                for (let j = 0; j < 5; j++) {
-                    const phi = 0.233 * Math.sin(j);
-
-                    box(
-                        builder.matte,
-                        j === 3 ? art.tone : white,
-                        -0.481,
-                        7.14 - j * 0.597,
-                        0.02,
-                        0.846,
-                        0.629,
-                        0.041,
-                        phi,
-                    );
-                }
-            });
-        }
+    for (const [x, z] of s.masts || []) {
+        pose(x, builder.ground(x, z), z, 0, () => {
+            drum(metal, white, 0, 3.722, 0, 0.072, 7.58, 0.027, 7);
+            drum(metal, steel, 0, 7.534, 0, 0.059, 0.079, 0.057, 7);
+            box(metal, steel, 0.049, 6.901, 0, 0.018, 1.272, 0.021);
+        });
     }
 
     level();

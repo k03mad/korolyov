@@ -2,6 +2,10 @@ import {buildShutter} from '../../architecture/shopfronts/fittings.js';
 import {buildChannelLetters} from '../../shops/channel-letters.js';
 import {buildShopInterior} from '../../shops/interior-glass.js';
 
+import {buildGpnShop} from './gazprom-shop.js';
+import {buildStationGlazing, buildServiceWindows} from './glazing.js';
+import {buildNpsShop} from './nps-shop.js';
+
 const {PI} = Math;
 const steel = 0x9b_9d_9a;
 const edge = 0x55_58_5a;
@@ -9,127 +13,7 @@ const ivory = 0xde_df_dc;
 const white = 0xe7_e6_de;
 const black = 0x21_25_28;
 
-const glazing = (builder, w, z, s, art) => {
-    const {box, metal, lamp, light, level, matte, pose} = builder;
-    const cafe = art.i === 3;
-    const narrow = w < 9;
-    let top;
-
-    if (cafe) {
-        top = 2.988;
-    } else {
-        top = narrow ? 2.425 : 2.73;
-    }
-
-    const h = top - 0.232;
-    const post = cafe ? black : edge;
-    let windows;
-
-    if (narrow) {
-        windows = 2;
-    } else if (w < 15) {
-        windows = 6;
-    } else {
-        windows = w < 20 ? 8 : 12;
-    }
-
-    const pitch = w / (windows + 2);
-    const door = windows * 0.5 * pitch;
-
-    for (const sign of [-1, 1]) {
-        const n = windows * 0.5;
-        const width = n * pitch;
-        const x = sign * (w * 0.5 - width * 0.5);
-        let id = sign === 1 ? 16 : 11;
-
-        if (art.i === 5 || art.i === 7) {
-            id = sign === 1 ? 26 : 7;
-        } else if (cafe) {
-            id = sign === 1 ? 4 : 11;
-        } else if (sign === -1) {
-            id = [11, 17, 26, 4, 11, 17][s.index % 6];
-        }
-
-        buildShopInterior(
-            builder,
-            id,
-            x,
-            0.265 + h * 0.5,
-            z,
-            width,
-            h,
-            0,
-            0,
-            narrow ? 1.071 : 1.877,
-            0xde_dd_d5,
-        );
-
-        box(metal, 0x64_65_5f, x, 0.214, z, width, 0.103, 0.188);
-
-        for (let i = 0; i < n; i++) {
-            const u = sign * (w * 0.5 - pitch * i);
-            box(metal, post, u, top * 0.5, z + 0.022, 0.096, top, 0.09);
-        }
-
-        level(157);
-
-        for (let j = 0; j < n; j++) {
-            const u = sign * (w * 0.5 - pitch * (j + 0.5));
-            box(matte, 0xca_cc_cd, u, 0.378, z + 0.066, 0.208, 0.073, 0.028);
-            box(metal, steel, u, 0.919, z + 0.065, pitch, 0.014, 0.025);
-
-            if (!narrow && j % 3 === 1) {
-                box(lamp, light(0xff_df_9a, 0.462), u, top - 0.116, z + 0.012, 0.697, 0.023, 0.027);
-            }
-        }
-
-        level();
-    }
-
-    buildShopInterior(
-        builder,
-        cafe ? 0 : 17,
-        0,
-        0.117 + top * 0.5,
-        z + 0.052,
-        pitch * 2,
-        top - 0.196,
-        0,
-        0,
-        2.4,
-    );
-
-    for (const i of [-1, 0, 1]) {
-        box(metal, black, i * pitch, top * 0.5, z + 0.123, 0.092, top, 0.094);
-    }
-
-    for (const y of [0.123, 2.171]) {
-        box(metal, black, 0, y, z + 0.134, pitch * 2 + 0.112, 0.126, 0.101);
-    }
-
-    box(metal, post, 0, 2.187, z + 0.068, w, 0.087, 0.114);
-    box(metal, steel, 0, 0.069, z + 0.146, pitch * 2.39, 0.14, 0.426);
-    box(metal, post, 0, top + 0.036, z + 0.078, w + 0.081, 0.138, 0.136);
-    level(129);
-
-    for (const sign of [-1, 1]) {
-        box(metal, steel, sign * 0.138, 1.176, z + 0.303, 0.033, 0.671, 0.028);
-
-        for (const y of [0.91, 1.434]) {
-            box(metal, steel, sign * 0.138, y, z + 0.235, 0.04, 0.034, 0.145);
-        }
-
-        box(metal, 0xec_c6_3c, sign * pitch * 0.5, 1.338, z + 0.073, 0.132, 0.113, 0.021);
-    }
-
-    pose(-door + pitch * 0.43, 1.713, z + 0.124, 0, () =>
-        art.face([1762, 1282, 284, 252], 0, 0, 0, 0.29, 0.26),
-    );
-
-    level();
-};
-
-// stacks of seasonal fluids, a slatted bin, and the freezer outside the mini-market
+// stacks of seasonal fluids, a slatted bin and the freezer outside the mini-market
 const crates = (builder, x, z, a, water = false) => {
     const {metal, matte, box, pose, drum} = builder;
 
@@ -177,7 +61,7 @@ const crates = (builder, x, z, a, water = false) => {
 
 // the wash bay opens onto the exit lane and has two display windows along the road
 const buildServiceBay = (builder, x, z) => {
-    const {box, metal, glass, pose, lamp, light} = builder;
+    const {box, metal, matte, glass, pose, lamp, light} = builder;
     const blue = 0x46_a3_cf;
     const blueLamp = light(0x71_c7_f4, 1.14);
     const frame = 0x27_2d_2e;
@@ -200,37 +84,98 @@ const buildServiceBay = (builder, x, z) => {
         pose(0, 0, -dir * z, dir === 1 ? PI : 0, () => {
             const doorX = (3.912 - x) * dir;
             buildShutter(builder, doorX, 0.163, 3.944, 0.038, 3.021, 0x42_49_4b, true);
-            trim((4.457 - x) * dir, 9.227);
-            box(metal, blue, (9.013 - x) * dir, 1.685, 0.17, 0.157, 3.373, 0.174);
 
-            buildChannelLetters(
-                builder,
-                'Авто',
-                doorX - 1.189,
-                3.956,
-                0.196,
-                1.711,
-                0.616,
-                0x3f_b7_e5,
-                black,
-                0.093,
-            );
+            if (dir === 1) {
+                trim(4.457 - x, 9.227);
+            } else {
+                trim(doorX, 4.474);
+            }
 
-            buildChannelLetters(
-                builder,
-                'Мойка',
-                doorX + 0.936,
-                3.956,
-                0.196,
-                2.471,
-                0.629,
-                white,
-                black,
-                0.093,
+            box(
+                metal,
+                blue,
+                dir === 1 ? 9.013 - x : doorX - 2.161,
+                1.685,
+                0.17,
+                0.157,
+                3.373,
+                0.174,
             );
 
             if (dir === 1) {
+                buildChannelLetters(
+                    builder,
+                    'Авто',
+                    doorX - 1.189,
+                    3.956,
+                    0.196,
+                    1.711,
+                    0.616,
+                    0x3f_b7_e5,
+                    black,
+                    0.093,
+                );
+
+                buildChannelLetters(
+                    builder,
+                    'Мойка',
+                    doorX + 0.936,
+                    3.956,
+                    0.196,
+                    2.471,
+                    0.629,
+                    white,
+                    black,
+                    0.093,
+                );
+
                 windowAt(0.319, 3.486);
+                windowAt(6.517, 3.486);
+
+                for (const [cy, dx] of [
+                    [0.637, 2.739],
+                    [0.552, 4.117],
+                    [2.124, 3.967],
+                ]) {
+                    box(metal, ivory, dx, cy, 0.263, 0.999, 0.81, 0.498);
+                    box(matte, edge, dx, cy, 0.526, 0.616, 0.619, 0.034);
+
+                    for (let i = 0; i < 8; i++) {
+                        box(metal, ivory, dx, cy + i * 0.076 - 0.267, 0.55, 0.633, 0.019, 0.022);
+                    }
+                }
+            } else {
+                const mark = builder.graphic(
+                    'Татнефть у мойки',
+                    384,
+                    512,
+                    ctx => {
+                        ctx.lineCap = 'round';
+                        ctx.lineWidth = 28;
+
+                        for (const [u, y, tint] of [
+                            [167, 39, '#70c01e'],
+                            [219, 114, '#d21d31'],
+                        ]) {
+                            ctx.strokeStyle = tint;
+                            ctx.beginPath();
+                            ctx.moveTo(u, y);
+                            ctx.bezierCurveTo(u + 39, y + 72, u - 47, y + 115, u - 13, y + 197);
+                            ctx.stroke();
+                        }
+
+                        ctx.font = '900 72px Arial';
+                        ctx.fillStyle = '#ed3732';
+                        ctx.textAlign = 'right';
+                        ctx.fillText('TAT', 172, 421, 139);
+                        ctx.fillStyle = '#64ba28';
+                        ctx.textAlign = 'left';
+                        ctx.fillText('NEFT', 172, 421, 188);
+                    },
+                    true,
+                );
+
+                builder.panel(mark, light(0xff_ff_ff), 2.735, 2.355, 0.19, 1.895, 2.794);
             }
 
             for (const sign of [-1, 1]) {
@@ -329,32 +274,22 @@ const optiShop = (builder, e, tone) => {
 };
 
 const outlet = (builder, s, art, e) => {
-    const {level, metal, matte, box, lamp, light, pose} = builder;
+    const {level, metal, matte, box, pose} = builder;
     const {i, tone} = art;
     const z = e.d * 0.5;
     const x = e.w * 0.5;
     const {h} = e;
-    const cafe = i === 3;
-    const wood = i === 0 || i === 4;
+    const wood = i === 0;
     const bay = art.i === 1;
     let side;
 
     if (bay) {
         side = 0x44_46_43;
-    } else if (cafe) {
-        side = 0x21_50_8a;
     } else {
         side = i === 7 ? 0x9a_ac_ba : 0xd9_da_d7;
     }
 
-    const top = wood ? 0.913 : 0.664;
-    let u;
-
-    if (cafe) {
-        u = e.w - 0.438;
-    } else {
-        u = e.w < 11 ? e.w - 0.721 : e.w - 1.383;
-    }
+    const u = e.w < 11 ? e.w - 0.721 : e.w - 1.383;
 
     let front;
 
@@ -378,78 +313,94 @@ const outlet = (builder, s, art, e) => {
         }
     }
 
-    const span = u * front;
-    const shift = bay ? -e.w * 0.261 : 0;
+    let span = u * front;
+
+    if (s.index === 5) {
+        span = e.w * 0.719;
+    } else if (s.index === 1) {
+        span = e.w * 0.763;
+    }
+
+    let shift = 0;
+
+    if (bay) {
+        shift = -e.w * 0.261;
+    } else if (s.index === 5) {
+        shift = -e.w * 0.134;
+    }
 
     pose(shift, 0, z, 0, () => {
-        glazing(builder, span, 0.058, s, art);
+        if (i === 6) {
+            buildServiceWindows(builder);
+        } else {
+            buildStationGlazing(builder, span, 0.058, s, art);
+        }
 
         if (wood) {
-            box(matte, 0x74_4f_38, 0, 3.141, 0.088, span + 0.124, 0.732, 0.107);
+            box(matte, 0x74_4f_38, 0, 3.141, 0.189, span + 0.124, 0.732, 0.107);
 
             for (const dy of [-1, 1]) {
-                box(metal, steel, 0, 3.145 + dy * 0.371, 0.158, span + 0.144, 0.065, 0.132);
+                box(metal, steel, 0, 3.145 + dy * 0.371, 0.231, span + 0.144, 0.065, 0.132);
             }
 
             level(145);
 
             for (let j = 0; j < 8; j++) {
-                box(matte, 0x5c_39_24, 0, 2.833 + j * 0.083, 0.146, span + 0.075, 0.012, 0.014);
+                box(matte, 0x5c_39_24, 0, 2.833 + j * 0.083, 0.246, span + 0.075, 0.012, 0.014);
             }
 
             level(322);
 
             buildChannelLetters(
                 builder,
-                'МИНИМАРКЕТ',
+                s.signage.shop,
                 0,
-                3.164,
-                0.176,
-                Math.min(span - 1.3, 4.914),
-                0.349,
+                3.146,
+                0.275,
+                Math.min(span * 0.366, 3.856),
+                0.292,
                 0xff_fc_f4,
                 0x57_38_27,
                 0.051,
             );
-        } else if (cafe) {
-            box(metal, 0x00_53_a9, 0, 3.782, 0.135, e.w + 0.227, 1.335, 0.236);
-            box(lamp, light(0x27_94_ee), 0, 3.145, 0.251, e.w + 0.262, 0.076, 0.044);
-            level(372);
+        } else if (bay) {
+            box(metal, 0x71_b5_37, 0, 3.187, 0.141, span + 0.189, 0.102, 0.113);
+            level(244);
 
-            const mark = builder.graphic(
-                'Кафе у АЗС',
-                1200,
-                223,
-                ctx => {
-                    ctx.fillStyle = '#ff700b';
-                    ctx.save();
-                    ctx.transform(1, 0, -0.196, 1, 39, 0);
-                    ctx.font = '900 177px Arial';
-                    ctx.fillText('G-Drive', 36, 171, 623);
-                    ctx.restore();
-                    ctx.fillStyle = '#f9ffff';
-                    ctx.font = 'bold 143px Arial';
-                    ctx.fillText('кафе', 702, 158, 477);
-                },
-                true,
+            buildChannelLetters(
+                builder,
+                'Green',
+                -0.814,
+                3.795,
+                0.172,
+                1.987,
+                0.624,
+                0x77_b3_41,
+                black,
+                0.06,
             );
 
-            builder.panel(mark, light(0xff_ff_ff, 1.32), 0.041, 3.841, 0.268, 6.803, 1.074);
-        } else {
-            const k = e.h - 0.494;
-            box(metal, tone, 0, k, 0.125, e.w * (bay ? 0.398 : 1.029), top + 0.126, 0.24);
-            level(265);
-
-            art.face(art.logo, 0, k, 0.257, Math.min(e.w * 0.641, 4.176), 0.609);
+            buildChannelLetters(
+                builder,
+                'Light',
+                0.927,
+                3.795,
+                0.172,
+                1.771,
+                0.624,
+                white,
+                black,
+                0.06,
+            );
         }
 
         level(124);
 
-        if (e.w > 9.6) {
+        if (e.w > 9.6 && wood) {
             crates(builder, -span * 0.5 + 1.771, 0.413, 0, true);
             crates(builder, Math.min(2.07, span * 0.412), 0.421, 0.066);
 
-            if (e.w > 14.1 && i !== 1) {
+            if (e.w > 14.1) {
                 crates(builder, span * 0.489 - 1.226, 0.415, 0, true);
             }
         }
@@ -459,6 +410,11 @@ const outlet = (builder, s, art, e) => {
 
     if (bay) {
         buildServiceBay(builder, x, z);
+    }
+
+    if (i === 6) {
+        box(metal, 0x25_4c_96, 0, h - 0.514, 0, e.w + 0.37, 0.796, e.d + 0.392);
+        box(metal, ivory, 0, h - 0.813, 0, e.w + 0.394, 0.084, e.d + 0.409);
     }
 
     if (i === 7) {
@@ -486,8 +442,7 @@ const outlet = (builder, s, art, e) => {
                 return;
             }
 
-            const seesWindow =
-                (s.index === 3 && dir === -1) || s.index === 0 || s.index === 5 || i === 6;
+            const seesWindow = s.index === 0 || s.index === 5 || (s.index === 3 && dir === -1);
 
             if (seesWindow) {
                 const r = z * (dir === 1 ? 0.438 : -0.39);
@@ -497,7 +452,7 @@ const outlet = (builder, s, art, e) => {
                 box(metal, white, r, 1.117, 0.141, 1.629, 0.061, 0.245);
             }
 
-            if (s.index === 3 && dir === -1) {
+            if ((s.index === 3 || s.index === 5) && dir === -1) {
                 const half = z * 0.468,
                     innerU = z - half - 0.024;
 
@@ -520,50 +475,37 @@ const outlet = (builder, s, art, e) => {
 
                 box(metal, edge, innerU, 2.196, 0.124, 2 * half, 0.083, 0.061);
             }
-
-            if (cafe || i === 5) {
-                box(metal, tone, 0, h - 0.788, 0.121, e.d + 0.246, 1.228, 0.115);
-
-                box(
-                    metal,
-                    cafe ? 0xde_6d_2a : steel,
-                    z * 0.692,
-                    h * 0.5,
-                    0.071,
-                    0.466,
-                    h - 0.066,
-                    0.216,
-                );
-            }
         });
     }
 
-    pose(0, 0, -z, PI, () => {
-        const n = Math.floor(e.w / 1.616);
+    if (!bay) {
+        pose(0, 0, -z, PI, () => {
+            const n = Math.floor(e.w / 1.616);
 
-        for (let j = 1; j < n; j++) {
-            box(metal, steel, e.w * (j / n - 0.5), h * 0.5, 0.019, 0.021, h - 0.144, 0.028);
-        }
+            for (let j = 1; j < n; j++) {
+                box(metal, steel, e.w * (j / n - 0.5), h * 0.5, 0.019, 0.021, h - 0.144, 0.028);
+            }
 
-        const door = bay ? x * 0.634 : -x * 0.562;
-        box(metal, edge, door, 1.13, 0.061, 1.193, 2.355, 0.126);
-        box(matte, steel, door, 1.117, 0.148, 1.062, 2.262, 0.055);
-        box(metal, edge, door + 0.412, 1.152, 0.191, 0.188, 0.047, 0.122);
-        box(metal, steel, door, 2.517, 0.424, 1.641, 0.121, 0.91, 0, 0.087);
-        box(metal, white, 0.16 * x, 2.764, 0.277, 0.973, 0.728, 0.431);
+            const door = -x * 0.562;
+            box(metal, edge, door, 1.13, 0.061, 1.193, 2.355, 0.126);
+            box(matte, steel, door, 1.117, 0.148, 1.062, 2.262, 0.055);
+            box(metal, edge, door + 0.412, 1.152, 0.191, 0.188, 0.047, 0.122);
+            box(metal, steel, door, 2.517, 0.424, 1.641, 0.121, 0.91, 0, 0.087);
+            box(metal, white, 0.16 * x, 2.764, 0.277, 0.973, 0.728, 0.431);
 
-        pose(
-            0.16 * x,
-            2.747,
-            0.517,
-            0,
-            () => builder.drum(matte, 0x5d_61_64, 0, 0, 0, 0.279, 0.041, 0.287, 11),
-            1,
-            PI * 0.5,
-        );
+            pose(
+                0.16 * x,
+                2.747,
+                0.517,
+                0,
+                () => builder.drum(matte, 0x5d_61_64, 0, 0, 0, 0.279, 0.041, 0.287, 11),
+                1,
+                PI * 0.5,
+            );
 
-        box(metal, steel, 0.17 * x, 2.777, 0.522, 0.611, 0.041, 0.044);
-    });
+            box(metal, steel, 0.17 * x, 2.777, 0.522, 0.611, 0.041, 0.044);
+        });
+    }
 
     for (const dir of [-1, 1]) {
         for (const outletSide of [-1, 1]) {
@@ -621,6 +563,10 @@ export const buildFuelStationShop = (builder, s, art) => {
         builder.pose(e.x, builder.ground(e.x, e.z), e.z, e.a, () => {
             if (e === s.office) {
                 office(builder, e);
+            } else if (art.i === 3) {
+                buildGpnShop(builder, s, art, e);
+            } else if (art.i === 4) {
+                buildNpsShop(builder, s, art, e);
             } else if (art.i === 2) {
                 optiShop(builder, e, art.tone);
             } else {

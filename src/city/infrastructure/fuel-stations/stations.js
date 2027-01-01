@@ -1,5 +1,6 @@
 import {createFuelStationGraphics} from './branding.js';
 import {buildFuelStationFittings} from './fittings.js';
+import {buildFuelFlame} from './flame.js';
 import {buildFuelDispenser, buildFuelPriceBoard} from './pumps.js';
 import {buildFuelStationShop} from './shop.js';
 
@@ -7,14 +8,6 @@ const {PI} = Math;
 const grey = 0x8e_91_8f;
 const white = 0xe6_e5_df;
 const aluminium = 0xb9_bc_b9;
-
-const getOffset = (low, side, center) => {
-    if (low) {
-        return 0;
-    }
-
-    return side === 0 ? -center : center;
-};
 
 // a curved glossy insert wraps around each side of the folded steel parapet
 const rim = (builder, art, width, side) => {
@@ -24,7 +17,8 @@ const rim = (builder, art, width, side) => {
     const inset = width * 0.5 - logoWidth * 0.5 - 0.045;
     const low = side % 2;
     const pumped = i === 0 || i === 7;
-    const center = low && i === 0 ? 0 : inset;
+    const hasLogo = art.canopy.includes(side);
+    const offset = -inset;
     box(metal, i === 7 ? aluminium : white, 0, 0.446, 0.013, width + 0.041, 0.858, 0.074);
 
     if (pumped) {
@@ -48,52 +42,33 @@ const rim = (builder, art, width, side) => {
             ]),
         );
 
-        if (i === 0) {
-            let x;
+        if (hasLogo) {
+            box(metal, white, offset, 0.45, 0.127, logoWidth + 0.136, 0.737, 0.107);
+            face(logo, offset, 0.455, 0.185, logoWidth, 0.703, light(0xff_ff_ff, 0.967));
+        }
 
-            if (low) {
-                x = center;
-            } else {
-                x = side === 0 ? -center : center;
+        if (i === 7 && side === 2) {
+            level(156);
+
+            for (const x of [-0.237 * width, 0.115 * width]) {
+                builder.panel(builder.letters('UNKOIL'), 0x1e_36_70, x, 0.352, 0.187, 1.281, 0.234);
             }
 
-            box(metal, white, x, 0.45, 0.127, logoWidth + 0.136, 0.737, 0.107);
-            face(logo, x, 0.455, 0.185, logoWidth, 0.703, light(0xff_ff_ff, 0.967));
+            level();
         }
     } else if (i === 1) {
         box(metal, 0x4e_aa_37, 0, 0.56, 0.122, width + 0.191, 0.671, 0.183);
         box(metal, grey, 0, 0.138, 0.119, width + 0.21, 0.217, 0.229);
 
         if (side === 0) {
-            for (const [x, y, tint] of [
-                [-0.279, 2.746, 0x16_82_4a],
-                [0.159, 2.246, 0xc0_26_3c],
-            ]) {
-                const flame = (u, v) => [
-                    x + 0.45 * Math.sin(u * 4.876 - 2.614) + v,
-                    y + u * 1.832,
-                    0.011,
-                ];
-
-                builder.skin(
-                    metal,
-                    tint,
-                    Array.from({length: 11}, (_, j) => {
-                        const u = j * 0.1;
-                        const widthAt = 0.327 * Math.sin(Math.PI * u);
-                        return [flame(u, -widthAt), flame(u, widthAt)];
-                    }),
-                );
-            }
-
-            box(metal, grey, 0, 1.754, 0, 0.071, 1.849, 0.076);
+            buildFuelFlame(builder, 0.925);
         }
     } else if (i === 2) {
         box(metal, tone, 0, 0.444, 0.087, width + 0.134, 0.903, 0.142);
         box(metal, art.base, 0, 0.092, 0.139, width + 0.143, 0.147, 0.117);
         box(lamp, light(0xd0_fa_ff, 1.229), 0, 0.473, 0.186, width + 0.25, 0.047, 0.085);
 
-        if (side === 0) {
+        if (hasLogo) {
             const shift = width * 0.307;
             box(metal, art.base, shift, 0.468, 0.206, 1.414, 1.012, 0.158);
             face(logo, shift, 0.471, 0.291, 1.359, 0.941, light(0xff_ff_ff, 0.996));
@@ -102,7 +77,7 @@ const rim = (builder, art, width, side) => {
         box(metal, art.base, 0, 0.196, 0.083, width, 0.245, 0.152);
         box(lamp, light(0x27_8b_ff, 1.411), 0, 0.193, 0.162, width, 0.105, 0.023);
 
-        if (!low || side === 1) {
+        if (hasLogo) {
             const x = low ? 0 : width * 0.5 - logoWidth * 0.5 - 0.615;
             box(metal, 0xf5_f5_ee, x, 0.762, 0.089, logoWidth + 0.12, 0.933, 0.205);
             face(logo, x, 0.761, 0.206, logoWidth, 0.891, builder.light(0xff_ff_ff));
@@ -123,16 +98,15 @@ const rim = (builder, art, width, side) => {
                 );
             }
         }
-    } else if (i === 5 || i === 6) {
-        box(metal, tone, 0, 0.622, 0.058, width + 0.073, 0.236, 0.135);
-        box(metal, tone, 0, 0.156, 0.072, width + 0.049, 0.149, 0.164);
-
-        if (low && i === 5) {
-            face(logo, 0, 0.49, 0.197, 3.257, 0.861);
-        }
+    } else if (i === 6) {
+        box(metal, tone, 0, 0.832, 0.058, width + 0.073, 0.153, 0.135);
+        box(metal, tone, 0, 0.338, 0.072, width + 0.049, 0.384, 0.164);
     } else {
-        box(metal, tone, 0, 0.128, 0.071, width, 0.117, 0.109);
-        face(logo, side % 2 ? 0 : -inset, 0.502, 0.087, logoWidth, 0.649);
+        box(metal, 0xd4_d7_d4, 0, 0.128, 0.071, width, 0.117, 0.109);
+
+        if (hasLogo) {
+            face(logo, -inset, 0.502, 0.087, logoWidth, 0.649);
+        }
     }
 
     level(228);
@@ -145,7 +119,7 @@ const rim = (builder, art, width, side) => {
             continue;
         }
 
-        if (i === 0 && Math.abs(u - getOffset(low, side, center)) < logoWidth * 0.5) {
+        if (i === 0 && hasLogo && Math.abs(u - offset) < logoWidth * 0.5) {
             continue;
         }
 
@@ -226,58 +200,33 @@ const canopy = (builder, s, art) => {
         box(metal, aluminium, -0.527, 4.039, 1.669, 9.12, 0.586, 6.17);
         box(matte, white, -0.527, 3.756, 1.669, 9.17, 0.071, 6.19);
     }
-
-    if (s.index === 9) {
-        // raised round crown over the last bay on Legostaeva
-        for (const [r, h, y, color] of [
-            [4.663, 0.717, 5.654, white],
-            [4.681, 0.215, 5.946, art.tone],
-            [4.597, 1.071, 6.561, 0x34_4c_6d],
-            [4.701, 0.138, 6.19, white],
-            [4.751, 0.672, 7.346, art.tone],
-            [4.78, 0.142, 7.72, aluminium],
-        ]) {
-            builder.drum(metal, color, 8.52, y, 1.34, r, h, r, 32);
-        }
-
-        level(220);
-
-        for (let i = 0; i < 20; i++) {
-            const canopyAngle = (i * PI) / 10;
-
-            box(
-                metal,
-                aluminium,
-                8.52 - 4.595 * Math.sin(canopyAngle),
-                6.635,
-                1.34 + 4.595 * Math.cos(canopyAngle),
-                0.089,
-                1.021,
-                0.067,
-                canopyAngle,
-            );
-        }
-
-        level();
-        box(metal, white, 8.58, 4.973, 1.34, 8.094, 0.596, 7.46);
-        box(metal, art.tone, 8.58, 4.804, 1.34, 8.14, 0.167, 7.511);
-    }
 };
 
-export const registerFuelStations = (site, data) => {
+export const registerFuelStations = (site, data, custom) => {
     for (const s of data.stations) {
         site(
             s.f,
             p => {
-                const art = createFuelStationGraphics(p, s);
-                canopy(p, s, art);
+                const art = createFuelStationGraphics(p, s, data.stations);
+                const build = custom[s.id];
+
+                if (build) {
+                    build(p, s, art);
+                } else {
+                    canopy(p, s, art);
+                    buildFuelStationShop(p, s, art);
+                }
+
                 s.pumps.forEach((v, k) => buildFuelDispenser(p, s, art, v, k));
-                buildFuelPriceBoard(p, s, art);
-                buildFuelStationShop(p, s, art);
+
+                if (s.sign) {
+                    buildFuelPriceBoard(p, s, art);
+                }
+
                 buildFuelStationFittings(p, s, art);
             },
             671,
-            39,
+            s.sign ? Math.max(39, Math.hypot(s.sign[0], s.sign[1]) + 3) : 39,
         );
     }
 };

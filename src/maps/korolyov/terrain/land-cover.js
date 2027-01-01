@@ -168,6 +168,10 @@ const channels = function* (plan, land) {
             road.greenRight = [15.14, 88.68];
         }
 
+        if (road.id === 643) {
+            road.greenRight = [143.227, 329.413];
+        }
+
         if (road.id === 637) {
             road.greenRight = [15.225, 82.809];
         }

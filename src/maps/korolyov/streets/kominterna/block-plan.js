@@ -1,4 +1,5 @@
 import {createPromenadeLayout} from '../../buildings/courtyard-layout.js';
+import {prepareKalinina3Shops} from '../kalinina/house-3-plan.js';
 import {addBuildingVolumes} from '../prospekt-korolyova/arcades/arcade-plan.js';
 
 export const kominternaBuildingSpecs = [
@@ -372,7 +373,7 @@ export const prepareKominternaGrounds = (
                 }
             }
 
-            if (main) {
+            if (id === 2395) {
                 tree(x - 5.377, front - 2.956, 11.644 + Math.sin(i), i % 2 ? 6 : 0, true);
                 tree(x + 4.846, front - 3.177, 10.611 + Math.sin(x), 0, true);
             }
@@ -383,7 +384,7 @@ export const prepareKominternaGrounds = (
                 tree(x + 1.147, -d - 1.662, 9.118 + Math.cos(i + x) * 2.477, i % 2 ? 0 : 6, true);
             }
 
-            if (id === 2395 || id === 2390 || id === 2248 || id === 2246) {
+            if (id === 2390 || id === 2248 || id === 2246) {
                 for (let j = 0; j < 6; j++) {
                     plantedBed(x - 6.714 + j * 1.03, -d - 1.974, 0.978 - 0.239 * Math.cos(i * j));
                 }
@@ -391,22 +392,7 @@ export const prepareKominternaGrounds = (
         }
 
         if (id === 2395) {
-            glow(f, -1.433, -8.514, 2.829);
-            glow(f, 9.084, -8.613, 2.96);
-
-            for (const x of [-1.433, 9.084]) {
-                block(f, x, -8.879, 3.144, 2.718, 0.68);
-                path(f, x, -10.921, x, front - 0.069, 3.26, 1);
-            }
-
-            path(f, -28.252, front, -28.527, -18.865, 2.308);
-            path(f, 17.864, front, 17.604, -18.575, 1.855);
-            hedge(f, -31.783, -15.661, -19.538, -15.812, 0.679, 11);
-            hedge(f, -15.528, -15.74, 4.663, -15.867, 0.698, 11);
-
-            for (const x of [-25.719, 21.825]) {
-                bench(x, front - 1.705, PI);
-            }
+            prepareKalinina3Shops(b, front, {f, block, glow, path, hedge, bench, tree, plantedBed});
         }
 
         if (id === 2241 || id === 2246) {

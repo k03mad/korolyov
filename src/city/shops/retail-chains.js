@@ -78,7 +78,6 @@ export const retailChains = {
     bar39: [0, "РЕСТОБАР '39", '2d292b', 'f8ecdb', '39'],
     nebo: [23, 'N E B O', '332a29', 'f7f5eb', 'NE'],
     zooopt: [19, 'ЗОООПТТОРГ.РФ', '31312f', '95c33e', 'dog'],
-    drug77: [2, 'АПТЕКА 77 ПЛЮС', '273454', 'ffffff', 'plus'],
     avocado: [17, 'АВОКАДО', '598d35', 'fff4a8', 'А'],
     socialDrug: [2, 'СОЦИАЛЬНАЯ АПТЕКА', 'f7f5eb', 'af3030', 'plus'],
     visus: [2, 'ВИЗУС', '213d79', 'ffffff', '∞'],

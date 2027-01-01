@@ -1,23 +1,13 @@
 import {wallFinish} from '../../../../city/architecture/apartments/walls.js';
 import {buildLowRiseHouse} from '../../../../city/architecture/low-rise-houses.js';
-import {buildShowcaseBay} from '../../../../city/architecture/shopfronts/buildings.js';
-import {
-    buildAirConditioner,
-    buildEntryLights,
-    buildStoop,
-} from '../../../../city/architecture/shopfronts/fixtures.js';
-import {buildStoreStrips} from '../../../../city/architecture/shopfronts/store-strips.js';
-import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
-import {buildShowcase} from '../../../../city/shops/showcase.js';
+
+import {buildKalinina3Shops} from './house-3-shops.js';
 
 const {PI} = Math;
 const iron = 0x34_36_33;
-const ink = 0x25_29_28;
 const silver = 0x99_9e_9b;
 const white = 0xe7_e6_dc;
-const yellow = 0xda_a3_2c;
 const plum = 0x79_3f_3c;
-const indigo = 0x27_36_50;
 
 // короткие площадки узких дворов между Калинина и Коминтерна
 const kalininaDoor = (builder, x, y, i, shade) => {
@@ -48,88 +38,10 @@ const kalininaDoor = (builder, x, y, i, shade) => {
     builder.level();
 };
 
-const coffee = builder => {
-    const {box, metal} = builder;
-
-    const x = 1.433,
-        y = 0.566;
-
-    box(metal, ink, x, 1.446, 0.264, 8.796, 4.117, 0.428);
-    buildShowcaseBay(builder, x, 0.506, 8.573, y, 3, 8, 3, iron, 2.373, 2);
-    box(metal, iron, x, 3.126, 0.774, 8.893, 0.713, 0.788);
-    box(metal, 0x47_49_45, x, 3.502, 0.744, 9.034, 0.083, 0.941);
-    buildChannelLetters(builder, 'КОФЕ', x - 1.635, 3.143, 1.224, 1.972, 0.439, white, iron);
-    buildChannelLetters(builder, '&', x - 0.435, 3.143, 1.222, 0.411, 0.435, yellow, iron);
-    buildChannelLetters(builder, 'КРУАССАН', x + 1.497, 3.143, 1.227, 3.253, 0.437, yellow, iron);
-    buildStoop(builder, x, 0.523, 3.055, y, 4, 0.159, 0.75, false);
-
-    for (const s of [-1, 1]) {
-        const u = x + s * 3.052;
-        box(metal, ink, u, 0.334, 0.862, 1.528, 0.121, 0.614);
-
-        for (let i = 0; i < 4; i++) {
-            box(builder.matte, yellow, u, 0.44, 0.628 + i * 0.14, 1.551, 0.085, 0.119);
-        }
-
-        for (let i = 0; i < 2; i++) {
-            box(metal, iron, u + (i - 0.5) * 1.177, 0.103, 0.921, 0.079, 0.541, 0.515);
-            box(builder.matte, yellow, u, 0.685 + i * 0.164, 0.641, 1.551, 0.143, 0.073);
-        }
-    }
-
-    buildEntryLights(builder, x, 2.743, 0.933, 7.53, 4);
-    buildShowcase(builder, 12, x - 3.858, 1.674, 0.609, 0.764, 0.754);
-};
-
-const pharmacy = builder => {
-    const {box, metal} = builder;
-
-    const x = -9.084,
-        y = 0.726;
-
-    const sign = buildStoreStrips(builder, 'seventy-seven', [
-        [
-            'АПТЕКА  ⫶  77',
-            '1f2c46',
-            'edf1f7',
-            '',
-            'italic 900 101px Arial',
-            ctx => {
-                ctx.font = 'italic 900 80px Arial';
-                ctx.fillStyle = '#efece3';
-                ctx.fillText('77', 68, 75, 93);
-                ctx.font = 'bold 18px Arial';
-                ctx.fillText('ПЛЮС', 62, 116, 91);
-            },
-        ],
-        ['9 – 21', 'eff0ea', '273650'],
-    ]);
-
-    box(builder.matte, 0xcf_b3_94, x - 0.969, 1.792, 0.148, 5.032, 3.41, 0.335);
-    buildShowcaseBay(builder, x, 0.359, 1.284, y, 2, 1, 0, white, 2.171);
-    buildShowcaseBay(builder, x - 2.224, 0.366, 2.256, y, 2, 2, -1, silver, 2.111);
-    box(metal, indigo, x, 3.202, 0.709, 3.585, 0.574, 1.654);
-    box(metal, 0x83_82_7e, x, 3.518, 0.768, 3.698, 0.069, 1.739);
-    sign(0, x, 3.216, 1.608, 3.513, 0.542);
-    sign(1, x - 0.136, 2.243, 0.489, 0.706, 0.296);
-
-    for (const s of [-1, 1]) {
-        builder.pose(x + s * 1.798, 3.189, 0.814, -s * PI * 0.5, () => {
-            builder.panel(builder.letters('77'), white, 0, 0, 0.023, 0.541, 0.392);
-
-            for (let i = 0; i < 4; i++) {
-                box(metal, white, s * 0.433, (i - 1.5) * 0.084, 0.018, 0.4, 0.034, 0.028);
-            }
-        });
-    }
-
-    buildStoop(builder, x, 0.338, 3.368, y, 5, 0.159, 1.166);
-    buildEntryLights(builder, x, 2.864, 0.988, 2.992, 2);
-};
-
 export const buildKalininaFlats = (builder, building) => {
     const {id} = building;
     const pale = id === 2390;
+    const corner = id === 2395;
     const tall = id === 2232;
 
     let color;
@@ -153,14 +65,14 @@ export const buildKalininaFlats = (builder, building) => {
     buildLowRiseHouse(builder, building, {
         sections: 4,
         color,
-        fronts: tall ? [1, 4] : [1],
-        backs: pale ? [] : [0],
+        fronts: tall || corner || pale ? [1, 4] : [1],
+        backs: corner || pale ? [1, 5] : [0],
         portal: kalininaDoor,
         base: 0.812,
         h: tall ? 2.945 : 2.808,
         cornice: 0.451,
-        door: pale ? 0x53_57_56 : 0x75_44_42,
-        liner: pale ? 0x70_6d_6a : plum,
+        door: corner ? 0x69_68_67 : 0x75_44_42,
+        liner: pale ? 0x9e_45_47 : plum,
         brick: getBrick(),
         roof: {
             hip: tall ? 5.108 : 3.85,
@@ -172,12 +84,9 @@ export const buildKalininaFlats = (builder, building) => {
         paintedRails: pale ? [0xca_c9_c1, 0x97_95_94, 0xb7_b9_b8] : undefined,
     });
 
-    if (id === 2395) {
+    if (corner) {
         builder.pose(0, 0, -building.l * 0.5, PI, () => {
-            coffee(builder);
-            pharmacy(builder);
-            buildAirConditioner(builder, -5.576, 3.821, 0.142);
-            buildAirConditioner(builder, 9.458, 3.985, 0.106);
+            buildKalinina3Shops(builder, building.l * 0.5);
         });
     }
 
@@ -187,7 +96,7 @@ export const buildKalininaFlats = (builder, building) => {
                 return;
             }
 
-            const h = id === 2395 && side === -1 ? 3.789 : 3.124;
+            const h = corner && side === -1 ? 3.789 : 3.124;
             builder.box(builder.metal, 0xbf_90_28, 0, h, 0.267, building.w, 0.064, 0.071);
             builder.level(209);
 

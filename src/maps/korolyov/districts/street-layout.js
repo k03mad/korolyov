@@ -1279,6 +1279,7 @@ const parking = function* (cityData, rnd) {
         boundary(b, loop);
     }
 
+    const kalininaSpaces = [];
     let sample = rnd;
 
     for (const road of plan.roads) {
@@ -1316,6 +1317,15 @@ const parking = function* (cityData, rnd) {
             density = 0.118;
         } else {
             density = road.local ? 0.084 : 0.022;
+        }
+
+        // одно прежнее место у бордюра входит в ряд напротив дома 3
+        if (road.id === 643) {
+            placeAngledParkingSpaces([road], (...space) => kalininaSpaces.push(space), borders);
+
+            if (kalininaSpaces.length > 0) {
+                park(...kalininaSpaces.pop());
+            }
         }
 
         if (road.id === 743) {
@@ -1460,7 +1470,13 @@ const parking = function* (cityData, rnd) {
 
     placeGlobusParkingBays(cityData, park, borders);
     placeSidingCars(cityData, park);
-    placeAngledParkingSpaces(cityData, park, borders);
+
+    placeAngledParkingSpaces(
+        plan.roads.filter(road => road.shoulders && road.id !== 643),
+        park,
+        borders,
+    );
+
     placeTrudovayaRoadCars(cityData, park);
     placeKaliningradskyPassageCars(cityData, park);
     placeFuelStationVehicles(cityData, park);
@@ -1508,6 +1524,11 @@ const parking = function* (cityData, rnd) {
     placeCrossingCars(park, createSiteFrame);
     placeStationFlatsCars(park, createSiteFrame);
     placeStationYardCars(park, createSiteFrame);
+
+    for (const space of kalininaSpaces) {
+        park(...space);
+    }
+
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

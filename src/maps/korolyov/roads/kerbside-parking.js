@@ -74,6 +74,7 @@ const aisles = [
     [578, -1, 4.59, 54.135, null, [4, 5], null, 2.795],
     [578, -1, 89.77, 132.842, null, [1, 3], null, 2.812],
     [578, -1, 211.508, 240.246, null, [0], null, 2.769],
+    [643, -1, 251.956, 323.088, 0.369, [2, 6, 9, 14, 15], null, 5.593],
     [743, -1, 102.417, 149.695, null, [3], null, 2.739],
     [743, -1, 176.291, 209.163, null, [1], null, 2.727],
     [743, -1, 210.238, 250.711, null, [1, 3], null, 2.741],
@@ -440,10 +441,10 @@ export const paintParkingAccess = ({access, c, s}, paint) => {
     ]);
 };
 
-export const placeAngledParkingSpaces = (cityData, park, borders) => {
+export const placeAngledParkingSpaces = (roads, park, borders) => {
     const {PI} = Math;
 
-    for (const r of cityData.plan.roads) {
+    for (const r of roads) {
         if (!r.shoulders) {
             continue;
         }

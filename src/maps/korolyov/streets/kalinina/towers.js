@@ -1,8 +1,4 @@
-import {
-    buildBalconies,
-    addAddressPlate,
-    buildCondenser,
-} from '../../../../city/architecture/apartments/fixtures.js';
+import {buildBalconies, buildCondenser} from '../../../../city/architecture/apartments/fixtures.js';
 import {
     buildElevation,
     wallFinish,
@@ -12,7 +8,9 @@ import {buildGlassRoof} from '../../../../city/architecture/curtain-wall.js';
 import {buildStoreStrips} from '../../../../city/architecture/shopfronts/store-strips.js';
 import {arch, gabled} from '../../../../city/architecture/vaulted-porch.js';
 import {masonryStairs} from '../../buildings/facades/civic-facades.js';
-import {buildStairwellEntryDoor} from '../kominterna/shops.js';
+
+import {buildTowerLobby, buildWingEntrance} from './tower-lobby.js';
+import {buildSplitEntrance, buildWestCellar} from './tower-stairs.js';
 
 const {PI} = Math,
     sides = [-1, 1];
@@ -289,10 +287,18 @@ const insideWall = (builder, w, seed, dir) => {
     box(metal, brown, 0, low + 0.019, 0.233, w, 0.094, 0.538);
 };
 
-const endFace = (builder, w, seed, upper) => {
+const endFace = (builder, w, seed, upper, hasPlate = false) => {
     const {box, metal} = builder;
     const floor = upper ? low : base;
-    flats(builder, 0, w, 0.178, 7, seed, 1.166, 3, honey, floor);
+
+    if (hasPlate) {
+        flats(builder, 0, w, 0.178, 1, seed, 0, 1, honey, floor);
+        flats(builder, -w / 3, w / 3, 0.183, 1, seed, 1.166, 1, honey, floor);
+        flats(builder, 0, w, 0.178, 6, seed, 1.166, 3, honey, floor + step);
+    } else {
+        flats(builder, 0, w, 0.178, 7, seed, 1.166, 3, honey, floor);
+    }
+
     flats(builder, 0.02, 3.15, 0.215, 7, seed, 1.487, 1, clay, floor);
 
     for (const s of sides) {
@@ -363,16 +369,16 @@ const basement = (builder, x, z, w) => {
     gabled(builder, x, 1.933, z + 3.34, w + 0.129, 3.409, 0.584, milk, slate, zinc, 0.114);
 };
 
-const publicEntrances = (builder, id, x, z) => {
+const publicEntrances = (builder, id, x, z, u, v) => {
     const {box} = builder;
 
     const sign = buildStoreStrips(builder, 'sigma-towers', [
-        ['СТОМАТОЛОГИЯ', 'f4f3ec', '1358a1'],
-        ['НОТАРИУС', '8b252c', 'f6dab7'],
-        ['ЛИРА', 'bd994a', 'ffffff', 'ШКОЛА МУЗЫКИ'],
-        ['ГАЛАКТИКА', '47385b', 'f3d09e', 'студия'],
-        ['ЭНТЕХНОМАШ', 'faf6eb', '307252'],
+        ['СТОМАТОЛОГИЯ', 'f4f3ec', '0a8fb6'],
+        ['НОТАРИУС', '701d26', 'f6f1e7', 'Нотариальная контора', 'bold 46px Arial'],
+        ['САЛОН ЭПИЛЯЦИИ', 'c47699', 'fff8f8', '', 'bold 78px Arial'],
     ]);
+
+    buildTowerLobby(builder, id, u, v, sign);
 
     builder.pose(-x, 0, z, 0, () => {
         const k = x * 2 - 3.277;
@@ -382,12 +388,12 @@ const publicEntrances = (builder, id, x, z) => {
 
             builder.pose(4.487, base, 0.64, 0, () => {
                 for (const s of sides) {
-                    for (const v of [0.291, 1.783]) {
-                        box(builder.matte, clay, s * 1.465, 1.548, v, 0.512, 3.155, 0.506);
+                    for (const depth of [0.291, 1.783]) {
+                        box(builder.matte, clay, s * 1.465, 1.548, depth, 0.512, 3.155, 0.506);
 
                         buildElevation(builder, {
                             x: s * 1.465,
-                            z: v + 0.259,
+                            z: depth + 0.259,
                             w: 0.515,
                             base: 0,
                             h: 3.063,
@@ -410,37 +416,59 @@ const publicEntrances = (builder, id, x, z) => {
                 gabled(builder, 0, 3.155, 2.108, 3.474, 2.328, 0.381, clay, 0x77_52_41, milk);
             });
 
-            sign(0, 8.651, 3.707, 1.491, 3.489, 0.489);
-            sign(2, 5.618, 2.541, 2.942, 0.511, 0.346);
+            box(builder.matte, wheat, 8.687, 2.618, 0.879, 3.922, 2.994, 0.994);
+
+            buildElevation(builder, {
+                x: 8.687,
+                z: 1.381,
+                w: 3.917,
+                base,
+                h: step,
+                width: 1.835,
+                height: 1.488,
+                color: wheat,
+                tile: wallFinish.whiteBrick,
+                kind: wallStyle.flat,
+            });
+
+            sign(0, 8.711, 3.825, 1.528, 3.401, 0.461);
+
+            for (const [acX, acY] of [
+                [7.248, 3.081],
+                [10.144, 2.469],
+                [10.144, 3.153],
+            ]) {
+                buildCondenser(builder, acX, acY, 1.386, 1, 0.721);
+            }
+
             basement(builder, 10.391, 0.883, 3.129);
             porch(builder, k, base, 0.322, brown, false);
 
             for (const side of sides) {
-                sign(1, k + 1.387 + side * 0.473, 2.934, 0.423, 0.722, 0.643);
+                sign(1, k + 1.432 + side * 0.398, 2.934, 0.263, 0.657, 0.545, 0.067);
             }
         } else if (id === 2272) {
-            porch(builder, 9.349, base, 1.348, 0x61_93_43);
-            sign(4, 8.351, 2.671, 1.608, 0.571, 0.608);
-            porch(builder, k - 1.144, base, 0.573, brown);
-            basement(builder, 25.389, 0.245, 2.685);
+            builder.pose(9.349, 0, 1.342, 0, () => buildSplitEntrance(builder, true));
+            builder.pose(k - 1.144, 0, 0.818, 0, () => buildSplitEntrance(builder, false));
         }
-
-        let houseNumber;
-
-        if (id === 2272) {
-            houseNumber = '6В';
-        } else {
-            houseNumber = id === 2273 ? '6А' : '6';
-        }
-
-        addAddressPlate(builder, 'КАЛИНИНА', houseNumber, 21.817, 3.073, 0.942);
     });
 
-    if (id === 2272) {
-        builder.pose(-x, 0, -12.742, PI * 0.5, () => {
-            porch(builder, 0, base, 0.317, 0x63_54_4a);
-            sign(3, 0.964, 2.589, 0.445, 0.758, 0.363);
+    if (id === 2393) {
+        builder.pose(-x + 1.231, 2.727, -z - 0.216, Math.PI, () => {
+            builder.box(builder.metal, 0xf2_f2_ea, 0, 0, 0, 1.916, 0.388, 0.071);
+            builder.panel(builder.letters('Калинина  6'), 0x42_5b_81, 0, 0, 0.047, 1.769, 0.233);
         });
+    }
+
+    if (id === 2272) {
+        builder.pose(-x, 0, -z + 3.267, PI * 0.5, () => {
+            porch(builder, 0, base, 0.317, 0x24_3a_31);
+            builder.box(builder.metal, 0xde_9f_24, 0, 3.682, 0.295, 0.498, 0.188, 0.139);
+            builder.panel(builder.letters('Подъезд №3'), 0x4c_32_20, 0, 3.714, 0.372, 0.461, 0.083);
+            builder.panel(builder.letters('кв. 52-60'), 0x4c_32_20, 0, 3.633, 0.372, 0.311, 0.051);
+        });
+
+        builder.pose(-x, 0, 4.173, PI * 0.5, () => buildWestCellar(builder));
     }
 };
 
@@ -458,7 +486,8 @@ const courtDeck = builder => {
 
             builder.pose(x, ground(x, z), z, 0, () => {
                 box(builder.matte, honey, 0, 0.817, 0, 1.571, 2.457, 1.577);
-                box(metal, brown, 0, 2.087, 0, 1.668, 0.117, 1.666);
+                box(metal, zinc, 0, 2.087, 0, 1.668, 0.117, 1.666);
+                builder.drum(metal, 0xac_a8_9d, 0, 2.267, 0, 1.217, 0.299, 0.046, 4, PI * 0.25);
 
                 for (let i = 0; i < 4; i++) {
                     builder.pose(0, 0, 0, i * PI * 0.5, () => {
@@ -581,11 +610,20 @@ export const buildKalininaTower = (builder, building) => {
                     streetside(builder, len, dir, building.seed + i * 0.182),
                 );
             } else if (i === 0 || i === 3) {
-                endFace(builder, len, building.seed + i * 0.181, false);
+                endFace(
+                    builder,
+                    len,
+                    building.seed + i * 0.181,
+                    false,
+                    building.id === 2393 && i === 0,
+                );
             } else {
                 insideWall(builder, len, building.seed + i * 0.963, i === 1 ? 1 : -1);
                 const loc = i === 1 ? len * 0.5 - 3.923 : -len * 0.5 + 3.923;
-                buildStairwellEntryDoor(builder, loc, 0.48, 0.911, brown);
+
+                builder.pose(loc, 0, 0, 0, () =>
+                    buildWingEntrance(builder, building.id, i === 1 ? 1 : -1),
+                );
             }
         });
     }
@@ -617,7 +655,7 @@ export const buildKalininaTower = (builder, building) => {
         box(builder.metal, 0x6a_48_3d, r, top + 1.396, t, 4.029, 0.089, 3.517);
     }
 
-    publicEntrances(builder, building.id, x, z);
+    publicEntrances(builder, building.id, x, z, u, v);
 
     if (building.id === 2272) {
         courtDeck(builder);

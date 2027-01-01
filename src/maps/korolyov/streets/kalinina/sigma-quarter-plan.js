@@ -37,7 +37,7 @@ const pt = (t, r) => [Math.cos(t) * r, Math.sin(t) * r];
 
 export const prepareSigmaQuarterGrounds = (
     cityData,
-    {estate, frame, tiles, path, apron, hedge, pad, block, glow, lot},
+    {estate, frame, tiles, path, apron, hedge, pad, block, glow, lot, pave},
 ) => {
     const walk = createPromenadeLayout(cityData, 817_984);
 
@@ -159,14 +159,30 @@ export const prepareSigmaQuarterGrounds = (
         [2393, 18.403, 18.203, -6.369, 5.619],
     ]) {
         const {f, tree, plantedBed, bench, railing} = estate(id, id === 2272 ? -PI * 0.5 : 0);
-        const b = cityData.architecture[id];
+        const building = cityData.architecture[id];
 
-        addBuildingVolumes(b, f, [
+        addBuildingVolumes(building, f, [
             [-x, z - 24.223, u, z, 43.085],
             [u, v, 24.223 - x, z, 43.085],
             [-x, -z, u, z - 24.223, 22.197],
             [24.223 - x, v, x, z, 22.197],
         ]);
+
+        const lobby = frame(...f.at(u, v), f.a - PI * 0.75);
+        block(lobby, 0, 1.548, 3.643, 3.648, 3.034);
+        block(lobby, 1.168, 3.726, 1.293, 0.831, 0.386);
+        block(f, u + 0.219, v - 3.611, 0.468, 3.074, 3.213);
+        block(f, u + 3.611, v - 0.218, 3.074, 0.466, 3.213);
+
+        if (id !== 2393) {
+            block(f, u + 3.173, v - 0.742, 1.447, 1.177, 0.415);
+
+            if (id === 2272) {
+                block(f, u + 0.744, v - 3.175, 1.179, 1.446, 0.411);
+            }
+        }
+
+        glow(lobby, 0, 2.935, 3.108);
 
         const porch = (porchX, porchZ, a = 0, w = 3.186) => {
             const s = frame(...f.at(porchX, porchZ), f.a + a);
@@ -175,22 +191,69 @@ export const prepareSigmaQuarterGrounds = (
         };
 
         apron(f, u - 0.338, -z - 0.155, x + 0.261, v + 0.193);
-        square(tiles, f, -x - 0.134, z - 0.121, x + 0.521, z + 5.838);
-        square(tiles, f, -x - 5.73, -z - 0.292, -x + 0.168, z + 0.041);
+
+        if (id === 2272) {
+            const cover = cityData.plantingCover;
+            pave(f, -x - 0.134, z - 0.121, x + 0.521, z + 5.838, 7);
+            pave(f, -x - 5.73, -z - 0.292, -x + 0.168, z + 0.041, 7);
+            pave(f, -x + 0.233, z + 0.148, x - 0.117, z + 4.443, 2, cover);
+            pave(f, -x - 4.555, -z + 0.133, -x - 0.122, z - 0.126, 2, cover);
+            square(tiles, f, -x + 0.221, z + 4.387, x + 0.521, z + 5.471);
+            square(tiles, f, -x - 5.561, -z + 3.226, -x - 4.362, z - 0.073);
+
+            for (const [a, b, c, e] of [
+                [-10.985, z - 0.121, -6.581, z + 4.456],
+                [10.421, z - 0.121, 16.817, z + 4.457],
+                [-x - 4.531, -z + 0.563, -x + 0.165, -z + 5.475],
+                [-x - 4.537, 2.411, -x + 0.143, 5.812],
+            ]) {
+                square(tiles, f, a, b, c, e);
+            }
+
+            for (const [a, b, h, k] of [
+                [-20.433, -8.351, 9.951, 0],
+                [-21.064, -1.774, 4.224, 3],
+                [-21.375, 8.981, 11.971, 6],
+                [-20.179, 16.471, 12.12, 0],
+                [8.501, 22.047, 6.531, 0],
+            ]) {
+                tree(a, b, h, k, true);
+                plantedBed(a - 0.537, b - 0.351, 1.118);
+            }
+
+            for (let i = 0; i < 8; i++) {
+                plantedBed(-19.616, -8.197 + i * 1.231, 0.747 + 0.217 * Math.cos(i));
+            }
+        } else {
+            square(tiles, f, -x - 0.134, z - 0.121, x + 0.521, z + 5.838);
+            square(tiles, f, -x - 5.73, -z - 0.292, -x + 0.168, z + 0.041);
+        }
+
         square(tiles, f, x - 0.154, v - 0.028, x + 4.486, z + 0.727);
         square(tiles, f, -x - 0.174, -z - 4.424, u + 0.632, -z + 0.091);
 
         if (id === 2393) {
-            path(f, u + 2.771, -z - 0.621, u + 2.757, -z + 2.271, 1.416);
-            path(f, u + 2.757, -z + 2.271, u + 3.651, -z + 5.68, 1.426);
-            path(f, u + 3.651, -z + 5.68, u + 3.651, v - 3.348, 1.429);
+            path(f, u + 2.831, -z - 0.512, u + 2.858, -z + 4.782, 1.422);
+            path(f, u + 2.858, -z + 4.782, u + 3.651, -z + 6.397, 1.426);
+            path(f, u + 3.651, -z + 6.397, u + 3.651, v - 3.348, 1.429);
         } else {
             path(f, u + 3.628, -z - 1.026, u + 3.679, v - 3.393, 1.761);
         }
 
-        path(f, u + 3.653, v - 3.314, x - 0.616, v - 3.373, 1.734);
-        block(f, u + 1.381, -z + 3.923, 2.517, 2.085, 0.923);
-        block(f, x - 3.923, v - 1.374, 2.102, 2.534, 0.923);
+        const raised = id === 2272;
+        const passage = raised ? 3.621 : 3.347;
+        const depth = raised ? 2.668 : 2.113;
+        const span = raised ? 3.361 : 4.063;
+        const h = raised ? 1.38 : 0.26;
+        path(f, u + 3.653, v - passage, x - 0.616, v - passage, 1.718);
+        block(f, u + depth * 0.5, -z + 3.923, depth, span, h);
+        block(f, x - 3.923, v - depth * 0.5, span, depth, h);
+
+        if (raised) {
+            block(f, u + 1.482, -z + 1.476, 2.388, 1.587, 1.344);
+            block(f, x - 1.473, v - 1.481, 1.584, 2.396, 1.344);
+        }
+
         glow(f, u + 1.306, -z + 3.817, 3.017);
         glow(f, x - 3.801, v - 1.348, 3.044);
 
@@ -212,24 +275,31 @@ export const prepareSigmaQuarterGrounds = (
 
         if (id === 2272) {
             pad(f, 5.673, 0.496, PI, used('1101'));
-            pad(f, 0.029, -8.664, -PI * 0.5, used('101'));
+            pad(f, 0.716, -8.664, -PI * 0.5, used('001'));
         } else if (id === 2273) {
-            pad(f, -0.047, -8.349, -PI * 0.5, used('1101'));
+            pad(f, 0.542, -8.349, -PI * 0.5, used('1100'));
             pad(f, 4.916, -0.436, PI, used('00'));
         } else {
-            pad(f, 0.305, -9.285, -PI * 0.5, used('101'));
-            pad(f, 5.727, -0.64, PI, used('1011'));
+            pad(f, 0.996, -9.285, -PI * 0.5, used('101'));
+            pad(f, 5.727, -1.299, PI, used('1011'));
         }
 
         if (id === 2272) {
-            porch(9.349 - x, z + 1.356);
-            porch(x - 4.421, z + 0.573);
-            porch(-x - 0.316, -12.742, PI * 0.5);
-            block(f, 25.389 - x, z + 1.855, 2.681, 3.509, 2.521);
-            path(f, -x + 3.147, z + 5.955, x - 2.171, z + 5.978, 1.483);
-            path(f, -x - 5.846, -z + 6.632, -x - 5.956, z - 1.715, 1.579);
-            walk(f, -x + 3.531, z + 6.066, x - 2.474, z + 6.065, 2);
-            railing(-14.862, 21.177, -14.921, 24.411, iron, 0.803, 9);
+            for (const [px, pz] of [
+                [9.349 - x, z + 1.342],
+                [x - 4.421, z + 0.818],
+            ]) {
+                block(f, px, pz + 0.711, 4.076, 1.988, 2.091);
+                block(f, px - 0.786, pz + 2.316, 1.728, 1.417, 1.516);
+                glow(f, px, pz + 1.181, 3.543);
+            }
+
+            porch(-x - 0.316, -z + 3.267, PI * 0.5);
+            block(f, -x - 2.039, 4.173, 4.122, 2.524, 2.096);
+            path(f, -x + 3.147, z + 4.852, x - 2.171, z + 4.829, 0.867);
+            path(f, -x - 4.739, -z + 5.358, -x - 5.362, z - 1.715, 1.068);
+            walk(f, -x + 3.531, z + 4.858, x - 2.474, z + 4.852, 2);
+            railing(-14.862, 21.177, -14.921, 23.112, iron, 0.803, 9);
 
             for (const [a, innerB] of [
                 [-16.253, 21.308],

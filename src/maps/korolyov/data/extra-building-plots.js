@@ -11,6 +11,7 @@ import {addVodoprovodnayaShops} from '../railway/chelyuskinskaya/vodoprovodnaya-
 import {addPlatformShed} from '../railway/podlipki-dachnye/east-parking-plan.js';
 import {addPodlipkiRestroomPlot} from '../railway/podlipki-dachnye/platform-lane-plan.js';
 import {addPodlipkiPavilion} from '../railway/podlipki-dachnye/station-square-plan.js';
+import {addWestStairwell} from '../railway/podlipki-dachnye/underpass-plan.js';
 import {addFrunzePlots} from '../streets/frunze/block-plan.js';
 import {addGrabinaServicePlots} from '../streets/grabina/colonnades/plots.js';
 import {addGrabinaMinimarket} from '../streets/grabina/minimarket-plan.js';
@@ -121,5 +122,6 @@ export const addKorolyovBuildingPlots = (structures, individual) => {
     addPodlipkiRestroomPlot(add);
     addPlatformShed(add);
     addGrabina8APlots(add);
+    addWestStairwell(add);
     return plots;
 };

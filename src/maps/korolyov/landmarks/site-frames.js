@@ -35,10 +35,7 @@ export const createSiteFrame = (x, z, a = 0) => {
 
 export const bolshevoHallFrame = createSiteFrame(103.954, -2851.04, 1.72829);
 
-export const stationEntranceFrames = [
-    createSiteFrame(-3187.639, -1224.349, -0.004),
-    createSiteFrame(-419.357, -1385.2, 3.1126),
-];
+export const bolshevoEntranceFrame = createSiteFrame(-419.357, -1385.2, 3.1126);
 
 export const kalininPalaceFrame = createSiteFrame(-3268.35, -526.8, 0.13691);
 export const palaceMosaicFrame = createSiteFrame(-3312.45, -599.1, 0.132);
@@ -757,9 +754,9 @@ export const prepareCivicSites = cityData => {
 
     furnish(garden, -5.24, 0.82, 0);
     furnish(garden, 3.54, 0.82, 0);
-    furnish(stationEntranceFrames[1], 19.576, 2.931, 1);
-    furnish(stationEntranceFrames[1], -12.148, 8.558, 2);
-    furnish(stationEntranceFrames[1], 13.36, 8.653, 2);
+    furnish(bolshevoEntranceFrame, 19.576, 2.931, 1);
+    furnish(bolshevoEntranceFrame, -12.148, 8.558, 2);
+    furnish(bolshevoEntranceFrame, 13.36, 8.653, 2);
 
     for (const u of [-18.19, 16.745]) {
         furnish(bolshevoHallFrame, u, 11.288, 2);
@@ -778,7 +775,7 @@ export const prepareCivicSites = cityData => {
 
     cityData.seating = [
         garden,
-        ...stationEntranceFrames,
+        bolshevoEntranceFrame,
         bolshevoHallFrame,
         mill,
         sergeyKorolyovMonumentFrame,
@@ -812,26 +809,15 @@ export const prepareCivicSites = cityData => {
 
     stroll(createSiteFrame(-355, -1379, -0.009), -25, -8, 26, -9, 6);
 
-    for (const [id, f] of stationEntranceFrames.entries()) {
-        for (const s of [-1, 1]) {
-            block(f, s * 4.52, 2.417, 0.392, 0.391, 3.06, 'rail');
-
-            if (id) {
-                block(f, s * 13.351, 0.817, 0.726, 0.697, 1.52, 'rail');
-            }
-        }
-
-        const tx = id ? 8.385 : -7.044;
-        const timetable = id ? -8.917 : 6.968;
-        block(f, tx, 0.917, 4.35, 1.134, 2.79);
-
-        for (const s of [-1, 1]) {
-            block(f, timetable + 1.964 * s, 0.817, 0.134, 0.147, 2.785, 'rail');
-        }
-
-        glow(f, 0, 2.731, 2.83);
-        glow(f, tx, 1.943, 2.69);
+    for (const s of [-1, 1]) {
+        block(bolshevoEntranceFrame, s * 4.52, 2.417, 0.392, 0.391, 3.06, 'rail');
+        block(bolshevoEntranceFrame, s * 13.351, 0.817, 0.726, 0.697, 1.52, 'rail');
+        block(bolshevoEntranceFrame, -8.917 + 1.964 * s, 0.817, 0.134, 0.147, 2.785, 'rail');
     }
+
+    block(bolshevoEntranceFrame, 8.385, 0.917, 4.35, 1.134, 2.79);
+    glow(bolshevoEntranceFrame, 0, 2.731, 2.83);
+    glow(bolshevoEntranceFrame, 8.385, 1.943, 2.69);
 
     const shop = cityData.architecture[5813];
     const kiosk = createSiteFrame(shop.x, shop.z, shop.a);
@@ -845,8 +831,8 @@ export const prepareCivicSites = cityData => {
     glow(kiosk, 0.735, 3.324, 2.411, 0xff_dd_9d);
     stroll(bolshevoHallFrame, -19.056, 12.41, 19.41, 12.813, 3);
     stroll(mill, -15.937, 4.273, 17.114, 4.258, 4);
-    stroll(stationEntranceFrames[1], -12.623, 4.212, 22.443, 5.697, 6);
-    stroll(stationEntranceFrames[0], -11.19, 3.086, 38.402, 3.413, 9);
+    stroll(bolshevoEntranceFrame, -12.623, 4.212, 22.443, 5.697, 6);
+    stroll(cityData.podlipki, 45.57, 39.122, 95.143, 39.016, 9);
 
     for (const s of [-1, 1]) {
         stroll(cityData.victory.f, 2.073 * s, 65, 2.055 * s + 0.342, 207.837, 6);

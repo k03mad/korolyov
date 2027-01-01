@@ -68,7 +68,7 @@ import {buildPlatformStair} from './platforms/side-stairs.js';
 import {buildParkingCanopy} from './podlipki-dachnye/east-parking.js';
 import {buildPodlipkiFootbridge} from './podlipki-dachnye/footbridge.js';
 import {buildPodlipkiStationMarket} from './podlipki-dachnye/market.js';
-import {buildNorthStairs, buildStationSeats} from './podlipki-dachnye/north-underpass.js';
+import {buildPlatformClock} from './podlipki-dachnye/platform-clock.js';
 import {buildPodlipkiShopGallery} from './podlipki-dachnye/shop-gallery.js';
 import {buildPodlipkiShoppingArcade} from './podlipki-dachnye/shopping-arcade.js';
 import {
@@ -78,6 +78,7 @@ import {
     podlipkiArcadeBuildings,
 } from './podlipki-dachnye/station-square-plan.js';
 import {buildPodlipkiStationSquare} from './podlipki-dachnye/station-square.js';
+import {buildStationStairs, buildStationSeats} from './podlipki-dachnye/underpass.js';
 import {buildPodlipkiHotel} from './podlipki-dachnye/vesta-hotel.js';
 import {buildPodlipkiVesta} from './podlipki-dachnye/vesta.js';
 import {buildPodlipkiTurnstileHall} from './podlipki/turnstiles.js';
@@ -242,6 +243,10 @@ const trainsStopHere = (builder, station) => {
     const bolshevo = id === 1 || id === 6;
     let poster;
 
+    const mountPodlipkiClock = () => {
+        poster = buildPlatformClock(builder);
+    };
+
     const mountBoard = () => {
         for (const x of [-1.828, 1.828]) {
             box(metal, steel, x, 4.277, 0, 0.092, 2.117, 0.089);
@@ -396,6 +401,10 @@ const trainsStopHere = (builder, station) => {
         }
 
         level();
+
+        if (pod && Math.abs(at.x - (north ? -3109.372 : -3200.448)) < span * 0.5) {
+            builder.pose(...pt(1.919, 0, 0), a + PI * 0.5, mountPodlipkiClock);
+        }
 
         if (city) {
             if (roof && range) {
@@ -818,10 +827,10 @@ export const buildKorolyovRailwayStations = (site, cityData) => {
     site(cityData.podlipki, buildParkingCanopy, 616, 243);
 
     for (const entrance of cityData.podlipkiStairs) {
-        site(entrance.f, p => buildNorthStairs(p, entrance), 422, 14);
+        site(entrance.f, p => buildStationStairs(p, entrance), 422, 14);
     }
 
-    site(cityData.podlipki, p => buildStationSeats(p, cityData.podlipkiSeats), 231, 87);
+    site(cityData.podlipki, p => buildStationSeats(p, cityData.podlipkiSeats), 231, 102);
     site(createSiteFrame(...kanyonPosition), buildKanyonShoppingCentre, 745, 34);
     const annex = cityData.architecture[2610];
     site(createSiteFrame(annex.x, annex.z), p => buildFrameStudio(p, annex), 601, 22);

@@ -38,7 +38,10 @@ export const buildTrainShedTruss = (builder, a, b, height, step) => {
 };
 
 // a gently curved corrugated lid, open lattice girders and suspended platform lighting
-export const buildTrainShed = (builder, {from, to, back, front, eave, rise, columns, aisles}) => {
+export const buildTrainShed = (
+    builder,
+    {from, to, back, front, eave, rise, columns, aisles, color = 0x9f_99_92},
+) => {
     const {box, metal, matte, level, ground} = builder;
 
     const x = (from + to) * 0.5,
@@ -47,7 +50,6 @@ export const buildTrainShed = (builder, {from, to, back, front, eave, rise, colu
     const y = ground(x, z) + eave;
     const span = front - back;
     const l = to - from;
-    const color = 0x9f_99_92;
     const top = k => y + rise * 4 * k * (1 - k);
     const n = 8;
 

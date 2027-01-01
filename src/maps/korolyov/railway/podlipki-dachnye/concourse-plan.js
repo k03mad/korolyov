@@ -47,14 +47,15 @@ export const podlipkiCladding = [
 
 // post centres at the front of the shopping arcade and on the track side
 export const podlipkiSouthShed = {
-    from: 45.786,
-    to: 96.775,
-    back: 29.561,
-    front: 40.931,
-    eave: 5.832,
-    rise: 0.397,
-    columns: [46.349, 55.423, 67.302, 79.162, 91.022, 96.24],
-    aisles: [30.116, 38.44],
+    from: 43.672,
+    to: 102.466,
+    back: 24.79,
+    front: 41.141,
+    eave: 5.623,
+    rise: 1.382,
+    color: 0xd4_8a_35,
+    columns: [45.921, 56.723, 67.489, 78.963, 90.23, 99.151],
+    aisles: [28.514, 40.076],
 };
 
 export const podlipkiNorthShed = {

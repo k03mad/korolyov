@@ -249,7 +249,7 @@ const canopy = (builder, half, radius) => {
     }
 };
 
-export const buildNorthStairs = (builder, {half, radius}) => {
+export const buildStationStairs = (builder, {half, radius}) => {
     const {box, metal, pose} = builder;
     surround(builder, half, radius);
     staircase(builder, half, radius);
@@ -320,8 +320,8 @@ const bench = builder => {
 export const buildStationSeats = (builder, seats) => {
     builder.level(165);
 
-    for (const [x, z] of seats) {
-        builder.pose(x, builder.ground(x, z), z, -0.019, () => bench(builder));
+    for (const [x, z, a] of seats) {
+        builder.pose(x, builder.ground(x, z), z, a, () => bench(builder));
         builder.level(165);
     }
 

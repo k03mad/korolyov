@@ -184,10 +184,39 @@ export const buildStationRow = builder => {
                 id: west ? 11 : 15,
                 n: west ? 6 : 3,
                 frame,
-                sill: west ? 0.937 : 0.087,
+                sill: 0.087,
+                door: west ? 2 : -1,
+                doorFrame: aluminium,
             });
 
             box(metal, west ? iron : 0xd9_ce_ae, 0, top - 0.544, 0.107, w + 0.174, 1.052, 0.361);
+
+            if (west) {
+                buildChannelLetters(
+                    builder,
+                    'ШАУРМА',
+                    -1.355,
+                    top - 0.568,
+                    0.323,
+                    2.426,
+                    0.467,
+                    pearl,
+                    plum,
+                );
+
+                buildChannelLetters(
+                    builder,
+                    'БУРГЕР',
+                    1.467,
+                    top - 0.568,
+                    0.323,
+                    2.187,
+                    0.467,
+                    pearl,
+                    plum,
+                );
+            }
+
             return;
         }
 

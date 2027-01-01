@@ -1,4 +1,4 @@
-import {createSiteFrame, stationEntranceFrames} from '../../landmarks/site-frames.js';
+import {createSiteFrame, bolshevoEntranceFrame} from '../../landmarks/site-frames.js';
 
 const iron = 0x34_3a_3e;
 const aluminium = 0xa7_ad_b1;
@@ -13,7 +13,7 @@ export const buildDepartureBoard = (builder, id, x, z, y) => {
     box(builder.metal, 0x35_36_40, x, y, z, 4.417, 1.396, 0.251);
     panel(screen, 0xf5_eb_d4, x, y, z + 0.136, 4.254, 1.255);
 
-    if (id === 6) {
+    if (id === 6 || id === 0) {
         panel(screen, 0xf5_eb_d4, x, y, z - 0.136, 4.254, 1.255, Math.PI);
     }
 
@@ -130,9 +130,9 @@ export const createTicketWindowGraphic = builder =>
         ctx.fillRect(0, 0, b, h);
     });
 
-const portal = (builder, id) => {
+const bolshevoPortal = builder => {
     const {w, box, metal, lamp, matte, light, panel, letters, level, ground} = builder;
-    const tone = id ? 0x13_6b_77 : 0x4c_55_5a;
+    const tone = 0x13_6b_77;
     const glow = light(0xff_ed_ca, 0.661);
 
     const front = 4.52,
@@ -177,9 +177,9 @@ const portal = (builder, id) => {
         box(lamp, glow, s * 2.087, 2.863, 1.643, 3.1, 0.048, 0.214);
     }
 
-    const u = id ? -8.917 : 6.968;
+    const u = -8.917;
     const stone = ground(u, 0.76);
-    const poster = buildDepartureBoard(builder, id, u, 0.884, 2.015 + stone);
+    const poster = buildDepartureBoard(builder, 1, u, 0.884, 2.015 + stone);
     box(metal, tone, u, 2.966 + stone, 0.962, 4.878, 0.264, 1.909);
 
     for (const s of [-1, 1]) {
@@ -211,7 +211,7 @@ const portal = (builder, id) => {
         true,
     );
 
-    const tx = id ? 8.385 : -7.044;
+    const tx = 8.385;
     const base = ground(tx, 1);
     box(metal, 0xdc_dc_ce, tx, 1.113 + base, 0.561, 4.31, 2.416, 0.737);
     box(metal, tone, tx, 2.441 + base, 0.632, 4.357, 0.543, 0.827);
@@ -232,16 +232,14 @@ const portal = (builder, id) => {
 
     level(126);
 
-    if (id) {
-        for (const s of [-1, 1]) {
-            const x = s * 13.351;
-            const y = ground(x, 0.717);
-            box(metal, 0x5a_55_4a, x, 0.788 + y, 0.813, 0.726, 1.344, 0.624);
-            box(metal, iron, x, 1.473 + y, 0.813, 0.771, 0.141, 0.684);
+    for (const s of [-1, 1]) {
+        const x = s * 13.351;
+        const y = ground(x, 0.717);
+        box(metal, 0x5a_55_4a, x, 0.788 + y, 0.813, 0.726, 1.344, 0.624);
+        box(metal, iron, x, 1.473 + y, 0.813, 0.771, 0.141, 0.684);
 
-            for (let j = -2; j <= 2; j++) {
-                box(matte, 0x94_65_49, x + j * 0.133, 0.635 + y, 1.148, 0.109, 0.947, 0.078);
-            }
+        for (let j = -2; j <= 2; j++) {
+            box(matte, 0x94_65_49, x + j * 0.133, 0.635 + y, 1.148, 0.109, 0.947, 0.078);
         }
     }
 
@@ -256,7 +254,7 @@ const portal = (builder, id) => {
             x,
             z,
             y: cityData.land(x, z),
-            k: 8135 + i * 84 + id,
+            k: 8136 + i * 84,
             a: f.a + (0.28 - i * 0.25),
         });
     }
@@ -386,9 +384,7 @@ const stores = builder => {
 };
 
 export const registerStationConcourses = (site, cityData) => {
-    for (const [id, f] of stationEntranceFrames.entries()) {
-        site(f, p => portal(p, id), 336);
-    }
+    site(bolshevoEntranceFrame, bolshevoPortal, 336);
 
     const b = cityData.architecture[5813];
     site(createSiteFrame(b.x, b.z, b.a), stores, 396);

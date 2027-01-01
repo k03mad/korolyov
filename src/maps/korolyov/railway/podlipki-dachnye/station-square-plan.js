@@ -14,7 +14,6 @@ import {prepareStoreCourts} from '../../streets/grabina/station-lane/store-court
 
 import {addPlatformCarParkPaths, preparePlatformParking, shedHeight} from './east-parking-plan.js';
 import {prepareNorthForecourt} from './north-forecourt-plan.js';
-import {prepareNorthUnderpass} from './north-underpass-plan.js';
 import {
     addPlatformLanePaths,
     platformLaneOutline,
@@ -22,6 +21,7 @@ import {
     platformModuleHeight,
     preparePlatformLane,
 } from './platform-lane-plan.js';
+import {prepareStationUnderpass, southStairOutline, southShopOutline} from './underpass-plan.js';
 
 const {PI} = Math;
 
@@ -424,6 +424,14 @@ export const getPodlipkiEntranceOutline = (i, xy) => {
         return outline(podlipkiVestaWalls);
     }
 
+    if (i === 2439) {
+        return outline(southStairOutline);
+    }
+
+    if (i === 2440) {
+        return outline(southShopOutline);
+    }
+
     if (i === 2441) {
         return outline(podlipkiStationRow);
     }
@@ -488,7 +496,7 @@ export const preparePodlipkiStationPaving = (cityData, {frame, pave, block, glow
 
     // the old diagonal sheet partition occupied the footprint of the kiosk
     cityData.replacedFences.add(312);
-    prepareNorthUnderpass(cityData, {frame, block, glow});
+    prepareStationUnderpass(cityData, {frame, block, glow});
     preparePlatformLane({wall, block, glow});
 
     for (const [id, i, x, depth, width, height] of [

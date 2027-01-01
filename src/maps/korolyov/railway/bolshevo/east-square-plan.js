@@ -1,23 +1,24 @@
 import {createPromenadeLayout} from '../../buildings/courtyard-layout.js';
 
+import {bolshevoWashBayPose, getBolshevoWorkshopOutline} from './forecourt/workshops-plan.js';
+
 const {PI} = Math;
 
 export const bolshevoEastBuildings = [
     [5806, 5, 2, 9.875, PI],
     [5815, 5, 1, 5.817, 0],
-    [5802, 5, 1, 5.804, 0],
+    [5802, 5, 1, 5.667, 0],
     [5809, 1, 1, 6.216, 0],
     [5812, 1, 1, 3.717, 0],
 ];
 
-// leave a gap between the service enclosure and the edge of platform 1
-export const bolshevoWashBayPose = [-312.27995, -1447.86984, 2.361376];
-
 export const getBolshevoEastFootprint = i => {
-    const [x, z, a] = i === 5812 ? [-312.301, -1378.1, 3.123895] : bolshevoWashBayPose;
+    if (i === 5802) {
+        return getBolshevoWorkshopOutline();
+    }
 
-    const [l, b, r, f] =
-        i === 5812 ? [-5.673, -1.561, 5.673, 4.112] : [-6.871, -8.517, 9.943, 4.817];
+    const [x, z, a] = [-312.301, -1378.1, 3.123895];
+    const [l, b, r, f] = [-5.673, -1.561, 5.673, 4.112];
 
     const c = Math.cos(a),
         s = Math.sin(a);
@@ -271,10 +272,19 @@ export const prepareBolshevoEastSquare = (
 
     {
         const f = frame(...bolshevoWashBayPose),
-            {tree} = estate(f);
+            {tree, plantedBed} = estate(f);
 
-        block(f, -6.269, 11.771, 11.736, 8.273, 4.896);
-        block(f, 4.637, 17.511, 6.894, 4.316, 3.85);
+        for (const [x, z, h] of [
+            [8.647, -4.413, 1.97],
+            [9.345, -3.501, 3.825],
+            [10.124, -5.749, 2.073],
+            [11.447, -5.365, 1.579],
+            [8.02, -5.914, 1.097],
+        ]) {
+            plantedBed(x, z, h, 2);
+        }
+
+        block(f, -9.759, -7.541, 6.134, 0.123, 1.788, 'rail');
 
         tiles(
             f,
@@ -321,6 +331,8 @@ export const prepareBolshevoEastSquare = (
             tree(x, z, 10.216, 0, true);
         }
 
-        glow(f, 10.177, 1.961, 3.962, 0xec_f8_ff);
+        glow(f, 17.941, 1.954, 3.486, 0xec_f8_ff);
+        glow(f, -5.661, -7.929, 2.896, 0xff_e5_d1);
+        glow(f, 3.636, 7.103, 3.317, 0xf0_f6_f8);
     }
 };

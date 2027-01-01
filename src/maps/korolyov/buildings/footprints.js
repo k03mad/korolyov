@@ -18,6 +18,7 @@ import {papaninParkBuildings} from '../parks/papaninskaya-dacha/grounds.js';
 import {tenistyBuildings} from '../parks/tenisty/grounds.js';
 import {tsvetaevaBuildingSpecs} from '../parks/tsvetaeva/grounds-plan.js';
 import {bolshevoEastBuildings} from '../railway/bolshevo/east-square-plan.js';
+import {addBolshevoWorkshopWalls} from '../railway/bolshevo/forecourt/workshops-plan.js';
 import {bolshevoHallBuildings} from '../railway/bolshevo/station-hall-plan.js';
 import {getBolshevoStationOutline} from '../railway/bolshevo/station-square-plan.js';
 import {
@@ -1853,6 +1854,10 @@ const walls = (building, site, add) => {
 
     if (building.id === 0) {
         return addParadPlanetWalls(building, add);
+    }
+
+    if (building.id === 5802) {
+        return addBolshevoWorkshopWalls(building, add);
     }
 
     if (building.id === 5647) {

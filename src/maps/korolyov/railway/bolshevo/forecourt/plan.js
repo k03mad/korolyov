@@ -1,6 +1,8 @@
 import {createPromenadeLayout} from '../../../buildings/courtyard-layout.js';
 import {bolshevoWarehousePosition, placeWarehouseCars} from '../warehouse-plan.js';
 
+import {bolshevoWashBayPose} from './workshops-plan.js';
+
 export const addBolshevoFruitStand = add => {
     add({
         origin: [-420.55, -1392.991, Math.PI - 0.031],
@@ -69,6 +71,15 @@ export const placeBolshevoForecourtCars = (park, frame) => {
 
     park(...alley.at(-5.279, 2.739), alley.a + Math.PI * 0.5, false, -0.023, true);
     placeWarehouseCars(park, frame);
+    const yard = frame(...bolshevoWashBayPose);
+
+    for (const [x, z, a] of [
+        [3.097, -9.244, 1.581],
+        [20.139, -4.051, 0.673],
+        [17.618, -6.258, 0.783],
+    ]) {
+        park(...yard.at(x, z), yard.a + a, false, -0.027, true);
+    }
 };
 
 const prepareEastGarden = (cityData, {estate, frame, block, pave, path, apron, tiles}) => {
@@ -220,6 +231,39 @@ export const prepareBolshevoForecourt = (cityData, helpers) => {
         -0.033,
         cover,
     );
+
+    const yard = frame(...bolshevoWashBayPose);
+
+    tiles(
+        yard,
+        [
+            [4.933, -12.265],
+            [34.141, -9.763],
+            [15.024, 23.124],
+            [3.137, 16.381],
+        ],
+        'asphalt',
+        -0.032,
+        cover,
+    );
+
+    tiles(
+        yard,
+        [
+            [13.329, -11.568],
+            [25.921, -16.664],
+            [35.362, -8.132],
+            [25.383, 0.574],
+        ],
+        'asphalt',
+        -0.027,
+        cover,
+    );
+
+    apron(yard, -12.719, -11.849, 21.384, -6.518, -0.025, cover);
+    entry(2312, -1, 44.238, 80.723);
+    entry(2302, -1, 14.916, 43.447);
+    entry(2302, -1, 45.727, 50.554);
 
     entry(2253, 1, 55.915, 92.327);
     apron(f, -19.391, 6.369, 24.363, 11.408, -0.016, cover);

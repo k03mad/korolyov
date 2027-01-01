@@ -29,11 +29,12 @@ import {buildSputnikTower} from '../streets/mariny-tsvetaevoy/sputnik.js';
 import {buildNesterenko25} from '../streets/nesterenko/office-centre.js';
 
 import {buildBolshevoDairy, buildBolshevoOrchardFencesAndMasts} from './bolshevo/dairy.js';
-import {bolshevoEastBuildings, bolshevoWashBayPose} from './bolshevo/east-square-plan.js';
+import {bolshevoEastBuildings} from './bolshevo/east-square-plan.js';
 import {buildBolshevoEastOutbuildings} from './bolshevo/east-square.js';
 import {buildBolshevoFarmersMarket} from './bolshevo/farmers-market.js';
 import {buildBolshevoFootbridge} from './bolshevo/footbridge.js';
 import {marketWingId} from './bolshevo/forecourt/shop-rows-plan.js';
+import {bolshevoWashBayPose} from './bolshevo/forecourt/workshops-plan.js';
 import {buildBolshevoMarketGarage} from './bolshevo/market-garage.js';
 import {bolshevoDairyPosition, bolshevoMarketPosition} from './bolshevo/north-market-plan.js';
 import {
@@ -673,7 +674,7 @@ export const buildKorolyovRailwayStations = (site, cityData) => {
                 : createSiteFrame(b.x, b.z, b.a + turn),
             p => buildBolshevoEastOutbuildings(p, b),
             446,
-            b.w * 0.75,
+            id === 5802 ? 26 : b.w * 0.75,
         );
     }
 

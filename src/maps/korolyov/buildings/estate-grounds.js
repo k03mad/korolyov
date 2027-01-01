@@ -247,6 +247,7 @@ import {prepareHospitalGrounds} from '../streets/tsiolkovskogo/hospital-plan.js'
 import {prepareTsiolkovskogoLyceumYards} from '../streets/tsiolkovskogo/lyceum-quarter-plan.js';
 import {prepareKompozitEntrance} from '../streets/yaroslavskiy-proezd/kompozit-plan.js';
 import {prepareHighwayCafeGrounds} from '../streets/yaroslavskoe-shosse/drive-through-plan.js';
+import {prepareStationHotelBlock} from '../streets/zheleznodorozhnaya/station-plan.js';
 
 import {createCourtyardLayout} from './courtyard-layout.js';
 import {prepareCoveredDriveways} from './covered-driveways.js';
@@ -520,6 +521,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareTorfyankaGrounds(helpers);
     prepareTorfMemorial(cityData, helpers);
     prepareSettlementTurns(cityData, helpers);
+    prepareStationHotelBlock(cityData, helpers);
     prepareClinicGrounds(cityData, helpers);
     prepareMarksaNorth(cityData, helpers);
     prepareVesta(cityData, helpers);

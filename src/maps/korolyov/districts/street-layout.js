@@ -102,6 +102,7 @@ import {placeChamberCars} from '../streets/trudovaya/chamber-plan.js';
 import {placeTrudovayaCars} from '../streets/trudovaya/houses-plan.js';
 import {placeOgonyokCars, placeTrudovayaRoadCars} from '../streets/trudovaya/ogonyok-plan.js';
 import {placeVestaCars} from '../streets/trudovaya/vesta-plan.js';
+import {placeStationHotelCars} from '../streets/zheleznodorozhnaya/station-plan.js';
 import {getLandIndex} from '../terrain/rasterization.js';
 
 const {PI} = Math;
@@ -872,8 +873,6 @@ const roadside = function* (cityData, rnd) {
                     vergeOffset = 2.75;
                 }
 
-                const verge = (road.half + shift + vergeOffset) * side;
-
                 // leave the boarding pavement at Kosmonavtov 9 and the stadium signs clear
                 let position = d;
 
@@ -881,8 +880,13 @@ const roadside = function* (cityData, rnd) {
                     position += 6.156;
                 } else if (road.id === 2683 && side < 0 && Math.abs(d - 824) < 2) {
                     position -= 3.155;
+                } else if (road.id === 2313 && side < 0 && Math.abs(d - 33.4) < 2) {
+                    // у трансформаторной опора стоит за тротуаром
+                    position = 78.853;
+                    vergeOffset = 2.346;
                 }
 
+                const verge = (road.half + shift + vergeOffset) * side;
                 let p = road.at(position, verge);
 
                 if (!road.bridge && cityData.foot(p.x, p.z, 0.272)?.type === 3) {
@@ -1602,6 +1606,7 @@ const parking = function* (cityData, rnd) {
     placeCornerHouseCars(park, createSiteFrame);
     placeFrunzeCourtCars(park, createSiteFrame);
     placeBolshevoForecourtCars(park, createSiteFrame);
+    placeStationHotelCars(park);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

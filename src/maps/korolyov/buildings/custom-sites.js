@@ -737,6 +737,7 @@ import {
     buildKompozitWorkshop,
 } from '../streets/yaroslavskiy-proezd/kompozit.js';
 import {buildYaroslavskoe101DriveThrough} from '../streets/yaroslavskoe-shosse/drive-through.js';
+import {registerStationHotelBlock} from '../streets/zheleznodorozhnaya/station-block.js';
 
 import {
     buildBolshayaKomitetskaya15,
@@ -1056,6 +1057,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerFrunzeCourt(block, site, createSiteFrame);
     registerMarksaNorth(block, site, createSiteFrame);
     registerClinicBlock(block, site, createSiteFrame);
+    registerStationHotelBlock(block);
     registerKostinoPalaceQuarterBuildings(block);
     registerCentralCourts(block, site, createSiteFrame);
     registerWorkersHouses(block);

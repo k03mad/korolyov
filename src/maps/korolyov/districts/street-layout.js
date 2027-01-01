@@ -19,6 +19,7 @@ import {parkEastCorner} from '../railway/bolshevo/school-quarter/east-corner-pla
 import {parkGrazhdanskayaCorner} from '../railway/bolshevo/school-quarter/grazhdanskaya-plan.js';
 import {parkStreetGarages} from '../railway/bolshevo/school-quarter/street-plan.js';
 import {parkSchoolYards} from '../railway/bolshevo/school-quarter/yard-plan.js';
+import {parkBalconyLane} from '../railway/bolshevo/shkolnaya-east/balcony-lane-plan.js';
 import {parkGarageCourt} from '../railway/bolshevo/shkolnaya-east/garage-court-plan.js';
 import {placeBolshevoCoaches} from '../railway/bolshevo/station-hall-plan.js';
 import {
@@ -1743,6 +1744,7 @@ const parking = function* (cityData, rnd) {
     parkSchoolYards(park, createSiteFrame);
     parkStreetGarages(park, createSiteFrame);
     parkShkolnyYards(park, createSiteFrame);
+    parkBalconyLane(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

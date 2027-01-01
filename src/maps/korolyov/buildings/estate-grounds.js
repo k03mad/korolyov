@@ -57,6 +57,7 @@ import {prepareSchoolGardens} from '../railway/bolshevo/school-quarter/garden-pl
 import {prepareGrazhdanskayaCorner} from '../railway/bolshevo/school-quarter/grazhdanskaya-plan.js';
 import {prepareSchoolStreet} from '../railway/bolshevo/school-quarter/street-plan.js';
 import {prepareSchoolYards} from '../railway/bolshevo/school-quarter/yard-plan.js';
+import {prepareBalconyLane} from '../railway/bolshevo/shkolnaya-east/balcony-lane-plan.js';
 import {prepareGarageCourt} from '../railway/bolshevo/shkolnaya-east/garage-court-plan.js';
 import {prepareWoodLane} from '../railway/bolshevo/shkolnaya-east/wood-lane-plan.js';
 import {prepareBolshevoStationSquare} from '../railway/bolshevo/station-square-plan.js';
@@ -606,6 +607,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareEastCorner(cityData, helpers);
     prepareWoodLane(cityData, helpers);
     prepareGarageCourt(cityData, helpers);
+    prepareBalconyLane(cityData, helpers);
     prepareShkolnyLaneYards(cityData, helpers);
     prepareWorkersHouses(cityData, helpers);
     prepareSchool2(cityData, helpers);

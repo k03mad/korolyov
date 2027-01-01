@@ -6,7 +6,68 @@ const blue = '#0e459c';
 const white = '#eff5fa';
 const red = '#bf2421';
 const gold = '#ffd124';
-const atlasRows = 7;
+const atlasRows = 8;
+
+const paintChildren = (ctx, tone) => {
+    ctx.fillStyle = tone;
+    ctx.strokeStyle = tone;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const stroke = (width, ...points) => {
+        ctx.beginPath();
+        ctx.lineWidth = width;
+
+        for (const [x, y] of points) {
+            ctx.lineTo(x, y);
+        }
+
+        ctx.stroke();
+    };
+
+    for (const [dx, dy, k] of [
+        [23, -15, 1],
+        [-32, 27, 0.704],
+    ]) {
+        ctx.save();
+        ctx.translate(dx, dy);
+        ctx.scale(k, k);
+        ctx.beginPath();
+        ctx.arc(-22, 0, 13, 0, 2 * Math.PI);
+        ctx.fill();
+        stroke(19, [-11, 14], [7, 42]);
+        stroke(10, [-10, 16], [-26, 37], [-44, 34]);
+        stroke(11, [-5, 18], [15, 11], [24, 27]);
+        stroke(13, [7, 43], [11, 61], [39, 60]);
+        stroke(13, [8, 40], [-17, 52], [-31, 78]);
+        ctx.restore();
+    }
+};
+
+export const buildSchoolMark = builder => {
+    const image = builder.graphic(
+        'school-warning-mark',
+        256,
+        256,
+        ctx => {
+            const tone = '#dddcd5';
+            ctx.translate(128, 128);
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 12;
+            ctx.strokeStyle = tone;
+            ctx.beginPath();
+            ctx.moveTo(-115, 99);
+            ctx.lineTo(0, -114);
+            ctx.lineTo(115, 99);
+            ctx.closePath();
+            ctx.stroke();
+            paintChildren(ctx, tone);
+        },
+        true,
+    );
+
+    builder.panel(image, 0xbc_bb_b4, 0, 0.052, 0, 1.874, 2.426, 0, -Math.PI * 0.5);
+};
 
 const plates = ctx => {
     const tile = id => {
@@ -349,21 +410,7 @@ const plates = ctx => {
     slab(249, 249, 12, '#dcf226');
     triangle(27, white);
 
-    for (const [dx, dy, k] of [
-        [23, -15, 1],
-        [-32, 27, 0.704],
-    ]) {
-        ctx.save();
-        ctx.translate(dx, dy);
-        ctx.scale(k, k);
-        round(-22, 0, 13, ink);
-        line(ink, 19, [-11, 14], [7, 42]);
-        line(ink, 10, [-10, 16], [-26, 37], [-44, 34]);
-        line(ink, 11, [-5, 18], [15, 11], [24, 27]);
-        line(ink, 13, [7, 43], [11, 61], [39, 60]);
-        line(ink, 13, [8, 40], [-17, 52], [-31, 78]);
-        ctx.restore();
-    }
+    paintChildren(ctx, ink);
 
     disc(28, white);
     ctx.font = '700 146px Arial';
@@ -384,10 +431,16 @@ const plates = ctx => {
     line(ink, 0, [-10, -88], [10, -88], [10, 37], [34, 37], [0, 95], [-34, 37], [-10, 37]);
     tile(32);
     slab(108, 242, 11, grey);
-    disc(33, white);
-    ctx.font = '700 146px Arial';
-    ctx.fillStyle = ink;
-    ctx.fillText('40', 0, 50, 157);
+
+    for (const [id, speed] of [
+        [33, '40'],
+        [35, '20'],
+    ]) {
+        disc(id, white);
+        ctx.font = '700 146px Arial';
+        ctx.fillStyle = ink;
+        ctx.fillText(speed, 0, 50, 157);
+    }
 
     tile(34);
     slab(248, 129, 12, white);
@@ -432,7 +485,7 @@ const posts = builder => {
             back = 29;
         } else if (id === 31) {
             back = 32;
-        } else if (id === 28 || id === 30 || id === 33) {
+        } else if (id === 28 || id === 30 || id === 33 || id === 35) {
             back = 13;
         } else if ((id >= 3 && id <= 5) || id === 16) {
             back = 14;
@@ -504,6 +557,11 @@ const posts = builder => {
 
 // дополнительные таблички под знаком и нижняя кромка для столкновений со стойкой
 const yardSigns = {
+    school20: [
+        [27, 3.955, 0.996],
+        [35, 3.026, 0.815],
+        [34, 2.402, 0.742],
+    ],
     school40: [
         [27, 3.664, 0.996],
         [33, 2.733, 0.814],

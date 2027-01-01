@@ -254,6 +254,7 @@ import {buildMegalitComplex} from '../streets/kalinina/megalit.js';
 import {buildNovayaZarya} from '../streets/kalinina/novaya-zarya.js';
 import {registerPostOfficeBlock} from '../streets/kalinina/post-office-block.js';
 import {buildSigmaBusinessCenter} from '../streets/kalinina/sigma-center.js';
+import {buildStationFlats} from '../streets/kalinina/station-flats.js';
 import {buildKalininaTower} from '../streets/kalinina/towers.js';
 import {buildKaliningradskayaYardFixtures} from '../streets/kaliningradskaya/courtyard-lighting.js';
 import {buildHardwareStore} from '../streets/kaliningradskaya/hardware-store.js';
@@ -1222,7 +1223,10 @@ export const registerCustomBuildingSites = (site, cityData) => {
         block(id, buildKominternaShopRow, id === 2241 ? Math.PI : 0, 1288);
     }
 
-    for (const id of [2390, 2391, 2395, 2399, 2232]) {
+    block(2399, buildStationFlats, Math.PI, 1212);
+    block(2406, buildStationFlats, 0, 1212);
+
+    for (const id of [2390, 2391, 2395, 2232]) {
         block(id, buildKalininaFlats, id === 2390 ? Math.PI : 0, 1212);
     }
 

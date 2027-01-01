@@ -56,6 +56,7 @@ import {alignStationCourt} from '../streets/grabina/fire-station/forecourt-plan.
 import {addStationLane} from '../streets/grabina/station-lane/drive-plan.js';
 import {addGrabinaDrives} from '../streets/grabina/tower-drives.js';
 import {adjustIsaevaDriveways} from '../streets/isaeva/houses-2-10-plan.js';
+import {alignStationFlatsDrive} from '../streets/kalinina/station-flats-plan.js';
 import {alignKomitetskayaCourt} from '../streets/komitetskaya/houses-5-plan.js';
 import {prepareKomitetskayaApproach} from '../streets/komitetskaya/sports/approach.js';
 import {prepareKaruselDrive} from '../streets/komsomolskaya/karusel-drive.js';
@@ -410,6 +411,7 @@ const tapers = plan => {
 export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     const {links, names, sides, furniture} = JSON.parse(roadData);
     addPodlipkiStationApproaches(links, sides);
+    alignStationFlatsDrive(links);
     turnarounds(links);
     const connect = applyAqueductDetour(links, sides, furniture);
     connectDzerzhinskogoYards(links);

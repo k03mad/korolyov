@@ -130,36 +130,17 @@ const pharmacy = builder => {
 export const buildKalininaFlats = (builder, building) => {
     const {id} = building;
     const pale = id === 2390;
-    const ochre = id === 2399;
     const tall = id === 2232;
 
     let color;
 
     if (pale) {
         color = 0xe1_db_ce;
-    } else if (ochre) {
-        color = 0xd4_b6_87;
     } else if (id === 2391) {
         color = 0xbf_a3_80;
     } else {
         color = tall ? 0xea_d6_ac : 0xc2_b3_9f;
     }
-
-    let shade;
-
-    if (pale) {
-        shade = 0x53_57_56;
-    } else {
-        shade = ochre ? 0x47_47_44 : 0x75_44_42;
-    }
-
-    const getPaintedRails = () => {
-        if (pale) {
-            return [0xca_c9_c1, 0x97_95_94, 0xb7_b9_b8];
-        }
-
-        return ochre ? [0x56_67_74, 0xc0_ad_99, 0x92_67_4d] : undefined;
-    };
 
     const getBrick = () => {
         if (tall) {
@@ -178,7 +159,7 @@ export const buildKalininaFlats = (builder, building) => {
         base: 0.812,
         h: tall ? 2.945 : 2.808,
         cornice: 0.451,
-        door: shade,
+        door: pale ? 0x53_57_56 : 0x75_44_42,
         liner: pale ? 0x70_6d_6a : plum,
         brick: getBrick(),
         roof: {
@@ -188,7 +169,7 @@ export const buildKalininaFlats = (builder, building) => {
             guards: !tall,
             flues: 5,
         },
-        paintedRails: getPaintedRails(),
+        paintedRails: pale ? [0xca_c9_c1, 0x97_95_94, 0xb7_b9_b8] : undefined,
     });
 
     if (id === 2395) {

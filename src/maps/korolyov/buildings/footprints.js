@@ -60,6 +60,7 @@ import {getIsaevaSquareOutline, isaevaPassageShops} from '../streets/isaeva/stat
 import {MEGALIT_TOTAL_HEIGHT as megalitHigh} from '../streets/kalinina/megalit-plan.js';
 import {postOfficeBlockBuildings} from '../streets/kalinina/post-office-plan.js';
 import {sigmaQuarterBuildings} from '../streets/kalinina/sigma-quarter-plan.js';
+import {stationFlats} from '../streets/kalinina/station-flats-plan.js';
 import {getKaliningradskaya17Block1Outline} from '../streets/kaliningradskaya/house-17-1-plan.js';
 import {getKaliningradskaya17Block2Outline} from '../streets/kaliningradskaya/house-17-2-plan.js';
 import {
@@ -617,6 +618,7 @@ export const customBuildingIds = new Set([
     1663,
     ...leninaResidentialSpecs.map(v => v[0]),
     ...kirovaEndBuildingSpecs.map(v => v[0]),
+    ...stationFlats.map(v => v[0]),
     ...kominternaBuildingSpecs.map(v => v[0]),
     ...boldyrevaBuildingSpecs.map(v => v[0]),
     ...bankLots.map(v => v[0]),
@@ -1098,6 +1100,7 @@ const exceptions = new Map([
     [1663, [4, 2, 10.44]],
     ...leninaResidentialSpecs,
     ...kirovaEndBuildingSpecs,
+    ...stationFlats,
     ...kominternaBuildingSpecs,
     ...boldyrevaBuildingSpecs,
     ...bankLots,

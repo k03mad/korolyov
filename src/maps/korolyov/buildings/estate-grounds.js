@@ -106,6 +106,7 @@ import {prepareIsaevaNorthSide} from '../streets/isaeva/north-side-plan.js';
 import {prepareMegalitPlaza} from '../streets/kalinina/megalit-plan.js';
 import {preparePostOfficeGrounds} from '../streets/kalinina/post-office-plan.js';
 import {prepareSigmaQuarterGrounds} from '../streets/kalinina/sigma-quarter-plan.js';
+import {prepareStationFlats} from '../streets/kalinina/station-flats-plan.js';
 import {prepareKaliningradskaya17Block1Garden} from '../streets/kaliningradskaya/house-17-1-plan.js';
 import {prepareKaliningradskaya17Block2Yard} from '../streets/kaliningradskaya/house-17-2-plan.js';
 import {prepareKaliningradskaya17SharedCourt} from '../streets/kaliningradskaya/house-17-courtyard.js';
@@ -589,6 +590,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareLeninaResidentialYards(cityData, helpers);
     prepareKirovaWalks(cityData, helpers);
     prepareKominternaGrounds(cityData, helpers);
+    prepareStationFlats(cityData, helpers);
     prepareBoldyrevaGrounds(cityData, helpers);
     preparePapaninParkGrounds(cityData, helpers);
     prepareTenistyGrounds(cityData, helpers);

@@ -8,7 +8,7 @@ export const kominternaBuildingSpecs = [
     [2447, [5, 1, 5.03]],
     [2271, [5, 1, 3.84]],
     ...[2241, 2245, 2246, 2247, 2248, 2232].map(id => [id, [3, 4, 13.7]]),
-    ...[2390, 2391, 2395, 2399].map(id => [id, [3, 5, 16.036]]),
+    ...[2390, 2391, 2395].map(id => [id, [3, 5, 16.036]]),
 ];
 
 export const prepareKominternaGrounds = (
@@ -312,7 +312,7 @@ export const prepareKominternaGrounds = (
         }
     }
 
-    for (const id of [2241, 2245, 2246, 2247, 2248, 2232, 2391, 2390, 2399, 2395]) {
+    for (const id of [2241, 2245, 2246, 2247, 2248, 2232, 2391, 2390, 2395]) {
         const {f, tree, plantedBed, bench} = estate(id, id === 2241 || id === 2390 ? PI : 0);
         const b = cityData.architecture[id];
         const w = b.w * 0.5;

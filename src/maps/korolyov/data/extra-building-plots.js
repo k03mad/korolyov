@@ -18,6 +18,7 @@ import {addGrabinaServicePlots} from '../streets/grabina/colonnades/plots.js';
 import {addGrabinaMinimarket} from '../streets/grabina/minimarket-plan.js';
 import {addGrabina8APlots} from '../streets/grabina/station-lane/house-8a-plan.js';
 import {addIsaeva10Plot} from '../streets/isaeva/houses-2-10-plan.js';
+import {addCentralSubstation} from '../streets/kalinina/central-courts/court-plan.js';
 import {addPaintedSubstation} from '../streets/kalinina/yard-plan.js';
 import {addKaliningradskaya9Plots} from '../streets/kaliningradskaya/houses-9-plan.js';
 import {addPokoleniePlots} from '../streets/kaliningradskaya/pokolenie-pervykh-plan.js';
@@ -129,5 +130,6 @@ export const addKorolyovBuildingPlots = (structures, individual) => {
     addCrossingPavilion(add);
     addStationYardSubstation(add);
     addPaintedSubstation(add);
+    addCentralSubstation(add);
     return plots;
 };

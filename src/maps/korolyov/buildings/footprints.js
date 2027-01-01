@@ -57,6 +57,7 @@ import {pionerBlockBuildings} from '../streets/gorkogo/pioner-plan.js';
 import {addIsaevaPassageColliders} from '../streets/isaeva/houses-2-10-plan.js';
 import {addIsaeva3BWalls} from '../streets/isaeva/north-side-plan.js';
 import {getIsaevaSquareOutline, isaevaPassageShops} from '../streets/isaeva/station-square-plan.js';
+import {centralFlats} from '../streets/kalinina/central-courts/court-plan.js';
 import {MEGALIT_TOTAL_HEIGHT as megalitHigh} from '../streets/kalinina/megalit-plan.js';
 import {postOfficeBlockBuildings} from '../streets/kalinina/post-office-plan.js';
 import {sigmaQuarterBuildings} from '../streets/kalinina/sigma-quarter-plan.js';
@@ -619,6 +620,7 @@ export const customBuildingIds = new Set([
     ...leninaResidentialSpecs.map(v => v[0]),
     ...kirovaEndBuildingSpecs.map(v => v[0]),
     ...stationFlats.map(v => v[0]),
+    ...centralFlats,
     ...kominternaBuildingSpecs.map(v => v[0]),
     ...boldyrevaBuildingSpecs.map(v => v[0]),
     ...bankLots.map(v => v[0]),
@@ -1101,6 +1103,7 @@ const exceptions = new Map([
     ...leninaResidentialSpecs,
     ...kirovaEndBuildingSpecs,
     ...stationFlats,
+    ...centralFlats.map(id => [id, [3, 5, 16.106]]),
     ...kominternaBuildingSpecs,
     ...boldyrevaBuildingSpecs,
     ...bankLots,

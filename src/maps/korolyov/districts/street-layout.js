@@ -60,6 +60,7 @@ import {placeStoreCars} from '../streets/grabina/station-lane/store-courts-plan.
 import {placeGrabinaTowerCars} from '../streets/grabina/tower-courts-plan.js';
 import {placeUyutCars} from '../streets/grabina/uyut/grounds.js';
 import {placeIsaevaCoveredParking} from '../streets/isaeva/houses-2-10-plan.js';
+import {placeCentralCourtCars} from '../streets/kalinina/central-courts/court-plan.js';
 import {placeZaryaCars} from '../streets/kalinina/novaya-zarya-plan.js';
 import {placeStationFlatsCars} from '../streets/kalinina/station-flats-plan.js';
 import {placeKalininaYardCars} from '../streets/kalinina/yard-plan.js';
@@ -1308,6 +1309,7 @@ const parking = function* (cityData, rnd) {
             road.id === 3156 ||
             road.id === 3157 ||
             road.id === 3158 ||
+            road.id === 3161 ||
             road.length < 24
         ) {
             continue;
@@ -1330,6 +1332,10 @@ const parking = function* (cityData, rnd) {
             if (kalininaSpaces.length > 0) {
                 park(...kalininaSpaces.pop());
             }
+        }
+
+        if (road.id === 642 || road.id === 655) {
+            placeCentralCourtCars(park, createSiteFrame, road.id);
         }
 
         if (road.id === 673) {
@@ -1540,6 +1546,7 @@ const parking = function* (cityData, rnd) {
     placeKalininaYardCars(park, createSiteFrame);
     placeZaryaCars(cityData, park, createSiteFrame);
     placeKominternaCars(cityData, park, createSiteFrame);
+    placeCentralCourtCars(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

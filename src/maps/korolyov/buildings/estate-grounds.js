@@ -103,6 +103,7 @@ import {prepareGrabinaTowers} from '../streets/grabina/tower-courts-plan.js';
 import {prepareUyut} from '../streets/grabina/uyut/grounds.js';
 import {prepareIsaevaPanelHousesGrounds} from '../streets/isaeva/houses-2-10-plan.js';
 import {prepareIsaevaNorthSide} from '../streets/isaeva/north-side-plan.js';
+import {prepareCentralCourts} from '../streets/kalinina/central-courts/court-plan.js';
 import {prepareGarageExits} from '../streets/kalinina/garage-plan.js';
 import {prepareMegalitPlaza} from '../streets/kalinina/megalit-plan.js';
 import {preparePostOfficeGrounds} from '../streets/kalinina/post-office-plan.js';
@@ -621,6 +622,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareKarlaMarksaGrounds(cityData, helpers);
     prepareStationYard(cityData, helpers);
     prepareKalininaYard(cityData, helpers);
+    prepareCentralCourts(cityData, helpers);
     prepareGarageExits(cityData, helpers);
     buildRazinaGrounds(cityData, helpers);
     prepareGorkogo64(cityData, helpers);

@@ -56,6 +56,7 @@ import {alignStationCourt} from '../streets/grabina/fire-station/forecourt-plan.
 import {addStationLane} from '../streets/grabina/station-lane/drive-plan.js';
 import {addGrabinaDrives} from '../streets/grabina/tower-drives.js';
 import {adjustIsaevaDriveways} from '../streets/isaeva/houses-2-10-plan.js';
+import {addCentralDrive} from '../streets/kalinina/central-courts/court-plan.js';
 import {alignKalininaWalk} from '../streets/kalinina/house-3-plan.js';
 import {alignZaryaAccess} from '../streets/kalinina/novaya-zarya-plan.js';
 import {alignRoundCourt} from '../streets/kalinina/round-court-plan.js';
@@ -794,6 +795,8 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     links[621][6].pop();
     sides[767][1].splice(0, 2, -33_264, -14_647);
     prepareKaruselDrive(links);
+    const courtKerb = centreline(links[642][5], links[642][6], 0, false).length;
+    addCentralDrive(links);
     const streets = [];
 
     for (const [id, [ni, rank, w, lanes, flags, points, stops]] of links.entries()) {
@@ -894,6 +897,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     streets[767].kerbLength = colonnadeKerb.length;
     streets[621].kerbLength = postOfficeKerb.length;
     streets[673].kerbLength = kalininaKerb;
+    streets[642].kerbLength = courtKerb;
     streets[625].kerbLength = fireKerb[0];
     streets[626].kerbLength = fireKerb[1];
     adjustSlipRoadGeometry(streets);

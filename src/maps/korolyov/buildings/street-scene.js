@@ -953,7 +953,7 @@ export const buildStreetDetails = (world, cityData, pool, handles, lights) => {
         }
 
         for (const item of items) {
-            const {n, key, x, flat, y, w: width = regular, space = side.near - 0.25} = item;
+            const {x, flat, y, w: width = regular, space = side.near - 0.25} = item;
 
             if (flat) {
                 if (d < 156 ** 2) {
@@ -982,7 +982,7 @@ export const buildStreetDetails = (world, cityData, pool, handles, lights) => {
                 );
             }
 
-            buildShopfront(draw, key, x, y, 0.229, width, height, n, d, space, item.flags);
+            buildShopfront(draw, item, 0.229, width, height, d, space);
         }
 
         if (!partial) {

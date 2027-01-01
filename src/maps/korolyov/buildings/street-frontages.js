@@ -1,4 +1,4 @@
-import {getStoreKey, getShopUnitPlan} from '../../../city/shops/layout.js';
+import {getShopUnitPlan, getWindowInterior} from '../../../city/shops/layout.js';
 
 import {addCourtyardWalkway} from './courtyard-layout.js';
 import {forEachFootprintEdge, customBuildingIds} from './footprints.js';
@@ -143,9 +143,9 @@ const units = (building, side) => {
         const x = (i + 0.5 - 0.5 * count) * w;
         const n = serial + i * 11;
         const flat = !shop && count >= 3 && (n + 3) % 5 === 0;
-        const key = getStoreKey(serial, i);
-        const door = x + (flat ? 0 : getShopUnitPlan(key, w, n).door);
-        items.push({key, x, n, flat, door});
+        const room = getWindowInterior(serial, i);
+        const door = x + (flat ? 0 : getShopUnitPlan(room, w, n).door);
+        items.push({room, x, n, flat, door});
     }
 
     return {w, h, items};

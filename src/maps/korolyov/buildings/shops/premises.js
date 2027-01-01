@@ -84,7 +84,7 @@ const segments = (b, data, sides) => {
     return runs;
 };
 
-const choices = (runs, [key, x, z, preferred = -1, flags = 0], n) => {
+const choices = (runs, [key, x, z, preferred = -1], n) => {
     const localChoices = [];
 
     for (const run of runs) {
@@ -113,7 +113,7 @@ const choices = (runs, [key, x, z, preferred = -1, flags = 0], n) => {
     }
 
     localChoices.sort((a, b) => a.cost - b.cost);
-    return {key, n, flags, choices: localChoices, span: preferredWidth(key, n)};
+    return {key, n, choices: localChoices, span: preferredWidth(key, n)};
 };
 
 const plan = run => {
@@ -145,19 +145,19 @@ const plan = run => {
     const row = side.shops;
     let left = lo;
 
-    for (const {key, u, w, n, limit: max, flags} of items) {
+    for (const {key, u, w, n, limit: max} of items) {
         // выбираем положение двери до прокладки тропинки, сохраняя порядок соседних вывесок
         let best,
             cost = Infinity;
 
         for (let j = 0; j < 5; j++) {
             const seed = n + j;
-            const offset = getShopUnitPlan(key, w, seed).door;
+            const offset = getShopUnitPlan(stores[key].room, w, seed).door;
             const x = limit(u - offset, left + w * 0.5, max);
             const penalty = Math.abs(x + offset - u) + Math.abs(x - u) * 0.151 + j * 0.266;
 
             if (penalty < cost) {
-                best = {key, n: seed, x, w, door: x + offset, flags};
+                best = {key, n: seed, x, w, door: x + offset};
                 cost = penalty;
             }
         }
@@ -229,7 +229,7 @@ export const registerShopPremises = (building, data, sides, shops) => {
     const pending = shops.map((entry, i) => choices(runs, entry, seed + i * 13));
     pending.sort((a, b) => b.span - a.span);
 
-    for (const {choices: pendingChoices, span, key, n, flags} of pending) {
+    for (const {choices: pendingChoices, span, key, n} of pending) {
         const best = pendingChoices.find(
             ({run: r}) => r.hi - r.lo >= (r.items.length + 1) * minSpace,
         );
@@ -238,7 +238,7 @@ export const registerShopPremises = (building, data, sides, shops) => {
             continue;
         }
 
-        best.run.items.push({key, n, span, flags, u: best.target});
+        best.run.items.push({key, n, span, u: best.target});
     }
 
     for (const r of runs) {

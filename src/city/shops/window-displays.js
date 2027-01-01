@@ -6,7 +6,6 @@ import {getShopUnitPlan} from './layout.js';
 import {buildStorePlate, getPosterRect, getPosterMaterial} from './sign-atlas.js';
 
 const dark = 0x32_3d_45;
-const glaze = 0x4e_5e_68;
 const bright = 0xf5_eb_df;
 const pearl = new T.Color(1.71, 1.63, 1.39);
 const orange = new T.Color(2.84, 1.39, 0.548);
@@ -15,11 +14,6 @@ const blue = new T.Color(1.11, 2.12, 2.53);
 const related = [
     11, 6, 12, 16, 20, 30, 1, 1, 3, 10, 9, 20, 25, 6, 16, 30, 17, 16, 19, 17, 4, 0, 17, 0, 29, 12,
     28, 28, 26, 24, 15, 1,
-];
-
-const adverts = [
-    7, 0, 4, 1, 6, 2, 5, -1, 2, 0, 2, 6, 3, 5, 0, 7, 1, 1, 1, 1, 6, 1, 5, 1, 2, 4, 5, -1, 1, 3, 2,
-    7,
 ];
 
 const metal = [0x24_34_40, 0xd1_d4_ce, 0x76_57_41, 0x4b_47_46, 0xa5_aa_a2, 0x31_34_31, 0xef_e9_d9];
@@ -87,28 +81,6 @@ const valance = (draw, base, x, y, z, width, depth, style, d) => {
         const u = x + step * (i - stripes);
         part('trim', bright, u, y - 0.5 * drop + 0.049, v, 0.642 * step, 0.026, l, 0, a);
         part('trim', bright, u, y - drop - 0.083, 2 * v - z + 0.048, 0.642 * step, 0.211, 0.021);
-    }
-};
-
-const hanger = (draw, shop, x, y, z, size) => {
-    const {part, brand} = draw;
-    const k = shop.color;
-    part('steel', dark, x, y + size * 0.5 + 0.09, z + 0.593, 0.063, 0.071, 1.24);
-    part('trim', k, x, y, z + 0.822, 0.164, size + 0.05, size + 0.05);
-
-    for (const s of [-1, 1]) {
-        part(
-            'steel',
-            glaze,
-            x,
-            y + size * 0.5 + 0.039,
-            z + 0.813 + s * size * 0.367,
-            0.032,
-            0.124,
-            0.031,
-        );
-
-        brand(shop, x - 0.084 * s, y, z + 0.822, size, size, s * Math.PI * 0.5, true);
     }
 };
 
@@ -190,11 +162,11 @@ const doorway = {
     vkus: 0x28_87_5d,
 };
 
-// фирменная окантовка входа, полоса на витрине и боковая табличка вблизи
-const insignia = (draw, shop, x, y, z, w, h, door, size, d, space, flags) => {
+// фирменная окантовка входа и полоса на витрине
+const entranceTrim = (draw, shop, x, y, z, w, h, door, size, d, space) => {
     const k = shop.name;
     const rim = doorway[k] || shop.color;
-    const {part, brand} = draw;
+    const {part} = draw;
 
     if (food.has(k) || pickup.has(k) || shop.room === 2) {
         if (w > size + 1.23) {
@@ -224,44 +196,18 @@ const insignia = (draw, shop, x, y, z, w, h, door, size, d, space, flags) => {
                 0.191,
             );
         }
-
-        if (d > 58 ** 2) {
-            return;
-        }
-
-        const sx = door <= x ? 1 : -1;
-        const panel = Math.min(0.57, Math.max(0.33, w * 0.17));
-        const u = door + sx * (size * 0.5 + 0.358 + panel * 0.5);
-
-        if (Math.abs(x - u) + panel * 0.5 < w * 0.5) {
-            brand(shop, u, y + 1.417, z + 0.136, panel, panel, 0, true);
-            part('steel', 0xbf_c4_c1, u, y + 1.417, z + 0.105, panel + 0.037, panel + 0.032, 0.053);
-
-            if (flags & 1) {
-                brand(stores.asna, u, y + 0.974, z + 0.144, 0.785, 0.164);
-            }
-        }
     }
 };
 
 // the back plane is continuous so the room does not restart at every mullion
-export const buildShopfront = (
-    draw,
-    key,
-    originX,
-    y,
-    z,
-    w,
-    h,
-    n,
-    d = 0,
-    space = 1.94,
-    flags = 0,
-) => {
-    let x = originX;
+export const buildShopfront = (draw, item, z, w, h, d, space) => {
+    const {key, n, y} = item;
+    const shop = stores[key];
+    const kind = shop ? shop.room : item.room;
+    const named = shop?.type === 'chain';
+    let {x} = item;
 
     const {
-        shop,
         simple,
         sx,
         width,
@@ -270,11 +216,9 @@ export const buildShopfront = (
         double,
         offset: doorOffset,
         present,
-    } = getShopUnitPlan(key, w, n);
+    } = getShopUnitPlan(kind, w, n);
 
-    const {part, pane, brand, poster} = draw;
-    const kind = shop.room;
-    const named = shop.type === 'chain';
+    const {part, pane, brand} = draw;
     let trim;
 
     if (named) {
@@ -283,13 +227,17 @@ export const buildShopfront = (
         trim = simple ? metal[n % 2 ? 1 : 0] : metal[n % metal.length];
     }
 
-    const frame = siding[(n + shop.i * 5) % siding.length];
-    const {color} = shop;
-    const wide = named || n % 4 === 0 || simple;
-    const height = Math.min(h - 0.23, Math.max(2.128, h - (n % 5 === 1 ? 1.161 : 0.858)));
+    const frame = siding[(n + (shop?.i ?? kind) * 5) % siding.length];
+
+    const height = shop
+        ? Math.min(h - 0.23, Math.max(2.128, h - (n % 5 === 1 ? 1.161 : 0.858)))
+        : h - 0.154;
+
     const band = h - height;
     const sill = n % 4 === 1 ? 0.051 : 0.172;
     let lamp;
+    let lampX = x;
+    let length = width;
 
     if (simple) {
         lamp = blue;
@@ -297,8 +245,6 @@ export const buildShopfront = (
         lamp = n % 2 ? pearl : orange;
     }
 
-    const length = Math.min(w - 0.324, Math.min(0.988, band - 0.067) * (wide ? 7.7 : 5.683));
-    const center = wide || n % 3 === 0 ? 0 : sx * (w - length) * 0.337;
     let lit;
 
     if (kind === 7) {
@@ -369,29 +315,37 @@ export const buildShopfront = (
         lit,
     );
 
-    part('trim', named ? color : frame, x, y + h - band * 0.5, z, w - 0.027, band, 0.234);
-    const signZ = z + 0.267;
-    const actualHeight = Math.min(band - 0.058, length * 0.213);
-    brand(shop, x + center, y + height + band * 0.5, signZ, length, actualHeight);
+    if (shop) {
+        const {color} = shop;
+        const wide = named || n % 4 === 0 || simple;
+        length = Math.min(w - 0.324, Math.min(0.988, band - 0.067) * (wide ? 7.7 : 5.683));
+        lampX += wide || n % 3 === 0 ? 0 : sx * (w - length) * 0.337;
+        const signZ = z + 0.267;
+        const actualHeight = Math.min(band - 0.058, length * 0.213);
+        part('trim', named ? color : frame, x, y + h - band * 0.5, z, w - 0.027, band, 0.234);
+        brand(shop, lampX, y + height + band * 0.5, signZ, length, actualHeight);
+
+        if (d <= 197 ** 2) {
+            part(
+                'trim',
+                wide ? color : trim,
+                lampX,
+                y + height + band * 0.5,
+                signZ - 0.101,
+                length + 0.091,
+                actualHeight + 0.052,
+                0.158,
+            );
+        }
+    } else {
+        part('steel', trim, x + cx, y + height, z + 0.065, width + 0.023, 0.087, 0.146);
+    }
 
     if (d > 197 ** 2) {
         return;
     }
 
-    part(
-        'trim',
-        wide ? color : trim,
-        x + center,
-        y + height + band * 0.5,
-        signZ - 0.101,
-        length + 0.091,
-        actualHeight + 0.052,
-        0.158,
-    );
-
     const delta = cx - sx * side * 0.5;
-    const ad = adverts[kind];
-    let cabinet = false;
 
     for (const s of [-1, 1]) {
         const span = (present - width) * 0.5 - s * delta;
@@ -414,25 +368,18 @@ export const buildShopfront = (
                 0.024,
             );
         }
-
-        if (!cabinet && ad >= 0 && span > 0.921) {
-            part('steel', dark, u, y + 1.269, z + 0.156, 0.806, 1.274, 0.077);
-            poster(ad, u, y + 1.269, z + 0.201, 0.756, 1.212);
-            cabinet = true;
-        }
     }
 
-    const lampX = x + center;
     x += cx;
     part('trim', trim, x, y + sill * 0.5, z + 0.065, width + 0.025, sill + 0.066, 0.208);
     const lean = space > 1.167 && height >= 2.396 && covered.has(kind) && n % 5 !== 3;
 
     if (named && d < 143 ** 2) {
-        insignia(draw, shop, x, y, z, width, height, x + doorOffset, size, d, space, flags);
+        entranceTrim(draw, shop, x, y, z, width, height, x + doorOffset, size, d, space);
     }
 
-    if (lean && !named) {
-        valance(draw, color, x, y + height + 0.05, z + 0.137, width, space - 0.07, n, d);
+    if (shop && lean && !named) {
+        valance(draw, shop.color, x, y + height + 0.05, z + 0.137, width, space - 0.07, n, d);
     } else if (!named && space > 1 && n % 4 === 3) {
         part('steel', frame, x + doorOffset, y + 2.366, z + 0.381, size + 0.785, 0.101, 0.766);
     }
@@ -457,15 +404,6 @@ export const buildShopfront = (
         part('steel', trim, x, y + height * 0.805, z + 0.077, width, 0.074, 0.083);
     }
 
-    const crossing =
-        space > 1.5 &&
-        w > 5 &&
-        (n % 7 === 2 || shop.room === 2 || shop.icon === 'key' || pickup.has(key));
-
-    if (crossing) {
-        hanger(draw, shop, x + sx * (width * 0.5 - 0.11), y + height + 0.287, z + 0.037, 0.711);
-    }
-
     if (d > 111 ** 2) {
         return;
     }
@@ -475,12 +413,6 @@ export const buildShopfront = (
 
     if (n % 4 !== 1 || simple) {
         part('bright', lamp, lampX, y + height - 0.022, z + 0.143, length * 0.914, 0.032, 0.046);
-    }
-
-    if (ad >= 0 && !cabinet && n % 3 && width >= 4.92) {
-        const u = x - sx * (width * 0.5 - 0.749);
-        part('steel', dark, u, y + 1.229, z + 0.137, 0.803, 1.243, 0.053);
-        poster(ad, u, y + 1.229, z + 0.173, 0.755, 1.181);
     }
 
     if (n % 2 === 0 && d < 68 ** 2) {

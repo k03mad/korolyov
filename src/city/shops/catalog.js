@@ -94,8 +94,6 @@ const catalog = {
     closed: [7, 'Аренда', '', 'd9923c', '2f2526', 'bold', 'house'],
 };
 
-export const genericStoreNames = Object.keys(catalog);
-
 for (const [key, [room, title, bg, fg, icon, tag = '']] of Object.entries(retailChains)) {
     catalog[key] = [room, title, tag, bg, fg, 'chain', icon];
 }

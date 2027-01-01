@@ -15,6 +15,7 @@ import {prepareKorolyovPowerLines} from '../infrastructure/power-lines.js';
 import {prepareCivicSites, createSiteFrame} from '../landmarks/site-frames.js';
 import {prepareSportsGrounds} from '../landmarks/sports/grounds.js';
 import {FOREST_WALK_CROSSING} from '../parks/greenway/crossing-access.js';
+import {placeMarketYardCars} from '../railway/bolshevo/forecourt/market-yard-plan.js';
 import {placeBolshevoForecourtCars} from '../railway/bolshevo/forecourt/plan.js';
 import {placeBolshevoMarketCars} from '../railway/bolshevo/north-market-plan.js';
 import {placeBolshevoCoaches} from '../railway/bolshevo/station-hall-plan.js';
@@ -1682,6 +1683,7 @@ const parking = function* (cityData, rnd) {
     placeClinicYardCars(park, createSiteFrame);
     placeAmbulanceYardCars(park, createSiteFrame);
     placeMatrosovaCars(park, createSiteFrame);
+    placeMarketYardCars(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

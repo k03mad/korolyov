@@ -7,8 +7,11 @@ import {
 import {createSiteFrame} from '../../../landmarks/site-frames.js';
 
 import {buildKofelapka} from './coffee-shop.js';
+import {marketYardOrigin} from './market-yard-plan.js';
+import {buildMarketYard} from './market-yard.js';
 import {forecourtSigns, forecourtRows} from './plan.js';
 import {buildBolshevoFruitStand} from './produce.js';
+import {buildStationWorkshop, buildStationGardenHouse} from './station-workshop.js';
 
 const graphite = 0x40_3c_3c;
 const bronze = 0x5d_48_41;
@@ -157,6 +160,9 @@ const buildStationParking = builder => {
 };
 
 export const registerBolshevoForecourt = (block, site) => {
+    site(createSiteFrame(...marketYardOrigin), buildMarketYard, 374, 113);
+    block(5730, buildStationGardenHouse, 0, 432);
+    block(5739, buildStationWorkshop, Math.PI, 566);
     block(5813, buildKofelapka, 0, 517);
     block(5814, buildWoodenBooth, 0, 489);
     block(5871, buildBolshevoRestroom, 0, 473);

@@ -35,6 +35,7 @@ import {prepareBruyWalkways} from '../parks/yubileyny/bruy-layout.js';
 import {prepareCadetsWalkways} from '../parks/yubileyny/cadets-layout.js';
 import {prepareOfficersWalkways} from '../parks/yubileyny/officers-layout.js';
 import {preparePionerskayaWalkways} from '../parks/yubileyny/pionerskaya-layout.js';
+import {alignMarketYardLanes} from '../railway/bolshevo/forecourt/market-yard-plan.js';
 import {alignBolshevoEntrancePaths} from '../railway/bolshevo/forecourt/plan.js';
 import {
     adjustBolshevoMarketLane,
@@ -860,6 +861,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
 
     const stationAccess = centreline(links[2247][5], links[2247][6], 0, false);
     const stationGateLane = splitStationYardLane(links);
+    const deliveryLane = centreline(links[2258][5], links[2258][6], 0, false);
     const courtStart = links.length;
 
     const westCourts = [2151, 2163].map(id => [
@@ -871,6 +873,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     alignStroiteleyExit(links);
     alignMatrosovaPaths(sides);
     addStroiteleyCourts(links);
+    alignMarketYardLanes(links);
     const courtEnd = links.length;
 
     const streets = [];
@@ -984,6 +987,8 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     streets[2247].kerbLength = stationAccess.length;
     streets[2247].vergeAt = stationAccess.at;
     streets[stationGateLane].kerbLength = 0;
+    streets[2258].kerbLength = deliveryLane.length;
+    streets[2258].vergeAt = deliveryLane.at;
 
     for (let id = courtStart; id < courtEnd; id++) {
         streets[id].kerbLength = 0;

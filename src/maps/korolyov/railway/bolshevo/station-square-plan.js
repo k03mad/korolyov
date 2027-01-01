@@ -8,6 +8,7 @@ import {
 import {prepareTikhomirovoyGardens} from '../../streets/tikhomirovoy/housing-plan.js';
 
 import {prepareBolshevoEastSquare, getBolshevoEastFootprint} from './east-square-plan.js';
+import {prepareMarketYard} from './forecourt/market-yard-plan.js';
 import {
     prepareBolshevoShopRows,
     bolshevoTerraceTables,
@@ -576,6 +577,7 @@ export const prepareBolshevoStationSquare = (cityData, helpers) => {
     schoolPlaza(cityData, helpers);
     eastShops(cityData, helpers);
     prepareBolshevoShopRows(cityData, helpers);
+    prepareMarketYard(cityData, helpers);
     stationPassage(helpers);
     marketYard(helpers);
     const {frame, tiles, glow, hedge, block} = helpers;

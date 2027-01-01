@@ -14,6 +14,7 @@ import {drawPyaterochkaLogo} from '../../../../city/shops/retail-logos.js';
 import {buildSeatedPedestrian} from '../../../../traffic/pedestrians/simulation.js';
 import {createDriveThroughSigns} from '../../buildings/restaurants/drive-through.js';
 
+import {buildMarketLoadingDock} from './forecourt/loading-dock.js';
 import {buildSquareNumber, buildSquareLetters} from './forecourt/shop-fittings.js';
 import {bolshevoTerraceTables, mallEntrances} from './forecourt/shop-rows-plan.js';
 
@@ -47,6 +48,7 @@ const names = [
     ['ОПТИКА', '19533c', 'ffffff'],
     ['ФОНБЕТ', 'cf1e2b', 'ffffff', 'СТАВКИ НА СПОРТ', 'italic 900 86px Arial'],
     ['ОНЛАЙНТРЕЙД.РУ', 'f8f6f1', '225a9d', 'Пункт выдачи интернет-магазина', '900 81px Arial'],
+    ['Пятёрочка', 'd52e2b', 'ffffff', '', 'italic 900 95px Arial', drawPyaterochkaLogo],
 ];
 
 const mountFiveLogo = (builder, x, y, z, w, blade = false) => {
@@ -537,7 +539,7 @@ const mall = (builder, building, sign, mark) => {
                 sign(8, u, 6.448, 0.508, 7.619, 1.107);
                 buildRainPipe(builder, -w * 0.5 + 0.112, 13.619, 0.344, base + 0.177);
             } else {
-                service(builder, w, base, 13.871);
+                buildMarketLoadingDock(builder, w, base, sign);
             }
         },
         steel,

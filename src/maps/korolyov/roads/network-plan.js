@@ -94,6 +94,7 @@ import {alignCanalFootway} from '../streets/prospekt-korolyova/residential/canal
 import {alignSadovayaShops} from '../streets/sadovaya/shop-house-plan.js';
 import {addMarketWalks} from '../streets/sovetskaya/market-plan.js';
 import {addServiceDrives} from '../streets/sovetskaya/service-plan.js';
+import {alignMatrosovaPaths} from '../streets/stroiteley/matrosova-plan.js';
 import {alignStroiteleyExit} from '../streets/stroiteley/west-courts-plan.js';
 import {prepareSvobodnayaApproach} from '../streets/svobodnaya/approach.js';
 import {addChamberApproach} from '../streets/trudovaya/chamber-plan.js';
@@ -868,6 +869,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
 
     const dzerzhinskogoVerges = alignDzerzhinskogoLanes(links);
     alignStroiteleyExit(links);
+    alignMatrosovaPaths(sides);
     addStroiteleyCourts(links);
     const courtEnd = links.length;
 

@@ -104,6 +104,7 @@ import {placeSadovayaCars} from '../streets/sadovaya/courts-plan.js';
 import {placeShopHouseCars, crossingByDixy} from '../streets/sadovaya/shop-house-plan.js';
 import {placeCornerCars} from '../streets/sadovaya/trudovaya-corner-plan.js';
 import {placeAmbulanceYardCars} from '../streets/stroiteley/ambulance-station-plan.js';
+import {placeMatrosovaCars} from '../streets/stroiteley/matrosova-plan.js';
 import {placeWestCars} from '../streets/stroiteley/west-courts-plan.js';
 import {placeElaytParkedCars} from '../streets/tikhonravova/elayt-plan.js';
 import {placeChamberCars} from '../streets/trudovaya/chamber-plan.js';
@@ -628,6 +629,18 @@ const junctions = (cityData, rnd) => {
     for (const d of grabinaCrossings) {
         addPedestrianCrossing(cityData, crossings, plan.roads[574], d, undefined, {yellow: true});
     }
+
+    // на Строителей маячок у южной обочины, на Матросова стойки стоят по диагонали
+    addPedestrianCrossing(cityData, crossings, plan.roads[2222], 246.516, undefined, {
+        yellow: true,
+        beaconSide: 1,
+        stripeStep: 0.766,
+    });
+
+    addPedestrianCrossing(cityData, crossings, plan.roads[1831], 8.094, undefined, {
+        yellow: true,
+        staggered: true,
+    });
 
     for (const {r, d, item} of paint) {
         if (item === 177) {
@@ -1668,6 +1681,7 @@ const parking = function* (cityData, rnd) {
     placeWestCars(park, createSiteFrame);
     placeClinicYardCars(park, createSiteFrame);
     placeAmbulanceYardCars(park, createSiteFrame);
+    placeMatrosovaCars(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

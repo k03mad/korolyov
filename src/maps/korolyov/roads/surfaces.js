@@ -251,7 +251,7 @@ const acrossRoad = (data, a, b, offset, sidewalk) => {
 const offsetKerb = (p, offset) =>
     offset ? {...p, x: p.x + p.c * offset, z: p.z + p.s * offset} : p;
 
-// the centre line on Oktyabrskaya stops at each side road and there are no painted shoulders
+// the centre line stops at side roads and there are no painted shoulders on these streets
 const rank = road => {
     if (road.dirt) {
         return -1;
@@ -261,7 +261,13 @@ const rank = road => {
         return 1;
     }
 
-    if (road.id === 571 || road.id === 1830 || road.id === 2161) {
+    if (
+        road.id === 571 ||
+        road.id === 1830 ||
+        road.id === 1831 ||
+        road.id === 2161 ||
+        road.id === 2222
+    ) {
         return 1.5;
     }
 

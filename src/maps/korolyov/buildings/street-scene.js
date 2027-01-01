@@ -109,7 +109,7 @@ export const buildStreetDetails = (world, cityData, pool, handles, lights) => {
             panel('speedTable', 0, 2.858, 0.053, 0.752, 0.752);
 
             if (p.schoolLimit) {
-                if (p.fluorescent) {
+                if (p.limitBoard) {
                     part('steel', 0x90_98_97, 0, 1.898, -0.016, 0.913, 0.913, 0.072);
                     part('trim', 0xdd_e8_41, 0, 1.898, 0.025, 0.909, 0.909, 0.021);
                     panel('km20', 0, 1.898, 0.053, 0.752, 0.752);

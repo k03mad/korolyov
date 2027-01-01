@@ -653,6 +653,7 @@ import {
     buildRazinaYardUtilityBuilding,
 } from '../streets/stepana-razina/yard-murals.js';
 import {registerAmbulanceStation} from '../streets/stroiteley/ambulance-station.js';
+import {registerMatrosovaCorner} from '../streets/stroiteley/matrosova.js';
 import {registerStroiteleyPreschool} from '../streets/stroiteley/preschool.js';
 import {registerWestCourts} from '../streets/stroiteley/west-courts.js';
 import {registerWestFlats} from '../streets/stroiteley/west-flats.js';
@@ -1084,6 +1085,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerDzerzhinskogoCorner(block, site, createSiteFrame);
     registerWestCourts(block, site, createSiteFrame);
     registerAmbulanceStation(block, site, createSiteFrame);
+    registerMatrosovaCorner(site, createSiteFrame);
     registerStroiteleyPreschool(block, site, createSiteFrame);
     registerStroiteleyFlats(block);
     block(5670, buildKooperativnayaPost, Math.PI, 1087);

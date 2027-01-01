@@ -87,7 +87,7 @@ export const addPedestrianCrossing = (
     road,
     d,
     item,
-    {yellow = false} = {},
+    {yellow = false, beaconSide = 0, staggered = false, stripeStep} = {},
 ) => {
     const {registry, land, add, occupied, touchRoad} = cityData;
     const p = {...road.at(d), road};
@@ -121,17 +121,18 @@ export const addPedestrianCrossing = (
 
     const stroiteley = road.id === 2222 && d < 20;
 
-    if (stroiteley) {
-        p.stripeStep = 0.54;
+    if (stroiteley || stripeStep) {
+        p.stripeStep = stripeStep ?? 0.54;
     }
 
     const polevoy = road.id === 2185 && item === 650;
     const dzerzhinskogo = road.id === 2161 || (road.id === 1830 && d > 400);
     p.yellow = yellow || index === 182 || polevoy || dzerzhinskogo;
-    const both = road.oneWay && road.width >= 8 && road.rank > 1;
+    const both = staggered || (road.oneWay && road.width >= 8 && road.rank > 1);
 
     for (const edge of road.oneWay && !both ? [1] : [-1, 1]) {
         const side = road.oneWay ? 1 : edge;
+        const beacon = polevoy || beaconSide === edge;
         // the corner standard stands between the two zebra crossings at the junction
         const overhead = road.id === 1241 && d < 7 && edge > 0;
         const active = index && edge === side;
@@ -180,7 +181,11 @@ export const addPedestrianCrossing = (
             // the forest zebra starts on a new road ID, the posts stand on the incoming link
             const approach = road.id === 861 && d < 1 ? cityData.plan.roads[59] : road;
             const station = approach === road ? d : approach.length;
-            const marker = approach.at(station - delta * side, edge * (road.half + 0.709 + margin));
+
+            const marker = approach.at(
+                station - delta * (staggered ? edge : side),
+                edge * (road.half + 0.709 + margin),
+            );
 
             if (!active && !overhead && !turnOnly) {
                 // a sign in front of the lantern can hide red and green from the driver
@@ -219,7 +224,7 @@ export const addPedestrianCrossing = (
             } else {
                 poleHeight = turnOnly || giveWay ? 4.728 : 3.8;
 
-                if (polevoy) {
+                if (beacon) {
                     poleHeight = 4.986;
                 }
             }
@@ -230,7 +235,7 @@ export const addPedestrianCrossing = (
                 ...marker,
                 side,
                 overhead,
-                beacon: polevoy,
+                beacon,
                 left: edge !== side,
                 y: land(marker.x, marker.z) + approach.lift(marker.d),
             };

@@ -51,6 +51,7 @@ const roadsideSign = (cityData, h, dir, advance, opposite = false) => {
         }
 
         const extra = base.layBy?.(d, side) || 0;
+        const stroiteley = h.r.id === 2222;
 
         if (extra > 0.3) {
             continue;
@@ -58,7 +59,7 @@ const roadsideSign = (cityData, h, dir, advance, opposite = false) => {
 
         const verge = opposite
             ? -side * (base.half + base.walk + 0.38)
-            : side * (base.half + 0.759);
+            : side * (base.half + (stroiteley ? 1.539 : 0.759));
 
         const p = base.at(d, verge);
         const b = rect(p.x, p.z, 0.093, 0.093, p.a);
@@ -77,13 +78,18 @@ const roadsideSign = (cityData, h, dir, advance, opposite = false) => {
         const schoolApproach =
             h.r.id === 1830 && ((h.d < 400 && dir > 0) || (h.d > 550 && dir < 0));
 
-        const fluorescent = h.r.id === 2236 || schoolApproach;
+        const fluorescent = h.r.id === 2236 || schoolApproach || stroiteley;
         const half = fluorescent ? 0.456 : 0.376;
         const high = advance ? 3.873 : 2.868 + half;
 
-        const schoolLimit = !advance && ((h.id === 347_003_451 && dir < 0) || schoolApproach);
+        const approachLimit = stroiteley && (h.d < 245 ? dir > 0 : dir < 0);
+
+        const schoolLimit =
+            !advance && ((h.id === 347_003_451 && dir < 0) || schoolApproach || approachLimit);
+
         const low = advance ? 2.073 : 2.871 - half;
-        const limitBottom = fluorescent ? 1.442 : 1.797;
+        const limitBoard = fluorescent && !stroiteley;
+        const limitBottom = limitBoard ? 1.442 : 1.797;
 
         const body = fixture(add(b, high, 'rail'), 'sign', y, {
             a,
@@ -101,6 +107,7 @@ const roadsideSign = (cityData, h, dir, advance, opposite = false) => {
             body,
             advance,
             schoolLimit,
+            limitBoard,
             fluorescent,
             slow: h.type === 0 || h.r.id === 2683,
         });
@@ -199,7 +206,7 @@ export const prepareKorolyovSpeedBumps = cityData => {
         const q = plan.near(x * 0.1, z * 0.1);
 
         if (q && q.dist < 2) {
-            install(id, q.road, q.d, q.road.id === 1830 ? 1 : type);
+            install(id, q.road, q.d, q.road.id === 1830 || id === 7_973_477_605 ? 1 : type);
         }
     }
 
@@ -236,6 +243,9 @@ export const prepareKorolyovSpeedBumps = cityData => {
     // на односторонней Кооперативной знаки стоят по обе стороны каждой неровности
     install(-19, plan.roads[2236], 247.892, 1);
     install(-20, plan.roads[2236], 339.236, 1);
+
+    // вторая асфальтовая неровность у высотки со стороны Полевого
+    install(-21, plan.roads[2222], 266.897, 1);
 
     cityData.ridges = ridges;
     cityData.humpsAt = grid.at;

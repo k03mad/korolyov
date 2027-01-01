@@ -7,7 +7,7 @@ export const gardenGate = [-2.204, 33.62];
 
 export const preschoolSigns = [
     [-39.315, 39.362, -Math.PI * 0.5, 'noParkingTow'],
-    [35.34, 39.786, -Math.PI * 0.5, 'noParking'],
+    [35.34, 39.786, -Math.PI * 0.5, 'noParkingTow'],
 ];
 
 export const schoolDoors = [

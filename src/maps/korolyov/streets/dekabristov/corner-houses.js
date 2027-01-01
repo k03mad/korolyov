@@ -29,6 +29,12 @@ import {
 } from '../../../../city/architecture/shopfronts/store-strips.js';
 import {buildShowcase} from '../../../../city/shops/showcase.js';
 import {buildBicycle} from '../../../../traffic/cyclists/bicycle.js';
+import {
+    buildTowerShop,
+    buildTowerEntranceCover,
+    buildStudioLoggia,
+    buildBasementCovers,
+} from '../stroiteley/matrosova-tower.js';
 
 const {PI} = Math,
     both = [-1, 1];
@@ -262,7 +268,7 @@ const redCanopy = (builder, x, z, width, y = 3.145, length = 1.57, c = maroon) =
     buildEntryLights(builder, x, y - 0.214, z + length * 0.673, width * 0.75, 2);
 };
 
-const porch = (builder, x, y, w, code = 0) => {
+const porch = (builder, x, y, w, code = 0, hasCanopy = true) => {
     const {box, metal} = builder;
     box(builder.matte, brown, x, 1.922, 0.12, w, 3.126, 0.238);
 
@@ -288,7 +294,11 @@ const porch = (builder, x, y, w, code = 0) => {
 
     box(metal, iron, x, 2.061, 0.274, 0.43, 0.27, 0.15);
     builder.panel(builder.letters(`${code + 1}`), pearl, x, 2.051, 0.367, 0.329, 0.197);
-    redCanopy(builder, x, 0, w + 0.174, 3.365);
+
+    if (hasCanopy) {
+        redCanopy(builder, x, 0, w + 0.174, 3.365);
+    }
+
     buildStoop(builder, x, 0.054, w + 0.248, y, 5, 0.155, 1.43, true);
 };
 
@@ -688,19 +698,26 @@ export const buildMatrosovaCornerTower = (builder, building) => {
             }
 
             const width = q ? d : w;
+            const shop = !q && s < 0;
 
             pose(q ? s * w * 0.5 : 0, 0, q ? 0 : s * d * 0.5, a, () => {
-                buildElevation(builder, {
-                    w: width,
-                    base: 0.375,
-                    h: 3.214,
-                    n: 7,
-                    width: 1.482,
-                    z: 0.057,
-                    seed: building.seed + s + q,
-                    tile: wallFinish.slab,
-                    color: stone,
-                });
+                box(matte, 0x86_7d_6b, 0, 0.062, 0.025, width + 0.03, 0.689, 0.077);
+
+                if (shop) {
+                    buildTowerShop(builder, width);
+                } else {
+                    buildElevation(builder, {
+                        w: width,
+                        base: 0.375,
+                        h: 3.214,
+                        n: 7,
+                        width: 1.482,
+                        z: 0.057,
+                        seed: building.seed + s + q,
+                        tile: wallFinish.travertine,
+                        color: stone,
+                    });
+                }
 
                 for (const [low, count, color] of [
                     [0, 3, red],
@@ -715,6 +732,40 @@ export const buildMatrosovaCornerTower = (builder, building) => {
                         const fold = q ? j === 0 || j === 4 || j === 7 : j === 1 || j === 5;
                         const len = fold ? 2 : 1;
                         const tint = fold && j === 0 ? orange : color;
+
+                        if (shop && j === 1) {
+                            buildElevation(builder, {
+                                x: (j + (len - 9) * 0.5) * gap,
+                                w: gap * len,
+                                base,
+                                h,
+                                rows: count,
+                                n: 1,
+                                width: gap * len - 0.194,
+                                height: 1.824,
+                                color,
+                                tile: wallFinish.whiteBrick,
+                                kind: wallStyle.sash,
+                                z: 0.064,
+                                seed: building.seed + low,
+                            });
+
+                            j += len;
+                            continue;
+                        }
+
+                        if (shop && low === 0 && j === 5) {
+                            buildStudioLoggia(
+                                builder,
+                                (j + (len - 9) * 0.5) * gap,
+                                gap * len,
+                                base,
+                                h,
+                            );
+
+                            j += len;
+                            continue;
+                        }
 
                         stack(
                             builder,
@@ -737,11 +788,13 @@ export const buildMatrosovaCornerTower = (builder, building) => {
                 }
 
                 if (!q && s > 0) {
-                    porch(builder, -0.13, 0.683, 5.171);
+                    porch(builder, -0.13, 0.683, 5.171, 0, false);
+                    buildTowerEntranceCover(builder);
                 }
 
                 if (q && s < 0) {
-                    addAddressPlate(builder, 'Матросова', '1/6', -7.906, 4.361, 0.261);
+                    buildBasementCovers(builder);
+                    addAddressPlate(builder, 'Матросова', '1/6', -7.906, 3.246, 0.231);
                 }
             });
         }

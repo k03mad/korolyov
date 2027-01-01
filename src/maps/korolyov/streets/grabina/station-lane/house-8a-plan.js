@@ -64,7 +64,7 @@ export const addGrabina8APaths = (sides, origin) => {
     setSquarePaths(sides, origin, [
         [
             901,
-            1.512,
+            1.361,
             [
                 [262.2, -33.3],
                 [269.1, -33.5],

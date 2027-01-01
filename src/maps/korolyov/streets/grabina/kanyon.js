@@ -1,16 +1,7 @@
 import {buildCondenser, buildRainPipe} from '../../../../city/architecture/apartments/fixtures.js';
-import {
-    buildElevation,
-    wallStyle,
-    wallFinish,
-} from '../../../../city/architecture/apartments/walls.js';
+import {buildElevation, wallFinish} from '../../../../city/architecture/apartments/walls.js';
 import {buildArcadeShell, buildShopBay} from '../../../../city/architecture/shopfronts/arcade.js';
-import {
-    buildShutter,
-    buildShopRails,
-    buildBladeSign,
-    buildCladdingSheets,
-} from '../../../../city/architecture/shopfronts/fittings.js';
+import {buildCladdingSheets} from '../../../../city/architecture/shopfronts/fittings.js';
 import {buildStoreStrips} from '../../../../city/architecture/shopfronts/store-strips.js';
 import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
 import {
@@ -23,6 +14,9 @@ import {
     buildOverheadLightWire,
 } from '../kaliningradskaya/courtyard-lighting.js';
 
+import {buildKanyonAccess, buildKanyonDoor} from './kanyon-entrances.js';
+import {buildKanyonGable, buildKanyonServiceWall} from './kanyon-service.js';
+
 const {PI} = Math;
 const bronze = 0x5c_42_35;
 const iron = 0x42_3e_3d;
@@ -31,9 +25,7 @@ const dark = 0x31_2b_2c;
 const ice = 0xe6_e1_d6;
 const white = 0xfc_f9_f2;
 const lime = 0x76_ad_2a;
-const green = 0x18_86_43;
 const sky = 0x22_79_a7;
-const amber = 0xf3_bd_34;
 
 const moon = ctx => {
     ctx.fillStyle = '#ffcb34';
@@ -67,15 +59,13 @@ const fix = ctx => {
     ctx.font = '900 91px Arial';
     ctx.fillStyle = '#326498';
     ctx.fillText('F', 93, 72);
+    ctx.fillStyle = '#ffffff';
 };
 
 const places = [
     ['СЫР ДА МАСЛО', '1876b6', 'ffc432', 'ЭКОЛОГИЧЕСКИ ЧИСТЫЕ ПРОДУКТЫ', '900 93px Arial', moon],
-    ['FIX price', '82b32d', 'ffffff', 'ТОВАРЫ ДЛЯ ДОМА', '900 96px Arial', fix],
-    ['СТОМАТОЛОГИЯ', '383234', 'e7e6dd', 'АЛЬФА-ДЕНТ'],
-    ['ТРЕНИРОВОЧНЫЙ ЦЕНТР', '995641', 'fff8ef', 'ПРИГЛАШАЕТ ДЕТЕЙ И ВЗРОСЛЫХ'],
-    ['F', 'e9fcdf', '194a72'],
-    ['С', '148562', 'e7fcf6'],
+    ['FIX price', '76ad2a', 'ffffff', '', '900 96px Arial', fix],
+    ['СТОМАТОЛОГИЯ', '2f3035', 'f1f0e9', '', '900 85px Arial'],
 ];
 
 const sber = (builder, x, y, z, width) => {
@@ -130,54 +120,136 @@ const sber = (builder, x, y, z, width) => {
     builder.panel(logo, 0xff_ff_ff, x, y, z, width, 1.165);
 };
 
-const underpass = (builder, l, r, z, sign, bank = false) => {
-    const {box, metal, lamp, concrete, matte} = builder;
+const trainingPoster = (builder, x) => {
+    const poster = builder.graphic('kanyon-training', 714, 441, (ctx, w, h) => {
+        ctx.fillStyle = '#eeeae5';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#394354';
+        ctx.fillRect(0, 0, w, 92);
+        ctx.textAlign = 'center';
+        ctx.font = '900 41px Arial';
+        ctx.fillStyle = '#f9875d';
+        ctx.fillText('ТРЕНИРОВОЧНЫЙ ЦЕНТР', w * 0.535, 43, 614);
+        ctx.fillRect(0, 364, w, 43);
+        ctx.fillStyle = '#f6f7f4';
+        ctx.font = 'bold 27px Arial';
+        ctx.fillText('ПРИГЛАШАЕТ ДЕТЕЙ И ВЗРОСЛЫХ', w * 0.535, 77);
+        ctx.fillStyle = '#45414b';
+        ctx.textAlign = 'left';
+        ctx.font = 'bold 22px Arial';
+
+        for (const [i, t] of [
+            'КАПОЭЙРА',
+            'ХУДОЖЕСТВЕННАЯ ГИМНАСТИКА',
+            'АКРОБАТИКА',
+            'СПОРТИВНАЯ АЭРОБИКА',
+            'ЦИРКОВАЯ АКРОБАТИКА',
+        ].entries()) {
+            ctx.fillText(`• ${t}`, 289, 162 + 40 * i, 391);
+        }
+
+        ctx.fillStyle = '#cb5e3f';
+        ctx.fillRect(0, 132, 165, 36);
+        ctx.beginPath();
+        ctx.moveTo(132, 132);
+        ctx.lineTo(284, 257);
+        ctx.lineTo(158, 386);
+        ctx.lineTo(0, 386);
+        ctx.lineTo(0, 168);
+        ctx.closePath();
+        ctx.fill();
+        ctx.font = '900 50px Arial';
+        ctx.fillStyle = '#fff1bc';
+        ctx.fillText('JUNGLE', 24, 282, 181);
+    });
+
+    builder.box(builder.metal, steel, x, 1.916, 0.132, 3.257, 2.079, 0.146);
+    builder.panel(poster, white, x, 1.916, 0.218, 3.211, 2.047);
+};
+
+const fixBlade = builder => {
+    const x = 17.481;
+
+    for (const dy of [-0.167, 0.167]) {
+        builder.box(builder.metal, iron, x, 4.291 + dy, 0.482, 0.065, 0.044, 0.538);
+    }
+
+    const icon = builder.graphic(
+        'kanyon-fix-icon',
+        172,
+        172,
+        ctx => {
+            ctx.fillStyle = '#294977';
+            ctx.beginPath();
+            ctx.arc(86, 86, 85, 0, 2 * PI);
+            ctx.fill();
+            ctx.fillStyle = '#a5d942';
+            ctx.beginPath();
+            ctx.arc(86, 86, 79, 0, 2 * PI);
+            ctx.fill();
+            ctx.translate(-7, 18);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            fix(ctx);
+        },
+        true,
+    );
+
+    builder.rod(
+        builder.metal,
+        0x24_4a_67,
+        [x - 0.086, 4.291, 0.917],
+        [x + 0.086, 4.291, 0.917],
+        0.719,
+        0.719,
+        22,
+    );
+
+    for (const s of [-1, 1]) {
+        builder.panel(icon, white, x + 0.102 * s, 4.291, 0.917, 0.732, 0.732, (-s * PI) / 2);
+    }
+
+    const curtains = builder.graphic('kanyon-curtains', 146, 474, (ctx, w, h) => {
+        ctx.fillStyle = '#902848';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#fff4ec';
+        ctx.textAlign = 'center';
+        ctx.font = '900 58px Arial';
+
+        for (const [i, t] of ['МЕБЕЛЬ', 'ШТОРЫ'].entries()) {
+            [...t].forEach((letter, j) =>
+                ctx.fillText(letter, i ? 104 : 42, 58 + (301 * j) / (t.length - 1)),
+            );
+        }
+
+        ctx.font = 'bold 30px Arial';
+        ctx.fillText('НА ЗАКАЗ', 73, 409, 133);
+        ctx.fillText('3 ЭТАЖ', 73, 453, 133);
+    });
+
+    builder.panel(curtains, white, 17.565, 2.317, -0.34, 0.527, 1.912, -PI / 2);
+};
+
+const portico = (builder, l, r, z, sign, bank = false) => {
+    const {box, metal, lamp} = builder;
 
     const w = r - l,
         x = (r + l) * 0.5;
 
-    const color = bank ? 0xb7_b8_ad : 0xc6_89_4a;
-    const h = bank ? 0.734 : 0.697;
-    const n = bank ? 5 : 4;
-
-    buildShopBay(builder, x, z + 0.133, w - 0.596, h, 2.833, {
-        n: bank ? 8 : 6,
-        id: bank ? 6 : 9,
-        door: bank ? 3 : 2,
-        leaves: 2,
-        transom: 2.178,
-        frame: bank ? iron : white,
-    });
-
-    box(matte, color, x, h * 0.5, z + 0.748, w - 0.531, h, 1.533);
-    const span = bank ? 6.201 : 7.391;
-
-    for (let i = 0; i < n; i++) {
-        const v = z + 1.663 + 0.312 * i;
-        const k = h - (i * h) / n;
-        box(concrete, color, x, k * 0.5 - 0.151, v, span, k + 0.273, 0.343);
-        box(metal, bank ? steel : amber, x, k - 0.079, v + 0.182, span, 0.06, 0.025);
-    }
-
-    for (const s of [-1, 1]) {
-        builder.pose(x + s * (span * 0.5 - 0.102), h, z + 0.711, -PI * 0.5, () => {
-            buildShopRails(builder, -0.372, 0.863, 0.018, 0.018, 0, steel, 1);
-            buildShopRails(builder, 0.863, 0.884 + 0.313 * n, 0.018, -h, 0, steel, 2);
-        });
-    }
-
-    box(metal, iron, x, 3.974, z * 0.5, w + 0.322, 0.416, -z + 0.59);
-    box(metal, 0xb6_ae_a1, x, 3.717, z * 0.5, w + 0.241, 0.194, -z + 0.428);
+    const depth = bank ? -z + 0.463 : 11.745;
+    box(metal, iron, x, 3.978, 0.284 - depth / 2, w + 0.322, 0.416, depth);
+    box(metal, 0xb6_ae_a1, x, 3.717, 0.208 - depth / 2, w + 0.241, 0.194, depth);
 
     for (const k of [-1, 0, 1]) {
         for (const v of [-1.141, -3.429]) {
-            box(metal, steel, x + k * w * 0.327, 3.588, v, 0.659, 0.071, 0.667);
+            const u = x + k * w * 0.327;
+            box(metal, steel, u, 3.588, v, 0.659, 0.071, 0.667);
 
             for (let i = 0; i < 4; i++) {
                 box(
                     lamp,
                     builder.light(0xff_ef_d7, 0.953),
-                    x + k * w * 0.327,
+                    u,
                     3.541,
                     v + 0.137 * (i - 1.5),
                     0.547,
@@ -191,46 +263,24 @@ const underpass = (builder, l, r, z, sign, bank = false) => {
     if (bank) {
         box(metal, ice, x, 4.274, 0.105, w + 0.572, 1.231, 0.445);
         sber(builder, x, 4.277, 0.341, w + 0.518);
+        box(metal, 0xb7_b4_ac, -15.149, 4.052, 0.137, 4.224, 0.816, 0.346);
+        box(metal, 0xc3_bf_b8, -15.124, 3.772, -2.548, 4.285, 0.284, 5.464);
 
-        buildBladeSign(
-            builder,
-            r - 0.593,
-            4.282,
-            0.358,
-            0.738,
-            0.738,
-            green,
-            (buildBladeSignWidth, buildBladeSignHeight) =>
-                sign(5, 0, 0, 0.046, buildBladeSignWidth, buildBladeSignHeight, 0),
-        );
-
-        for (const [u, k] of [
-            [r - 0.958, 0],
-            [l + 1.187, 1],
-        ]) {
-            box(metal, k ? 0x16_77_64 : 0x9c_a4_9a, u, 1.791, z + 0.639, 0.893, 1.997, 0.779);
-            box(builder.glass, 0x26_3e_42, u, 2.138, z + 1.039, 0.669, 0.489, 0.048);
-            box(lamp, builder.light(0x55_aa_81, 0.95), u, 2.664, z + 1.038, 0.785, 0.139, 0.093);
-            box(metal, iron, u, 1.817, z + 1.023, 0.559, 0.093, 0.379);
+        for (let i = 0; i < 39; i++) {
+            box(metal, steel, -17.143 + i * 0.101, 4.053, 0.319, 0.018, 0.812, 0.027);
         }
-    } else {
-        box(metal, lime, x, 4.264, 0.063, w + 0.52, 1.247, 0.511);
-        sign(1, x, 4.257, 0.346, 5.644, 1.091);
 
-        buildBladeSign(
-            builder,
-            r - 0.327,
-            4.246,
-            0.31,
-            0.752,
-            0.736,
-            lime,
-            (buildBladeSignWidth, buildBladeSignHeight) =>
-                sign(4, 0, 0, 0.025, buildBladeSignWidth * 0.861, buildBladeSignHeight * 0.88, 0),
-        );
-
-        builder.pose(r + 0.015, 0, -2.36, -PI * 0.5, () => sign(2, 0, 4.251, 0.071, 4.711, 1.177));
+        return;
     }
+
+    box(metal, lime, x, 4.264, 0.063, w + 0.52, 1.247, 0.511);
+    sign(1, x, 4.257, 0.346, 4.667, 1.052, 0);
+    fixBlade(builder);
+
+    builder.pose(r + 0.149, 0, -2.36, -PI * 0.5, () => {
+        sign(2, 0, 4.251, 0.236, 5.277, 1.177, 0.273);
+        builder.panel(builder.letters('альфа  дента'), 0x69_a4_cd, 0, 4.664, 0.269, 2.109, 0.214);
+    });
 };
 
 const cafe = (builder, w, sign) => {
@@ -246,30 +296,23 @@ const cafe = (builder, w, sign) => {
         n: 1,
         width: 0,
         tile: wallFinish.stack,
-        color: 0x7d_61_55,
+        color: 0x6a_50_45,
     });
 
     for (const [x, width, id] of [
-        [left + 3.726, 3.038, 18],
-        [left + 9.125, 3.447, 11],
+        [left + 2.814, 2.931, 18],
+        [left + 9.965, 3.102, 11],
     ]) {
-        buildShopBay(builder, x, 0.101, width, 0.552, 2.65, {
+        buildShopBay(builder, x, 0.101, width, 0.552, 2.449, {
             n: 3,
             id,
             frame: ice,
-            transom: 2.289,
+            transom: 0,
             sill: 0.268,
         });
 
         box(metal, steel, x, 0.803, 0.169, width + 0.094, 0.118, 0.354);
     }
-
-    buildShopBay(builder, left + 0.981, 0.091, 1.793, 0.386, 2.978, {
-        n: 2,
-        id: 18,
-        door: 0,
-        frame: bronze,
-    });
 
     box(metal, sky, left + 2.939, 4.183, 0.13, 5.968, 1.252, 0.391);
     sign(0, left + 2.939, 4.201, 0.378, 5.856, 1.157, 0.081);
@@ -289,15 +332,27 @@ const cafe = (builder, w, sign) => {
         4.664,
     );
 
-    box(matte, 0xd7_d1_b3, left + 6.117, 1.917, 0.159, 1.556, 1.431, 0.142);
-    sign(3, left + 6.122, 1.991, 0.259, 1.462, 0.548, 0);
-    builder.level(186);
+    trainingPoster(builder, left + 6.309);
+    buildCondenser(builder, left + 0.49, 3.239, 0.134);
 
-    for (const x of [left + 0.491, left + 1.607]) {
-        buildCondenser(builder, x, 3.384, 0.119);
-    }
+    const seal = builder.graphic(
+        'kanyon-coffee',
+        224,
+        224,
+        ctx => {
+            ctx.fillStyle = '#efece5';
+            ctx.beginPath();
+            ctx.arc(112, 112, 109, 0, 2 * PI);
+            ctx.fill();
+            ctx.font = '129px Georgia';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#a5a099';
+            ctx.fillText('A', 112, 165);
+        },
+        true,
+    );
 
-    builder.level();
+    builder.panel(seal, white, left + 9.965, 1.943, 0.251, 0.776, 0.776);
 };
 
 export const buildKanyonShoppingCentre = builder => {
@@ -310,49 +365,20 @@ export const buildKanyonShoppingCentre = builder => {
         4.083,
         bronze,
         (i, w) => {
-            if (i === 4) {
+            if (i === 6) {
                 cafe(builder, w, sign);
-                return;
-            }
-
-            if (i === 6 || i === 2) {
-                return;
-            }
-
-            if (i === 0 || i === 1 || i === 8 || i === 9) {
-                buildElevation(builder, {
-                    w,
-                    z: 0.018,
-                    base: 0.116,
-                    h: 3.962,
-                    n: Math.round(w / 3.688) || 1,
-                    rows: 1,
-                    width: 1.886,
-                    height: 1.87,
-                    tile: wallFinish.stack,
-                    kind: wallStyle.flat,
-                    color: 0x8c_6c_54,
-                });
-
-                if (i === 1) {
-                    buildShopBay(builder, w * 0.5 - 2.481, 0.101, 4.621, 0.328, 3.188, {
-                        n: 4,
-                        door: 1,
-                        id: 25,
-                        frame: ice,
-                    });
-                } else if (i === 0) {
-                    buildShutter(builder, 12.681, 0.206, 2.466, 0.154, 2.623, steel, true);
-                } else if (i === 9) {
-                    buildShutter(builder, 6.421, 0.163, 1.911, 0.168, 2.339, bronze);
-                }
+            } else if (i === 0 || i === 1 || i === 11) {
+                buildKanyonServiceWall(builder, i, w);
+            } else {
+                buildKanyonDoor(builder, i, w, sign);
             }
         },
         steel,
     );
 
-    underpass(builder, -13.064, -3.158, -4.817, sign, true);
-    underpass(builder, 9.592, 17.654, -5.015, sign);
+    buildKanyonAccess(builder);
+    portico(builder, -13.064, -3.158, -4.817, sign, true);
+    portico(builder, 9.592, 17.654, -5.015, sign);
 
     for (const [x, z] of kanyonColumnPositions) {
         box(builder.concrete, 0x76_5d_4e, x, 1.831, z, 0.526, 3.991, 0.558);
@@ -361,61 +387,50 @@ export const buildKanyonShoppingCentre = builder => {
 
     box(matte, bronze, 0.231, 5.821, -13.872, 34.853, 3.872, 23.05);
 
-    for (const [x, width, z] of [
-        [-8.694, 17.293, -1.238],
-        [9.309, 16.527, -2.113],
-    ]) {
-        box(builder.matte, 0x74_50_3f, x, 6.065, z - 0.432, width, 3.548, 0.831);
+    box(matte, bronze, 0.231, 5.868, -1.361, 34.853, 3.612, 2.053);
 
-        buildElevation(builder, {
-            w: width,
-            x,
-            z,
-            h: 3.573,
-            base: 4.284,
-            rows: 1,
-            n: 1,
-            width: 0,
-            tile: wallFinish.stack,
-            color: 0x81_5e_47,
+    buildElevation(builder, {
+        x: 13.621,
+        w: 8.097,
+        h: 3.595,
+        z: -0.313,
+        base: 4.118,
+        n: 1,
+        width: 0,
+        tile: wallFinish.stack,
+        color: 0x6a_50_45,
+    });
+
+    buildCladdingSheets(builder, 0xc0_94_70, -10.193, -0.299, 14.078, 4.602, 3.153);
+    box(matte, bronze, 3.216, 6.052, -0.268, 12.761, 3.786, 0.575);
+
+    buildElevation(builder, {
+        x: 3.216,
+        w: 12.771,
+        h: 3.699,
+        z: 0.041,
+        base: 4.118,
+        n: 1,
+        width: 0,
+        tile: wallFinish.stack,
+        color: 0x68_4e_44,
+    });
+
+    for (const x of [-0.364, 6.813]) {
+        buildShopBay(builder, x, 0.094, 3.428, 5.134, 1.928, {
+            n: 3,
+            id: 6,
+            frame: ice,
+            sill: 0.042,
+            tint: 0xa7_b1_c6,
         });
-
-        for (const s of [-1, 1]) {
-            buildShopBay(builder, x + s * width * 0.237, z + 0.023, width * 0.318, 5.05, 2.313, {
-                n: 4,
-                id: 6,
-                frame: iron,
-                transom: 1.673,
-                tint: 0xa7_ac_bc,
-            });
-        }
-
-        box(metal, dark, x, 7.838, z + 0.187, width + 0.282, 0.253, 0.826);
     }
+
+    box(metal, dark, 3.216, 7.823, 0.018, 13.119, 0.235, 0.811);
 
     for (const s of [-1, 1]) {
         pose(s > 0 ? 17.694 : -17.237, 0, -13.764, -s * PI * 0.5, () => {
-            buildCladdingSheets(
-                builder,
-                0xb4_8c_65,
-                0,
-                0.117,
-                23.652,
-                4.129,
-                3.653,
-                1.226,
-                0.872,
-                bronze,
-            );
-
-            for (let j = 0; j < 3; j++) {
-                buildShopBay(builder, (j - 1) * 7.117, 0.181, 5.626, 4.87, 2.29, {
-                    n: 4,
-                    id: 25,
-                    frame: iron,
-                    transom: 1.629,
-                });
-            }
+            buildKanyonGable(builder, s > 0);
 
             skin(
                 matte,
@@ -433,7 +448,9 @@ export const buildKanyonShoppingCentre = builder => {
                 true,
             );
 
-            buildRainPipe(builder, 11.447, 7.715, 0.241);
+            if (s > 0) {
+                buildRainPipe(builder, 11.447, 7.715, 0.241);
+            }
         });
 
         const v = -13.764 + s * 12.759;

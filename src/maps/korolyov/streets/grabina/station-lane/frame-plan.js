@@ -35,8 +35,8 @@ export const frameLaneWalk = [
     frameLaneFork,
     [308.597, -56.353],
     [309.214, -65.611],
-    [310.381, -67.627],
-    [310.428, -70.358],
+    [310.258, -67.627],
+    [310.294, -70.358],
 ];
 
 export const addFrameLanePaths = (sides, origin) => {

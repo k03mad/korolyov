@@ -1,4 +1,5 @@
 import {getCourtyardEdgeFrame} from '../../buildings/courtyard-layout.js';
+import {prepareKanyonEntrances} from '../../streets/grabina/kanyon-plan.js';
 import {
     addFrameLanePaths,
     prepareFrameLane,
@@ -70,17 +71,20 @@ export const kanyonPosition = [X + 328.821, Z - 70.291, PI - 0.036];
 export const kanyonWallOutline = [
     [-17.183, -25.589],
     [17.654, -25.589],
-    [17.654, -5.015],
+    [17.654, -11.682],
+    [16.112, -11.682],
+    [16.112, -5.015],
     [9.592, -5.015],
     [9.592, 0],
     [-3.158, 0],
     [-3.158, -4.817],
     [-13.064, -4.817],
-    [-13.064, -1.511],
-    [-17.183, -1.511],
+    [-13.064, -5.204],
+    [-17.183, -5.204],
 ];
 
 export const kanyonColumnPositions = [
+    [-16.871, -0.341],
     [-12.713, -0.341],
     [-7.706, -0.341],
     [-3.508, -0.341],
@@ -609,10 +613,7 @@ export const preparePodlipkiStationPaving = (cityData, {frame, pave, block, glow
         block(mall, x, z, 0.521, 0.547, 4.14, 'wall');
     }
 
-    for (const x of [-8.194, 13.638]) {
-        block(mall, x, -3.18, x > 0 ? 7.378 : 6.148, 2.964, 0.751, 'wall');
-        glow(mall, x, -1.925, 3.47, 0xff_ee_e0);
-    }
+    prepareKanyonEntrances(mall, wall, block, glow);
 
     glow(mall, 4.399, 0.511, 4.331, 0xff_e6_c6);
 

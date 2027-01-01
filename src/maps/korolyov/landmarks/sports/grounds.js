@@ -269,8 +269,8 @@ export const prepareSportsGrounds = cityData => {
             continue;
         }
 
-        // the preschool has separate play areas either side of the entrance
-        if (i === 698) {
+        // playgrounds on either side of the preschool entrance paths have their own layout
+        if (i === 698 || i === 856) {
             continue;
         }
 

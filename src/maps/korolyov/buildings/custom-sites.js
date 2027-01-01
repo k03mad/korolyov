@@ -480,6 +480,7 @@ import {
 import {buildLermontova10K2} from '../streets/lermontova/blue-tower.js';
 import {buildLermontova10K3} from '../streets/lermontova/green-tower.js';
 import {buildLermontova10K1} from '../streets/lermontova/red-tower.js';
+import {registerBerezka} from '../streets/lesnaya/berezka/block.js';
 import {buildLesnaya20Pizzeria} from '../streets/lesnaya/pizzeria.js';
 import {
     buildLesnaya14ShoppingCentre,
@@ -1055,6 +1056,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerMarksaFlats(block, site, createSiteFrame);
     registerSouthCourt(block, site, createSiteFrame);
     registerHistoricCourt(block, site, createSiteFrame);
+    registerBerezka(block, site, createSiteFrame);
     registerMarksaNorth(block, site, createSiteFrame);
     registerClinicBlock(block, site, createSiteFrame);
     registerKostinoPalaceQuarterBuildings(block);

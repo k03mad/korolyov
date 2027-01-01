@@ -171,6 +171,7 @@ import {prepareFactoryKitchenYard} from '../streets/lenina/factory-kitchen-plan.
 import {prepareLeninaResidentialYards} from '../streets/lenina/houses-25-27-plan.js';
 import {prepareGreenTowerYard} from '../streets/lermontova/green-tower-plan.js';
 import {prepareLermontovaYards} from '../streets/lermontova/red-and-blue-towers-plan.js';
+import {prepareBerezka} from '../streets/lesnaya/berezka/grounds.js';
 import {prepareTerminalGrounds} from '../streets/lesnye-polyany/terminal-plan.js';
 import {prepareVestaGalleryGrounds} from '../streets/mayakovskogo/vesta-plan.js';
 import {prepareMoskovskayaCrossing} from '../streets/moskovskaya/crossing-plan.js';
@@ -637,6 +638,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareGardenHouses(cityData, helpers);
     preparePreschoolGrounds(cityData, helpers);
     prepareHistoricCourt(cityData, helpers);
+    prepareBerezka(cityData, helpers);
     prepareKalininaYard(cityData, helpers);
     prepareCentralCourts(cityData, helpers);
     prepareGarageExits(cityData, helpers);

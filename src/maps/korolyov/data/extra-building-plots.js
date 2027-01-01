@@ -31,6 +31,7 @@ import {addStationYardSubstation} from '../streets/karla-marksa/station-yard-pla
 import {addKomitetskayaGarages} from '../streets/komitetskaya/garages/cooperatives-plan.js';
 import {addRitmWorkshop} from '../streets/komsomolskaya/garden-plan.js';
 import {addKomsomolskayaSheds} from '../streets/komsomolskaya/square-plan.js';
+import {addBerezkaSubstation} from '../streets/lesnaya/berezka/walkways.js';
 import {oboldinoCottages} from '../streets/oboldino/cottages.js';
 import {addSchool1PrimaryWingPlot} from '../streets/oktyabrskaya/school-1-plan.js';
 import {addSadovayaSubstation} from '../streets/sadovaya/courts-plan.js';
@@ -141,5 +142,6 @@ export const addKorolyovBuildingPlots = (structures, individual) => {
     addGardenWing(add);
     addHistoricCourtSubstation(add);
     addVillaGarage(add);
+    addBerezkaSubstation(add);
     return plots;
 };

@@ -78,6 +78,7 @@ import {addTableTennisGardenPath} from '../streets/kosmonavtov/public-spaces/tab
 import {addNumberOneArcadePaths} from '../streets/kosmonavtov/residential/number-one-plan.js';
 import {addPrestigeDriveway} from '../streets/kosmonavtov/retail/prestige/grounds.js';
 import {adjustLermontovaRoads} from '../streets/lermontova/red-and-blue-towers-plan.js';
+import {alignBerezkaPaths} from '../streets/lesnaya/berezka/walkways.js';
 import {addLesnyePolyanyPaths} from '../streets/lesnye-polyany/terminal-plan.js';
 import {adjustGoldenGatesRoads} from '../streets/pionerskaya/golden-gates-13-plan.js';
 import {alignCanalFootway} from '../streets/prospekt-korolyova/residential/canal-houses-plan.js';
@@ -818,6 +819,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     alignHistoricCourt(links);
     const marksaVerge = links[638][2] * 0.05;
     alignMarksaStreet(links, sides);
+    alignBerezkaPaths(sides);
     const streets = [];
 
     for (const [id, [ni, rank, w, lanes, flags, points, stops]] of links.entries()) {

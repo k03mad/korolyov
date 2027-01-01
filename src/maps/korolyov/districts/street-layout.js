@@ -65,6 +65,7 @@ import {placeStationFlatsCars} from '../streets/kalinina/station-flats-plan.js';
 import {placeKalininaYardCars} from '../streets/kalinina/yard-plan.js';
 import {placeKaliningradskyPassageCars} from '../streets/kaliningradskaya/passage-plan.js';
 import {placeStationYardCars} from '../streets/karla-marksa/station-yard-plan.js';
+import {placeKominternaCars} from '../streets/kominterna/house-17-plan.js';
 import {deltaOrigin} from '../streets/komitetskaya/garages/cooperatives-plan.js';
 import {placeKomitetskaya3Cars} from '../streets/komitetskaya/house-3-plan.js';
 import {placeKomitetskayaCourtCars} from '../streets/komitetskaya/houses-5-plan.js';
@@ -995,6 +996,7 @@ const roadside = function* (cityData, rnd) {
                 }
 
                 if (
+                    (road.id === 570 && side > 0 && next < 72) ||
                     (road.id === 1545 && next < 58) ||
                     (road.id === 764 && kind < 0.46) ||
                     (road.id === 439 && next < 93 && side < 0)
@@ -1537,6 +1539,7 @@ const parking = function* (cityData, rnd) {
 
     placeKalininaYardCars(park, createSiteFrame);
     placeZaryaCars(cityData, park, createSiteFrame);
+    placeKominternaCars(cityData, park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

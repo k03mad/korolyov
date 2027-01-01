@@ -3,6 +3,8 @@ import {prepareKalinina3Shops} from '../kalinina/house-3-plan.js';
 import {prepareNovayaZarya} from '../kalinina/novaya-zarya-plan.js';
 import {getKalininaTurn} from '../kalinina/yard-plan.js';
 
+import {prepareKominterna17} from './house-17-plan.js';
+
 export const kominternaBuildingSpecs = [
     [2449, [3, 9, 28.255]],
     [2276, [3, 5, 16.314]],
@@ -22,54 +24,7 @@ export const prepareKominternaGrounds = (cityData, helpers) => {
     const walk = createPromenadeLayout(cityData, 397_405);
 
     prepareNovayaZarya(cityData, helpers, walk);
-
-    {
-        const {f, tree, plantedBed} = estate(2276);
-        block(f, -35.164, 0.007, 2.091, 13.778, 4.111);
-
-        tiles(
-            f,
-            [
-                [-38.224, -7.086],
-                [-34.029, -7.194],
-                [-33.544, 7.306],
-                [-38.366, 7.371],
-            ],
-            1,
-        );
-
-        tiles(
-            f,
-            [
-                [-38.191, -6.887],
-                [34.382, -7.127],
-                [34.28, -13.177],
-                [-38.171, -13.094],
-            ],
-            1,
-        );
-
-        path(f, -37.781, -13.343, -37.859, 8.817, 1.916, 1);
-        path(f, -39.919, -11.736, 33.757, -11.955, 2.361, 1);
-        path(f, -41.698, 8.734, 33.904, 8.527, 1.869);
-        walk(f, -36.885, -11.485, 30.294, -11.573, 5);
-
-        for (const x of [-22.919, -9.63, -3.836, 7.948]) {
-            glow(f, x, -7.464, 3.31);
-            block(f, x, -7.821, 2.737, 1.736, 0.386);
-        }
-
-        glow(f, -36.433, -2.241, 3.036);
-
-        for (const x of [-17.439, -14.079, 3.63, 12.772, 19.018, 26.323]) {
-            tree(x, -9.533, 7.649 + 1.842 * Math.sin(x), 0, true);
-            plantedBed(x - 0.457, -9.504, 0.667);
-        }
-
-        for (let i = 0; i < 4; i++) {
-            glow(f, (i - 1.5) * 16.987, 7.874, 2.621);
-        }
-    }
+    prepareKominterna17(cityData, helpers, walk);
 
     {
         const {f, tree, plantedBed, bench, railing} = estate(2268);

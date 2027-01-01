@@ -61,6 +61,7 @@ import {alignZaryaAccess} from '../streets/kalinina/novaya-zarya-plan.js';
 import {alignRoundCourt} from '../streets/kalinina/round-court-plan.js';
 import {alignStationFlatsDrive} from '../streets/kalinina/station-flats-plan.js';
 import {alignStationYardPaths} from '../streets/karla-marksa/station-yard-plan.js';
+import {alignKominterna17} from '../streets/kominterna/house-17-plan.js';
 import {alignKomitetskayaCourt} from '../streets/komitetskaya/houses-5-plan.js';
 import {prepareKomitetskayaApproach} from '../streets/komitetskaya/sports/approach.js';
 import {prepareKaruselDrive} from '../streets/komsomolskaya/karusel-drive.js';
@@ -418,6 +419,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     alignStationFlatsDrive(links);
     alignRoundCourt(links);
     alignZaryaAccess(links, sides);
+    alignKominterna17(links);
     alignKalininaWalk(sides);
     alignStationYardPaths(sides);
 

@@ -191,7 +191,7 @@ export const buildRoundabout = (builder, rail = green, floor = green) => {
 const lavender = 0xbd_a4_c3;
 const orange = 0xd8_7b_51;
 
-const buildCanopy = (builder, z, base) => {
+const buildCanopy = (builder, z, base, roof, trim) => {
     const {box, metal, matte} = builder;
 
     for (const s of sides) {
@@ -208,9 +208,9 @@ const buildCanopy = (builder, z, base) => {
             );
         }
 
-        box(matte, lavender, s * 0.717, base + 1.754, z, 0.496, 0.071, 1.854, 0, 0, -s * 0.594);
-        box(matte, lavender, s * 0.265, base + 1.959, z, 0.544, 0.073, 1.854, 0, 0, -s * 0.239);
-        box(matte, orange, 0, base + 1.761, z + s * 0.878, 1.582, 0.257, 0.089);
+        box(matte, roof, s * 0.717, base + 1.754, z, 0.496, 0.071, 1.854, 0, 0, -s * 0.594);
+        box(matte, roof, s * 0.265, base + 1.959, z, 0.544, 0.073, 1.854, 0, 0, -s * 0.239);
+        box(matte, trim, 0, base + 1.761, z + s * 0.878, 1.582, 0.257, 0.089);
     }
 
     box(matte, iron, 0, base - 0.058, z, 1.344, 0.118, 1.377);
@@ -273,19 +273,32 @@ const buildWeatherGame = builder => {
     builder.panel(weather, 0xff_ff_ff, 0, 0.677, 0.041, 1.192, 1.035);
 };
 
-export const buildTwinSlides = builder => {
+export const buildTwinSlides = (
+    builder,
+    {
+        roof = lavender,
+        trim = orange,
+        left = 0x68_8a_b3,
+        right = 0x69_a3_c4,
+        hasWeatherGame = true,
+    } = {},
+) => {
     const {box, metal, matte, rod, pose} = builder;
-    buildCanopy(builder, -1.088, 1.274);
-    buildCanopy(builder, 1.781, 1.991);
-    buildStraightSlide(builder, 0x68_8a_b3);
-    pose(0, 0, -2.176, Math.PI, () => buildStraightSlide(builder, 0x69_a3_c4));
+    buildCanopy(builder, -1.088, 1.274, roof, trim);
+    buildCanopy(builder, 1.781, 1.991, roof, trim);
+    buildStraightSlide(builder, left);
+    pose(0, 0, -2.176, Math.PI, () => buildStraightSlide(builder, right));
     pose(0, 0, 1.721, 0, () => buildSpiralSlide(builder, red));
-    pose(0.612, 0, -2.454, -Math.PI * 0.5, () => buildWeatherGame(builder));
+
+    if (hasWeatherGame) {
+        pose(0.612, 0, -2.454, -Math.PI * 0.5, () => buildWeatherGame(builder));
+    }
+
     box(matte, red, 1.283, 1.928, 1.719, 1.343, 0.134, 0.746);
 
     for (const s of sides) {
         box(metal, white, 0, 2.961, 1.781 + s * 0.608, 1.222, 0.051, 0.069);
-        box(matte, orange, s * 0.599, 1.648, -1.67, 0.143, 1.163, 0.152);
+        box(matte, trim, s * 0.599, 1.648, -1.67, 0.143, 1.163, 0.152);
         box(matte, red, 1.243, 2.234, 1.719 + s * 0.368, 1.325, 0.557, 0.075);
 
         for (let i = 0; i < 8; i++) {

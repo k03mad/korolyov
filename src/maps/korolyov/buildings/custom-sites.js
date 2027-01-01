@@ -309,6 +309,7 @@ import {
     buildKominternaCornerHouse,
     buildTsiolkovskogo4a,
 } from '../streets/kominterna/designers-house.js';
+import {buildKominterna17} from '../streets/kominterna/house-17.js';
 import {buildKominterna10, buildKominterna12} from '../streets/kominterna/houses-10-12.js';
 import {
     buildKominternaLeninaFlats,
@@ -316,7 +317,7 @@ import {
     buildLenina4Orthopedics,
     buildOktyabrskaya8,
 } from '../streets/kominterna/lenina-corner.js';
-import {buildKominterna17, buildKominternaShopRow} from '../streets/kominterna/retail-row.js';
+import {buildKominternaShopRow} from '../streets/kominterna/retail-row.js';
 import {
     buildKominternaAuditOffice,
     buildTsiolkovskogoWalkup,

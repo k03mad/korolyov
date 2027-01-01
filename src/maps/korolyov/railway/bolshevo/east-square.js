@@ -9,8 +9,9 @@ import {
 } from '../../../../city/architecture/gabled-facades.js';
 import {buildShutter} from '../../../../city/architecture/shopfronts/fittings.js';
 
-import {buildBolshevoDomByta, buildBolshevoTeahouse} from './dom-byta.js';
+import {buildBolshevoDomByta} from './dom-byta.js';
 import {buildRollShop} from './forecourt/roll-shop.js';
+import {buildBolshevoTeahouse} from './forecourt/teahouse.js';
 import {buildBolshevoWorkshops} from './forecourt/workshops.js';
 
 const {PI} = Math;

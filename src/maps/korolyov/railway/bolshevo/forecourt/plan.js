@@ -80,6 +80,15 @@ export const placeBolshevoForecourtCars = (park, frame) => {
     ]) {
         park(...yard.at(x, z), yard.a + a, false, -0.027, true);
     }
+
+    const west = frame(-289.788, -1413.749, -0.005988);
+
+    for (const [x, z, a] of [
+        [-13.631, -1.685, 1.489],
+        [-13.706, -4.332, -1.618],
+    ]) {
+        park(...west.at(x, z), west.a + a, false, -0.036, true);
+    }
 };
 
 const prepareEastGarden = (cityData, {estate, frame, block, pave, path, apron, tiles}) => {

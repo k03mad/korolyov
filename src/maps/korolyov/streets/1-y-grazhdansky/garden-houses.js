@@ -16,7 +16,7 @@ const charcoal = 0x45_4b_4a;
 const wood = 0x87_5b_40;
 const cream = 0xd6_cb_b5;
 
-const walls = (builder, w, l, h, tint, material = wallFinish.siding) => {
+export const buildGardenWalls = (builder, w, l, h, tint, material = wallFinish.siding) => {
     const {box, concrete, matte, pose} = builder;
     box(matte, tint, 0, h * 0.5 - 0.122, 0, w, h + 0.244, l);
     box(concrete, 0x88_83_78, 0, 0.094, 0, w + 0.12, 0.586, l + 0.12);
@@ -141,7 +141,7 @@ const flue = (builder, x, z, top) => {
     builder.drum(builder.metal, charcoal, x, top + 0.036, z, 0.33, 0.109, 0.33, 12);
 };
 
-const leanRoof = (builder, w, l, h, angle, tone) => {
+export const buildLeanRoof = (builder, w, l, h, angle, tone) => {
     const {box, metal, level} = builder;
     const length = (l + 0.298) / Math.cos(angle);
     const y = h + Math.abs(Math.tan(angle)) * l * 0.5;
@@ -161,7 +161,7 @@ const buildWhiteHouse = builder => {
     const {box, metal, matte, pose} = builder;
 
     pose(2.007, 0, 0, 0, () => {
-        walls(builder, 7.344, 12.531, 3.575, ivory);
+        buildGardenWalls(builder, 7.344, 12.531, 3.575, ivory);
         mansard(builder, 7.583, 12.731, 3.507, 5.484, 6.949, ivory, 0xa2_a2_9c, wood);
 
         for (const s of [-1, 1]) {
@@ -184,7 +184,7 @@ const buildWhiteHouse = builder => {
     });
 
     pose(7.741, 0, 0, 0, () => {
-        walls(builder, 4.163, 12.532, 3.528, 0xe3_db_c8);
+        buildGardenWalls(builder, 4.163, 12.532, 3.528, 0xe3_db_c8);
 
         pose(0, 0, 6.268, 0, () =>
             buildCountryWindow(builder, 0.087, 1.824, 0.036, 2.197, 1.68, ivory, 3),
@@ -198,12 +198,12 @@ const buildWhiteHouse = builder => {
             buildCountryDoor(builder, -1.476);
         });
 
-        pose(0, 0, 0, -PI * 0.5, () => leanRoof(builder, 12.912, 4.591, 3.489, 0.206, grey));
+        pose(0, 0, 0, -PI * 0.5, () => buildLeanRoof(builder, 12.912, 4.591, 3.489, 0.206, grey));
     });
 
     pose(-5.747, 0, 0.101, 0, () => {
-        walls(builder, 8.187, 8.09, 2.676, 0x85_73_60, wallFinish.timber);
-        pose(0, 0, 0, PI * 0.5, () => leanRoof(builder, 8.297, 8.328, 2.659, 0.146, grey));
+        buildGardenWalls(builder, 8.187, 8.09, 2.676, 0x85_73_60, wallFinish.timber);
+        pose(0, 0, 0, PI * 0.5, () => buildLeanRoof(builder, 8.297, 8.328, 2.659, 0.146, grey));
 
         for (const x of [-2.145, 1.393]) {
             buildCountryWindow(builder, x, 1.638, 4.067, 1.294, 1.142);
@@ -222,7 +222,7 @@ const buildGreenHouse = builder => {
     const trim = 0x2a_63_51;
 
     pose(0, 0, 2.279, PI * 0.5, () => {
-        walls(builder, 6.471, 12.91, 3.54, green, wallFinish.timber);
+        buildGardenWalls(builder, 6.471, 12.91, 3.54, green, wallFinish.timber);
         mansard(builder, 6.61, 12.952, 3.526, 5.593, 6.424, 0x4c_9c_85, 0xb7_bc_be, trim);
 
         pose(0, 0, 6.498, 0, () => {
@@ -269,7 +269,7 @@ const buildGreenHouse = builder => {
     });
 
     pose(-3.87, 0, -3.22, PI * 0.5, () => {
-        walls(builder, 4.578, 5.16, 3.091, 0xd1_bc_9b);
+        buildGardenWalls(builder, 4.578, 5.16, 3.091, 0xd1_bc_9b);
 
         pose(0, 0, 2.589, 0, () => {
             buildCountryWindow(builder, 0.294, 1.827, 0.03, 2.048, 1.394, ivory, 3);
@@ -281,7 +281,7 @@ const buildGreenHouse = builder => {
             }
         });
 
-        pose(0, 0, 0, -PI * 0.5, () => leanRoof(builder, 5.47, 4.774, 3.108, -0.249, grey));
+        pose(0, 0, 0, -PI * 0.5, () => buildLeanRoof(builder, 5.47, 4.774, 3.108, -0.249, grey));
     });
 
     builder.rod(metal, charcoal, [-6.691, 2.78, -1.367], [-6.691, 5.601, -1.367], 0.048);
@@ -293,7 +293,7 @@ const buildBlueHouse = builder => {
     const {pose, box, matte} = builder;
 
     pose(-2.362, 0, -0.867, 0, () => {
-        walls(builder, 8.904, 11.02, 3.221, tint, wallFinish.timber);
+        buildGardenWalls(builder, 8.904, 11.02, 3.221, tint, wallFinish.timber);
         buildGabledRoof(builder, 9.394, 11.495, 3.256, 5.935, 0x88_84_73, tint);
 
         pose(-4.451, 0, 0, PI * 0.5, () => {
@@ -317,8 +317,8 @@ const buildBlueHouse = builder => {
     });
 
     pose(4.44, 0, 1.399, 0, () => {
-        walls(builder, 4.734, 9.941, 2.899, 0x96_a6_a5);
-        pose(0, 0, 0, -PI * 0.5, () => leanRoof(builder, 10.313, 4.901, 2.859, 0.152, grey));
+        buildGardenWalls(builder, 4.734, 9.941, 2.899, 0x96_a6_a5);
+        pose(0, 0, 0, -PI * 0.5, () => buildLeanRoof(builder, 10.313, 4.901, 2.859, 0.152, grey));
         buildCountryWindow(builder, 0.202, 1.786, 4.997, 1.676, 1.222);
     });
 };
@@ -327,7 +327,7 @@ const buildBrickGarage = (builder, {w, l}) => {
     const {pose, box, metal, matte, level} = builder;
     const trim = 0x50_3a_31;
     const brick = 0xfe_ca_87;
-    walls(builder, w, l, 2.947, brick, wallFinish.brick);
+    buildGardenWalls(builder, w, l, 2.947, brick, wallFinish.brick);
 
     pose(0, 0, 0, PI * 0.5, () => {
         mansard(
@@ -379,7 +379,7 @@ const buildBrickGarage = (builder, {w, l}) => {
 export const buildGardenStore = (builder, w, l, h, tint, roof) => {
     const {box, metal} = builder;
     box(builder.corrugated, tint, 0, h * 0.5 - 0.165, 0, w, h + 0.322, l);
-    leanRoof(builder, w, l, h, 0.072, roof);
+    buildLeanRoof(builder, w, l, h, 0.072, roof);
     box(metal, charcoal, w * 0.174, 1.049, l * 0.5, 1.231, 2.138, 0.108);
     box(metal, tint, w * 0.174, 1.033, l * 0.5 + 0.058, 1.158, 2.097, 0.092);
 
@@ -389,8 +389,8 @@ export const buildGardenStore = (builder, w, l, h, tint, roof) => {
 };
 
 const buildGardenBrickShed = (builder, {w, l}) => {
-    walls(builder, w, l, 2.542, 0xc3_b6_98, wallFinish.whiteBrick);
-    leanRoof(builder, w, l, 2.537, 0.05, 0x98_57_42);
+    buildGardenWalls(builder, w, l, 2.542, 0xc3_b6_98, wallFinish.whiteBrick);
+    buildLeanRoof(builder, w, l, 2.537, 0.05, 0x98_57_42);
 
     for (const x of [-1.987, 1.713]) {
         builder.box(builder.matte, charcoal, x, 2.163, l * 0.5 + 0.027, 0.217, 0.254, 0.103);

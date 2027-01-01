@@ -189,6 +189,7 @@ export const placeLaneCars = (park, road) => {
         [121.905, -3.93, Math.PI],
         [128.147, -3.911, Math.PI],
         [157.623, -3.884, Math.PI],
+        [99.476, -3.643, Math.PI],
     ]) {
         const {x, z, a} = road.at(d, offset);
         park(x, z, a + flip, false, -0.047, true);

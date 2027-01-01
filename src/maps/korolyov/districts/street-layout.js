@@ -49,6 +49,7 @@ import {
 import {isTorfTurn} from '../roads/settlement-turns.js';
 import {prepareKorolyovSpeedBumps} from '../roads/speed-bumps.js';
 import {placeLaneCars} from '../streets/1-y-grazhdansky/gardens-plan.js';
+import {parkShkolnyCars, parkAlongPath} from '../streets/1-y-grazhdansky/shkolny-plan.js';
 import {placeWestApproachCars} from '../streets/bolshevskoe-shosse/west-approach-plan.js';
 import {placeClinicYardCars} from '../streets/dzerzhinskogo/clinic-plan.js';
 import {placeDzerzhinskogoCars} from '../streets/dzerzhinskogo/street-plan.js';
@@ -745,7 +746,7 @@ const roadside = function* (cityData, rnd) {
             road.slopes ||
             road.length < 38;
 
-        if (road.dirt || (!road.rank && (!road.ni || road.length < 120))) {
+        if ((road.dirt && !road.gardenHalf) || (!road.rank && (!road.ni || road.length < 120))) {
             continue;
         }
 
@@ -1006,7 +1007,8 @@ const roadside = function* (cityData, rnd) {
                     (road.id === 2143 && side > 0) ||
                     road.id === 2147 ||
                     (road.id === 2234 && d > 441 && d < 631) ||
-                    (road.id === 2305 && d > 145) ||
+                    road.id === 2304 ||
+                    (road.id === 2305 && d > 46) ||
                     (side > 0 && (road.id === 2267 || (road.id === 2268 && d < 83)));
 
                 if (!localLights && !findDriveway(road, side, p.d, 0.72)) {
@@ -1365,6 +1367,23 @@ const parking = function* (cityData, rnd) {
         // keep the parking pattern beyond the former kindergarten loop independent of its length
         if (road.id === 812) {
             sample = random(1_539_387_411);
+        }
+
+        // после двух грунтовых проездов у Школьного продолжаем прежний порядок парковки
+        if (road.id === 2304) {
+            parkShkolnyCars(park, createSiteFrame);
+        }
+
+        if (road.id === 2311) {
+            parkAlongPath(park, createSiteFrame);
+        }
+
+        if (road.id === 2305) {
+            sample = random(1_069_329_634);
+        }
+
+        if (road.id === 2312) {
+            sample = random(2_925_593_231);
         }
 
         if (road.id % 276 === 0) {

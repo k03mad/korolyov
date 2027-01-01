@@ -77,6 +77,37 @@ export const getBolshevoStationOutline = (i, xy) => {
         return [-3547, -15_702, -3577, -15_624, -3737, -15_685, -3707, -15_764];
     }
 
+    if (i === 5818) {
+        return [-3453, -15_997, -3496, -15_892, -3626, -15_946, -3583, -16_050];
+    }
+
+    if (i === 5820) {
+        return [-3343, -16_278, -3398, -16_137, -3499, -16_176, -3444, -16_317];
+    }
+
+    if (i === 5825) {
+        return [-3594, -16_231, -3633, -16_131, -3750, -16_177, -3711, -16_277];
+    }
+
+    if (i === 5829) {
+        return [-2560, -16_644, -2596, -16_565, -2840, -16_675, -2804, -16_754];
+    }
+
+    if (i === 5831) {
+        return [
+            -2863, -16_621, -2794, -16_591, -2826, -16_515, -2723, -16_471, -2681, -16_568, -2607,
+            -16_536, -2683, -16_358, -2913, -16_456, -2923, -16_482,
+        ];
+    }
+
+    if (i === 5835) {
+        return [-3223, -16_566, -3273, -16_455, -3375, -16_501, -3325, -16_612];
+    }
+
+    if (i === 5836) {
+        return [-3532, -16_702, -3573, -16_599, -3689, -16_645, -3649, -16_748];
+    }
+
     if (i === 5863) {
         return [-1161, -14_161, -940, -14_125, -955, -14_036, -1176, -14_073];
     }
@@ -641,6 +672,17 @@ export const prepareBolshevoStationSquare = (cityData, helpers) => {
 export const alignBolshevoVerges = ({roads}) => {
     const station = roads[2253];
     const school = roads[2302];
+
+    // промежутки в посадках у старого проезда остаются у входа на тропу
+    const lane = roads[2305],
+        shortLane = roads[2304];
+
+    const verge = {max: shortLane.vergeHalf};
+    shortLane.vergeJunctions = shortLane.crosses.with(0, {d: 0, node: verge});
+
+    lane.vergeJunctions = lane.crosses
+        .with(1, {d: lane.crosses[1].d, node: verge})
+        .toSpliced(2, 0, {d: 106.828, node: {max: 2.55}});
 
     const boundary = station.crosses.at(-2);
     station.vergeEnd = boundary.d;

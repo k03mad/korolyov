@@ -44,6 +44,7 @@ import {
 import {addChelyuskinskayaPaths} from '../railway/chelyuskinskaya/approaches.js';
 import {addRailwayApproaches} from '../railway/crossings/pedestrian-plan.js';
 import {addPodlipkiStationApproaches} from '../railway/podlipki-dachnye/station-square-plan.js';
+import {alignShkolnyCorner} from '../streets/1-y-grazhdansky/shkolny-plan.js';
 import {
     addCampusRoads,
     addCampusDrives,
@@ -844,6 +845,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     const laneVerges = new Map();
 
     for (const [id, width] of [
+        [2304, 39],
         [2305, 44],
         [2308, 40],
         [2238, 46],
@@ -875,6 +877,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     alignMatrosovaPaths(sides);
     addStroiteleyCourts(links);
     alignMarketYardLanes(links);
+    alignShkolnyCorner(links, sides, ROAD_FLAGS.DIRT);
     const courtEnd = links.length;
 
     const streets = [];

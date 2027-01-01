@@ -667,6 +667,16 @@ export const preparePodlipkiStationPaving = (cityData, {frame, pave, block, glow
         glow(south, x, z, 3.456, 0xff_e6_be);
     }
 
+    // the pharmacy steps and glazed entrance project beyond the rounded corner
+    block(south, 133.41, 39.252, 5.662, 1.473, 3.559);
+    block(south, 133.41, 40.346, 4.117, 0.996, 0.193);
+
+    for (const x of [
+        104.242, 109.316, 114.768, 119.276, 124.231, 141.304, 163.842, 168.479, 172.915,
+    ]) {
+        glow(south, x, x < 128 ? 37.304 : 40.212, 2.807, 0xff_e8_c2);
+    }
+
     block(f, 0, 1.479, 7.621, 2.764, 0.667, 'wall');
     block(f, -8.416, 7.313, 7.993, 0.558, 0.819, 'wall', -1.189);
 

@@ -605,6 +605,15 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
 
     links[2873][0] = getOrAddStreetNameIndex(names, 'Плотинная улица');
 
+    // Strekalova starts at Kalinina and the bus bays stay on the station square
+    for (const id of [648, 651, 661, 662]) {
+        links[id][0] = links[746][0];
+    }
+
+    for (const id of [657, 658, 659, 660]) {
+        links[id][0] = links[639][0];
+    }
+
     // the canal road continues Proezd Tsiolkovskogo past the boulevard junction
     alignCanalFootway(sides);
     links[99][0] = links[98][0];

@@ -457,7 +457,6 @@ export const shopEntranceRecords = new Map([
             ['mobileMega', -3186.2, -1225.9],
         ],
     ],
-    [2441, [['belarus', -3141.6, -1225.3]]],
     [
         2442,
         [
@@ -469,9 +468,9 @@ export const shopEntranceRecords = new Map([
     [
         2444,
         [
-            ['planetHealth', -3102.6, -1223.4],
-            ['mobileMts', -3062.1, -1223.1],
-            ['ozon', -3091, -1222],
+            ['planetHealth', -3110.99, -1221.32],
+            ['sovcom', -3080.708, -1221.146],
+            ['vision', -3076.079, -1221.169],
         ],
     ],
     [2447, [['avocado', -3286, -1118.6]]],

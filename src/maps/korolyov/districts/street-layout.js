@@ -67,6 +67,7 @@ import {placeKalininaYardCars} from '../streets/kalinina/yard-plan.js';
 import {placeKaliningradskyPassageCars} from '../streets/kaliningradskaya/passage-plan.js';
 import {placeMarksaCars} from '../streets/karla-marksa/brick-flats-plan.js';
 import {placeClinicCars} from '../streets/karla-marksa/clinic/yard-plan.js';
+import {placeHistoricCourtCars} from '../streets/karla-marksa/historic-court/garden-plan.js';
 import {placeGardenCars} from '../streets/karla-marksa/south-court/court-plan.js';
 import {placePreschoolCars} from '../streets/karla-marksa/south-court/preschool-plan.js';
 import {placeStationYardCars} from '../streets/karla-marksa/station-yard-plan.js';
@@ -1312,6 +1313,9 @@ const parking = function* (cityData, rnd) {
             yield;
         }
 
+        // сохраняем порядок парковки за пределами двора при изменении длины проезда
+        const span = road.kerbLength ?? road.length;
+
         if (
             (!road.local && road.rank > 2) ||
             road.gate ||
@@ -1327,7 +1331,7 @@ const parking = function* (cityData, rnd) {
             road.id === 3161 ||
             road.id === 3164 ||
             road.id === 3165 ||
-            road.length < 24
+            span < 24
         ) {
             continue;
         }
@@ -1370,9 +1374,6 @@ const parking = function* (cityData, rnd) {
         if (road.id === 747) {
             placeColonnadeCars(cityData, park, createSiteFrame, road.id);
         }
-
-        // keep the parking sequence stable beyond a realigned courtyard
-        const span = road.kerbLength ?? road.length;
 
         for (let d = 8.33 + sample() * 8.2; d < span - 7; d += 8.33) {
             if (
@@ -1583,6 +1584,7 @@ const parking = function* (cityData, rnd) {
     placeClinicCars(park, createSiteFrame);
     placeGardenCars(park, createSiteFrame);
     placePreschoolCars(park, createSiteFrame);
+    placeHistoricCourtCars(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

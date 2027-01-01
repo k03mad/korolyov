@@ -279,6 +279,7 @@ import {buildKarlaMarksaApartments} from '../streets/karla-marksa/apartments.js'
 import {registerMarksaFlats} from '../streets/karla-marksa/brick-flats.js';
 import {registerClinicBlock} from '../streets/karla-marksa/clinic/block.js';
 import {buildKarlaMarksa1A} from '../streets/karla-marksa/dom-byta.js';
+import {registerHistoricCourt} from '../streets/karla-marksa/historic-court/block.js';
 import {buildMarksa6A} from '../streets/karla-marksa/house-6a.js';
 import {registerMarksaNorth} from '../streets/karla-marksa/north-block.js';
 import {buildRocketDesignersHouse} from '../streets/karla-marksa/rocket-designers-houses.js';
@@ -1053,6 +1054,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerVesta(block);
     registerMarksaFlats(block, site, createSiteFrame);
     registerSouthCourt(block, site, createSiteFrame);
+    registerHistoricCourt(block, site, createSiteFrame);
     registerMarksaNorth(block, site, createSiteFrame);
     registerClinicBlock(block, site, createSiteFrame);
     registerKostinoPalaceQuarterBuildings(block);

@@ -63,6 +63,7 @@ import {alignRoundCourt} from '../streets/kalinina/round-court-plan.js';
 import {alignStationFlatsDrive} from '../streets/kalinina/station-flats-plan.js';
 import {alignMarksaDrives} from '../streets/karla-marksa/brick-flats-plan.js';
 import {alignClinicYard} from '../streets/karla-marksa/clinic/yard-plan.js';
+import {alignHistoricCourt} from '../streets/karla-marksa/historic-court/lanes.js';
 import {alignMarksaStreet} from '../streets/karla-marksa/north-plan.js';
 import {alignGardenDrives} from '../streets/karla-marksa/south-court/court-plan.js';
 import {alignGardenGate} from '../streets/karla-marksa/south-court/dachas-plan.js';
@@ -803,7 +804,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     prepareKaruselDrive(links);
     const courtKerb = centreline(links[642][5], links[642][6], 0, false).length;
     addCentralDrive(links);
-    const marksaLanes = [655, 669, 678, 680, 681, 683, 757];
+    const marksaLanes = [655, 669, 678, 680, 681, 683, 684, 686, 687, 741, 757, 759];
 
     const marksaKerbs = marksaLanes.map(
         id => centreline(links[id][5], links[id][6], 0, false).length,
@@ -814,6 +815,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     alignGardenDrives(links);
     alignGardenGate(links);
     alignPreschoolParking(links);
+    alignHistoricCourt(links);
     const marksaVerge = links[638][2] * 0.05;
     alignMarksaStreet(links, sides);
     const streets = [];
@@ -918,6 +920,9 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     streets[673].kerbLength = kalininaKerb;
     streets[642].kerbLength = courtKerb;
     streets[638].vergeHalf = marksaVerge;
+    // стоянки у восточных концов дворовых проездов остаются на прежнем отступе
+    streets[741].vergeHalf = 2.55;
+    streets[759].vergeHalf = 2.55;
 
     for (const [i, id] of marksaLanes.entries()) {
         streets[id].kerbLength = marksaKerbs[i];

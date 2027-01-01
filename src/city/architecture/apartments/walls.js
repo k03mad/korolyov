@@ -646,6 +646,7 @@ export const buildElevation = (builder, options) => {
         color = 0xef_e9_dc,
         seed = 0.728,
         course = x - w * 0.5,
+        topInset = 0,
     } = options;
 
     const mat = residential(builder.w);
@@ -662,8 +663,8 @@ export const buildElevation = (builder, options) => {
                     [b, base, z, w, 0],
                 ],
                 [
-                    [a, top, z, 0, v],
-                    [b, top, z, w, v],
+                    [a + topInset, top, z, topInset, v],
+                    [b - topInset, top, z, w - topInset, v],
                 ],
             ]);
         });

@@ -71,7 +71,7 @@ const pins = new Map([
     [480, [1424, 185.8, 1]],
     [485, [1760, 82.1, 1]],
     [486, [1762, 131.41, 1]],
-    [174, [645, 9.266, 1]],
+    [174, [659, 12.954, 1]],
     [230, [787, 13.28, -1]],
     [246, [813, 23.528, 1]],
     [315, [1030, 21.588, 1]],
@@ -185,6 +185,7 @@ const shelter = item => {
 };
 
 const distances = new Map([
+    [174, 6.615],
     [4, 7.654],
     [16, 3.638],
     [164, 3.266],
@@ -240,7 +241,8 @@ export const prepareBusStopPlatforms = (plan, sides, items) => {
         const stop = {
             item,
             name,
-            hasTurnaroundPad: item === 4 || item === 10 || item === 230,
+            hasTurnaroundPad:
+                item === 4 || item === 10 || item === 230 || item === 174 || item === 175,
             road,
             side,
             d,
@@ -280,11 +282,11 @@ export const prepareBusStopPlatforms = (plan, sides, items) => {
 
         if (item === 175) {
             // the glass shelter faces the southern kiosk row from the diagonal bus lay-by
-            const a = 1.644;
+            const a = 1.0328;
 
             Object.assign(stop.loc, {
-                x: -3152.116,
-                z: -1182.058,
+                x: -3156.989,
+                z: -1181.984,
                 a,
                 c: Math.cos(a),
                 s: Math.sin(a),

@@ -885,4 +885,6 @@ export const prepareKorolyovEstateGrounds = (
             );
         }
     }
+
+    return helpers;
 };

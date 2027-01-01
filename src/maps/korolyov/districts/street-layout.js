@@ -28,6 +28,10 @@ import {
     addForecourtCrossing,
     placeNorthMinibuses,
 } from '../railway/podlipki-dachnye/north-forecourt-plan.js';
+import {
+    placeForecourtCars,
+    addSouthForecourtCrossing,
+} from '../railway/podlipki-dachnye/south-forecourt-plan.js';
 import {prepareKorolyovRailNetwork} from '../railway/tracks/network.js';
 import {prepareBolshevoApproaches} from '../roads/bolshevo-approaches.js';
 import {prepareKorolyovBusRoutes} from '../roads/bus-routes.js';
@@ -82,6 +86,7 @@ import {placeChamberCars} from '../streets/trudovaya/chamber-plan.js';
 import {placeTrudovayaCars} from '../streets/trudovaya/houses-plan.js';
 import {placeOgonyokCars, placeTrudovayaRoadCars} from '../streets/trudovaya/ogonyok-plan.js';
 import {placeVestaCars} from '../streets/trudovaya/vesta-plan.js';
+import {getLandIndex} from '../terrain/rasterization.js';
 
 const {PI} = Math;
 
@@ -597,7 +602,11 @@ const junctions = (cityData, rnd) => {
     }
 
     for (const {r, d, item} of paint) {
-        addPedestrianCrossing(cityData, crossings, r, d, item);
+        if (item === 177) {
+            addSouthForecourtCrossing(cityData, crossings);
+        } else {
+            addPedestrianCrossing(cityData, crossings, r, d, item);
+        }
     }
 
     prepareCrossingMarkings(cityData, crossings, trafficSigns);
@@ -1327,7 +1336,7 @@ const parking = function* (cityData, rnd) {
 
             const side = sample() < 0.5 ? 1 : -1;
             const p = road.at(d, (road.half + 1.628) * side);
-            const type = at(p.x, p.z);
+            const type = road.vergeCover?.get(getLandIndex(p.x, p.z)) ?? at(p.x, p.z);
 
             if (type !== 12 && type !== 13 && type !== 6 && type !== 11 && type !== 10) {
                 continue;
@@ -1492,6 +1501,7 @@ const parking = function* (cityData, rnd) {
     placeFrameCars(cityData, park);
     placeMasterCars(cityData, park);
     placeStoreCars(cityData, park);
+    placeForecourtCars(cityData, park);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

@@ -12,10 +12,11 @@ import {
     preparePodlipkiConstructionSite,
     podlipkiStationAxis,
 } from '../railway/podlipki-dachnye/concourse-plan.js';
+import {prepareSouthForecourt} from '../railway/podlipki-dachnye/south-forecourt-plan.js';
 import {preparePodlipkiStationPaving} from '../railway/podlipki-dachnye/station-square-plan.js';
 import {prepareAqueductBypass} from '../roads/aqueduct/detour-plan.js';
 import {prepareNpoItBridge} from '../streets/pionerskaya/npo-it-bridge.js';
-import {rasterizeLandPolygon} from '../terrain/rasterization.js';
+import {paintLandCover} from '../terrain/rasterization.js';
 
 // local coordinates follow the wall of each building, not the compass
 export const createSiteFrame = (x, z, a = 0) => {
@@ -148,20 +149,11 @@ export const prepareCivicSites = cityData => {
             ...f.at(left, far),
         ];
 
-        rasterizeLandPolygon(
+        paintLandCover(
+            cityData.field,
             xy.map(v => v * 10),
-            null,
-            (a, b) => {
-                if (previousCover) {
-                    for (let i = a; i < b; i++) {
-                        if (!previousCover.has(i)) {
-                            previousCover.set(i, cityData.field[i]);
-                        }
-                    }
-                }
-
-                cityData.field.fill(zone, a, b);
-            },
+            zone,
+            previousCover,
         );
     };
 
@@ -195,7 +187,7 @@ export const prepareCivicSites = cityData => {
 
     cityData.replacedFences = new Set([310, 311, 387]);
 
-    prepareKorolyovEstateGrounds(cityData, {
+    const grounds = prepareKorolyovEstateGrounds(cityData, {
         frame: createSiteFrame,
         pave,
         hedge,
@@ -381,6 +373,7 @@ export const prepareCivicSites = cityData => {
     }
 
     pave(createSiteFrame(-3172, -1250, -0.021), -87, -61, 103, 42, 17);
+    prepareSouthForecourt(cityData, cityData.podlipki, grounds);
     pave(createSiteFrame(-410, -1363, -0.03), -123, -42, 139, 22, 17);
     prepareNpoItBridge(cityData, npoItBridgeFrame, block, pave);
     cityData.plan.roads[239].treeGaps = [{side: 1, from: 244, to: 282}];

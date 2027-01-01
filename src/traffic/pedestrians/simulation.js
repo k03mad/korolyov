@@ -852,7 +852,14 @@ export const createPedestrians = (world, cityData) => {
                             continue;
                         }
 
-                        if (hasGrassVerge(road, side, d, d + length * 0.812)) {
+                        const limit = d + length * 0.812;
+
+                        if (
+                            hasGrassVerge(road, side, d, limit) ||
+                            road.driveways?.some(
+                                yard => yard.side === side && yard.start <= d && yard.end >= limit,
+                            )
+                        ) {
                             continue;
                         }
 

@@ -843,3 +843,68 @@ export const buildTrafficRestrictionSigns = builder => {
 
     level();
 };
+
+// переносные стойки у разметки на время ремонта
+export const buildWorkZoneSigns = (builder, table) => {
+    const {box, metal, matte, drum, panel, letters, pose, level} = builder;
+    const mount = posts(builder);
+    const enamel = 0xed_ee_ec;
+    const black = 0x24_25_25;
+    level(247);
+
+    for (const [x, z, a, limit, distance] of table) {
+        const y = builder.ground(x, z);
+
+        streetPart(
+            builder,
+            x,
+            z,
+            'sign',
+            () => {
+                drum(metal, 0x68_53_40, x, y + 0.091, z, 0.216, 0.129, 0.176, 12);
+                drum(metal, black, x, y + 1.362, z, 0.035, 2.52, 0.035, 9);
+
+                for (let j = 0; j < 6; j++) {
+                    drum(matte, 0xe6_b8_27, x, y + 0.29 + 0.29 * j, z, 0.04, 0.145, 0.04, 9);
+                }
+
+                mount(x, y + 2.493, z, a, 4, 0.793);
+
+                pose(x, y, z, a, () => {
+                    pose(
+                        0,
+                        1.836,
+                        0.085,
+                        0,
+                        () => {
+                            drum(metal, metalGrey, 0, 0, 0, 0.319, 0.057, 0.319, 28);
+                            drum(matte, 0xbd_20_22, 0, 0.032, 0, 0.317, 0.012, 0.317, 28);
+                            drum(matte, enamel, 0, 0.041, 0, 0.252, 0.01, 0.252, 28);
+                        },
+                        1,
+                        Math.PI * 0.5,
+                    );
+
+                    panel(letters(String(limit)), black, 0, 1.836, 0.14, 0.677, 0.283);
+
+                    if (distance) {
+                        box(metal, black, 0, 1.32, 0.087, 0.634, 0.283, 0.039);
+                        box(matte, enamel, 0, 1.32, 0.109, 0.602, 0.252, 0.014);
+                        panel(letters(`${distance} м`), black, 0, 1.32, 0.126, 0.384, 0.165);
+                    }
+                });
+            },
+            y,
+            null,
+            {
+                a: builder.a + a,
+                half: 0.398,
+                low: distance ? 1.18 : 1.518,
+                high: 2.857,
+                front: 0.131,
+            },
+        );
+    }
+
+    level();
+};

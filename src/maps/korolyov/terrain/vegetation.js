@@ -24,11 +24,15 @@ import {shosseynayaGardens} from '../streets/shosseynaya/service-yard-plan.js';
 import {gardenHouses} from '../streets/svobodnaya/gardens-plan.js';
 import {hasGardenPlanting} from '../streets/svobodnaya/orchards.js';
 
-import {forEachSurveySegment, korolyovLandGrid, rasterizeLandPolygon} from './rasterization.js';
+import {
+    forEachSurveySegment,
+    getLandIndex as index,
+    korolyovLandGrid,
+    rasterizeLandPolygon,
+} from './rasterization.js';
 import {getWaterCoverage} from './water-mask.js';
 
 const {west, north, step, columns, rows} = korolyovLandGrid;
-const index = (x, z) => Math.floor((z - north) / step) * columns + Math.floor((x - west) / step);
 
 // chamfer distance in units of half a map cell, saturated at 255
 const distances = function* (field) {

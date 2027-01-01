@@ -1,6 +1,6 @@
 import {createSpatialBuckets} from '../../../city/roads/network.js';
 import {rect, random} from '../../../core/planar.js';
-import {rasterizeLandPolygon} from '../terrain/rasterization.js';
+import {paintLandCover} from '../terrain/rasterization.js';
 
 // keep the ground plan aligned with arcadeShell even when the facade is oblique
 export const getCourtyardEdgeFrame = (frame, building, i) => {
@@ -176,7 +176,7 @@ export const createCourtyardLayout = (cityData, pave) => {
     const squares = [];
     cityData.courtTiles = squares;
 
-    const tiles = (f, corners, pattern = false, level = -0.023) => {
+    const tiles = (f, corners, pattern = false, level = -0.023, previousCover = null) => {
         const points = corners.map(v => f.at(...v));
         const [xs, zs] = [0, 1].map(i => points.map(v => v[i]));
         const minX = Math.min(...xs);
@@ -201,10 +201,11 @@ export const createCourtyardLayout = (cityData, pave) => {
             (maxZ - minZ) * 0.5 + 3,
         );
 
-        rasterizeLandPolygon(
+        paintLandCover(
+            cityData.field,
             points.flat().map(v => v * 10),
-            null,
-            (a, b) => cityData.field.fill(pattern === 'asphalt' ? 6 : 7, a, b),
+            pattern === 'asphalt' ? 6 : 7,
+            previousCover,
         );
     };
 

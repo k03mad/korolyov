@@ -514,13 +514,15 @@ export const getPodlipkiEntranceOutline = (i, xy) => {
 };
 
 export const podlipkiStationPoles = [
-    [98.63, 41.875, 0],
+    [110.836, 42.862, 0.172],
     [136.08, 46.224, 0.117],
     [171.727, 48.762, 0.069],
     [203.817, 48.28, 0.116],
 ];
 
 export const podlipkiStationSigns = [
+    [92.081, 40.078, 0.102, 'tow'],
+    [93.94, 40.128, 0.091, 'park'],
     [140.015, 46.31, 0.327, 'park'],
     [174.716, 52.692, -0.271, 'park'],
 ];
@@ -671,9 +673,6 @@ export const preparePodlipkiStationPaving = (cityData, {frame, pave, block, glow
         glow(south, x, z - 1.833, 7.648, 0xff_f3_c9);
     }
 
-    pave(south, 43, 36, 113, 80);
-    pave(south, 70.4, 71, 112, 92);
-    pave(south, 89.3, 46, 182, 70);
     pave(south, 40, -62, 142, -33);
     pave(south, 75, -89, 108, -48);
     pave(south, 10, -61, 47, -46);
@@ -746,6 +745,9 @@ export const preparePodlipkiStationGarden = (cityData, helpers) => {
     const {f, tree, plantedBed, railing} = attributes;
 
     prepareNorthForecourt(f, helpers);
+    pave(f, 43, 36, 113, 80);
+    pave(f, 70.4, 71, 112, 92);
+    pave(f, 89.3, 46, 182, 70);
     pavePlatformLane(cityData, f, helpers);
     preparePlatformParking(cityData, attributes, helpers);
     prepareFrameLane(cityData, attributes, helpers);
@@ -988,9 +990,6 @@ export const preparePodlipkiStationGarden = (cityData, helpers) => {
         [106.223, 28.112, 13.287, 0],
         [114.333, 28.393, 10.515, 2],
         [123.865, 27.218, 12.643, 0],
-        [72.233, 58.625, 6.827, 0],
-        [79.841, 60.65, 7.573, 0],
-        [70.194, 62.433, 5.723, 0],
     ];
 
     for (const [x, z, h, k] of grove) {
@@ -1026,10 +1025,5 @@ export const preparePodlipkiStationGarden = (cityData, helpers) => {
         for (let i = 0; i < 4; i++) {
             plantedBed(x - 0.69 + i * 0.42, z - 0.614, 0.682, 1);
         }
-    }
-
-    for (let i = 0; i < 12; i++) {
-        plantedBed(72.342 + 0.673 * i, 60.445 + 0.241 * Math.sin(i), 1.221, 0);
-        plantedBed(72.342 + 0.673 * i, 61.365, 0.627, 1);
     }
 };

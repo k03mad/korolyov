@@ -72,3 +72,20 @@ export const rasterizeLandPolygon = (xy, holes, paint) => {
         }
     }
 };
+
+export const getLandIndex = (x, z) =>
+    Math.floor((z - north) / step) * columns + Math.floor((x - west) / step);
+
+export const paintLandCover = (field, xy, zone, previousCover = null) => {
+    rasterizeLandPolygon(xy, null, (a, b) => {
+        if (previousCover) {
+            for (let i = a; i < b; i++) {
+                if (!previousCover.has(i)) {
+                    previousCover.set(i, field[i]);
+                }
+            }
+        }
+
+        field.fill(zone, a, b);
+    });
+};

@@ -1,9 +1,11 @@
 import {buildRecessedEntry} from '../../../../city/architecture/shopfronts/store-strips.js';
+import {buildWorkZoneSigns} from '../../../../city/roads/restriction-signs.js';
 import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
 import {buildShopInterior} from '../../../../city/shops/interior-glass.js';
 import {buildTrainShed} from '../platforms/train-shed.js';
 
 import {podlipkiSouthShed, podlipkiNorthShed} from './concourse-plan.js';
+import {forecourtWorks} from './south-forecourt-plan.js';
 
 const lead = 0x31_34_3a;
 const blue = 0x34_43_54;
@@ -173,6 +175,7 @@ export const buildPodlipkiStationSquare = builder => {
     buildTrainShed(builder, podlipkiSouthShed);
     buildTrainShed(builder, podlipkiNorthShed);
     stalls(builder);
+    buildWorkZoneSigns(builder, forecourtWorks);
     const {box, matte} = builder;
 
     // black and white painted kerb on the boarding apron

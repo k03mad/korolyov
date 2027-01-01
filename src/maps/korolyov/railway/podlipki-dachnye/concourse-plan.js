@@ -191,13 +191,13 @@ export const preparePodlipkiConstructionSite = (cityData, frame, {block, pave, g
 // dispatch queue beside the covered entrance, with the marked platform kept free
 export const placePodlipkiMinibuses = (cityData, park) => {
     const stops = [
-        [54.775, 42.842, -1.582, 17],
-        [62.374, 42.683, -1.551, 6],
-        [76.645, 42.754, -1.563, 5],
-        [86.477, 42.715, -1.592, 12],
+        [51.159, 42.982, -1.582, 17],
+        [64.151, 43.156, -1.551, 1, true],
+        [82.312, 42.808, -1.563, 5],
+        [90.516, 42.762, -1.592, 12],
     ];
 
-    for (const [x, z, a, line] of stops) {
-        park(...cityData.podlipki.at(x, z), a, false, 0, true, true, line);
+    for (const [x, z, a, line, coach] of stops) {
+        park(...cityData.podlipki.at(x, z), a, false, 0, true, true, line, coach);
     }
 };

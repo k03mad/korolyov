@@ -87,12 +87,6 @@ const destination = () => {
             ctx.font = 'bold 26px Arial';
             ctx.fillText('RUS', x + 445, y + 80);
         }
-
-        ctx.fillStyle = '#f0f3f5';
-        ctx.fillRect(0, 953, 1024, 71);
-        ctx.fillStyle = '#123357';
-        ctx.font = 'italic 900 60px Arial';
-        ctx.fillText('Э К С П Р Е С С   /   ДОСТАВКА', 503, 991);
     });
 
     const sign = standard(0xff_ff_ff, 0.097, 0.526, {
@@ -495,7 +489,6 @@ const coach = (builder, m, bus) => {
             box(body, paint, s * 0.954, 1.621, -1.061, 0.132, 1.062, 0.172);
             box(body, 0xa5_ad_bd, x, 0.571, 1.016, 0.093, 0.173, 3.993);
             box(body, seal, s * 0.994, 0.99, -1.416, 0.119, 0.052, 0.247);
-            panel(x * 1.019, 1.771, 0.976, 3.714, 0.318, -s * Math.PI * 0.5, 1022, 954);
 
             for (let i = 0; i < 3; i++) {
                 box(

@@ -826,7 +826,12 @@ const roadside = function* (cityData, rnd) {
                 continue;
             }
 
-            if (road.crosses.some(b => Math.abs(d - b.d) < b.node.max + 3.89)) {
+            const hasGardenVerge = Boolean(road.gardenHalf);
+            const clearance = hasGardenVerge ? road.vergeHalf : 0;
+
+            if (
+                road.crosses.some(b => Math.abs(d - b.d) < Math.max(b.node.max, clearance) + 3.89)
+            ) {
                 continue;
             }
 
@@ -977,7 +982,8 @@ const roadside = function* (cityData, rnd) {
                     registry.add('light', light);
                 }
 
-                if (along || road.noWalk || (!central && rnd() < 0.59)) {
+                // сохраняем выбор скамеек и знаков за пределами Гражданских переулков
+                if (along || (road.noWalk && !hasGardenVerge) || (!central && rnd() < 0.59)) {
                     continue;
                 }
 
@@ -998,6 +1004,7 @@ const roadside = function* (cityData, rnd) {
 
                 // пропускаем бывшие места киосков, сохраняя порядок знаков и скамеек
                 if (
+                    hasGardenVerge ||
                     kind < 0.087 ||
                     road.gravelVerge?.(next, side) ||
                     (side > 0 &&

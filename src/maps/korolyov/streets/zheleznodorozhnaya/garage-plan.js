@@ -21,7 +21,7 @@ export const prepareRailwayLane = (cityData, {tiles, frame, estate, apron, pave}
 
     street.treeGaps = [
         {side: -1, from: 336, to: street.length},
-        {side: 1, from: 529, to: street.length},
+        {side: 1, from: 509, to: street.length},
         {side: 1, from: 399, to: 418},
     ];
 

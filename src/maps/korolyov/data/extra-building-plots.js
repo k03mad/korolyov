@@ -46,6 +46,7 @@ import {addGardenPlots} from '../streets/svobodnaya/gardens-plan.js';
 import {addOgonyokPlots} from '../streets/trudovaya/ogonyok-plots.js';
 import {addCanalWorkshop} from '../streets/tsiolkovskogo-proezd/canal-plan.js';
 import {addKompozitPlots} from '../streets/yaroslavskiy-proezd/kompozit-plan.js';
+import {addRailwayGardenPlots} from '../streets/zheleznodorozhnaya/gardens-plan.js';
 
 import {addCottagePlots} from './cottage-plots.js';
 
@@ -149,5 +150,6 @@ export const addKorolyovBuildingPlots = (structures, individual) => {
     addMarketWings(add);
     addBolshevoFruitStand(add);
     addBolshevoMarketWing(add);
+    addRailwayGardenPlots(add);
     return plots;
 };

@@ -826,6 +826,18 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     const marksaVerge = links[638][2] * 0.05;
     alignMarksaStreet(links, sides);
     alignBerezkaPaths(sides);
+    // на Гражданских переулках встречные машины разъезжаются у въездов
+    const laneVerges = new Map();
+
+    for (const [id, width] of [
+        [2308, 40],
+        [2238, 46],
+    ]) {
+        laneVerges.set(id, links[id][2] * 0.05);
+        links[id][2] = width;
+        links[id][3] = 1;
+    }
+
     // за 2-м Гражданским переулком идёт узкая асфальтовая дорога без разметки
     const railwayLane = links[2246];
     const railwayVerge = railwayLane[2] * 0.05;
@@ -900,7 +912,12 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
             : names[ni] || bearings.get(id) || denotation(rank, link, driveway);
 
         streets.push({
-            ...centreline(points, stops, rank, rank === 1 && !oneWay && !local),
+            ...centreline(
+                points,
+                stops,
+                rank,
+                rank === 1 && !oneWay && (!local || laneVerges.has(id)),
+            ),
             name,
             id,
             ni,
@@ -936,6 +953,12 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     streets[642].kerbLength = courtKerb;
     streets[638].vergeHalf = marksaVerge;
     streets[2246].vergeHalf = railwayVerge;
+
+    // границы садов лежат за травяной обочиной по обеим сторонам переулка
+    for (const [id, half] of laneVerges) {
+        streets[id].vergeHalf = half;
+        streets[id].gardenHalf = half + 1.482;
+    }
 
     // расстановка за пределами двора не зависит от ширины местных проездов
     for (const id of [683, 688, 689, 690, 723, 735, 741, 759, 760]) {

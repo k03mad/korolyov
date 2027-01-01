@@ -1057,7 +1057,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerFrunzeCourt(block, site, createSiteFrame);
     registerMarksaNorth(block, site, createSiteFrame);
     registerClinicBlock(block, site, createSiteFrame);
-    registerStationHotelBlock(block);
+    registerStationHotelBlock(block, site, createSiteFrame);
     registerKostinoPalaceQuarterBuildings(block);
     registerCentralCourts(block, site, createSiteFrame);
     registerWorkersHouses(block);

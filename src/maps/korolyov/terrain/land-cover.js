@@ -85,6 +85,7 @@ const channels = function* (plan, land) {
             road.id === 109 ||
             road.id === 115 ||
             road.id === 2246 ||
+            road.gardenHalf ||
             road.id === 3081 ||
             road.id === 3082 ||
             road.id === 2798 ||

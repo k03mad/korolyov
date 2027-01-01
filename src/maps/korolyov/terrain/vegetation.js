@@ -350,7 +350,7 @@ const frontGardens = function* (cityData) {
             cityData.poetsHouses.has(b.id) ||
             gardenHouses.has(b.id) ||
             shosseynayaGardens.has(b.id) ||
-            [2413, 4903, 4905, 4906, 5139, 9653, 9657, 15_097, 15_187].includes(b.id)
+            [2413, 4903, 4905, 4906, 5139, 5861, 5863, 9653, 9657, 15_097, 15_187].includes(b.id)
         ) {
             continue;
         }
@@ -363,7 +363,7 @@ const frontGardens = function* (cityData) {
 
         const {road, d, s, c, a} = front;
         const side = front.r < 0 ? -1 : 1;
-        const inset = road.half + road.walk + 1.182 + 0.956 * b.seed;
+        const inset = (road.gardenHalf ?? road.half + road.walk) + 1.182 + 0.956 * b.seed;
         const span = clamp(halfWidth(b, s, -c) + 3.19, 6, 12.11);
         const gap = Math.abs(front.r) - inset - halfWidth(b, c, s);
 
@@ -536,6 +536,17 @@ const frontGardens = function* (cityData) {
 // small groves at the corners of private lots keep the street and vehicle entrances clear
 const orchards = function* (cityData, tree) {
     const {architecture, at, houseAt, foot, street, land, registry} = cityData;
+
+    const gardenRoad = (x, z, margin) => {
+        if (street(x, z, margin)) {
+            return true;
+        }
+
+        // в узких переулках оставляем свободной полосу между асфальтом и садом
+        const edge = cityData.plan.near(x, z, road => Boolean(road.gardenHalf));
+        return edge && edge.dist < edge.road.gardenHalf + margin;
+    };
+
     let rng = random(803_902);
     const shrubs = rect(0, 0, 0.78, 0.78);
 
@@ -547,6 +558,11 @@ const orchards = function* (cityData, tree) {
         // resume the original garden sequence after the hand-planted plot at Grabina 8A
         if (b.id === 2561) {
             rng = random(3_301_559_787);
+        }
+
+        // за садами домов 7/14 и 8/15 на Железнодорожной сохраняем прежний порядок посадок
+        if (b.id === 5864) {
+            rng = random(3_752_980_458);
         }
 
         // changes to the path at Malaya Komitetskaya 11 must not move neighbouring gardens
@@ -572,7 +588,7 @@ const orchards = function* (cityData, tree) {
             cityData.poetsHouses.has(b.id) ||
             gardenHouses.has(b.id) ||
             shosseynayaGardens.has(b.id) ||
-            [2413, 4903, 4905, 4906, 5139, 9653, 9657, 15_097, 15_187].includes(b.id)
+            [2413, 4903, 4905, 4906, 5139, 5861, 5863, 9653, 9657, 15_097, 15_187].includes(b.id)
         ) {
             continue;
         }
@@ -608,7 +624,7 @@ const orchards = function* (cityData, tree) {
             if (
                 (k !== 12 && k !== 14 && k !== 255) ||
                 houseAt(x, z, 2.053) ||
-                street(x, z, 1.53) ||
+                gardenRoad(x, z, 1.53) ||
                 foot(x, z, 0.921)
             ) {
                 continue;
@@ -645,7 +661,7 @@ const orchards = function* (cityData, tree) {
 
                 if (
                     foot(u, v, 0.73) ||
-                    street(u, v, 1.24) ||
+                    gardenRoad(u, v, 1.24) ||
                     houseAt(u, v, 1.1) ||
                     cityData.courtSurface(u, v, 0.37)
                 ) {
@@ -1348,7 +1364,10 @@ const nature = function* (cityData) {
 
                 const p = (road.vergeAt ?? road.at)(
                     d,
-                    ((road.vergeHalf ?? road.half) + road.walk + 1.34 + 0.84 * rnd()) * side,
+                    ((road.gardenHalf ?? (road.vergeHalf ?? road.half) + road.walk) +
+                        1.34 +
+                        0.84 * rnd()) *
+                        side,
                 );
 
                 // sample the original verge where new bays replaced a strip of grass

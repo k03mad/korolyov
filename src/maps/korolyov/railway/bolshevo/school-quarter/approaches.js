@@ -28,6 +28,8 @@ export const addBolshevoSchoolDrives = (links, dirt) => {
     // за Гражданской асфальт чуть уже, проезд наискосок к бакам грунтовый
     const eastVerge = links[2223][2] * 0.05;
     links[2223][2] = 57;
+    const dirtVerge = links[2303][2] * 0.05;
+    links[2303][2] = 34;
     links[2303][4] |= dirt;
-    return [verge, eastVerge];
+    return [verge, eastVerge, dirtVerge];
 };

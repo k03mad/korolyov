@@ -879,7 +879,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     addStroiteleyCourts(links);
     alignMarketYardLanes(links);
     alignShkolnyCorner(links, sides, ROAD_FLAGS.DIRT);
-    const [schoolVerge, eastVerge] = addBolshevoSchoolDrives(links, ROAD_FLAGS.DIRT);
+    const [schoolVerge, eastVerge, dirtVerge] = addBolshevoSchoolDrives(links, ROAD_FLAGS.DIRT);
     const courtEnd = links.length;
 
     const streets = [];
@@ -1007,6 +1007,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     streets[2218].kerbLength = centreKerb;
     streets[2302].vergeHalf = schoolVerge;
     streets[2223].vergeHalf = eastVerge;
+    streets[2303].vergeHalf = dirtVerge;
     streets[638].vergeHalf = marksaVerge;
     streets[2246].vergeHalf = railwayVerge;
 

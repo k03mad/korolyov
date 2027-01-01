@@ -13,7 +13,7 @@ const zinc = 0x93_92_8d;
 const wood = 0x63_45_34;
 const cream = 0xcf_c7_b1;
 
-const buildDish = (builder, x, y, z) => {
+export const buildDish = (builder, x, y, z) => {
     const {box, metal, level, drum, rod, pose} = builder;
     level(179);
 

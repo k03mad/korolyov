@@ -197,6 +197,9 @@ import {tradingCourtBuildings} from './shops/trading-courts-plan.js';
 
 // these buildings supply their own complete volumes as well as detailed street elevations
 export const customBuildingIds = new Set([
+    5848,
+    5849,
+    5720,
     5850,
     5851,
     5899,
@@ -904,6 +907,7 @@ export const customBuildingIds = new Set([
 const communalStreet = new Set([3191, 5619, 5629]);
 
 const streetNumbers = new Map([
+    [5849, '13'],
     [5905, '1/7'],
     [5950, '22/11'],
     [5086, '11к2'],
@@ -999,6 +1003,9 @@ const streetNumbers = new Map([
 
 // floor schedules for distinctive civic buildings in the local extract
 const exceptions = new Map([
+    [5848, [2, 1, 3.456]],
+    [5849, [2, 2, 3.485]],
+    [5720, [2, 2, 3.467]],
     [5850, [2, 2, 3.519]],
     [5851, [2, 1, 3.868]],
     [5899, [7, 1, 3.847]],
@@ -2618,6 +2625,10 @@ export const prepareKorolyovBuildings = createStagedTask(function* () {
 
         if (i === 5970 || i === 5820 || i === 5835 || i === 5911) {
             building.street = '1-й Гражданский переулок';
+        }
+
+        if (i === 5849) {
+            building.street = 'Школьная улица';
         }
 
         if (i === 5950) {

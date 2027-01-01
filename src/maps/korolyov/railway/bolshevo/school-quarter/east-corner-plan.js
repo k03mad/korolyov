@@ -173,7 +173,7 @@ const makeCornerWalks = (cityData, f, entry, path) => {
     const {roads} = cityData.plan;
     const east = roads[2223];
     const south = roads[2233];
-    east.greenLeft = [0, 83.251];
+    east.greenLeft = [0, 154.074];
     east.gardenHalf = east.vergeHalf + east.walk;
     east.greenRight = [0, 83.251];
     roads[2227].greenRight = [0, 43.219];
@@ -184,7 +184,7 @@ const makeCornerWalks = (cityData, f, entry, path) => {
     }
 
     entry(2223, 1, 4, 87.314);
-    entry(2223, -1, 4, 80.612);
+    entry(2223, -1, 4, 154.074);
     entry(2233, -1, 55.324, 93.877);
     entry(2233, 1, 76.4, 87.144);
     entry(2227, 1, 3.101, 37.478);
@@ -317,8 +317,8 @@ const eastTrees = [
     [269.659, -10.332, 7.134, 3],
     [272.469, -14.149, 13.721, 6],
     [277.365, -8.759, 8.337, 0],
-    [283.749, -6.432, 9.637, 3],
-    [288.416, -8.974, 11.113, 0],
+    [285.332, -6.974, 12.437, 6],
+    [289.618, -9.815, 11.113, 0],
     // кроны над высоким угловым забором
     [220.344, -7.413, 12.457, 0],
     [222.627, -2.682, 10.852, 3],

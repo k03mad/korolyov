@@ -51,6 +51,7 @@ import {placeStationLaneCars} from '../streets/grabina/station-lane/drive-plan.j
 import {placeFrameCars} from '../streets/grabina/station-lane/frame-plan.js';
 import {placeGrabina8ACars} from '../streets/grabina/station-lane/house-8a-plan.js';
 import {placeMasterCars} from '../streets/grabina/station-lane/master-plan.js';
+import {placeStoreCars} from '../streets/grabina/station-lane/store-courts-plan.js';
 import {placeGrabinaTowerCars} from '../streets/grabina/tower-courts-plan.js';
 import {placeUyutCars} from '../streets/grabina/uyut/grounds.js';
 import {placeIsaevaCoveredParking} from '../streets/isaeva/houses-2-10-plan.js';
@@ -1305,6 +1306,10 @@ const parking = function* (cityData, rnd) {
             density = road.local ? 0.084 : 0.022;
         }
 
+        if (road.id === 743) {
+            placeStoreCars(cityData, park, true);
+        }
+
         if (road.id === 747) {
             placeColonnadeCars(cityData, park, createSiteFrame, road.id);
         }
@@ -1486,6 +1491,7 @@ const parking = function* (cityData, rnd) {
     placeGrabina8ACars(cityData, park);
     placeFrameCars(cityData, park);
     placeMasterCars(cityData, park);
+    placeStoreCars(cityData, park);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

@@ -1,8 +1,5 @@
 import {getCourtyardEdgeFrame} from '../../../buildings/courtyard-layout.js';
 
-export const westStep = {x: 0.362, depth: 1.596, w: 2.182};
-export const cellarStair = 9.913;
-
 export const masterVestibule = {x: 1.168, w: 2.361, depth: 0.857};
 export const masterAnnex = {x: -1.227, w: 3.62, depth: 2.613, height: 2.361};
 export const masterBins = [314.257, -86.018, Math.PI - 0.044];
@@ -21,13 +18,6 @@ export const prepareMasterCourt = (
 ) => {
     const wall = i => getCourtyardEdgeFrame(frame, cityData.architecture[2530], i);
     const front = wall(2);
-    const tower = cityData.architecture[2562];
-    const west = getCourtyardEdgeFrame(frame, tower, 2);
-    const east = getCourtyardEdgeFrame(frame, tower, 0);
-    block(west, westStep.x, westStep.depth / 2, westStep.w, westStep.depth, 0.274);
-    block(east, cellarStair, 0.843, 4.087, 1.689, 1.318, 'rail');
-    glow(west, westStep.x, 0.788, 3.051, 0xff_e8_c4);
-    glow(east, -3.762, 0.745, 2.911, 0xff_e9_c8);
 
     block(
         wall(0),

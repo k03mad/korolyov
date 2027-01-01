@@ -132,6 +132,8 @@ const buildGalleries = (builder, w, {brick = false, clad = false} = {}) => {
 };
 
 export const registerGrabinaGalleries = (site, frame) => {
+    site(frame(-3098.413, -1371.346, -0.013), b => buildGalleries(b, 4.217, {clad: true}), 895);
+    site(frame(-3016.93, -1372.883, -0.011), b => buildGalleries(b, 2.597, {clad: true}), 895);
     site(frame(-2907.152, -1376.405, -0.01), b => buildGalleries(b, 3.319, {clad: true}), 895);
     site(frame(-2799.131, -1378.601, -0.014), b => buildGalleries(b, 8.094, {brick: true}), 895);
     site(frame(-2715.472, -1381.674, -0.011), b => buildGalleries(b, 5.691), 895);

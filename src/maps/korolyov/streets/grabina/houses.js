@@ -23,8 +23,7 @@ const grey = 0x5e_5e_58;
 const cream = 0xe0_d5_bd;
 
 const plinth = [0xa4_47_32, 0xc8_6a_34, 0x96_40_2c, 0x9f_4b_39];
-const small = new Set([2549, 2550, 2551, 2552]);
-const renovated = new Set([2555, 2557]);
+const paired = new Set([2554, 2555, 2557, 2559, 2561, 2562]);
 
 export const buildGrabina14A = (builder, building) => {
     buildLowRiseHouse(builder, building, {
@@ -73,34 +72,23 @@ export const buildGrabinaFlats = (builder, building) => {
     const base = 0.739;
     const top = base + 9 * h;
 
-    if (building.id === 2561 || building.id === 2562) {
+    if (paired.has(building.id)) {
         buildPairedHouses(builder, building);
         return;
     }
 
-    const older = small.has(building.id);
-    const refaced = renovated.has(building.id);
     const tone = plinth[building.id % 4];
     const n = building.number;
-    const side = [2550, 2551, 2554, 2559].includes(building.id) ? -1 : 1;
-
-    let tint;
-
-    if (building.id === 2551) {
-        tint = wall;
-    } else if (older) {
-        tint = 0xd4_c3_a6;
-    } else {
-        tint = [0xc3_b1_95, 0xcd_bc_a3, 0xd4_c4_ae, 0xc9_ba_a1][building.id % 4];
-    }
+    const side = [2550, 2551].includes(building.id) ? -1 : 1;
+    const tint = building.id === 2551 ? wall : 0xd4_c3_a6;
 
     const color = {
         color: tint,
-        kind: older ? wallStyle.flat : wallStyle.panel,
-        tile: older ? wallFinish.whiteBrick : wallFinish.weathered,
+        kind: wallStyle.flat,
+        tile: wallFinish.whiteBrick,
     };
 
-    box(builder.concrete, refaced ? stone : tone, 0, 0.129, 0, w + 0.123, 1.161, d + 0.126);
+    box(builder.concrete, tone, 0, 0.129, 0, w + 0.123, 1.161, d + 0.126);
     box(builder.brick, tint, 0, top * 0.5, 0, w - 0.147, top, d - 0.153);
     box(builder.concrete, stone, 0, top + 0.275, 0, w + 0.089, 0.613, d + 0.119);
     box(metal, grey, 0, top + 0.612, 0, w + 0.218, 0.084, d + 0.194);
@@ -112,39 +100,21 @@ export const buildGrabinaFlats = (builder, building) => {
             const half = w * 0.5,
                 span = 3.429;
 
-            const bright = refaced && s > 0;
+            box(metal, 0xbd_a6_50, 0, 3.519, 0.173, w + 0.566, 0.075, 0.075);
+            box(builder.matte, tone, 0, 0.669, 0.053, w + 0.127, 0.245, 0.097);
 
-            const front = bright
-                ? {color: 0xe8_df_ce, kind: wallStyle.flat, tile: wallFinish.tile}
-                : color;
-
-            const wide = s < 0 && !older;
-
-            if (!refaced || s < 0) {
-                box(metal, 0xbd_a6_50, 0, 3.519, 0.173, w + 0.566, 0.075, 0.075);
-                box(builder.matte, tone, 0, 0.669, 0.053, w + 0.127, 0.245, 0.097);
-
-                if (older && s < 0) {
-                    box(builder.matte, tone, 0, 1.372, 0.038, w - 0.11, 1.314, 0.062);
-                }
+            if (s < 0) {
+                box(builder.matte, tone, 0, 1.372, 0.038, w - 0.11, 1.314, 0.062);
             }
 
-            const first = s > 0 && older ? 2 : 1;
+            const first = s > 0 ? 2 : 1;
             const bw = (w - span * 2 - 1.153) * 0.5;
 
             for (const u of [-1, 1]) {
                 const mid = u * (span * 0.5 + 0.5765);
 
-                let selectedWidth;
-
-                if (older) {
-                    selectedWidth = 0;
-                } else {
-                    selectedWidth = bright ? 1.716 : 1.393;
-                }
-
                 buildElevation(builder, {
-                    ...front,
+                    ...color,
                     w: bw,
                     x: u * (half - bw * 0.5),
                     z: 0,
@@ -152,13 +122,13 @@ export const buildGrabinaFlats = (builder, building) => {
                     h,
                     rows: 9,
                     n: 1,
-                    width: selectedWidth,
+                    width: 0,
                     height: 1.52,
                     seed: 1.235 + s * 0.29,
                 });
 
                 buildElevation(builder, {
-                    ...front,
+                    ...color,
                     w: span,
                     x: mid,
                     z: 0,
@@ -171,27 +141,10 @@ export const buildGrabinaFlats = (builder, building) => {
                     seed: 7.102 + u * 0.36,
                 });
 
-                if (bright) {
-                    box(
-                        builder.brick,
-                        0xaf_59_3f,
-                        u * (span + 0.497),
-                        top * 0.5,
-                        0.087,
-                        1.196,
-                        top,
-                        0.158,
-                    );
-                }
-
                 for (let i = first; i < 9; i++) {
-                    if (wide && i < 2) {
-                        continue;
-                    }
-
                     const choice = (building.id + i * 5 + (u > 0 ? 1 : 3) + (s > 0 ? 2 : 0)) % 9;
 
-                    pose(mid + (wide ? 0.563 * u : 0), base + h * i, 0.054, 0, () => {
+                    pose(mid, base + h * i, 0.054, 0, () => {
                         let balconyType;
 
                         if (choice < 3) {
@@ -204,11 +157,11 @@ export const buildGrabinaFlats = (builder, building) => {
 
                         buildLowRiseBalcony(
                             builder,
-                            wide ? span + 1.516 : span - 0.254,
+                            span - 0.254,
                             h,
                             balconyType,
                             (choice + 1) * 0.081,
-                            bright,
+                            false,
                         );
                     });
                 }
@@ -230,12 +183,8 @@ export const buildGrabinaFlats = (builder, building) => {
                 level();
             }
 
-            if (bright) {
-                box(builder.brick, 0xb1_5b_49, 0, top * 0.5, 0.079, 1.373, top, 0.131);
-            }
-
             buildElevation(builder, {
-                ...front,
+                ...color,
                 x: 0,
                 w: 1.153,
                 z: 0,
@@ -251,16 +200,7 @@ export const buildGrabinaFlats = (builder, building) => {
         pose(s * w * 0.5, 0, 0, -s * PI * 0.5, () => {
             const wing = 0.5 * d - 2.013;
 
-            box(
-                builder.matte,
-                refaced ? 0x8c_51_41 : tone,
-                0,
-                0.639,
-                0.054,
-                d + 0.062,
-                0.269,
-                0.145,
-            );
+            box(builder.matte, tone, 0, 0.639, 0.054, d + 0.062, 0.269, 0.145);
 
             box(metal, 0xae_91_34, 0, 3.519, 0.182, d + 0.251, 0.082, 0.08);
 
@@ -299,37 +239,6 @@ export const buildGrabinaFlats = (builder, building) => {
                 }
 
                 level();
-            }
-
-            if (!older && (s !== side || refaced)) {
-                const bw = Math.min(5.278, wing * 0.435);
-
-                for (const x of [-d * 0.244, d * 0.244]) {
-                    for (let i = refaced ? 1 : 2; i < 9; i++) {
-                        const k = (i * 41 + (s + 2) * 13 + building.id * 7 + Math.round(x)) % 11;
-
-                        builder.pose(x, base + i * h, 0.041, 0, () => {
-                            let selectedBalconyType;
-
-                            if (k < 3) {
-                                selectedBalconyType = 1;
-                            } else if (k === 9) {
-                                selectedBalconyType = 2;
-                            } else {
-                                selectedBalconyType = k === 7 ? 3 : 0;
-                            }
-
-                            return buildLowRiseBalcony(
-                                builder,
-                                bw,
-                                h,
-                                selectedBalconyType,
-                                0.14 + 0.072 * k,
-                                false,
-                            );
-                        });
-                    }
-                }
             }
 
             if (s === side) {

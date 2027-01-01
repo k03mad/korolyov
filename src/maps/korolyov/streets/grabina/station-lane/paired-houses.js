@@ -10,7 +10,7 @@ import {buildDiamondGrille} from '../../komitetskaya/brick-stair-house.js';
 import {FIRST_FLOOR, FLOOR_HEIGHT, GALLERY_BASE} from '../tower-balconies.js';
 import {buildCellarStair} from '../tower-entrances.js';
 
-import {cellarStair, westStep} from './master-plan.js';
+import {cellarStair, westStep} from './paired-houses-plan.js';
 
 const peach = 0xf7_a8_7e;
 const cream = 0xff_f6_e7;
@@ -148,35 +148,60 @@ const balconyRow = (builder, x, w, kinds, first) => {
     }
 };
 
-const shortWall = (builder, w, front, master) => {
+const endGlazing = new Map([
+    [
+        2555,
+        [
+            [0, 0, 1, 1, 2, 0, 0, 0],
+            [1, 1, 0, 0, 1, 0, 0, 0],
+        ],
+    ],
+    [
+        2557,
+        [
+            [1, 0, 0, 2, 0, 1, 0, 0],
+            [0, 2, 0, 0, 1, 0, 1, 0],
+        ],
+    ],
+]);
+
+const shortWall = (builder, w, front, streetSide, id) => {
     const step = w / 5;
 
     for (const s of [-1, 1]) {
         cladding(builder, step, 2 * step * s, 0, cream, 2.406, false);
         cladding(builder, 1.5 * step, 0.75 * step * s, 2.183, peach, 0.517 * s + 1.961, false);
-        balconyRow(builder, s * w * 0.174, 3.273, endBalconies[Number(s === 1)], 1);
+
+        balconyRow(
+            builder,
+            s * w * 0.174,
+            3.273,
+            (endGlazing.get(id) ?? endBalconies)[Number(s === 1)],
+            1,
+        );
+
         builder.box(builder.metal, mango, s * step * 2, top + 0.024, 0.048, step, 1.016, 0.056);
     }
 
-    if (!master && front) {
+    if (!streetSide && front) {
         buildDiamondGrille(builder, step * 0.75, 2.252);
     }
 
-    if (master && front) {
+    if (streetSide && front) {
         buildCondenser(builder, 0.169, 22.335, 0.059);
     }
 };
 
-const sideWall = (builder, w, east, master) => {
+const sideWall = (builder, w, east, streetSide, annex) => {
     const {box, metal} = builder;
     const step = w / 9;
-    const bridge = master !== east;
+    const bridge = streetSide !== east;
 
     for (let i = -4; i <= 4; i++) {
         const x = i * step;
         const center = Math.abs(i) < 2;
         const exit = bridge && i === -4;
-        const door = master && east ? i === -1 : i === 0;
+        const door = streetSide && east ? i === -1 : i === 0;
 
         cladding(
             builder,
@@ -220,11 +245,17 @@ const sideWall = (builder, w, east, master) => {
     builder.level();
     box(metal, 0xbf_97_3a, 0, 3.622, 0.226, w + 0.239, 0.066, 0.075);
 
-    if (master && east) {
-        serviceEntrance(builder);
+    if (streetSide && east) {
+        if (annex) {
+            buildCellarStair(builder, cellarStair, 0);
+            buildCondenser(builder, 3.407, 4.075, 0.18);
+        } else {
+            serviceEntrance(builder);
+        }
+
         buildDiamondGrille(builder, 3 * step, 2.248);
         buildDiamondGrille(builder, -step, 2.284 + FLOOR_HEIGHT);
-    } else if (master) {
+    } else if (streetSide) {
         westEntrance(builder);
 
         for (const x of [step, 2 * step]) {
@@ -241,7 +272,8 @@ const sideWall = (builder, w, east, master) => {
 export const buildPairedHouses = (builder, building) => {
     const {box, metal, matte, pose} = builder;
     const {w: d, l: w} = building;
-    const master = building.id === 2562;
+    const streetSide = building.id === 2555 || building.id === 2557 || building.id === 2562;
+    const annex = building.id === 2555 || building.id === 2557;
     box(matte, 0xbd_b6_ac, 0, 0.012, 0, w + 0.124, 1.485, d + 0.132);
     box(matte, cream, 0, top / 2, 0, w - 0.084, top, d - 0.084);
     box(metal, peach, 0, top + 0.241, 0, w + 0.026, 0.586, d + 0.026);
@@ -250,7 +282,12 @@ export const buildPairedHouses = (builder, building) => {
     box(metal, graphite, 0.217, top + 1.711, -3.199, 4.92, 0.128, 5.216);
 
     for (const s of [-1, 1]) {
-        pose(0, 0, (s * d) / 2, s > 0 ? 0 : Math.PI, () => shortWall(builder, w, s > 0, master));
-        pose((s * w) / 2, 0, 0, (-s * Math.PI) / 2, () => sideWall(builder, d, s > 0, master));
+        pose(0, 0, (s * d) / 2, s > 0 ? 0 : Math.PI, () =>
+            shortWall(builder, w, s > 0, streetSide, building.id),
+        );
+
+        pose((s * w) / 2, 0, 0, (-s * Math.PI) / 2, () =>
+            sideWall(builder, d, s > 0, streetSide, annex),
+        );
     }
 };

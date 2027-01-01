@@ -8,6 +8,7 @@ import {buildKanyonShoppingCentre, buildGrabinaOverheadWire} from '../streets/gr
 import {buildGrabinaShop} from '../streets/grabina/shops.js';
 import {registerGrabinaBinYards} from '../streets/grabina/station-lane/bin-yards.js';
 import {buildFrameStudio} from '../streets/grabina/station-lane/frame.js';
+import {registerStoreDelivery} from '../streets/grabina/station-lane/store-courts.js';
 import {registerFrameLane} from '../streets/grabina/station-lane/trade-carts.js';
 import {buildIsaevaShoppingPassage} from '../streets/isaeva/shopping-passage.js';
 import {buildIsaevaStationFair} from '../streets/isaeva/station-fair.js';
@@ -826,6 +827,7 @@ export const buildKorolyovRailwayStations = (site, cityData) => {
     site(createSiteFrame(annex.x, annex.z), p => buildFrameStudio(p, annex), 601, 22);
     registerFrameLane(site, createSiteFrame, cityData.podlipki);
     registerGrabinaBinYards(site, createSiteFrame, cityData.podlipki);
+    registerStoreDelivery(site, createSiteFrame, cityData.podlipki);
     site(cityData.podlipki, buildGrabinaOverheadWire, 669, 381);
 
     for (const [id] of podlipkiArcadeBuildings) {

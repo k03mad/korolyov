@@ -9,6 +9,8 @@ import {
     grabina8AOutline,
 } from '../../streets/grabina/station-lane/house-8a-plan.js';
 import {prepareMasterCourt} from '../../streets/grabina/station-lane/master-plan.js';
+import {preparePairedHouses} from '../../streets/grabina/station-lane/paired-houses-plan.js';
+import {prepareStoreCourts} from '../../streets/grabina/station-lane/store-courts-plan.js';
 
 import {addPlatformCarParkPaths, preparePlatformParking, shedHeight} from './east-parking-plan.js';
 import {prepareNorthForecourt} from './north-forecourt-plan.js';
@@ -647,19 +649,6 @@ export const preparePodlipkiStationPaving = (cityData, {frame, pave, block, glow
         glow(south, x, z, 3.291, 0xff_db_a8);
     }
 
-    pave(south, 102, -80, 159, -57);
-    pave(south, 123, -78, 194, -43);
-    pave(south, 168, -58.72, 184, -51.4, 2, cityData.plantingCover);
-    pave(south, 172.5, -63.7, 175.2, -52.39, 6, cityData.plantingCover);
-    pave(south, 189.84, -61.34, 197.41, -39.36, 6, cityData.plantingCover);
-    pave(south, 172.1, -43, 198, -29.77, 6, cityData.plantingCover);
-    pave(south, 134, -99, 146, -70, 6);
-    pave(south, 168, -99, 184, -70, 6);
-    pave(south, 180, -72, 257, -68, 6);
-    pave(south, 216, -79, 259, -70);
-    pave(south, 250, -103, 263, -72, 6);
-    pave(south, 256, -89, 263, -72);
-    pave(south, 198, -70, 302, -65, 6);
     pave(south, 298, -77, 365, -68);
     pave(south, 327, -84, 369, -74);
     pave(south, 292, -70, 355, -41);
@@ -760,7 +749,7 @@ export const preparePodlipkiStationGarden = (cityData, helpers) => {
                 );
             }
 
-            if (i !== 4 && i !== 3) {
+            if (i !== 4 && i !== 3 && (i !== 2 || k < 2 || k > 4)) {
                 tree(
                     x + s * (13.011 + 0.93 * Math.cos(a)),
                     z + 12.911 - k * 3.567,
@@ -792,6 +781,8 @@ export const preparePodlipkiStationGarden = (cityData, helpers) => {
     apron(f, 329.391, -116.294, 339.098, -96.726);
     apron(f, 354.083, -118.286, 358.479, -97.974);
     prepareMasterCourt(cityData, f, helpers);
+    prepareStoreCourts(cityData, f, helpers);
+    preparePairedHouses(cityData, helpers);
     path(f, 227.92, -112.832, 227.871, -96.65, 1.99);
     path(f, 330.177, -104.036, 328.875, -80.512, 1.73);
     path(f, 229.43, -125.141, 244.291, -120.223, 2.411);
@@ -868,10 +859,13 @@ export const preparePodlipkiStationGarden = (cityData, helpers) => {
         [125.621, -82.913, 9.743, 0],
         [129.574, -83.66, 10.468, 2],
         [133.96, -99.77, 14.897, 2],
-        [221.953, -97.56, 16.891, 2],
+        [131.276, -91.99, 13.156, 2],
+        [131.524, -96.517, 9.163, 0],
+        [130.298, -100.861, 11.603, 1],
+        [217.529, -94.561, 16.891, 2],
         [199.161, -80.793, 16.118, 1],
-        [205.721, -86.148, 13.849, 0],
-        [210.606, -79.833, 17.118, 0],
+        [202.348, -86.148, 13.849, 0],
+        [202.456, -81.749, 17.118, 0],
         [215.141, -77.84, 16.921, 2],
         [214.09, -91.337, 9.196, 0],
         [200.78, -104.184, 14.286, 0],
@@ -948,7 +942,7 @@ export const preparePodlipkiStationGarden = (cityData, helpers) => {
     }
 
     for (const [x, z, l] of [
-        [199.107, -79.812, 15.224],
+        [199.107, -79.812, 4.711],
         [300.372, -88.23, 8.332],
         [321.394, -88.23, 5.484],
         [321.248, -82.437, 6.629],

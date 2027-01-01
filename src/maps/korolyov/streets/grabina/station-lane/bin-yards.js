@@ -1,4 +1,5 @@
 import {masterBins, masterSkip, masterScreens} from './master-plan.js';
+import {groceryBins, groceryScreens} from './store-courts-plan.js';
 
 const green = 0x27_67_53;
 const steel = 0x72_73_6d;
@@ -105,8 +106,9 @@ export const registerGrabinaBinYards = (site, frame, station) => {
     const place = ([x, z, a], build) => site(frame(...station.at(x, z), a), build, 227, 6);
     place(masterBins, p => canopy(p, 3));
     place(masterSkip, skip);
+    place(groceryBins, p => canopy(p, 4));
 
-    for (const [x, z, a, w] of masterScreens) {
+    for (const [x, z, a, w] of [...masterScreens, ...groceryScreens]) {
         place([x, z, a], p => barrier(p, w));
     }
 };

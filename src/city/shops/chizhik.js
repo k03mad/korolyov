@@ -32,7 +32,7 @@ const badge = builder =>
     );
 
 // separate letters, the round bird and the three short lines on the hanging return
-export const buildChizhikSign = (builder, x, y, z, w, h, tag = true) => {
+export const buildChizhikSign = (builder, x, y, z, w, h, tag = true, onYellow = false) => {
     const k = tag ? 0.624 : 1;
     const side = Math.min(h, 0.184 * w * k);
     const d = Math.min(0.143, side * 0.238);
@@ -62,21 +62,21 @@ export const buildChizhikSign = (builder, x, y, z, w, h, tag = true) => {
         z,
         ww,
         side * 0.704,
-        yellow,
-        black,
+        onYellow ? black : yellow,
+        onYellow ? 0xf6_f2_e8 : black,
         d,
         0.823,
     );
 
     if (tag) {
         const small = builder.graphic(
-            'price-bird',
+            onYellow ? 'price-bird-dark' : 'price-bird',
             324,
             178,
             ctx => {
                 ctx.font = '900 57px Arial';
-                ctx.fillStyle = '#ffcd05';
-                ctx.strokeStyle = '#222522';
+                ctx.fillStyle = onYellow ? '#282727' : '#ffcd05';
+                ctx.strokeStyle = onYellow ? '#eee8db' : '#222522';
                 ctx.lineWidth = 7;
                 ctx.lineJoin = 'round';
 

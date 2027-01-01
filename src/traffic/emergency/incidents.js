@@ -192,13 +192,7 @@ export const passIncidentScene = (car, player, others, at, targetSpeed) => {
         return target;
     }
 
-    let careful;
-
-    if (car.kind === 7) {
-        careful = 13.71;
-    } else {
-        careful = car.passenger ? 8.21 : 10.46;
-    }
+    const careful = car.passenger ? 8.21 : 10.46;
 
     target = Math.min(target, Math.sqrt(Math.max(0, gap - 26) * 6.14 + careful * careful));
 

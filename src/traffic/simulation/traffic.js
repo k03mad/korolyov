@@ -37,7 +37,6 @@ import {
     tailLevel,
 } from '../vehicles/car-models.js';
 import {alloy, trafficPlates, carLengths} from '../vehicles/passenger-cars.js';
-import {buildPriora} from '../vehicles/priora/model.js';
 
 import {createTrafficDrivers} from './drivers.js';
 import {PEOPLE_CARRIER, BOX_TRUCK, FUEL_TRUCK} from './fleet.js';
@@ -850,46 +849,6 @@ const illumination = world => {
             return;
         }
 
-        if (type === 7) {
-            if (d2 > 326 ** 2) {
-                return;
-            }
-
-            const glow = Math.min(Math.sqrt(d2) / 203, 1);
-
-            for (const s of [-1, 1]) {
-                const addWarm = p.flash === 2 ? amber : blue;
-                const shade = p.braking ? bright : blush;
-                const headGlow = 0.426;
-                const backGlow = p.braking ? 0.689 : 0.311;
-
-                place(
-                    halo,
-                    addWarm,
-                    s * 0.557,
-                    0.624,
-                    -2.163,
-                    headGlow + glow,
-                    headGlow * 0.661 + glow,
-                    1,
-                    Math.PI,
-                );
-
-                place(
-                    halo,
-                    shade,
-                    s * 0.637,
-                    0.662,
-                    2.156,
-                    backGlow + glow,
-                    backGlow * 0.634 + glow,
-                    1,
-                );
-            }
-
-            return;
-        }
-
         if (type === 6) {
             if (p.down) {
                 return;
@@ -1136,7 +1095,6 @@ export const createTraffic = (world, cityData) => {
     const model = vehicles(world);
     const lamps = illumination(world);
     const motos = createMotorcycleTraffic(world);
-    const special = buildPriora(world);
     const police = buildPatrolCar(world);
     const rescue = createResponders(world);
     const props = buildSafetyLine(world, ai.sites);
@@ -1174,8 +1132,6 @@ export const createTraffic = (world, cityData) => {
                 rescue.add(p, d, time);
             } else if (p.kind === 8) {
                 police.add(p, d, time);
-            } else if (p.kind === 7) {
-                special.add(p, d);
             } else if (p.kind === 6) {
                 motos?.add(p, d);
             } else {
@@ -1187,7 +1143,6 @@ export const createTraffic = (world, cityData) => {
 
         lamps.begin();
         motos?.begin();
-        special.begin();
         police.begin();
         rescue.begin();
         fleet.begin();

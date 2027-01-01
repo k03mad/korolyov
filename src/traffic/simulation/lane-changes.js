@@ -8,7 +8,7 @@ export const travelAcross = (u, m) =>
 export const rateAcross = (u, m) =>
     (1 - u) * (6 * u * (1 - (m.base || 0)) + (m.slope || 0) * (1 - 3 * u));
 
-export const openPath = (car, p, target, length, others = [], m = {}) => {
+const openPath = (car, p, target, length, others, m = {}) => {
     const {edge} = car,
         {lane} = car;
 

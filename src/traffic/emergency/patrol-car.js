@@ -245,7 +245,7 @@ export const buildPatrolCar = (world, mobile = false) => {
     });
 
     const materials = {
-        paint: applyVehicleFinish(world, applyCityLighting(world, coat, 'priora')),
+        paint: applyVehicleFinish(world, applyCityLighting(world, coat, 'patrol')),
         trim: standard(0xff_ff_ff, 0.125, 0.536, {vertexColors: true}),
         chrome: standard(0xff_ff_ff, 0.594, 0.312, {vertexColors: true}),
         glass: applyVehicleFinish(

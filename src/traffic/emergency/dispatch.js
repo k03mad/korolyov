@@ -23,6 +23,7 @@ const emergency = (kind, id, time) => {
         speed: 0,
         spin: 0,
         steer: 0,
+        lean: 0,
         braking: false,
         moving: true,
         urgent: true,

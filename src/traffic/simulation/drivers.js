@@ -19,8 +19,8 @@ import {createFuelVisits} from './fuel-stops.js';
 import {around, clears, sidestep, laneAhead, travelAcross, rateAcross} from './lane-changes.js';
 import {lanes, offset, room, vector, turning, getPointOnBend, turnInRoad} from './lane-geometry.js';
 import {checkRightOfWay} from './right-of-way.js';
-import {createRingVisitor, pass, attitude, approachRingBend} from './ring-route.js';
 import {getSignalState} from './traffic-lights.js';
+import {updateVehicleAttitude} from './vehicle-motion.js';
 
 const busLane = (road, lane) => {
     const cells = road.arrows?.cells;
@@ -397,10 +397,6 @@ const getSpeedFactor = car => {
         return 3.81;
     }
 
-    if (car.kind === 7) {
-        return 6.28;
-    }
-
     if (car.urgent) {
         return car.kind === 10 ? 2.176 : 3.448;
     }
@@ -620,7 +616,7 @@ export const createTrafficDrivers = (world, cityData) => {
         }
 
         if (
-            (car.kind === 7 || car.kind === FUEL_TRUCK) &&
+            car.kind === FUEL_TRUCK &&
             route?.edge === next &&
             route.lane !== null &&
             route.lane !== undefined
@@ -727,10 +723,6 @@ export const createTrafficDrivers = (world, cityData) => {
             car.limit *= 1.067;
         }
 
-        if (car.kind === 7) {
-            car.limit = approachRingBend(car);
-        }
-
         if (car.urgent) {
             car.limit = Math.min(car.kind === 10 ? 22.67 : 31.445, car.limit);
         }
@@ -776,8 +768,6 @@ export const createTrafficDrivers = (world, cityData) => {
     let tick = 0;
 
     const serial = () => nextId++;
-
-    const loop = createRingVisitor(cityData.plan, live, choose);
 
     // keep right for an approaching driver only if the next lane stays clear
     const makeRoom = (car, player, time, d) => {
@@ -857,20 +847,15 @@ export const createTrafficDrivers = (world, cityData) => {
 
     const desired = (car, player, time) => {
         car.review = false;
-        let target = car.kind === 7 ? approachRingBend(car) : car.limit;
+        let target = car.limit;
 
         if (world.humpsAt) {
             target = getApproachSpeed(car, target);
         }
 
-        const fierce = car.kind === 7;
         const d = car.bend.start - car.t;
         const detour = scenes.detour.get(car.edge);
         car.request = false;
-
-        if (fierce && !(car.lane === 2 && detour !== null && detour !== undefined)) {
-            pass(car, live, player, d, time, detour);
-        }
 
         if (
             !car.spec?.tandem &&
@@ -893,7 +878,7 @@ export const createTrafficDrivers = (world, cityData) => {
             target = Math.min(target, 3.546);
         } else if (car.skirt) {
             target = Math.min(target, Math.sqrt(Math.max(0, car.skirt.start - car.t) * 9.4 + 105));
-        } else if (!fierce && !car.passenger && !car.urgent && !car.spec?.tandem) {
+        } else if (!car.passenger && !car.urgent && !car.spec?.tandem) {
             calls.clearLane(car, d);
             makeRoom(car, player, time, d);
         }
@@ -927,11 +912,7 @@ export const createTrafficDrivers = (world, cityData) => {
 
         const allowed = bend.back
             ? 2.387
-            : clamp(
-                  (fierce ? 9.512 : 7.21) / Math.max(0.15, Math.abs(bend.turn)) ** 0.589,
-                  4.82,
-                  car.limit,
-              );
+            : clamp(7.21 / Math.max(0.15, Math.abs(bend.turn)) ** 0.589, 4.82, car.limit);
 
         if (car.spec) {
             const heavy = car.spec.tandem;
@@ -983,16 +964,13 @@ export const createTrafficDrivers = (world, cityData) => {
         }
 
         if (d < 48) {
-            target = Math.min(
-                target,
-                Math.sqrt(Math.max(0, d) * (fierce ? 13.69 : 6.26) + allowed * allowed),
-            );
+            target = Math.min(target, Math.sqrt(Math.max(0, d) * 6.26 + allowed * allowed));
         }
 
         let red = false;
         let line = Infinity;
 
-        if (car.head && car.stopAt - car.t < (fierce ? 134 : 94)) {
+        if (car.head && car.stopAt - car.t < 94) {
             const state = getSignalState(car.head.index, car.head.phase, time);
             const gap = car.stopAt - car.t - car.l * 0.5;
 
@@ -1020,10 +998,7 @@ export const createTrafficDrivers = (world, cityData) => {
                 red = true;
                 line = car.t + Math.max(0, gap - 0.127);
 
-                target = Math.min(
-                    target,
-                    Math.sqrt((fierce ? 13.48 : 8.418) * Math.max(0, gap - 0.494)),
-                );
+                target = Math.min(target, Math.sqrt(8.418 * Math.max(0, gap - 0.494)));
             }
         }
 
@@ -1059,10 +1034,7 @@ export const createTrafficDrivers = (world, cityData) => {
                 red = true;
                 line = Math.min(line, car.t + Math.max(0, gap - 0.119));
 
-                target = Math.min(
-                    target,
-                    Math.sqrt((fierce ? 13.48 : 7.73) * Math.max(0, gap - 0.549)),
-                );
+                target = Math.min(target, Math.sqrt(7.73 * Math.max(0, gap - 0.549)));
             }
         }
 
@@ -1137,13 +1109,7 @@ export const createTrafficDrivers = (world, cityData) => {
             const z = other.z - car.z;
             const dist2 = x * x + z * z;
 
-            let selectedOffset;
-
-            if (fierce) {
-                selectedOffset = 17_424;
-            } else {
-                selectedOffset = car.limit > 22 ? 10_816 : 4624;
-            }
+            const selectedOffset = car.limit > 22 ? 10_816 : 4624;
 
             if (dist2 > selectedOffset || differentLevel(car, other)) {
                 return;
@@ -1339,13 +1305,7 @@ export const createTrafficDrivers = (world, cityData) => {
             // leave room for the chase camera, especially ahead of buses and vans
             let stoppingDistance;
 
-            if (fierce) {
-                if (avoidPlayer) {
-                    stoppingDistance = other.speed < 1.6 ? 6.32 : 3.53;
-                } else {
-                    stoppingDistance = other.l * 0.5 + 0.904;
-                }
-            } else if (avoidPlayer) {
+            if (avoidPlayer) {
                 stoppingDistance = car.height >= 2 ? 7.34 : 5.54;
             } else {
                 stoppingDistance = other.l * 0.5 + 1.654;
@@ -1375,8 +1335,8 @@ export const createTrafficDrivers = (world, cityData) => {
                 const speed = Math.max(0, toward);
 
                 const limit = Math.min(
-                    speed + Math.max(-5, gap * (fierce ? 1.19 : 0.74)),
-                    Math.sqrt(speed * speed + (fierce ? 15.141 : 10.24) * Math.max(0, gap)),
+                    speed + Math.max(-5, gap * 0.74),
+                    Math.sqrt(speed * speed + 10.24 * Math.max(0, gap)),
                 );
 
                 target = clamp(limit, 0, target);
@@ -1404,10 +1364,6 @@ export const createTrafficDrivers = (world, cityData) => {
         calls.removed(live[i]);
         supply.removed(live[i]);
 
-        if (live[i].kind === 7 && live[i].motion) {
-            loop.retired(rt);
-        }
-
         if (live[i].bay) {
             displaced.delete(live[i].bay);
         }
@@ -1416,7 +1372,6 @@ export const createTrafficDrivers = (world, cityData) => {
     };
 
     const feed = (focus, force) => {
-        loop.enter(focus, rt, sample(seed + 179_987));
         calls.enter(focus, rt);
         supply.enter(focus, rt);
         const {x, z} = focus;
@@ -1680,10 +1635,6 @@ export const createTrafficDrivers = (world, cityData) => {
 
             const r = between(live[i], focus);
 
-            if (live[i].kind === 7 && !live[i].motion && (!force || r >= 33 ** 2)) {
-                continue;
-            }
-
             if (r > 419 ** 2 || (force && r < 33 ** 2)) {
                 remove(i);
             }
@@ -1760,7 +1711,6 @@ export const createTrafficDrivers = (world, cityData) => {
                 desired(car, driver, time);
             } else if (
                 car.review ||
-                car.kind === 7 ||
                 car.id % 7 === group ||
                 dist2 < 158 ||
                 (car.passenger && car.t > car.station - 15) ||
@@ -1794,13 +1744,7 @@ export const createTrafficDrivers = (world, cityData) => {
                 }
             }
 
-            let acceleration;
-
-            if (car.kind === 7) {
-                acceleration = 9.86;
-            } else {
-                acceleration = car.desire < 0.1 ? 9.8 : 6.13;
-            }
+            const acceleration = car.desire < 0.1 ? 9.8 : 6.13;
 
             car.speed += clamp(
                 car.desire - car.speed,
@@ -1879,8 +1823,8 @@ export const createTrafficDrivers = (world, cityData) => {
                 updateMotorcycleBalance(car, travelled, dt);
             }
 
-            if (car.kind === 7 || car.urgent || car.spec) {
-                attitude(car, travelled, dt);
+            if (car.urgent || car.spec) {
+                updateVehicleAttitude(car, travelled, dt);
             }
 
             if (car.exitBay && car.t >= car.exitBay.exit) {
@@ -1904,8 +1848,6 @@ export const createTrafficDrivers = (world, cityData) => {
 
             if (arriving) {
                 signal = 1;
-            } else if (car.kind === 7) {
-                signal = 0;
             } else if (car.exitBay || car.request) {
                 signal = -1;
             } else if (car.merge) {
@@ -1937,7 +1879,7 @@ export const createTrafficDrivers = (world, cityData) => {
             for (let i = live.length - 1; i >= 0; i--) {
                 const v = live[i];
 
-                if (v.incident || (v.kind === 7 && !v.motion && v.still < 92)) {
+                if (v.incident) {
                     continue;
                 }
 

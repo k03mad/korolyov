@@ -16,7 +16,6 @@ import polar from '../../assets/audio/radio/polar.mp3';
 import {clamp} from '../core/planar.js';
 
 import {createSiren} from './siren.js';
-import {createTrafficAudio} from './traffic.js';
 
 const radioTracks = [
     ['Ночная волна', track, 0.63],
@@ -384,16 +383,12 @@ export class AudioMixer {
             }
         };
     }
-    radioLevel() {
+    sync() {
         const preferences = this.pref;
 
         this.song.volume = this.paused
             ? 0
-            : (preferences.music / 100) * radioTracks[this.trackId][2] * (1 - (this.duck || 0));
-    }
-    sync() {
-        const preferences = this.pref;
-        this.radioLevel();
+            : (preferences.music / 100) * radioTracks[this.trackId][2];
 
         if (!this.ctx) {
             return;
@@ -746,7 +741,6 @@ export class AudioMixer {
         let rpm = 0;
         let moto = 0;
         let motorSide = 0;
-        let radio = null;
         let call = null;
         const s = Math.sin(car.yaw);
         const co = Math.cos(car.yaw);
@@ -759,10 +753,6 @@ export class AudioMixer {
             const x = p.x - car.x;
             const z = p.z - car.z;
             const r = x * x + z * z;
-
-            if (p.kind === 7 && r < 157 ** 2) {
-                radio = p;
-            }
 
             if (p.urgent && r < 177 ** 2) {
                 call = p;
@@ -860,15 +850,6 @@ export class AudioMixer {
         }
 
         this.siren?.drive(car, call, inside);
-
-        if (radio) {
-            this.stereo ??= createTrafficAudio(this);
-            this.stereo.drive(car, radio, inside);
-            this.stereoActive = true;
-        } else if (this.stereoActive) {
-            this.stereo.stop();
-            this.stereoActive = false;
-        }
 
         const {pan, jet, motor, stop, idle: passingIdle, air, lane, pipe, twin} = this.passing;
         lane.pan.setTargetAtTime(motorSide, c.currentTime, 0.041);
@@ -1007,7 +988,6 @@ export class AudioMixer {
 
         this.environment.gain.setTargetAtTime(this.pref.ambient * 0.01, this.ctx.currentTime, 0.12);
         this.honk(false);
-        this.stereo?.stop();
         this.siren?.stop();
         this.train(null, 0);
         this.platform(null, false);

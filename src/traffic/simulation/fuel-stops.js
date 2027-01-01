@@ -2,7 +2,7 @@ import {clamp, overlap, random, rect} from '../../core/planar.js';
 
 import {configureFleet, FUEL_TRUCK} from './fleet.js';
 import {deliveries, buildStationRoute} from './fuel-routes.js';
-import {attitude} from './ring-route.js';
+import {updateVehicleAttitude} from './vehicle-motion.js';
 
 const distance = (a, b) => (a.x - b.x) ** 2 + (a.z - b.z) ** 2;
 const elbow = {road: {local: true, id: -1}, start: 0, dir: 1, to: {edges: []}};
@@ -76,7 +76,7 @@ const apron = (car, live, driver, dt, time, choose) => {
         car.hose = clamp(Math.min(age - 1.6, left - 1.16) * 0.813, 0, 1);
 
         if (left > 0) {
-            attitude(car, 0, dt);
+            updateVehicleAttitude(car, 0, dt);
             return;
         }
 
@@ -148,7 +148,7 @@ const apron = (car, live, driver, dt, time, choose) => {
     car.t += delta;
     route.at(car.t, car);
     car.spin = (car.spin + delta / car.spec.tyre) % (Math.PI * 2);
-    attitude(car, delta, dt);
+    updateVehicleAttitude(car, delta, dt);
     car.flash = blink && (car.t <= 34 || car.t > route.wait - 12) ? 1 : 0;
 
     if (!car.served && car.t >= route.stop - 0.001) {

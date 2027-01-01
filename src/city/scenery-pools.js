@@ -8,7 +8,7 @@ import {createGarageDoorPool} from './architecture/garage-rows.js';
 import {buildCyclePathFurniture} from './furniture/cycle-path.js';
 import {createBarrierPools} from './infrastructure/noise-barriers.js';
 import {getStoreMaterial} from './shops/interior-glass.js';
-import {createAtlasMaterial, getSignMaterial, getPosterMaterial} from './shops/sign-atlas.js';
+import {createAtlasMaterial, getSignMaterial} from './shops/sign-atlas.js';
 import {treeSpecies, crownScale, crownWidth} from './vegetation/distant-trees.js';
 import {buildTreeDetail} from './vegetation/tree-crown.js';
 
@@ -557,14 +557,6 @@ export const createSectorPools = (world, signMap) => {
         grilles: treeRing(world),
         beds: undergrowth(world),
         panes: createInstances(world.decor, new T.PlaneGeometry(), panes, 816),
-        posters: createInstances(
-            world.decor,
-            new T.PlaneGeometry(),
-            getPosterMaterial(world),
-            894,
-            false,
-            true,
-        ),
         doors: createInstances(world.decor, windows, getStoreMaterial(world), 1024, false, true),
         brands: createInstances(
             world.decor,

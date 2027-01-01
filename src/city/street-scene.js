@@ -6,7 +6,6 @@ import {buildCrossingLights} from '../traffic/simulation/traffic-lights.js';
 import {buildStopSigns, buildBusShelters} from './infrastructure/bus-shelters.js';
 import {buildOverheadWires} from './infrastructure/overhead-wires.js';
 import {createSectorPools} from './scenery-pools.js';
-import {getPosterRect} from './shops/sign-atlas.js';
 
 const {PI} = Math;
 const hardware = 0x32_38_45;
@@ -520,19 +519,6 @@ export const createStreetBuilder = (pool, handles) => {
             ...handles[name],
         );
 
-    const poster = (n, l, y, v, w, h, bend = 0) =>
-        pool.posters.put(
-            0xff_ff_ff,
-            x + c * l - s * v,
-            base + y,
-            z + s * l + c * v,
-            w,
-            h,
-            1,
-            a + bend,
-            ...getPosterRect(n),
-        );
-
     const pane = (id, l, y, v, w, h, depth, tint) =>
         pool.doors.put(
             tint,
@@ -562,7 +548,7 @@ export const createStreetBuilder = (pool, handles) => {
             ...(blade ? shop.symbol : shop.word),
         );
 
-    return {orient, part, panel, poster, pane, brand};
+    return {orient, part, panel, pane, brand};
 };
 
 const furniture = (draw, world, data) => {

@@ -126,11 +126,6 @@ const silver = new Set([
     230, 233, 241, 246, 462, 487, 694, 742, 743, 749, 752, 755, 760, 774, 787, 791, 792, 799, 809,
 ]);
 
-const sidePoster = new Set([
-    2, 27, 92, 152, 173, 175, 206, 207, 236, 241, 253, 275, 280, 281, 365, 366, 383, 384, 408, 430,
-    443, 446, 462, 490, 492, 519, 537, 540, 555, 561, 663, 669, 682, 831,
-]);
-
 const leftPost = new Set([462, 789]);
 const wide = new Set([27, 230, 252, 302, 615]);
 
@@ -176,7 +171,7 @@ const shelter = item => {
         hasBluePanels: opaqueBlue.has(item),
         hasPaleFrame: silver.has(item),
         hasDarkPanels: darkSteel.has(item),
-        hasSidePoster: sidePoster.has(item),
+        hasSideDisplay: item === 175,
         hasRightDisplay: item === 846,
         isLeftPost: leftPost.has(item),
         seatDepth: hasArchedRoof ? 0.313 : 0.187,

@@ -172,21 +172,6 @@ export const buildStopSigns = add => {
         },
         true,
     );
-
-    add('events', ctx => {
-        ctx.fillStyle = '#eeede6';
-        ctx.fillRect(0, 0, 360, 96);
-        ctx.fillStyle = '#132448';
-        ctx.fillRect(107, 8, 244, 80);
-        ctx.fillStyle = '#212530';
-        ctx.font = 'bold 29px Arial';
-        ctx.fillText('ГОРОД', 54, 49, 89);
-        ctx.fillStyle = '#fff';
-        ctx.font = 'bold 34px Arial';
-        ctx.fillText('АФИША', 219, 51, 190);
-        ctx.fillStyle = '#8fd5ea';
-        ctx.fillRect(323, 13, 16, 70);
-    });
 };
 
 // curved polycarbonate sheets sit on bows running across the short side of the shelter
@@ -321,7 +306,7 @@ const countryShelter = (part, platform, far) => {
 };
 
 // the enamel signs face along the traffic flow
-export const buildBusShelters = (world, {part, panel, poster}) => {
+export const buildBusShelters = (world, {part, panel}) => {
     const side = Math.PI * 0.5;
 
     const timetable = (x, y, z, kind, scale = 1) => {
@@ -450,25 +435,15 @@ export const buildBusShelters = (world, {part, panel, poster}) => {
             }
         }
 
-        if (b.platform.hasSidePoster) {
-            const sheet = (b.k * 13 + Math.floor(b.seed * 29)) % 8;
+        if (b.platform.hasSideDisplay) {
+            part('trim', 0x21_25_27, -a, 1.356, 0.036, 0.082, 1.924, 1.352);
 
-            for (const dir of [-1, 1]) {
-                const angle = -dir * side;
-
-                poster(
-                    dir === 1 ? sheet : (sheet + 3) % 8,
-                    -a + dir * 0.045,
-                    1.323,
-                    0.061,
-                    1.231,
-                    1.791,
-                    angle,
-                );
-
-                if (!far) {
-                    panel('events', -a + dir * 0.055, 2.273, 0.062, 1.371, 0.095, angle);
+            if (!far) {
+                for (const y of [0.917, 1.184]) {
+                    part('trim', 0xc3_c2_bd, -a, y, 0.036, 0.089, 0.181, 1.207);
                 }
+
+                part('trim', 0x98_30_39, -a, 0.658, 0.036, 0.089, 0.151, 1.207);
             }
         }
 
@@ -528,7 +503,7 @@ export const buildBusShelters = (world, {part, panel, poster}) => {
             return;
         }
 
-        if (!b.platform.hasSidePoster) {
+        if (!b.platform.hasSideDisplay) {
             timetable(-a * 0.607, 1.712, -0.731, 'schedule', 0.947);
         }
 
@@ -540,7 +515,7 @@ export const buildBusShelters = (world, {part, panel, poster}) => {
         }
 
         for (const dir of [-1, 1]) {
-            if (!b.platform.hasSidePoster || dir > 0) {
+            if (!b.platform.hasSideDisplay || dir > 0) {
                 part('rod', 0xef_bc_1f, dir * a, 1.421, 0.032, 0.146, 0.017, 0.146, side, side);
                 part('trim', 0xe8_ec_f1, dir * a, 0.661, 0.031, 0.013, 0.046, 1.568);
             }

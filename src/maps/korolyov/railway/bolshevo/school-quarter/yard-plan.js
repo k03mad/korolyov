@@ -52,6 +52,8 @@ export const schoolPosts = [
     [36.4, -108.44, 8.669],
     [49.32, -122.77, 8.57],
     [64.78, -139.97, 8.679],
+    [82.17, -154.46, 8.523],
+    [98.12, -176.39, 8.419],
 ];
 
 export const courtPosts = [
@@ -95,8 +97,8 @@ export const prepareSchoolYards = (cityData, {estate, frame, block, tiles, entry
     const {tree, plantedBed} = estate(f);
     const cover = cityData.plantingCover;
     const school = cityData.plan.roads[2302];
-    school.greenRight = [51.664, 280.266];
-    school.greenLeft = [51.664, 280.266];
+    school.greenRight = [51.664, school.length];
+    school.greenLeft = [51.664, school.length];
 
     for (const i of [2302, 3172, 3173, 3174, 3175]) {
         cityData.plan.roads[i].vergeCover = cover;
@@ -137,7 +139,9 @@ export const prepareSchoolYards = (cityData, {estate, frame, block, tiles, entry
         [235.337, 5.546],
         [262.6, 5.498],
         [276.787, 5.414],
-        [280.441, 4.268],
+        [295.431, 5.546],
+        [312.654, 5.583],
+        [319.362, 5.561],
     ];
 
     for (let i = 1; i < walk.length; i++) {

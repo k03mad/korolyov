@@ -78,22 +78,36 @@ const roadsideSign = (cityData, h, dir, advance, opposite = false) => {
         const schoolApproach =
             h.r.id === 1830 && ((h.d < 400 && dir > 0) || (h.d > 550 && dir < 0));
 
-        const fluorescent = h.r.id === 2236 || schoolApproach || stroiteley;
+        // на Гражданской перед Школьной две стойки с ограничением со стороны въезда
+        const north = h.r.id === 2227 && h.d < 30;
+        const south = h.r.id === 2233 && h.d < 48;
+        const mainRoad = north && dir < 0 && !advance;
+        const warningOnly = south && dir > 0;
+
+        const fluorescent =
+            h.r.id === 2236 || schoolApproach || stroiteley || mainRoad || (south && dir < 0);
+
         const half = fluorescent ? 0.456 : 0.376;
-        const high = advance ? 3.873 : 2.868 + half;
+        const signTop = advance ? 3.873 : 2.868 + half;
+        const high = mainRoad ? 4.297 : signTop;
 
         const approachLimit = stroiteley && (h.d < 245 ? dir > 0 : dir < 0);
 
         const schoolLimit =
-            !advance && ((h.id === 347_003_451 && dir < 0) || schoolApproach || approachLimit);
+            !advance &&
+            ((h.id === 347_003_451 && dir < 0) ||
+                schoolApproach ||
+                approachLimit ||
+                mainRoad ||
+                (south && dir < 0));
 
         const low = advance ? 2.073 : 2.871 - half;
-        const limitBoard = fluorescent && !stroiteley;
+        const limitBoard = fluorescent && !stroiteley && !mainRoad;
         const limitBottom = limitBoard ? 1.442 : 1.797;
 
         const body = fixture(add(b, high, 'rail'), 'sign', y, {
             a,
-            half: advance ? 0.494 : half,
+            half: advance || mainRoad || warningOnly ? 0.494 : half,
             low: schoolLimit ? limitBottom : low,
             high,
             front: 0.103,
@@ -106,6 +120,8 @@ const roadsideSign = (cityData, h, dir, advance, opposite = false) => {
             y,
             body,
             advance,
+            mainRoad,
+            warningOnly,
             schoolLimit,
             limitBoard,
             fluorescent,
@@ -247,6 +263,9 @@ export const prepareKorolyovSpeedBumps = cityData => {
     // вторая асфальтовая неровность у высотки со стороны Полевого
     install(-21, plan.roads[2222], 266.897, 1);
 
+    // пологая асфальтовая неровность перед поворотом во 2-й Гражданский переулок
+    install(-22, plan.roads[2233], 39.348, 1);
+
     cityData.ridges = ridges;
     cityData.humpsAt = grid.at;
 
@@ -287,7 +306,9 @@ export const prepareKorolyovSpeedBumps = cityData => {
                 roadsideSign(cityData, h, dir, false, true);
             }
 
-            if (!near && h.id !== -3 && h.r.rank > 1 && h.r.id !== 1830) {
+            const atShkolnaya = (h.r.id === 2227 && h.d < 30 && dir < 0) || h.id === -22;
+
+            if (!near && h.id !== -3 && h.r.rank > 1 && h.r.id !== 1830 && !atShkolnaya) {
                 roadsideSign(cityData, h, dir, true);
             }
         }

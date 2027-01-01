@@ -87,7 +87,14 @@ export const addPedestrianCrossing = (
     road,
     d,
     item,
-    {yellow = false, beaconSide = 0, staggered = false, stripeStep} = {},
+    {
+        yellow = false,
+        beaconSide = 0,
+        staggered = false,
+        stripeStep,
+        giveWaySide = 0,
+        prioritySide = 0,
+    } = {},
 ) => {
     const {registry, land, add, occupied, touchRoad} = cityData;
     const p = {...road.at(d), road};
@@ -137,7 +144,9 @@ export const addPedestrianCrossing = (
         const overhead = road.id === 1241 && d < 7 && edge > 0;
         const active = index && edge === side;
         const turnOnly = item === 128 && side < 0;
-        const giveWay = stroiteley && side < 0;
+        const giveWay = (stroiteley && side < 0) || edge === giveWaySide;
+        const mainRoad = edge === prioritySide;
+        const extraSign = turnOnly || giveWay || mainRoad;
         const priority = Boolean(active) && !road.diversion && item !== 133;
         const arm = priority && road.oneWay ? road.half + 0.831 : 0;
         let post;
@@ -222,7 +231,7 @@ export const addPedestrianCrossing = (
             } else if (active) {
                 poleHeight = 5.41;
             } else {
-                poleHeight = turnOnly || giveWay ? 4.728 : 3.8;
+                poleHeight = extraSign ? 4.728 : 3.8;
 
                 if (beacon) {
                     poleHeight = 4.986;
@@ -243,14 +252,15 @@ export const addPedestrianCrossing = (
             if (active) {
                 registry.add('signal', {...base, index, phase: 0, priority, arm});
             } else {
-                if (turnOnly || giveWay) {
+                if (extraSign) {
                     base.turnOnly = turnOnly;
                     base.giveWay = giveWay;
+                    base.mainRoad = mainRoad;
 
                     base.body = fixture(b, 'sign', base.y, {
-                        a: marker.a + Math.PI,
+                        a: marker.a + (side < 0 ? Math.PI : 0),
                         half: 0.481,
-                        low: giveWay ? 2.742 : 1.955,
+                        low: turnOnly ? 1.955 : 2.742,
                         high: 4.728,
                         front: 0.099,
                     });

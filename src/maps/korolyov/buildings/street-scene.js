@@ -90,10 +90,19 @@ export const buildStreetDetails = (world, cityData, pool, handles, lights) => {
     const humpSign = p => {
         world.damage.parts.open(p.body);
         orient(p);
-        const height = p.advance ? 3.726 : 3.156;
+        const single = p.advance ? 3.726 : 3.156;
+        const height = p.mainRoad ? 3.938 : single;
         part('rod', grey, 0, height * 0.5, 0, 0.074, height, 0.074);
 
-        if (p.advance) {
+        if (p.mainRoad) {
+            panel('priority', 0, 3.823, 0.067, 0.948, 0.948);
+            panel('priorityBack', 0, 3.823, -0.052, 0.949, 0.949, Math.PI);
+        }
+
+        if (p.warningOnly) {
+            panel('unevenRoad', 0, 2.836, 0.046, 0.973, 0.973);
+            panel('triangleBack', 0, 2.836, -0.042, -0.973, -0.973, Math.PI);
+        } else if (p.advance) {
             part('rod', 0x90_98_97, 0, 2.517, 0, 0.782, 0.068, 0.782, 0, Math.PI * 0.5);
             panel(p.slow ? 'km20' : 'km30', 0, 2.517, 0.061, 0.799, 0.799);
             panel('unevenRoad', 0, 3.377, 0.046, 0.986, 0.986);
@@ -156,10 +165,19 @@ export const buildStreetDetails = (world, cityData, pool, handles, lights) => {
             part('rod', grey, 0, 1.805, 0, 0.076, 3.713, 0.076);
         }
 
-        if (p.giveWay) {
+        if (p.giveWay || p.mainRoad) {
             part('rod', grey, 0, 4.031, 0, 0.076, 0.933, 0.076);
-            panel('giveWay', 0, 4.218, 0.069, 1.043, 1.043);
-            panel('triangleBack', 0, 4.218, -0.059, 1.043, 1.043, Math.PI);
+            panel(p.mainRoad ? 'priority' : 'giveWay', 0, 4.218, 0.069, 1.043, 1.043);
+
+            panel(
+                p.mainRoad ? 'priorityBack' : 'triangleBack',
+                0,
+                4.218,
+                -0.059,
+                1.043,
+                1.043,
+                Math.PI,
+            );
         }
 
         if (p.beacon) {

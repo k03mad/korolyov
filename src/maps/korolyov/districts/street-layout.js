@@ -18,6 +18,7 @@ import {FOREST_WALK_CROSSING} from '../parks/greenway/crossing-access.js';
 import {placeMarketYardCars} from '../railway/bolshevo/forecourt/market-yard-plan.js';
 import {placeBolshevoForecourtCars} from '../railway/bolshevo/forecourt/plan.js';
 import {placeBolshevoMarketCars} from '../railway/bolshevo/north-market-plan.js';
+import {parkGrazhdanskayaCorner} from '../railway/bolshevo/school-quarter/grazhdanskaya-plan.js';
 import {parkStreetGarages} from '../railway/bolshevo/school-quarter/street-plan.js';
 import {parkSchoolYards} from '../railway/bolshevo/school-quarter/yard-plan.js';
 import {placeBolshevoCoaches} from '../railway/bolshevo/station-hall-plan.js';
@@ -648,6 +649,17 @@ const junctions = (cityData, rnd) => {
         staggered: true,
     });
 
+    // на углу Школьной знаки приоритета стоят над указателями переходов
+    addPedestrianCrossing(cityData, crossings, plan.roads[2302], 319.362, undefined, {
+        giveWaySide: 1,
+        stripeStep: 0.679,
+    });
+
+    addPedestrianCrossing(cityData, crossings, plan.roads[2233], 8.484, undefined, {
+        prioritySide: -1,
+        stripeStep: 0.935,
+    });
+
     for (const {r, d, item} of paint) {
         if (item === 177) {
             addSouthForecourtCrossing(cityData, crossings);
@@ -1012,7 +1024,8 @@ const roadside = function* (cityData, rnd) {
                     (road.id === 2143 && side > 0) ||
                     road.id === 2147 ||
                     (road.id === 2234 && d > 441 && d < 631) ||
-                    (road.id === 2302 && d > 53 && d < 280.266) ||
+                    (road.id === 2302 && d > 53) ||
+                    (road.id === 2233 && side > 0 && d < 56) ||
                     road.id === 2304 ||
                     (road.id === 2305 && d > 46) ||
                     (side > 0 && (road.id === 2267 || (road.id === 2268 && d < 83)));
@@ -1377,6 +1390,7 @@ const parking = function* (cityData, rnd) {
 
         if (road.id === 2302) {
             parkSchoolYards(park, createSiteFrame, true);
+            parkGrazhdanskayaCorner(park, createSiteFrame);
         }
 
         // после двух грунтовых проездов у Школьного продолжаем прежний порядок парковки

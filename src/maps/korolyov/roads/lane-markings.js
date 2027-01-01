@@ -245,6 +245,9 @@ const junctionSpace = plan => {
     // the centre line stops north of the painted bus island at Podlipki
     roads[762].handPaint = d => roads[762].length - 6.14 - d;
     roads[786].handPaint = () => 0;
+    // у Школьной на Гражданской остаются зебры и разметка самих неровностей
+    roads[2227].handPaint = d => d - 64.213;
+    roads[2233].handPaint = d => d - 148.741;
     roads[333].taper = {dir: 1, origin: roads[333].length, length: 32.83, end: 1.482};
     roads[333].handPaint = d => roads[333].length - 40 - d;
     roads[336].handPaint = d => d - 40;

@@ -120,7 +120,8 @@ export const addPedestrianCrossing = (
     }
 
     const polevoy = road.id === 2185 && item === 650;
-    p.yellow = yellow || index === 182 || polevoy;
+    const dzerzhinskogo = road.id === 2161 || (road.id === 1830 && d > 400);
+    p.yellow = yellow || index === 182 || polevoy || dzerzhinskogo;
     const both = road.oneWay && road.width >= 8 && road.rank > 1;
 
     for (const edge of road.oneWay && !both ? [1] : [-1, 1]) {

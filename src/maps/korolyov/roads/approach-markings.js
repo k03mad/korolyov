@@ -1,6 +1,7 @@
 import {drawMozzhorinaMarkings} from '../landmarks/squares/mozzhorina-plan.js';
 import {drawNorthForecourtMarkings} from '../railway/podlipki-dachnye/north-forecourt-plan.js';
 import {drawSouthForecourtMarkings} from '../railway/podlipki-dachnye/south-forecourt-plan.js';
+import {drawDzerzhinskogoMarkings} from '../streets/dzerzhinskogo/street-plan.js';
 
 // lines on the short islands where two surveys meet or one road forks
 const chalk = [0.979, 0.954, 0.878];
@@ -211,6 +212,7 @@ const chaikovsky = (roads, {stroke, follow}) => {
 export const paintJunctionApproaches = (plan, markings, strip) => {
     const tools = brush(markings, strip);
     university(plan.roads, tools);
+    drawDzerzhinskogoMarkings(plan.roads, tools);
     chaikovsky(plan.roads, tools);
     drawMozzhorinaMarkings(plan.roads, tools);
     drawNorthForecourtMarkings(tools);

@@ -53,6 +53,10 @@ import {adjustInstitutskaya26AAccess} from '../streets/2-ya-institutskaya/house-
 import {addVlksmShopApproach} from '../streets/50-letiya-vlksm/north-plan.js';
 import {adjustChaykovskogoJunction} from '../streets/chaykovskogo/pionerskaya-junction.js';
 import {connectDzerzhinskogoYards} from '../streets/dzerzhinskogo/house-4a-plan.js';
+import {
+    alignDzerzhinskogoLanes,
+    preserveDzerzhinskogoVerges,
+} from '../streets/dzerzhinskogo/street-plan.js';
 import {adjustFrunzeRoads} from '../streets/frunze/block-plan.js';
 import {adjustGorkogoBankLane} from '../streets/gorkogo/market-plan.js';
 import {addPionerAccessRoads} from '../streets/gorkogo/pioner-plan.js';
@@ -862,6 +866,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
         centreline(links[id][5], links[id][6], 0, false),
     ]);
 
+    const dzerzhinskogoVerges = alignDzerzhinskogoLanes(links);
     alignStroiteleyExit(links);
     addStroiteleyCourts(links);
     const courtEnd = links.length;
@@ -1011,6 +1016,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     connect(streets);
     const plan = buildStreetGrid(streets);
     alignBolshevoVerges(plan);
+    preserveDzerzhinskogoVerges(streets, dzerzhinskogoVerges);
     plan.accessStart = accessStart;
     plan.accessEnd = accessStart + approaches.links.length;
     tapers(plan);

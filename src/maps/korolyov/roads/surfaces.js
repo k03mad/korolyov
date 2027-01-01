@@ -261,7 +261,7 @@ const rank = road => {
         return 1;
     }
 
-    if (road.id === 571) {
+    if (road.id === 571 || road.id === 1830 || road.id === 2161) {
         return 1.5;
     }
 

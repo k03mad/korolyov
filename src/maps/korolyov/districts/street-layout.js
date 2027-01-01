@@ -48,6 +48,7 @@ import {
 import {isTorfTurn} from '../roads/settlement-turns.js';
 import {prepareKorolyovSpeedBumps} from '../roads/speed-bumps.js';
 import {placeWestApproachCars} from '../streets/bolshevskoe-shosse/west-approach-plan.js';
+import {placeDzerzhinskogoCars} from '../streets/dzerzhinskogo/street-plan.js';
 import {placeFrunzeCourtCars} from '../streets/frunze/historic-court/block-plan.js';
 import {placeColonnadeCars} from '../streets/grabina/colonnades/grounds.js';
 import {placeGrabinaCornerCars} from '../streets/grabina/corners-plan.js';
@@ -743,7 +744,9 @@ const roadside = function* (cityData, rnd) {
             continue;
         }
 
-        const wide = road.width > 10;
+        // на Дзержинского опоры стоят парами, с отступом от перекрёстков
+        const pairedLights = road.id === 1830 || road.id === 2161;
+        const wide = road.width > 10 || pairedLights;
         let spacing;
 
         if (road.rim) {
@@ -836,7 +839,7 @@ const roadside = function* (cityData, rnd) {
             }
 
             const hasGardenVerge = Boolean(road.gardenHalf);
-            const clearance = hasGardenVerge ? road.vergeHalf : 0;
+            const clearance = hasGardenVerge || pairedLights ? road.vergeHalf : 0;
 
             if (
                 road.crosses.some(b => Math.abs(d - b.d) < Math.max(b.node.max, clearance) + 3.89)
@@ -1046,6 +1049,7 @@ const roadside = function* (cityData, rnd) {
                 }
 
                 if (
+                    (road.id === 1830 && next > 319 && next < 470) ||
                     (road.id === 570 && side > 0 && next < 72) ||
                     (road.id === 1545 && next < 58) ||
                     (road.id === 764 && kind < 0.46) ||
@@ -1472,6 +1476,10 @@ const parking = function* (cityData, rnd) {
             }
 
             park(p.x, p.z, yaw, true, road.walk > 1.412 ? 0.073 : -0.041);
+        }
+
+        if (road.id === 1830 || road.id === 2161) {
+            placeDzerzhinskogoCars(park, createSiteFrame, road);
         }
 
         if (road.id === 2163) {

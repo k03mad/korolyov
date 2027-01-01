@@ -73,17 +73,22 @@ const roadsideSign = (cityData, h, dir, advance, opposite = false) => {
 
         const a = side > 0 ? p.a : p.a + Math.PI;
         const y = land(p.x, p.z) + base.lift(d);
-        const fluorescent = h.r.id === 2236;
+
+        const schoolApproach =
+            h.r.id === 1830 && ((h.d < 400 && dir > 0) || (h.d > 550 && dir < 0));
+
+        const fluorescent = h.r.id === 2236 || schoolApproach;
         const half = fluorescent ? 0.456 : 0.376;
         const high = advance ? 3.873 : 2.868 + half;
 
-        const schoolLimit = h.id === 347_003_451 && dir < 0 && !advance;
+        const schoolLimit = !advance && ((h.id === 347_003_451 && dir < 0) || schoolApproach);
         const low = advance ? 2.073 : 2.871 - half;
+        const limitBottom = fluorescent ? 1.442 : 1.797;
 
         const body = fixture(add(b, high, 'rail'), 'sign', y, {
             a,
             half: advance ? 0.494 : half,
-            low: schoolLimit ? 1.797 : low,
+            low: schoolLimit ? limitBottom : low,
             high,
             front: 0.103,
         });
@@ -194,7 +199,7 @@ export const prepareKorolyovSpeedBumps = cityData => {
         const q = plan.near(x * 0.1, z * 0.1);
 
         if (q && q.dist < 2) {
-            install(id, q.road, q.d, type);
+            install(id, q.road, q.d, q.road.id === 1830 ? 1 : type);
         }
     }
 
@@ -272,7 +277,7 @@ export const prepareKorolyovSpeedBumps = cityData => {
                 roadsideSign(cityData, h, dir, false, true);
             }
 
-            if (!near && h.id !== -3 && h.r.rank > 1) {
+            if (!near && h.id !== -3 && h.r.rank > 1 && h.r.id !== 1830) {
                 roadsideSign(cityData, h, dir, true);
             }
         }

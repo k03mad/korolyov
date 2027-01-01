@@ -109,8 +109,14 @@ export const buildStreetDetails = (world, cityData, pool, handles, lights) => {
             panel('speedTable', 0, 2.858, 0.053, 0.752, 0.752);
 
             if (p.schoolLimit) {
-                part('rod', grey, 0, 2.133, 0, 0.628, 0.061, 0.628, 0, Math.PI * 0.5);
-                panel('km20', 0, 2.133, 0.063, 0.661, 0.661);
+                if (p.fluorescent) {
+                    part('steel', 0x90_98_97, 0, 1.898, -0.016, 0.913, 0.913, 0.072);
+                    part('trim', 0xdd_e8_41, 0, 1.898, 0.025, 0.909, 0.909, 0.021);
+                    panel('km20', 0, 1.898, 0.053, 0.752, 0.752);
+                } else {
+                    part('rod', grey, 0, 2.133, 0, 0.628, 0.061, 0.628, 0, Math.PI * 0.5);
+                    panel('km20', 0, 2.133, 0.063, 0.661, 0.661);
+                }
             }
         }
 
@@ -388,6 +394,23 @@ export const buildStreetDetails = (world, cityData, pool, handles, lights) => {
     const fence = (b, m) => {
         const {style: t, h, l, pitch} = b;
         orient(b);
+
+        // две трубы на оцинкованных стойках у школьных переходов
+        if (t === 20) {
+            for (const y of [h - 0.05, h * 0.481]) {
+                part('steel', b.tint, 0, y, 0, 0.041, 0.041, l + 0.009, 0, pitch);
+            }
+
+            for (const d of [-l * 0.5, l * 0.5]) {
+                part('rod', b.tint, 0, h * 0.459 - d * pitch, d, 0.06, h * 1.116, 0.06);
+
+                if (m < 60 ** 2) {
+                    part('trim', 0xde_e1_d7, 0, h - 0.05 - d * pitch, d, 0.104, 0.084, 0.095);
+                }
+            }
+
+            return;
+        }
 
         if (t === 19) {
             const fenceCream = 0xf6_f4_ea;

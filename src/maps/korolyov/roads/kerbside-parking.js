@@ -8,6 +8,7 @@ const clearKerbs = new Map([
     [655, [0, 43.5, 151]],
     [669, [0, 0, Infinity]],
     [673, [0, 0, Infinity]],
+    [683, [0, 0, 51]],
     [757, [0, 0, Infinity]],
     [792, [0, 0, Infinity]],
     [798, [-1, 50, 102]],

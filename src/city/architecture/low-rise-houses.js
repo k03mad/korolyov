@@ -20,7 +20,15 @@ export const buildHippedRoof = (
     w,
     d,
     y,
-    {hip = 2.64, lift = 1.173, tint = 0x72_6f_6c, flues = 2, guards = true, flue = 0xb5_8d_6e} = {},
+    {
+        hip = 2.64,
+        lift = 1.173,
+        tint = 0x72_6f_6c,
+        flues = 2,
+        guards = true,
+        flue = 0xb5_8d_6e,
+        flueMaterial = builder.brick,
+    } = {},
 ) => {
     const {box, metal: iron, level} = builder;
     const material = iron;
@@ -109,7 +117,7 @@ export const buildHippedRoof = (
             z = d * (i % 2 ? 0.13 : -0.13);
 
         const high = y + lift + 0.948 + Math.sin(7.152 * x) * 0.219;
-        box(builder.brick, flue, x, (high + y) * 0.5, z, 0.962, high - y, 0.807);
+        box(flueMaterial, flue, x, (high + y) * 0.5, z, 0.962, high - y, 0.807);
         box(builder.matte, 0x42_3e_38, x, high + 0.11, z, 0.713, 0.28, 0.67);
         box(iron, metal, x, high + 0.262, z, 1.336, 0.099, 1.237);
 

@@ -1,4 +1,5 @@
 import {createPromenadeLayout} from '../../../buildings/courtyard-layout.js';
+import {bolshevoWarehousePosition, placeWarehouseCars} from '../warehouse-plan.js';
 
 export const addBolshevoFruitStand = add => {
     add({
@@ -67,6 +68,7 @@ export const placeBolshevoForecourtCars = (park, frame) => {
     const alley = frame(-421.15, -1420.9, -1.696792);
 
     park(...alley.at(-5.279, 2.739), alley.a + Math.PI * 0.5, false, -0.023, true);
+    placeWarehouseCars(park, frame);
 };
 
 const prepareEastGarden = (cityData, {estate, frame, block, pave, path, apron, tiles}) => {
@@ -200,6 +202,22 @@ export const prepareBolshevoForecourt = (cityData, helpers) => {
         ],
         'asphalt',
         -0.022,
+        cover,
+    );
+
+    const parking = frame(...bolshevoWarehousePosition);
+    apron(parking, -51.201, 11.528, 22.218, 14.048, -0.035, cover);
+
+    tiles(
+        parking,
+        [
+            [16.211, -53.159],
+            [17.104, -53.159],
+            [22.064, 12.126],
+            [19.474, 12.126],
+        ],
+        'asphalt',
+        -0.033,
         cover,
     );
 

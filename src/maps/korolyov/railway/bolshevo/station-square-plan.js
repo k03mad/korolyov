@@ -76,7 +76,7 @@ export const getBolshevoStationOutline = (i, xy) => {
         return [-3929, -13_810, -3929, -13_846, -3836, -13_849, -3835, -13_813];
     }
 
-    if (i === 5812 || i === 5802) {
+    if (i === 5809 || i === 5812 || i === 5802) {
         return getBolshevoEastFootprint(i);
     }
 

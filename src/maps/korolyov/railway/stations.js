@@ -33,6 +33,8 @@ import {bolshevoEastBuildings} from './bolshevo/east-square-plan.js';
 import {buildBolshevoEastOutbuildings} from './bolshevo/east-square.js';
 import {buildBolshevoFarmersMarket} from './bolshevo/farmers-market.js';
 import {buildBolshevoFootbridge} from './bolshevo/footbridge.js';
+import {bolshevoBinYard} from './bolshevo/forecourt/office-lane.js';
+import {buildOfficeBins} from './bolshevo/forecourt/railway-offices.js';
 import {marketWingId} from './bolshevo/forecourt/shop-rows-plan.js';
 import {bolshevoWashBayPose} from './bolshevo/forecourt/workshops-plan.js';
 import {buildBolshevoMarketGarage} from './bolshevo/market-garage.js';
@@ -664,6 +666,8 @@ export const buildKorolyovRailwayStations = (site, cityData) => {
         558,
         22,
     );
+
+    site(createSiteFrame(...bolshevoBinYard), buildOfficeBins, 227, 9);
 
     for (const {0: id, 4: turn} of bolshevoEastBuildings) {
         const b = cityData.architecture[id];

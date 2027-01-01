@@ -65,6 +65,22 @@ export const getBolshevoStationOutline = (i, xy) => {
         return [-4817, -13_724, -4853, -13_723, -4856, -13_798, -4819, -13_799];
     }
 
+    if (i === 5803) {
+        return [-2200, -15_051, -2101, -14_962, -2344, -14_694, -2442, -14_783];
+    }
+
+    if (i === 5804) {
+        return [-1456, -14_873, -1457, -14_739, -1781, -14_742, -1780, -14_876];
+    }
+
+    if (i === 5805) {
+        return [-2226, -14_602, -2225, -14_493, -2538, -14_490, -2540, -14_599];
+    }
+
+    if (i === 5807) {
+        return [-1339, -14_595, -1338, -14_489, -1920, -14_482, -1921, -14_588];
+    }
+
     if (i === 5813) {
         return [-3966, -13_900, -4025, -13_897, -4032, -13_997, -3972, -14_001];
     }
@@ -688,7 +704,11 @@ export const alignBolshevoVerges = ({roads}) => {
     station.vergeEnd = boundary.d;
     school.vergeLead = station;
     school.vergeStart = boundary.d - station.length;
-    school.vergeJunctions = [{d: school.vergeStart, node: boundary.node}, ...school.crosses];
+
+    school.vergeJunctions = [
+        {d: school.vergeStart, node: boundary.node},
+        ...school.crosses.toSpliced(2, 2).map(({d}) => ({d, node: {max: school.vergeHalf}})),
+    ];
 
     school.vergeAt = (d, shift) =>
         d < 0 ? station.at(station.length + d, shift) : school.at(d, shift);

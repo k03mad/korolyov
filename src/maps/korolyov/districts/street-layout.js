@@ -18,6 +18,7 @@ import {FOREST_WALK_CROSSING} from '../parks/greenway/crossing-access.js';
 import {placeMarketYardCars} from '../railway/bolshevo/forecourt/market-yard-plan.js';
 import {placeBolshevoForecourtCars} from '../railway/bolshevo/forecourt/plan.js';
 import {placeBolshevoMarketCars} from '../railway/bolshevo/north-market-plan.js';
+import {parkSchoolYards} from '../railway/bolshevo/school-quarter/yard-plan.js';
 import {placeBolshevoCoaches} from '../railway/bolshevo/station-hall-plan.js';
 import {
     prepareBolshevoViaductSupports,
@@ -859,8 +860,10 @@ const roadside = function* (cityData, rnd) {
             const hasGardenVerge = Boolean(road.gardenHalf);
             const clearance = hasGardenVerge || pairedLights ? road.vergeHalf : 0;
 
+            const lightJunctions = road.id === 2302 ? road.vergeJunctions : road.crosses;
+
             if (
-                road.crosses.some(b => Math.abs(d - b.d) < Math.max(b.node.max, clearance) + 3.89)
+                lightJunctions.some(b => Math.abs(d - b.d) < Math.max(b.node.max, clearance) + 3.89)
             ) {
                 continue;
             }
@@ -1007,6 +1010,7 @@ const roadside = function* (cityData, rnd) {
                     (road.id === 2143 && side > 0) ||
                     road.id === 2147 ||
                     (road.id === 2234 && d > 441 && d < 631) ||
+                    (road.id === 2302 && d > 53 && d < 235) ||
                     road.id === 2304 ||
                     (road.id === 2305 && d > 46) ||
                     (side > 0 && (road.id === 2267 || (road.id === 2268 && d < 83)));
@@ -1369,6 +1373,10 @@ const parking = function* (cityData, rnd) {
             sample = random(1_539_387_411);
         }
 
+        if (road.id === 2302) {
+            parkSchoolYards(park, createSiteFrame, true);
+        }
+
         // после двух грунтовых проездов у Школьного продолжаем прежний порядок парковки
         if (road.id === 2304) {
             parkShkolnyCars(park, createSiteFrame);
@@ -1709,6 +1717,7 @@ const parking = function* (cityData, rnd) {
     placeAmbulanceYardCars(park, createSiteFrame);
     placeMatrosovaCars(park, createSiteFrame);
     placeMarketYardCars(park, createSiteFrame);
+    parkSchoolYards(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

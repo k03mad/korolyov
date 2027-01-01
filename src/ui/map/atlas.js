@@ -52,6 +52,7 @@ export const createAtlasPanel = (dialog, cityMap, car, actions, close) => {
     let height = 0;
     let scale = 0;
     let focusZoom = 1;
+    const houseNumbers = [];
     let views = [];
     let tools = [];
     let raf;
@@ -274,6 +275,7 @@ export const createAtlasPanel = (dialog, cityMap, car, actions, close) => {
             visible(b.x, b.z, 14) && b.x >= b.w * 0.5 + 4 && b.x <= width - b.w * 0.5 - 4;
 
         views = [];
+        houseNumbers.length = 0;
 
         let caption;
 
@@ -312,7 +314,7 @@ export const createAtlasPanel = (dialog, cityMap, car, actions, close) => {
             matchMedia('(pointer:coarse)').matches,
         );
 
-        const fits = (fitsX, fitsY, name, a = 0) => {
+        const reserveLabel = (fitsX, fitsY, name, a = 0) => {
             if (fitsX < -72 || fitsY < -72 || fitsX > width + 72 || fitsY > height + 72) {
                 return false;
             }
@@ -324,7 +326,7 @@ export const createAtlasPanel = (dialog, cityMap, car, actions, close) => {
             }
 
             occupied.push(tag);
-            return true;
+            return tag;
         };
 
         ({views} = layout);
@@ -361,7 +363,7 @@ export const createAtlasPanel = (dialog, cityMap, car, actions, close) => {
         for (const [districtsX, z, title] of plan.districts) {
             const [u, v] = pixels(districtsX, z);
 
-            if (fits(u, v, title.toUpperCase())) {
+            if (reserveLabel(u, v, title.toUpperCase())) {
                 text(u, v, title.toUpperCase(), zoom > 1.36 ? '#97aebb' : '#8396a3');
             }
         }
@@ -403,7 +405,7 @@ export const createAtlasPanel = (dialog, cityMap, car, actions, close) => {
                         continue;
                     }
 
-                    if (!fits(drawX, drawY, name, a)) {
+                    if (!reserveLabel(drawX, drawY, name, a)) {
                         continue;
                     }
 
@@ -427,7 +429,10 @@ export const createAtlasPanel = (dialog, cityMap, car, actions, close) => {
             cityMap.baseMap.labels?.(focus, width, height, scale, b => {
                 const [u, v] = pixels(b.x, b.z);
 
-                if (fits(u, v, b.number)) {
+                const bounds = reserveLabel(u, v, b.number);
+
+                if (bounds) {
+                    houseNumbers.push({u, v, halfWidth: bounds.w * 0.5 - 3, building: b});
                     text(u, v, b.number, '#bacbd6');
                 }
             });
@@ -462,7 +467,7 @@ export const createAtlasPanel = (dialog, cityMap, car, actions, close) => {
             }
 
             for (const u of [viewsY + size + 11, viewsY - size - 11]) {
-                if (u < 9 || u > height - 9 || !fits(viewsX, u, name)) {
+                if (u < 9 || u > height - 9 || !reserveLabel(viewsX, u, name)) {
                     continue;
                 }
 
@@ -900,7 +905,13 @@ export const createAtlasPanel = (dialog, cityMap, car, actions, close) => {
         const p = world(x, y);
 
         if (!hit && scale > 0.423) {
-            hit = cityMap.capital.addressAt(p.x, p.z);
+            // у Г-образного дома край номера может оказаться над двором
+            const number = houseNumbers.find(
+                t => Math.abs(t.u - x) <= t.halfWidth && Math.abs(t.v - y) <= 6,
+            );
+
+            const target = number?.building || p;
+            hit = cityMap.capital.addressAt(target.x, target.z);
         }
 
         if (hit === chosen) {

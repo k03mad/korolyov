@@ -19,6 +19,10 @@ export const alignHistoricCourt = links => {
         links[id][2] = 38;
     }
 
+    links[683][2] = 39;
+    links[688][2] = 38;
+    links[689][2] = 37;
+    links[760][2] = 42;
     links[741][2] = 36;
     links[759][2] = 42;
 };

@@ -920,9 +920,11 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     streets[673].kerbLength = kalininaKerb;
     streets[642].kerbLength = courtKerb;
     streets[638].vergeHalf = marksaVerge;
-    // стоянки у восточных концов дворовых проездов остаются на прежнем отступе
-    streets[741].vergeHalf = 2.55;
-    streets[759].vergeHalf = 2.55;
+
+    // расстановка за пределами двора не зависит от ширины местных проездов
+    for (const id of [683, 688, 689, 741, 759, 760]) {
+        streets[id].vergeHalf = 2.55;
+    }
 
     for (const [i, id] of marksaLanes.entries()) {
         streets[id].kerbLength = marksaKerbs[i];

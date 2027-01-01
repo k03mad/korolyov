@@ -67,6 +67,7 @@ import {placeKalininaYardCars} from '../streets/kalinina/yard-plan.js';
 import {placeKaliningradskyPassageCars} from '../streets/kaliningradskaya/passage-plan.js';
 import {placeMarksaCars} from '../streets/karla-marksa/brick-flats-plan.js';
 import {placeClinicCars} from '../streets/karla-marksa/clinic/yard-plan.js';
+import {placeCornerHouseCars} from '../streets/karla-marksa/historic-court/corner-yard.js';
 import {placeHistoricCourtCars} from '../streets/karla-marksa/historic-court/garden-plan.js';
 import {placeVillaCars} from '../streets/karla-marksa/historic-court/villa-plan.js';
 import {placeGardenCars} from '../streets/karla-marksa/south-court/court-plan.js';
@@ -1370,6 +1371,7 @@ const parking = function* (cityData, rnd) {
 
         if (road.id === 683) {
             placeVillaCars(park, createSiteFrame, true);
+            placeCornerHouseCars(park, createSiteFrame, true);
         }
 
         if (road.id === 743) {
@@ -1591,6 +1593,7 @@ const parking = function* (cityData, rnd) {
     placePreschoolCars(park, createSiteFrame);
     placeHistoricCourtCars(park, createSiteFrame);
     placeVillaCars(park, createSiteFrame, false);
+    placeCornerHouseCars(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

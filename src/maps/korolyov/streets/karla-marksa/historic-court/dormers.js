@@ -1,7 +1,8 @@
 const iron = 0x68_69_67;
-const stain = 0x70_45_39;
+const cedar = 0x70_45_39;
 
-export const buildDormer = (builder, x, y, z, turn, w = 2.8, depth = 5.615) => {
+export const buildDormer = (builder, x, y, z, turn, w = 2.8, depth = 5.615, painted = false) => {
+    const stain = painted ? 0xb3_53_38 : cedar;
     const {box, metal, matte} = builder;
 
     builder.pose(x, y, z, turn, () => {
@@ -38,6 +39,28 @@ export const buildDormer = (builder, x, y, z, turn, w = 2.8, depth = 5.615) => {
                 0,
                 -s * Math.atan2(h, r),
             );
+        }
+
+        if (painted) {
+            box(matte, 0xee_e7_d9, 0, 0.654, 0.047, w - 0.302, 1.119, 0.095);
+
+            for (const s of [-1, 1]) {
+                box(
+                    metal,
+                    0xf6_f0_e2,
+                    s * w * 0.25,
+                    1.244 + h * 0.5,
+                    0.155,
+                    Math.hypot(w * 0.5, h) + 0.185,
+                    0.104,
+                    0.104,
+                    0,
+                    0,
+                    -s * Math.atan2(h, w * 0.5),
+                );
+            }
+
+            return;
         }
 
         builder.level(168);

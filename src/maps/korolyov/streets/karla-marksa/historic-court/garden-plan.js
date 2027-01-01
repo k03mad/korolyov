@@ -1,5 +1,7 @@
 import {stationYard} from '../station-yard-plan.js';
 
+import {prepareCornerHouses} from './corner-plan.js';
+import {prepareCornerGardens} from './corner-yard.js';
 import {prepareArchways} from './gate-plan.js';
 import {substation} from './substation-plan.js';
 import {prepareMarksaVilla} from './villa-plan.js';
@@ -85,6 +87,8 @@ export const prepareHistoricCourt = (cityData, helpers) => {
 
     prepareArchways(f, helpers);
     prepareMarksaVilla(cityData, helpers);
+    prepareCornerHouses(cityData, helpers);
+    prepareCornerGardens(cityData, helpers);
     const [x, z] = substation;
     helpers.block(f, x - 2.769, z - 1.784, 0.383, 1.467, 0.118, 'stone');
     apron(f, x - 2.824, z - 4.702, x + 2.814, z + 3.807, -0.024, cityData.plantingCover);

@@ -350,7 +350,7 @@ const frontGardens = function* (cityData) {
             cityData.poetsHouses.has(b.id) ||
             gardenHouses.has(b.id) ||
             shosseynayaGardens.has(b.id) ||
-            [4903, 4905, 4906, 5139, 9653, 9657, 15_097].includes(b.id)
+            [2413, 4903, 4905, 4906, 5139, 9653, 9657, 15_097, 15_187].includes(b.id)
         ) {
             continue;
         }
@@ -571,7 +571,7 @@ const orchards = function* (cityData, tree) {
             cityData.poetsHouses.has(b.id) ||
             gardenHouses.has(b.id) ||
             shosseynayaGardens.has(b.id) ||
-            [4903, 4905, 4906, 5139, 9653, 9657, 15_097].includes(b.id)
+            [2413, 4903, 4905, 4906, 5139, 9653, 9657, 15_097, 15_187].includes(b.id)
         ) {
             continue;
         }

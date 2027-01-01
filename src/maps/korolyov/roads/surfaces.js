@@ -974,7 +974,8 @@ const ribbons = function* (cityData) {
                 continue;
             }
 
-            const n = Math.floor((r.width - 0.37) / 1.012);
+            const stripeStep = p.stripeStep ?? 1.012;
+            const n = Math.floor((r.width - 0.37) / stripeStep);
 
             const a = r.at(p.d - 1.72),
                 b = r.at(p.d + 1.72);
@@ -996,16 +997,19 @@ const ribbons = function* (cityData) {
             }
 
             for (let loopRow = -(p.apron || 0); loopRow < n; loopRow++) {
-                const at = (loopRow - n * 0.5) * 1.012 + 0.164;
-                strip(markings, a, b, at, at + 0.518, 0.032, 0.032, [1.15, 1.119, 1.03]);
+                const at =
+                    (loopRow - n * 0.5) * stripeStep + (p.stripeStep ? stripeStep * 0.25 : 0.164);
+
+                const end = at + (p.stripeStep ? stripeStep * 0.5 : 0.518);
+                strip(markings, a, b, at, end, 0.032, 0.032, [1.15, 1.119, 1.03]);
 
                 if (p.yellow && loopRow < n - 1) {
                     strip(
                         markings,
                         a,
                         b,
-                        at + 0.517,
-                        at + 1.013,
+                        end - 0.001,
+                        at + stripeStep + 0.001,
                         0.032,
                         0.032,
                         [1.42, 0.856, 0.155],

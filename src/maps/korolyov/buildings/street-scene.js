@@ -156,6 +156,12 @@ export const buildStreetDetails = (world, cityData, pool, handles, lights) => {
             part('rod', grey, 0, 1.805, 0, 0.076, 3.713, 0.076);
         }
 
+        if (p.giveWay) {
+            part('rod', grey, 0, 4.031, 0, 0.076, 0.933, 0.076);
+            panel('giveWay', 0, 4.218, 0.069, 1.043, 1.043);
+            panel('triangleBack', 0, 4.218, -0.059, 1.043, 1.043, Math.PI);
+        }
+
         if (p.beacon) {
             part('rod', grey, 0, 4.189, 0, 0.075, 1.292, 0.075);
             part('steel', iron, 0, 3.943, 0, 0.328, 0.362, 0.415);

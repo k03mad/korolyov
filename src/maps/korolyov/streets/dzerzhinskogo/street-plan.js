@@ -20,8 +20,8 @@ export const alignDzerzhinskogoLanes = links => {
 export const preserveDzerzhinskogoVerges = (roads, verges) => {
     // на этих участках тротуар идёт отдельно от проезжей части
     roads[1830].greenLeft = [469.02, 600.86];
-    roads[1830].greenRight = [346.25, 611.44];
-    roads[2161].greenLeft = [14.46, 325.644];
+    roads[1830].greenRight = [346.25, 663.04];
+    roads[2161].greenLeft = [14.46, 373.34];
     roads[2161].greenRight = [117.83, 226.41];
     const approaches = new Set();
 

@@ -85,6 +85,7 @@ import {prepareChaykovskogoHotelYard} from '../streets/chaykovskogo/courtyard-ho
 import {prepareChaykovskogoIsland} from '../streets/chaykovskogo/pionerskaya-junction.js';
 import {prepareDekabristovGrounds} from '../streets/dekabristov/block-plan.js';
 import {prepareDzerzhinskogo4AYard} from '../streets/dzerzhinskogo/house-4a-plan.js';
+import {prepareDzerzhinskogoCorner} from '../streets/dzerzhinskogo/house-9-plan.js';
 import {prepareDzerzhinskogoStreet} from '../streets/dzerzhinskogo/street-plan.js';
 import {prepareFrunzeYards} from '../streets/frunze/block-plan.js';
 import {prepareFrunzeCourt} from '../streets/frunze/historic-court/block-plan.js';
@@ -535,6 +536,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareStroiteleyCourts(cityData, helpers);
     prepareWestCourts(cityData, helpers);
     prepareDzerzhinskogoStreet(cityData, helpers);
+    prepareDzerzhinskogoCorner(cityData, helpers);
     preparePolevoy(cityData, helpers);
     prepareKooperativnaya(cityData, helpers);
     prepareGymnasium9(cityData, helpers);

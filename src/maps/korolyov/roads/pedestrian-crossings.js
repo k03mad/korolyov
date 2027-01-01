@@ -119,6 +119,12 @@ export const addPedestrianCrossing = (
         control(road, d, index);
     }
 
+    const stroiteley = road.id === 2222 && d < 20;
+
+    if (stroiteley) {
+        p.stripeStep = 0.54;
+    }
+
     const polevoy = road.id === 2185 && item === 650;
     const dzerzhinskogo = road.id === 2161 || (road.id === 1830 && d > 400);
     p.yellow = yellow || index === 182 || polevoy || dzerzhinskogo;
@@ -130,6 +136,7 @@ export const addPedestrianCrossing = (
         const overhead = road.id === 1241 && d < 7 && edge > 0;
         const active = index && edge === side;
         const turnOnly = item === 128 && side < 0;
+        const giveWay = stroiteley && side < 0;
         const priority = Boolean(active) && !road.diversion && item !== 133;
         const arm = priority && road.oneWay ? road.half + 0.831 : 0;
         let post;
@@ -210,7 +217,7 @@ export const addPedestrianCrossing = (
             } else if (active) {
                 poleHeight = 5.41;
             } else {
-                poleHeight = turnOnly ? 4.728 : 3.8;
+                poleHeight = turnOnly || giveWay ? 4.728 : 3.8;
 
                 if (polevoy) {
                     poleHeight = 4.986;
@@ -231,13 +238,14 @@ export const addPedestrianCrossing = (
             if (active) {
                 registry.add('signal', {...base, index, phase: 0, priority, arm});
             } else {
-                if (turnOnly) {
-                    base.turnOnly = true;
+                if (turnOnly || giveWay) {
+                    base.turnOnly = turnOnly;
+                    base.giveWay = giveWay;
 
                     base.body = fixture(b, 'sign', base.y, {
                         a: marker.a + Math.PI,
                         half: 0.481,
-                        low: 1.955,
+                        low: giveWay ? 2.742 : 1.955,
                         high: 4.728,
                         front: 0.099,
                     });

@@ -10,6 +10,7 @@ import {
 import {bolshevoViaductGrades} from '../roads/bolshevo-viaduct-deck.js';
 import {prepareKorolyovRoadNetwork} from '../roads/network-plan.js';
 import {garageDeckLift} from '../streets/kalinina/garage-ramp.js';
+import {roundCourtBank} from '../streets/kalinina/round-court-plan.js';
 import {createKomitetskayaBank} from '../streets/komitetskaya/sports/approach.js';
 import {createKorolyova28Bank} from '../streets/prospekt-korolyova/house-28-bank.js';
 
@@ -233,6 +234,7 @@ export const prepareKorolyovElevation = createStagedTask(function* () {
         createKomitetskayaBank(plan.roads),
         createChelyuskinskayaBank(baseLand),
         greenwayBanks,
+        roundCourtBank,
     ]);
 
     const land = (x, z) => baseLand(x, z) + relief.at(x, z);

@@ -9,6 +9,8 @@ import {buildStoreStrips} from '../../../../city/architecture/shopfronts/store-s
 import {arch, gabled} from '../../../../city/architecture/vaulted-porch.js';
 import {masonryStairs} from '../../buildings/facades/civic-facades.js';
 
+import {courtPots} from './round-court-plan.js';
+import {buildCourtWalls} from './round-court.js';
 import {buildTowerLobby, buildWingEntrance} from './tower-lobby.js';
 import {buildSplitEntrance, buildWestCellar} from './tower-stairs.js';
 
@@ -524,14 +526,9 @@ const courtDeck = builder => {
             });
         }
 
-        for (let i = 0; i < 24; i++) {
-            if (i % 6 === 0 || i === 1 || i === 23) {
-                continue;
-            }
+        buildCourtWalls(builder, ground);
 
-            const a = (i * PI) / 12;
-            const x = 16.576 * Math.cos(a);
-            const z = 16.576 * Math.sin(a);
+        for (const [x, z] of courtPots) {
             const innerBase = ground(x, z);
 
             builder.drum(

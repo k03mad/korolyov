@@ -623,6 +623,17 @@ const yardFlight = builder => {
 
         box(metal, bronze, x, y, 0.169 + 1.277, 1.286, 0.166, 2.813);
 
+        for (const v of [-0.501, 0.501]) {
+            builder.rod(
+                metal,
+                0x65_58_4f,
+                [x, y - 0.128, z + v],
+                [-x, y + 1.987, z + v],
+                0.12,
+                0.154,
+            );
+        }
+
         for (let i = 0; i < 11; i++) {
             const k = (i + 0.5) / 11;
             box(metal, 0x82_5a_42, x * (1 - 2 * k), y + 2.115 * k, z, 0.357, 0.101, 1.049);
@@ -649,6 +660,102 @@ const yardFlight = builder => {
     }
 };
 
+const buildCourtFace = builder => {
+    const {box, metal} = builder;
+
+    builder.pose(11.418, 0, 0.169, 0, () => {
+        yardFlight(builder);
+
+        for (const s of sides) {
+            for (const z of [0.188, 2.996]) {
+                box(metal, bronze, s * 2.675, 0.748, z, 0.048, 2.131, 0.061);
+            }
+
+            for (const h of [0.111, 0.859, 1.803]) {
+                box(metal, bronze, s * 2.675, h, 1.57, 0.063, 0.049, 2.943);
+                box(metal, bronze, 0, h, 2.995, 5.383, 0.04, 0.063);
+            }
+        }
+
+        builder.level(115);
+
+        for (let i = 0; i < 34; i++) {
+            box(metal, 0x41_58_4a, (i - 16.5) * 0.156, 0.456, 2.986, 0.013, 1.291, 0.016);
+        }
+
+        builder.level();
+    });
+
+    builder.pose(-15.08, 0, 0, 0, () => {
+        box(builder.matte, yellow, 0, 1.763, 1.363, 4.817, 4.474, 2.724);
+        box(builder.concrete, stone, 0, -0.076, 1.369, 4.862, 0.898, 2.749);
+
+        buildElevation(builder, {
+            w: 4.817,
+            z: 2.732,
+            base: 0.309,
+            h: 3.721,
+            color: yellow,
+            tile: wallFinish.whiteBrick,
+            width: 0,
+        });
+
+        for (const s of sides) {
+            builder.pose(s * 2.414, 0, 1.379, -s * PI * 0.5, () =>
+                buildElevation(builder, {
+                    w: 2.735,
+                    base: 0.309,
+                    h: 3.721,
+                    color: yellow,
+                    tile: wallFinish.whiteBrick,
+                    width: 0,
+                }),
+            );
+        }
+
+        box(metal, sky, 0, 4.138, 1.42, 5.047, 0.232, 2.937, 0, 0.116);
+        box(metal, zinc, 0, 3.995, 2.898, 5.107, 0.127, 0.104);
+    });
+
+    for (let i = 0; i < 5; i++) {
+        const x = -9.074 + i * 3.955;
+
+        for (let k = 0; k < 3; k++) {
+            office(builder, x, 6.677 + k * 3.691, 0.138, 2.061, 2.387, 2);
+        }
+
+        if (i === 2) {
+            box(metal, milk, x, 2.276, 0.173, 2.091, 2.38, 0.133);
+            box(metal, zinc, x, 3.506, 0.269, 2.212, 0.175, 0.344);
+            builder.level(116);
+
+            for (let j = 0; j < 28; j++) {
+                box(metal, 0xbb_b9_b5, x, 1.128 + 0.0817 * j, 0.257, 2.065, 0.016, 0.027);
+            }
+
+            builder.level();
+            continue;
+        }
+
+        office(builder, x, 2.298, 0.162, 2.041, 2.349, 2);
+        builder.level(155);
+
+        for (let j = -5; j <= 5; j++) {
+            box(metal, 0x57_57_51, x + 0.18 * j, 2.298, 0.369, 0.025, 2.328, 0.031);
+        }
+
+        for (const h of [1.223, 1.436, 3.135, 3.354]) {
+            box(metal, 0x57_57_51, x, h, 0.373, 2.047, 0.033, 0.036);
+        }
+
+        builder.level();
+    }
+
+    for (let k = 0; k < 3; k++) {
+        office(builder, 15.683, 6.677 + k * 3.691, 0.158, 2.063, 2.387, 2);
+    }
+};
+
 export const buildSigmaBusinessCenter = (builder, building) => {
     const {box, metal} = builder;
 
@@ -666,28 +773,6 @@ export const buildSigmaBusinessCenter = (builder, building) => {
     ]);
 
     const windows = buildSigmaWindows(builder);
-
-    for (const [v, d] of [
-        [-33.112, 4.589],
-        [-22.507, 4.096],
-    ]) {
-        builder.pose(0.364, builder.ground(0.364, v), v, PI * 0.5, () => {
-            box(builder.matte, yellow, 0, 0.131, 0, d, 0.915, 0.383);
-
-            for (const s of [-1, 0, 1]) {
-                box(builder.matte, yellow, s * d * 0.478, 0.712, 0, 0.284, 1.889, 0.332);
-            }
-
-            for (const y of [0.647, 1.435]) {
-                box(metal, bronze, 0, y, 0, d, 0.064, 0.071);
-            }
-
-            for (let j = 1; j < 23; j++) {
-                const x = d * (j / 24 - 0.5);
-                box(metal, bronze, x, 1.008, 0, 0.032, 0.919, 0.028);
-            }
-        });
-    }
 
     for (const [x, z, d] of [
         [-9.569, 10.899, 3.502],
@@ -749,7 +834,8 @@ export const buildSigmaBusinessCenter = (builder, building) => {
         }
 
         if (i === 1) {
-            builder.pose(-2.127, 0, 0.169, 0, () => yardFlight(builder));
+            buildCourtFace(builder);
+            return;
         }
 
         const n = Math.max(2, Math.round(w / 5.823));
@@ -767,9 +853,9 @@ export const buildSigmaBusinessCenter = (builder, building) => {
                     x,
                     6.832 + k * 3.681,
                     0.183,
-                    Math.min(w / n - 1.6, i === 1 ? 2.395 : 3.708),
+                    Math.min(w / n - 1.6, 3.708),
                     2.153,
-                    i === 1 ? 2 : 3,
+                    3,
                 );
             }
         }

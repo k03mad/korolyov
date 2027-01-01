@@ -144,21 +144,23 @@ const buildPortalFront = builder => {
     }
 };
 
-const buildPost = (builder, x, y, z) => {
+export const buildGaragePost = (builder, x, y, z, drop = 0) => {
     const {box, metal, matte} = builder;
-    box(matte, ochre, x, y + 0.536, z, 0.417, 1.291, 0.417);
+    box(matte, ochre, x, y + 0.536 - drop * 0.5, z, 0.417, 1.291 + drop, 0.417);
     box(metal, oxide, x, y + 1.231, z, 0.489, 0.081, 0.488);
     builder.level(168);
     builder.drum(metal, rust, x, y + 1.329, z, 0.345, 0.188, 0.018, 4, Math.PI * 0.25);
 
     for (let i = 0; i < 4; i++) {
-        builder.pose(x, y, z, i * Math.PI * 0.5, () => brick(builder, 0.417, 1.227, -0.032, 0.217));
+        builder.pose(x, y, z, i * Math.PI * 0.5, () =>
+            brick(builder, 0.417, 1.227 + drop, -0.032 - drop, 0.217),
+        );
     }
 
     builder.level();
 };
 
-const buildFenceSpan = (builder, start, end) => {
+export const buildGarageSpan = (builder, start, end, rise = 0) => {
     const {rod, metal, level} = builder;
     const [x, y, z] = start;
     const [u, h, v] = end;
@@ -166,14 +168,24 @@ const buildFenceSpan = (builder, start, end) => {
     const at = (t, l) => [x + (u - x) * t, y + (h - y) * t + l, z + (v - z) * t];
     rod(metal, oxide, at(0, 0.046), at(1, 0.046), 0.364, 0.132);
 
-    for (const dy of [0.226, 1.083]) {
-        rod(metal, iron, at(0, dy), at(1, dy), 0.044, 0.044);
+    const top = t => at(t, 1.083 + 4 * rise * t * (1 - t));
+    rod(metal, iron, at(0, 0.226), at(1, 0.226), 0.044, 0.044);
+
+    if (rise) {
+        builder.line(
+            metal,
+            iron,
+            Array.from({length: 9}, (_, i) => top(i / 8)),
+            0.044,
+        );
+    } else {
+        rod(metal, iron, top(0), top(1), 0.044, 0.044);
     }
 
     level(204);
 
     for (let i = 1; i < count; i++) {
-        rod(metal, iron, at(i / count, 0.223), at(i / count, 1.088), 0.02);
+        rod(metal, iron, at(i / count, 0.223), top(i / count), 0.02);
 
         if (i > 1) {
             for (const k of [1, -1]) {
@@ -184,7 +196,9 @@ const buildFenceSpan = (builder, start, end) => {
                     iron,
                     [
                         at((i - 1) / count, mid - k * 0.1),
+                        at((i - 0.855) / count, mid - k * 0.029),
                         at((i - 0.5) / count, mid),
+                        at((i - 0.145) / count, mid - k * 0.029),
                         at(i / count, mid - k * 0.1),
                     ],
                     0.014,
@@ -218,10 +232,10 @@ const buildDeck = builder => {
         points.forEach(([x, z], i) => {
             if (i) {
                 const [u, v] = points[i - 1];
-                buildFenceSpan(builder, [u, y(u, v), v], [x, y(x, z), z]);
+                buildGarageSpan(builder, [u, y(u, v), v], [x, y(x, z), z]);
             }
 
-            buildPost(builder, x, y(x, z), z);
+            buildGaragePost(builder, x, y(x, z), z);
         });
     };
 
@@ -254,8 +268,8 @@ const buildDeck = builder => {
             const h = y(x, z),
                 k = y(u, v);
 
-            buildPost(builder, u, k, v);
-            buildFenceSpan(builder, [x, h, z], [u, k, v]);
+            buildGaragePost(builder, u, k, v);
+            buildGarageSpan(builder, [x, h, z], [u, k, v]);
             const w = Math.hypot(u - x, v - z);
             const inner = Math.min(h, k);
             const dir = Math.atan2(v - z, u - x) + (s < 0 ? 0 : Math.PI);

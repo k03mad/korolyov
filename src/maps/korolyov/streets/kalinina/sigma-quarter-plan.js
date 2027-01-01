@@ -2,6 +2,7 @@ import {createPromenadeLayout, getCourtyardEdgeFrame} from '../../buildings/cour
 import {rasterizeLandPolygon} from '../../terrain/rasterization.js';
 import {addBuildingVolumes} from '../prospekt-korolyova/arcades/arcade-plan.js';
 
+import {courtPots, prepareCourtWalls} from './round-court-plan.js';
 import {kalininaYard} from './yard-plan.js';
 
 export const sigmaQuarterBuildings = [
@@ -392,13 +393,39 @@ export const prepareSigmaQuarterGrounds = (
             block(centre, 7.744 * Math.cos(a), 7.744 * Math.sin(a), 1.516, 1.53, 2.121);
         }
 
-        for (let i = 0; i < 24; i++) {
-            if (i % 6 === 0 || i === 1 || i === 23) {
-                continue;
-            }
+        const cover = cityData.plantingCover;
 
-            const a = (i * PI) / 12;
-            block(centre, 16.576 * Math.cos(a), 16.576 * Math.sin(a), 1.314, 1.315, 0.648);
+        tiles(
+            centre,
+            [
+                [1.105, -27.447],
+                [14.438, -27.447],
+                [14.438, -21.054],
+                [1.105, -21.054],
+            ],
+            'asphalt',
+            -0.032,
+            cover,
+        );
+
+        tiles(
+            centre,
+            [
+                [22.367, -9.327],
+                [24.487, -9.327],
+                [24.487, 3.911],
+                [22.367, 3.911],
+            ],
+            'asphalt',
+            -0.041,
+            cover,
+        );
+
+        apron(centre, 24.477, -9.327, 33.487, 3.911, -0.032, cover);
+        prepareCourtWalls(centre, block);
+
+        for (const [x, z] of courtPots) {
+            block(centre, x, z, 1.314, 1.315, 0.648);
         }
     }
 
@@ -416,7 +443,9 @@ export const prepareSigmaQuarterGrounds = (
         block(south, 13.332, 1.307, 5.186, 2.492, 4.118);
         block(north, -2.116, 1.307, 7.708, 2.492, 4.118);
         block(north, 3.669, 0.739, 2.074, 1.436, 0.205);
-        block(f, -8.628, -6.074, 5.133, 2.875, 17.74, 'metal', -0.901);
+        const rear = getCourtyardEdgeFrame(frame, building, 1);
+        block(rear, 11.418, 1.596, 5.419, 3.221, 17.74, 'metal');
+        block(rear, -15.08, 1.377, 4.817, 2.741, 4.15);
         square(tiles, f, 19.273, -22.582, 26.857, 22.219);
         square(tiles, f, 26.251, -2.16, 35.821, 2.491);
         apron(f, -26.136, 20.62, 25.89, 27.936);
@@ -470,8 +499,6 @@ export const prepareSigmaQuarterGrounds = (
             glow(entrance, s * 1.381, 1.497, 4.145);
         }
 
-        block(f, 0.364, -33.112, 0.384, 4.589, 1.689, 'rail');
-        block(f, 0.363, -22.507, 0.381, 4.096, 1.68, 'rail');
         glow(f, 1.603, 21.129, 3.201);
         glow(f, 4.741, -20.984, 3.148);
     }

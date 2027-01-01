@@ -83,3 +83,33 @@ export const buildFlowerCart = (builder, x, z, y, seed) => {
 
     level();
 };
+
+export const buildSquareLetters = (builder, label, tint, x, y, z, w, h) => {
+    const material = builder.letters(label);
+    builder.panel(material, 0x31_32_33, x + 0.009, y - 0.027, z, w, h);
+    builder.panel(material, builder.light(tint, 0.894), x, y, z + 0.038, w, h);
+};
+
+export const buildSquareNumber = (builder, x, y, z, n) => {
+    const blue = 0x29_4b_82;
+    const white = 0xe7_ec_e9;
+    const {box, metal, panel, letters} = builder;
+    box(metal, white, x, y, z, 0.986, 0.245, 0.031);
+    box(metal, blue, x, y, z + 0.016, 0.961, 0.223, 0.027);
+    panel(letters('ПЛОЩАДЬ'), white, x, y + 0.057, z + 0.035, 0.341, 0.074);
+    panel(letters('СТАНЦИОННАЯ'), white, x, y - 0.029, z + 0.035, 0.816, 0.137);
+
+    builder.skin(metal, white, [
+        [
+            [x - 0.162, y - 0.209, z + 0.027],
+            [x + 0.162, y - 0.209, z + 0.027],
+        ],
+        [
+            [x - 0.473, y - 0.113, z + 0.027],
+            [x + 0.473, y - 0.113, z + 0.027],
+        ],
+    ]);
+
+    box(metal, white, x, y - 0.154, z + 0.035, 0.341, 0.118, 0.026);
+    panel(letters(n), blue, x, y - 0.152, z + 0.055, 0.181, 0.122);
+};

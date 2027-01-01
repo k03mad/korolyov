@@ -12,7 +12,12 @@ import {buildChannelLetters} from '../../../../../city/shops/channel-letters.js'
 import {random} from '../../../../../core/planar.js';
 import {buildBolshevoStairOpening} from '../stair-opening.js';
 
-import {buildFlowerCart, buildPharmacyCross, buildShopSteps} from './shop-fittings.js';
+import {
+    buildFlowerCart,
+    buildPharmacyCross,
+    buildShopSteps,
+    buildSquareLetters,
+} from './shop-fittings.js';
 
 const {PI} = Math;
 const iron = 0x31_32_33;
@@ -24,12 +29,6 @@ const grey = 0x71_74_75;
 const blue = 0x27_43_87;
 const red = 0xd6_34_39;
 const green = 0x45_b1_28;
-
-const placeLettering = (builder, label, tint, x, y, z, w, h) => {
-    const material = builder.letters(label);
-    builder.panel(material, iron, x + 0.009, y - 0.027, z, w, h);
-    builder.panel(material, builder.light(tint, 0.894), x, y, z + 0.038, w, h);
-};
 
 const buildRubbleFacing = (builder, x, z, w, top) => {
     const face = builder.graphic('square-cobblestone', 384, 512, (ctx, width, height) => {
@@ -115,8 +114,8 @@ const buildPharmacy = (builder, base) => {
     });
 
     buildShopSteps(builder, -8.713, 0.385, 1.656, 0.154, base, grey);
-    placeLettering(builder, 'аптека', cream, -10.996, 4.326, 0.462, 2.446, 0.717);
-    placeLettering(builder, 'фармат', green, -8.338, 4.326, 0.462, 2.954, 0.717);
+    buildSquareLetters(builder, 'аптека', cream, -10.996, 4.326, 0.462, 2.446, 0.717);
+    buildSquareLetters(builder, 'фармат', green, -8.338, 4.326, 0.462, 2.954, 0.717);
 
     for (const [x, y, tint] of [
         [-6.758, 4.311, red],
@@ -214,7 +213,7 @@ const buildFlowerStand = (builder, base) => {
     }
 
     level();
-    placeLettering(builder, 'Цветы', green, -5.494, 2.951, 2.932, 2.381, 0.652);
+    buildSquareLetters(builder, 'Цветы', green, -5.494, 2.951, 2.932, 2.381, 0.652);
 
     for (let i = 0; i < 5; i++) {
         const a = i * PI * 0.4;
@@ -269,8 +268,8 @@ const buildBakery = (builder, base) => {
     });
 
     buildShopSteps(builder, 6.417, 2.719, 1.142, 0.206, base, coffee);
-    placeLettering(builder, 'Шаурма', cream, 3.695, 2.924, 2.938, 2.413, 0.519);
-    placeLettering(builder, 'пекарня', cream, 6.989, 2.924, 2.938, 2.464, 0.519);
+    buildSquareLetters(builder, 'Шаурма', cream, 3.695, 2.924, 2.938, 2.413, 0.519);
+    buildSquareLetters(builder, 'пекарня', cream, 6.989, 2.924, 2.938, 2.464, 0.519);
 
     builder.pose(5.395, 2.984, 3.053, 0, () => {
         box(matte, mustard, 0, 0, 0, 0.26, 0.587, 0.105, 0, 0, -0.419);
@@ -304,14 +303,14 @@ const buildBakery = (builder, base) => {
     });
 
     buildShopSteps(builder, 13.314, 2.773, 1.117, 0.24, base, coffee);
-    placeLettering(builder, 'Табак', 0xe1_56_58, 10.399, 2.925, 2.936, 1.681, 0.523);
-    placeLettering(builder, 'напитки', 0xe1_56_58, 13.016, 2.925, 2.936, 2.19, 0.48);
+    buildSquareLetters(builder, 'Табак', 0xe1_56_58, 10.399, 2.925, 2.936, 1.681, 0.523);
+    buildSquareLetters(builder, 'напитки', 0xe1_56_58, 13.016, 2.925, 2.936, 2.19, 0.48);
 
     builder.pose(14.947, 0, 1.408, -PI * 0.5, () => {
         box(matte, coffee, 0, 1.415, 0, 2.851, 3.133, 0.151);
         buildShopBay(builder, -0.714, 0.08, 1.116, base + 0.24, 2.344, {id: 17, frame: wood, n: 1});
-        placeLettering(builder, 'ТАБАК', 0xe1_56_58, -0.721, 2.935, 0.157, 0.989, 0.277);
-        placeLettering(builder, 'НАПИТКИ', 0xe1_56_58, 0.628, 2.936, 0.157, 1.237, 0.277);
+        buildSquareLetters(builder, 'ТАБАК', 0xe1_56_58, -0.721, 2.935, 0.157, 0.989, 0.277);
+        buildSquareLetters(builder, 'НАПИТКИ', 0xe1_56_58, 0.628, 2.936, 0.157, 1.237, 0.277);
     });
 
     rod(metal, 0xa4_a6_a6, [2.099, 3.395, 1.658], [5.3, 3.395, 1.658], 0.224);
@@ -323,11 +322,11 @@ const buildClubPanel = (builder, x, y, z, w, h, detail) => {
     box(metal, 0x1d_20_29, x, y, z - 0.063, w, h, 0.154);
     const v = y + (detail ? 0.184 * h : 0);
     const k = detail ? 0.543 : 0.73;
-    placeLettering(builder, 'Bet', red, x - w * 0.195, v, z + 0.037, w * 0.265, k * h);
-    placeLettering(builder, 'Boom', mustard, x + w * 0.142, v, z + 0.038, w * 0.401, k * h);
+    buildSquareLetters(builder, 'Bet', red, x - w * 0.195, v, z + 0.037, w * 0.265, k * h);
+    buildSquareLetters(builder, 'Boom', mustard, x + w * 0.142, v, z + 0.038, w * 0.401, k * h);
 
     if (detail) {
-        placeLettering(
+        buildSquareLetters(
             builder,
             'Букмекерский клуб',
             cream,
@@ -355,7 +354,7 @@ const buildFront = (builder, w, base, angle) => {
     box(metal, coffee, -1.584, 4.264, 0.183, w - 3.119, 0.858, 0.483);
     buildRubbleFacing(builder, 13.587, 0.153, 3.226, 4.828);
     buildClubPanel(builder, 13.621, 5.179, 0.513, 3.308, 0.965, true);
-    placeLettering(builder, 'Ломбард', mustard, 13.569, 4.278, 0.227, 2.966, 0.613);
+    buildSquareLetters(builder, 'Ломбард', mustard, 13.569, 4.278, 0.227, 2.966, 0.613);
 
     for (let i = 0; i < 8; i++) {
         box(metal, blue, 12.148 + i * 0.421, 5.869, 0.163, 0.279, 0.546, 0.362);

@@ -8,6 +8,11 @@ import {
 import {prepareTikhomirovoyGardens} from '../../streets/tikhomirovoy/housing-plan.js';
 
 import {prepareBolshevoEastSquare, getBolshevoEastFootprint} from './east-square-plan.js';
+import {
+    prepareBolshevoShopRows,
+    bolshevoTerraceTables,
+    mallEntrances,
+} from './forecourt/shop-rows-plan.js';
 import {prepareBolshevoMarketApproach, getBolshevoMarketOutline} from './north-market-plan.js';
 import {prepareBolshevoSouthSide} from './south-side-plan.js';
 import {prepareBolshevoHallGrounds} from './station-hall-plan.js';
@@ -87,9 +92,8 @@ export const getBolshevoStationOutline = (i, xy) => {
         return deliveryBays(xy);
     }
 
-    // kiosks and the second entrance project beyond the main footprint all the way to Shkolnaya
     if (i === 5782) {
-        return [...xy.slice(0, 22), -4458, -14_257, -4454, -14_097, -4702, -14_079, -4748, -14_143];
+        return [-4458, -14_257, -4454, -14_097, -4702, -14_079, -4748, -14_143];
     }
 
     if (i === 5736) {
@@ -347,7 +351,7 @@ export const bolshevoSquareMasts = [
     [-566.027, -1479.663, -1.416],
 ];
 
-const eastShops = (cityData, {frame, glow, tiles, estate}) => {
+const eastShops = (cityData, {frame, glow, tiles, estate, block}) => {
     const origin = frame(0, 0);
     const {railing} = estate(origin);
 
@@ -377,6 +381,30 @@ const eastShops = (cityData, {frame, glow, tiles, estate}) => {
 
     const front = frame(-487.96, -1471.22, 1.46521);
     const mall = frame(-484.95, -1531.91, 1.701);
+
+    const ring = cityData.architecture[5738].loops[0];
+    const width = Math.hypot(ring[4] - ring[6], ring[5] - ring[7]) * 0.1;
+
+    for (const [i, {offset, h, w, depth}] of mallEntrances) {
+        const x = (width * (i + 0.5)) / 10 + offset;
+        block(mall, x, depth ? 0.876 + depth * 0.5 : 1.066, w, depth ?? 0.966, h);
+    }
+
+    block(front, 3.27, 0.971, 4.961, 1.184, 0.251);
+    block(front, 5.836, 1.449, 0.102, 0.136, 3.43, 'pole');
+    block(front, 18.19, 1.21, 4.151, 1.341, 0.42);
+    block(front, 22.304, 1.183, 4.231, 1.647, 0.47);
+    block(front, 28.58, 1.157, 3.45, 1.503, 0.41);
+
+    for (const x of bolshevoTerraceTables) {
+        block(front, x, 3.372, 3.247, 2.677, 1.011);
+    }
+
+    block(front, 12.642, 5.138, 8.666, 0.062, 0.911, 'rail');
+
+    for (const x of [8.31, 16.974]) {
+        block(front, x, 3.47, 0.057, 3.369, 0.911, 'rail');
+    }
 
     for (const u of [4.326, 20.913, 35.888, 54.887]) {
         glow(mall, u, 1.787, 4.521, 0xff_dd_a9);
@@ -535,6 +563,7 @@ export const prepareBolshevoStationSquare = (cityData, helpers) => {
     prepareIsaevaSquare(cityData, helpers);
     schoolPlaza(cityData, helpers);
     eastShops(cityData, helpers);
+    prepareBolshevoShopRows(cityData, helpers);
     stationPassage(helpers);
     marketYard(helpers);
     const {frame, tiles, glow, hedge, block} = helpers;

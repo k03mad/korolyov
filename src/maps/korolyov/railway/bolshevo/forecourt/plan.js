@@ -49,6 +49,24 @@ export const placeBolshevoForecourtCars = (park, frame) => {
             }
         }
     }
+
+    const market = frame(-479.55, -1424.6, 1.13869643);
+
+    for (const [i, dir] of [1, -1, 1, 0, -1, 1, 1, -1].entries()) {
+        if (dir) {
+            park(
+                ...market.at(-10.271 + 2.874 * i, 8.035),
+                market.a + (dir < 0 ? Math.PI : 0),
+                false,
+                -0.018,
+                true,
+            );
+        }
+    }
+
+    const alley = frame(-421.15, -1420.9, -1.696792);
+
+    park(...alley.at(-5.279, 2.739), alley.a + Math.PI * 0.5, false, -0.023, true);
 };
 
 const prepareEastGarden = (cityData, {estate, frame, block, pave, path, apron, tiles}) => {

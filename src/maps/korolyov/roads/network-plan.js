@@ -496,6 +496,10 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     links[1347][5].splice(-2, 2, -32_945, -34_311, -32_914, -34_622, -32_808, -35_198);
     links[1347][6] = [0, 3, 4, 5, 6, 11];
 
+    // на Строителей, 15А проезд заканчивается у ворот перед двором центра
+    const centreKerb = centreline(links[2218][5], links[2218][6], 0, false).length;
+    links[2218][5].splice(0, 2, -2856, -5723);
+
     // stop the driveway a car nose short of the closed garage shutter
     links[1814][5] = [-1123, 9237, -1175, 9231];
     links[1814][6] = [0, 1];
@@ -952,6 +956,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     streets[621].kerbLength = postOfficeKerb.length;
     streets[673].kerbLength = kalininaKerb;
     streets[642].kerbLength = courtKerb;
+    streets[2218].kerbLength = centreKerb;
     streets[638].vergeHalf = marksaVerge;
     streets[2246].vergeHalf = railwayVerge;
 

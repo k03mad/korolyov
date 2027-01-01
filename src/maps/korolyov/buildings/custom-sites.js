@@ -341,6 +341,7 @@ import {registerGymnasium11} from '../streets/komsomolskaya/gymnasium.js';
 import {registerGymnasiumPreschool} from '../streets/komsomolskaya/karusel.js';
 import {registerSchool12} from '../streets/komsomolskaya/school-12.js';
 import {registerGymnasium9} from '../streets/kooperativny-proezd/gymnasium.js';
+import {registerStroiteleyCentre} from '../streets/kooperativny-proezd/learning-centre.js';
 import {
     buildStrekalovaLab,
     buildStrekalovaBakery,
@@ -1060,6 +1061,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerClinicBlock(block, site, createSiteFrame);
     registerStationHotelBlock(block, site, createSiteFrame);
     registerGymnasium9(block);
+    registerStroiteleyCentre(block);
     registerKostinoPalaceQuarterBuildings(block);
     registerCentralCourts(block, site, createSiteFrame);
     registerWorkersHouses(block);

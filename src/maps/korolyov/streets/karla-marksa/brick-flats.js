@@ -1,4 +1,7 @@
-import {buildLandingWindow} from '../../../../city/architecture/apartments/fixtures.js';
+import {
+    buildCondenser,
+    buildLandingWindow,
+} from '../../../../city/architecture/apartments/fixtures.js';
 import {wallFinish} from '../../../../city/architecture/apartments/walls.js';
 import {buildLowRiseHouse} from '../../../../city/architecture/low-rise-houses.js';
 import {buildYardBins} from '../../../../city/furniture/covered-bins.js';
@@ -103,20 +106,40 @@ const buildParkingLines = builder => {
 const buildMarksaFlat = (builder, b) => {
     const {id, w, l} = b;
     const four = id === 2398;
+    const eight = id === 2401;
 
-    const shutters = four
-        ? [
-              [0, 0, 3, 0],
-              [0, 2, 0, 0],
-              [0, 1, 2, 0],
-              [0, 0, 0, 2],
-          ]
-        : [
-              [0, 2, 0, 0],
-              [0, 0, 0, 2],
-              [0, 2, 1, 0],
-              [1, 2, 0, 0],
-          ];
+    const {color, liner, shutters} = {
+        2398: {
+            color: 0xc2_ad_8c,
+            liner: 0x99_42_50,
+            shutters: [
+                [0, 0, 3, 0],
+                [0, 2, 0, 0],
+                [0, 1, 2, 0],
+                [0, 0, 0, 2],
+            ],
+        },
+        2400: {
+            color: 0xbe_ab_8f,
+            liner: 0x89_48_49,
+            shutters: [
+                [0, 2, 0, 0],
+                [0, 0, 0, 2],
+                [0, 2, 1, 0],
+                [1, 2, 0, 0],
+            ],
+        },
+        2401: {
+            color: 0xc3_b2_9d,
+            liner: 0x9e_37_41,
+            shutters: [
+                [0, 2, 0, 1],
+                [2, 0, 0, 0],
+                [1, 3, 0, 0],
+                [0, 2, 1, 0],
+            ],
+        },
+    }[id];
 
     buildLowRiseHouse(builder, b, {
         sections: 4,
@@ -124,11 +147,12 @@ const buildMarksaFlat = (builder, b) => {
         h: floor,
         cornice: 0.334,
         wallSign: false,
-        color: four ? 0xc2_ad_8c : 0xbe_ab_8f,
-        liner: four ? 0x99_42_50 : 0x89_48_49,
+        color,
+        liner,
         brick: wallFinish.silicate,
         fronts: [1, 4],
-        backs: [5],
+        backs: eight ? [1] : [5],
+        paintedRails: eight ? [0x67_80_5e, 0x69_81_64, 0xa9_8b_36, 0x67_77_61] : undefined,
         shutters,
         roof: {
             lift: 1.393,
@@ -141,12 +165,23 @@ const buildMarksaFlat = (builder, b) => {
         portal: (p, x, y, i) =>
             buildMarksaPorch(p, x, y, {
                 size: porchSize(id, i),
-                isFlat: four,
+                isFlat: four || eight,
+                isBluePlate: eight,
                 color: four ? 0x76_3c_34 : 0x58_41_39,
-                plate: !four && i < 2 ? i : undefined,
-                hasPipe: !four && i === 0,
+                plate: eight || (!four && i < 2) ? i : undefined,
+                hasPipe: b.id === 2400 && i === 0,
             }),
     });
+
+    if (eight) {
+        builder.pose(-w * 0.5, 0, 0, Math.PI * 0.5, () => {
+            buildCondenser(builder, l * 0.25 - 1.383, base + 1.861);
+            const x = -l * 0.5 + 1.011;
+            const y = builder.ground(-w * 0.5 - 0.447, -x);
+            builder.box(builder.metal, 0xb7_b4_ab, x, y + 1.069, 0.323, 0.937, 2.335, 0.648);
+            builder.box(builder.metal, 0x82_7c_73, x, y + 1.072, 0.66, 0.042, 2.046, 0.049);
+        });
+    }
 
     builder.pose(0, 0, l * 0.5, 0, () => {
         builder.level(268);
@@ -166,6 +201,42 @@ const buildMarksaFlat = (builder, b) => {
         if (four) {
             buildOchreBalcony(builder, w);
             buildDiamondGrille(builder, w * 0.125 + w / 28, base + 1.532);
+        } else if (eight) {
+            for (const i of [0, 1]) {
+                const mid = (w * (i - 1.5)) / 4;
+
+                for (const k of i === 0 ? [-2, -1] : [1, 2]) {
+                    buildDiamondGrille(builder, mid + (k * w) / 28, base + 1.539);
+                }
+
+                const y =
+                    builder.ground(mid, l * 0.5 + 1.742) +
+                    porchSize(id, i)[0] * 0.143 +
+                    2.291 +
+                    0.234;
+
+                builder.level(126);
+
+                for (const side of [-1, 1]) {
+                    const x = mid + side * 0.994;
+                    builder.box(builder.concrete, 0x70_61_50, x, y, 1.066, 0.496, 0.197, 0.312);
+
+                    for (let j = 0; j < 5; j++) {
+                        builder.box(
+                            builder.matte,
+                            j % 2 ? 0x55_70_3f : 0x79_87_48,
+                            x + j * 0.087 - 0.166,
+                            y + 0.134 + 0.041 * Math.cos(j),
+                            1.069,
+                            0.141,
+                            0.167 + 0.026 * j,
+                            0.192,
+                        );
+                    }
+                }
+
+                builder.level();
+            }
         } else {
             for (const s of [-1, 1]) {
                 buildDiamondGrille(builder, -w * 0.375 + (s * w) / 28, base + 1.532);

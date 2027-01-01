@@ -1223,6 +1223,9 @@ const ribbons = function* (cityData) {
         }
     }
 
+    // a negative first component selects the asphalt surface inside the pavement batch
+    const grey = [-0.943, 0.956, 0.962];
+
     // paths to shop doors reach the existing pavement on both sides of the lawn
     for (const {x, z, c, s, r, l, tone} of cityData.access) {
         if (tone === 3) {
@@ -1239,7 +1242,9 @@ const ribbons = function* (cityData) {
 
         let pigment;
 
-        if (tone === 2) {
+        if (tone === 'asphalt') {
+            pigment = grey;
+        } else if (tone === 2) {
             pigment = [0.582, 0.491, 0.347];
         } else {
             pigment = tone ? [0.769, 0.746, 0.713] : [0.897, 0.838, 0.781];
@@ -1251,7 +1256,7 @@ const ribbons = function* (cityData) {
 
             strip(walk, a, b, -r, r, h, h, pigment, tone ? 3.12 : 3.86);
 
-            if (tone === 1) {
+            if (tone === 1 || tone === 'asphalt') {
                 for (const sign of [-1, 1]) {
                     strip(walk, a, b, r * sign, (r + 0.12) * sign, h, h - 0.033, rim, 1.992);
                 }
@@ -1261,8 +1266,6 @@ const ribbons = function* (cityData) {
 
     // a continuous asphalt ribbon from Pionerskaya to the entrance to Komitetsky forest
     const trail = cityData.greenway;
-    // a negative first component selects the asphalt surface inside the pavement batch
-    const grey = [-0.943, 0.956, 0.962];
     const claret = [-1.397, 0.527, 0.545];
 
     const foot = [-1.061, 1.05, 1.09],

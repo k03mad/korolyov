@@ -3,7 +3,7 @@ import {addFenceColliders} from '../../buildings/courtyard-layout.js';
 import {stationYard} from './station-yard-plan.js';
 
 const {PI} = Math;
-export const flats = [2398, 2400];
+export const flats = [2398, 2400, 2401];
 
 // за торцом дома 4 проезд раздваивается и огибает стоянку у контейнерной площадки
 export const alignMarksaDrives = links => {
@@ -23,7 +23,8 @@ export const alignMarksaDrives = links => {
 };
 
 export const porchSize = (id, i) => {
-    const count = id === 2398 ? [1, 2, 1, 3][i] : [4, 3, 3, 2][i];
+    const counts = {2398: [1, 2, 1, 3], 2400: [4, 3, 3, 2], 2401: [1, 1, 2, 3]};
+    const count = counts[id][i];
     return [count, 1.173 + (count - 1) * 0.306];
 };
 
@@ -115,7 +116,16 @@ const prepareEntrances = (cityData, {estate, block, path, glow}) => {
         const {f, plantedBed, tree, railing} = estate(id, PI);
         const b = cityData.architecture[id];
         const d = b.l * 0.5;
-        const distances = id === 2398 ? [3.345, 3.461, 3.662, 3.849] : [5.931, 5.91, 8.169, 9.423];
+
+        if (id === 2401) {
+            block(f, -b.w * 0.5 - 0.323, -d + 1.011, 0.648, 0.937, 2.237, 'metal');
+        }
+
+        const distances = {
+            2398: [3.345, 3.461, 3.662, 3.849],
+            2400: [5.931, 5.91, 8.169, 9.423],
+            2401: [3.996, 4.027, 3.963, 3.951],
+        }[id];
 
         for (let i = 0; i < 4; i++) {
             const mid = b.w * (i - 1.5) * 0.25;
@@ -144,7 +154,11 @@ const prepareEntrances = (cityData, {estate, block, path, glow}) => {
                 }
             }
 
-            if (id === 2398) {
+            if (id === 2401) {
+                if (i !== 1) {
+                    tree(mid + 5.054, d + 1.762, 10.553 + 1.617 * i, i === 0 ? 6 : 0, true);
+                }
+            } else if (id === 2398) {
                 tree(mid - 5.871, d + 1.735, 11.313 + Math.sin(i) * 2.381, i === 0 ? 0 : 6, true);
                 tree(mid + 4.962, d + 1.683, 10.278 + Math.sin(i) * 3.831, 0, true);
             } else {

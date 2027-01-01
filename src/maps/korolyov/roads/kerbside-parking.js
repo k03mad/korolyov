@@ -5,6 +5,7 @@ const clearKerbs = new Map([
     [388, [1, 42, 72]],
     [505, [-1, 63, 101]],
     [638, [0, 0, Infinity]],
+    [655, [0, 43.5, 151]],
     [669, [0, 0, Infinity]],
     [673, [0, 0, Infinity]],
     [757, [0, 0, Infinity]],
@@ -22,6 +23,7 @@ const clearKerbs = new Map([
     [2704, [-1, 0, 41]],
     [2720, [-1, 592, 606]],
     [2871, [1, 501, 510]],
+    [3163, [0, 0, Infinity]],
 ]);
 
 export const isKerbReserved = (roadId, side, d) => {

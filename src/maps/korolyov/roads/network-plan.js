@@ -64,6 +64,7 @@ import {alignStationFlatsDrive} from '../streets/kalinina/station-flats-plan.js'
 import {alignMarksaDrives} from '../streets/karla-marksa/brick-flats-plan.js';
 import {alignClinicYard} from '../streets/karla-marksa/clinic/yard-plan.js';
 import {alignMarksaStreet} from '../streets/karla-marksa/north-plan.js';
+import {alignGardenDrives} from '../streets/karla-marksa/south-court/court-plan.js';
 import {alignStationYardPaths} from '../streets/karla-marksa/station-yard-plan.js';
 import {alignKominterna17} from '../streets/kominterna/house-17-plan.js';
 import {alignKomitetskayaCourt} from '../streets/komitetskaya/houses-5-plan.js';
@@ -808,6 +809,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
 
     alignMarksaDrives(links);
     alignClinicYard(links, sides);
+    alignGardenDrives(links);
     const marksaVerge = links[638][2] * 0.05;
     alignMarksaStreet(links, sides);
     const streets = [];

@@ -27,7 +27,7 @@ export const buildMarksaPorch = (
     builder,
     x,
     y,
-    {size, isFlat = true, color = 0x58_41_39, plate, hasPipe, sideSteps},
+    {size, isFlat = true, color = 0x58_41_39, plate, isBluePlate = false, hasPipe, sideSteps},
 ) => {
     const {box, metal, concrete, glass, rod, level} = builder;
     const [n, end] = size;
@@ -85,7 +85,7 @@ export const buildMarksaPorch = (
         }
 
         if (plate !== undefined) {
-            buildEntrancePlate(builder, plate, 0.835, h + 1.925, true);
+            buildEntrancePlate(builder, plate, 0.835, h + 1.925, !isBluePlate);
         }
 
         if (hasPipe) {

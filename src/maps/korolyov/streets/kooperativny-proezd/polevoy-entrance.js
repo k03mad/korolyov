@@ -1,4 +1,5 @@
 import {buildResidentialSign} from '../../../../city/infrastructure/residential-sign.js';
+import {buildSpeedMark} from '../../../../city/roads/speed-mark.js';
 
 import {
     polevoyOrigin,
@@ -69,29 +70,6 @@ const buildBarrier = (builder, span, school) => {
     }
 };
 
-const buildSpeedMark = builder => {
-    const ink = builder.graphic(
-        'polevoy-limit-20',
-        256,
-        256,
-        ctx => {
-            ctx.strokeStyle = '#dddcd5';
-            ctx.lineWidth = 12;
-            ctx.beginPath();
-            ctx.arc(128, 128, 115, 0, 2 * PI);
-            ctx.stroke();
-            ctx.fillStyle = ctx.strokeStyle;
-            ctx.font = 'bold 131px Arial';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('20', 128, 136);
-        },
-        true,
-    );
-
-    builder.panel(ink, 0xd7_d6_d0, 0, 0.053, 0, 1.811, 2.411, 0, -PI / 2);
-};
-
 export const registerPolevoyEntrance = (site, frame, cityData) => {
     const f = frame(...polevoyOrigin);
     const east = point => frame(...f.at(...point), f.a - PI / 2);
@@ -110,6 +88,6 @@ export const registerPolevoyEntrance = (site, frame, cityData) => {
         [151.32, 1],
     ]) {
         const p = road.at(d, side * 1.692);
-        site(frame(p.x, p.z, p.a + (side < 0 ? PI : 0)), buildSpeedMark, 185, 2.389);
+        site(frame(p.x, p.z, p.a + (side < 0 ? PI : 0)), b => buildSpeedMark(b, 20), 185, 2.389);
     }
 };

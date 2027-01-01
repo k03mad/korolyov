@@ -144,6 +144,14 @@ export const getBolshevoStationOutline = (i, xy) => {
         return [-145, -17_722, -60, -17_653, -172, -17_514, -257, -17_583];
     }
 
+    if (i === 5727) {
+        return [-114, -16_694, -135, -16_653, -222, -16_698, -201, -16_739];
+    }
+
+    if (i === 5728) {
+        return [-108, -16_884, -146, -16_825, -262, -16_901, -224, -16_960];
+    }
+
     if (i === 5852) {
         return [-967, -16_016, -932, -16_099, -823, -16_053, -858, -15_970];
     }
@@ -729,6 +737,12 @@ export const alignBolshevoVerges = ({roads}) => {
                 : j,
         );
     }
+
+    // у дома 16 сужается только проезжая часть, посадки остаются за прежней кромкой
+    const gardenDrive = roads[2389];
+    const driveVerge = {max: gardenDrive.vergeHalf};
+    gardenDrive.vergeJunctions = gardenDrive.crosses.map(({d}) => ({d, node: driveVerge}));
+    roads[2238].vergeJunctions = roads[2238].crosses.with(0, {d: 0, node: driveVerge});
 
     const verge = {max: shortLane.vergeHalf};
     shortLane.vergeJunctions = shortLane.crosses.with(0, {d: 0, node: verge});

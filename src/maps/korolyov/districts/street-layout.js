@@ -22,6 +22,7 @@ import {parkEastCorner} from '../railway/bolshevo/school-quarter/east-corner-pla
 import {parkGrazhdanskayaCorner} from '../railway/bolshevo/school-quarter/grazhdanskaya-plan.js';
 import {parkStreetGarages} from '../railway/bolshevo/school-quarter/street-plan.js';
 import {parkSchoolYards} from '../railway/bolshevo/school-quarter/yard-plan.js';
+import {parkGarageCourt} from '../railway/bolshevo/shkolnaya-east/garage-court-plan.js';
 import {placeBolshevoCoaches} from '../railway/bolshevo/station-hall-plan.js';
 import {
     prepareBolshevoViaductSupports,
@@ -1391,6 +1392,10 @@ const parking = function* (cityData, rnd) {
 
         if (road.id === 2223 || road.id === 2233) {
             parkEastCorner(park, createSiteFrame, road.id);
+        }
+
+        if (road.id === 2223 || road.id === 2389) {
+            parkGarageCourt(park, createSiteFrame, road.id);
         }
 
         if (road.id === 2302) {

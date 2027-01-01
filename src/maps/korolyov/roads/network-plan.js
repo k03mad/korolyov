@@ -849,6 +849,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
         [2304, 39],
         [2305, 44],
         [2308, 40],
+        [2389, 37],
         [2238, 46],
     ]) {
         laneVerges.set(id, links[id][2] * 0.05);

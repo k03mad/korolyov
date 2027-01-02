@@ -79,6 +79,7 @@ import {karlaMarksaBuildings} from '../streets/karla-marksa/block-plan.js';
 import {kirovaEndBuildingSpecs} from '../streets/kirova/block-ends-plan.js';
 import {kominternaBuildingSpecs} from '../streets/kominterna/block-plan.js';
 import {veteransQuarterBuildings} from '../streets/kominterna/veterans-quarter-plan.js';
+import {addBolshaya32Walls} from '../streets/komitetskaya/residential/apartment-plots.js';
 import {getGlobusCoveredOutline} from '../streets/kommunalnaya/globus-plan.js';
 import {getPrimarySchoolOutline} from '../streets/kooperativny-proezd/gymnasium-plan.js';
 import {bankLots} from '../streets/kosmonavtov/public-spaces/bank-plan.js';
@@ -2131,6 +2132,10 @@ const walls = (building, site, add) => {
 
     if (building.id === 0) {
         return addParadPlanetWalls(building, add);
+    }
+
+    if (building.id === 3264) {
+        return addBolshaya32Walls(building, add);
     }
 
     if (building.id === 5802) {

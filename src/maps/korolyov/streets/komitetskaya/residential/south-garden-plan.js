@@ -1,3 +1,50 @@
+import {southSections, porchDepth} from './apartment-plots.js';
+
+// у четвёртого подъезда вьющиеся побеги закрывают козырёк и край двух лоджий
+export const plantPorchVines = ({registry, land}, f) => {
+    const [left, right, front] = southSections[0];
+    const base = land(...f.at(0, -10.1));
+
+    const leaves = (u, y, v, h) => {
+        const [x, z] = f.at((left + right) * 0.5 - u, front - v);
+
+        registry.add('bed', {
+            x,
+            z,
+            y: base + y,
+            h,
+            k: 2,
+            a: Math.sin(y + u * 1.336) * 0.574,
+            span: 1.381,
+            tint: 0xb4_c4_91,
+        });
+    };
+
+    for (let i = 0; i < 13; i++) {
+        const x = (i - 6) * 0.36;
+        const y = 3.849 - 0.307 * Math.abs(x) + 0.094 * Math.sin(i * 2.174);
+        const h = 0.548 + 0.213 * Math.cos(i * 1.582) ** 2;
+
+        for (const z of [0.258, 0.987, porchDepth, porchDepth + 0.704]) {
+            leaves(x, y, z + 0.098 * Math.cos(i * 2.391 + z), h);
+        }
+    }
+
+    for (let i = 0; i < 14; i++) {
+        const y = i * 0.51;
+        leaves(3.256 + 0.173 * Math.sin(i), y, 0.362, 0.916);
+
+        if (i < 10) {
+            leaves(3.76 + 0.135 * Math.cos(i), y, 0.213, 0.791);
+        }
+
+        if (i < 8) {
+            leaves(2.682 + 0.081 * Math.sin(i), y, 0.921, 0.921);
+            leaves(2.437, y, 1.321, 0.714);
+        }
+    }
+};
+
 export const plantSouthGardens = ({tree, plantedBed}) => {
     for (const [x, z, h, k] of [
         [-35.741, 6.803, 8.94, 3],

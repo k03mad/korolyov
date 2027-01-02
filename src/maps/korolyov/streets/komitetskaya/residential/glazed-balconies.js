@@ -5,8 +5,8 @@ import {
     wallStyle,
 } from '../../../../../city/architecture/apartments/walls.js';
 
-export const storey = 2.891;
-export const sillBase = 0.957;
+import {sillBase, storey} from './apartment-plots.js';
+
 export const roofEdge = 0x6a_3f_42;
 export const basement = 0x8e_4d_43;
 export const cream = 0xf0_d8_9d;

@@ -4,7 +4,8 @@ import {
     wallStyle,
 } from '../../../../../city/architecture/apartments/walls.js';
 
-import {basement, buildBay, chalk, cream, roofEdge, sillBase, storey} from './glazed-balconies.js';
+import {sillBase, storey} from './apartment-plots.js';
+import {basement, buildBay, chalk, cream, roofEdge} from './glazed-balconies.js';
 
 const brown = 0xb7_94_7f;
 const sand = 0xd7_b9_a2;
@@ -14,20 +15,25 @@ export const buildPanelEnd = (
     builder,
     w,
     levels,
-    {wing = false, white = false, glazed = false, ochre = false} = {},
+    {wing = false, white = false, glazed = false, ochre = false, start = 0} = {},
 ) => {
     const {box, pose, matte, metal, level} = builder;
     const top = sillBase + storey * levels;
+    const base = sillBase + storey * start;
+    const rows = levels - start;
     const r = w * 0.5;
-    box(matte, 0x93_89_7c, 0, 0.191, -0.119, w, 1.494, 0.321);
-    box(metal, basement, 0, 0.9, 0.085, w, 0.129, 0.153);
+
+    if (!start) {
+        box(matte, 0x93_89_7c, 0, 0.191, -0.119, w, 1.494, 0.321);
+        box(metal, basement, 0, 0.9, 0.085, w, 0.129, 0.153);
+    }
 
     buildElevation(builder, {
         w,
         z: 0.042,
-        base: sillBase,
+        base,
         h: storey,
-        rows: levels,
+        rows,
         n: 4,
         width: 0,
         color: ochre ? 0xea_ca_92 : 0xbb_aa_97,
@@ -48,6 +54,18 @@ export const buildPanelEnd = (
     }
 
     pose(offset, 0, depth, 0, () => {
+        if (wing) {
+            pose(0, 0, 0.043, 0, () =>
+                buildBay(builder, 4.62, levels, 0.725, {
+                    depth,
+                    plaster: 0xc3_87_73,
+                    cap: 0xc3_87_73,
+                }),
+            );
+
+            return;
+        }
+
         if (glazed) {
             for (const s of sides) {
                 pose(s * 1.467, 0, 0.109, 0, () =>
@@ -64,12 +82,12 @@ export const buildPanelEnd = (
         buildElevation(builder, {
             w: 4.584,
             z: 0.057,
-            base: sillBase,
+            base,
             h: storey,
-            rows: levels,
+            rows,
             n: 2,
             width: 0,
-            tile: white ? wallFinish.whiteBrick : wallFinish.brick,
+            tile: white || start ? wallFinish.whiteBrick : wallFinish.brick,
             color: white ? chalk : 0xd9_b8_a4,
             kind: wallStyle.grout,
         });
@@ -81,10 +99,10 @@ export const buildPanelEnd = (
                 matte,
                 white ? chalk : sand,
                 2.218 * s,
-                (sillBase + top) * 0.5,
+                (base + top) * 0.5,
                 0.087,
                 0.116,
-                top - sillBase,
+                top - base,
                 0.117,
             );
 
@@ -100,10 +118,16 @@ export const buildPanelEnd = (
 
     for (const s of sides) {
         pose(s * (r - 0.84), 0, 0, 0, () => {
+            const split = Math.max(start, levels - 3);
+
             for (const [first, count, color] of [
-                [0, levels - 3, white ? chalk : cream],
-                [levels - 3, 3, chalk],
+                [start, split - start, white ? chalk : cream],
+                [split, levels - split, chalk],
             ]) {
+                if (count === 0) {
+                    continue;
+                }
+
                 buildElevation(builder, {
                     w: 1.689,
                     z: 0.063,
@@ -118,7 +142,7 @@ export const buildPanelEnd = (
 
             level(267);
 
-            for (let i = 0; i < levels; i++) {
+            for (let i = start; i < levels; i++) {
                 for (let j = 0; j < 3; j++) {
                     box(
                         matte,

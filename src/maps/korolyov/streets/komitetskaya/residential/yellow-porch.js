@@ -1,8 +1,8 @@
 import {buildElevation, wallFinish} from '../../../../../city/architecture/apartments/walls.js';
 import {gabled} from '../../../../../city/architecture/vaulted-porch.js';
 
-import {apronDepth, porchDepth, porchWidth} from './apartment-plots.js';
-import {basement, buildBay, chalk, cream, roofEdge, sillBase, storey} from './glazed-balconies.js';
+import {apronDepth, porchDepth, porchWidth, sillBase, storey} from './apartment-plots.js';
+import {basement, buildBay, chalk, cream, roofEdge} from './glazed-balconies.js';
 
 const iron = 0x87_77_69;
 const shade = 0x49_32_30;
@@ -172,12 +172,52 @@ const buildPorch = (builder, pale, compact) => {
     level();
 };
 
+// узкое окно и круглая вставка под ним на углу у первого подъезда
+const buildCornerTrim = (builder, levels) => {
+    const {box, matte, metal, pose, level, drum} = builder;
+    level(186);
+
+    for (let i = 0; i < levels; i++) {
+        const y = sillBase + storey * i + 0.339;
+        const tint = i < levels - 2 ? cream : chalk;
+
+        pose(
+            0,
+            y,
+            0.077,
+            0,
+            () => {
+                drum(matte, tint, 0, 0, 0, 0.248, 0.041, 0.248, 16);
+                drum(matte, iron, 0, 0.021, 0, 0.216, 0.049, 0.216, 16);
+            },
+            1,
+            Math.PI * 0.5,
+        );
+    }
+
+    box(matte, 0x33_2b_26, 0, 0.463, 0.049, 1.229, 0.537, 0.143);
+
+    for (let i = -3; i <= 3; i++) {
+        box(metal, 0xba_ae_97, i * 0.159, 0.463, 0.126, 0.024, 0.522, 0.031);
+    }
+
+    level();
+};
+
 export const buildCourtWall = (
     builder,
     w,
     levels,
     seed,
-    {edge = 0, pale = false, compact = false, white = false, patterned = false, plain = false} = {},
+    {
+        edge = 0,
+        pale = false,
+        compact = false,
+        white = false,
+        patterned = false,
+        landingPanels = patterned,
+        plain = false,
+    } = {},
 ) => {
     const {box, matte, pose} = builder;
     const top = levels * storey + sillBase;
@@ -187,7 +227,7 @@ export const buildCourtWall = (
     for (const s of sides) {
         // окна площадок подъезда сдвинуты друг относительно друга на полмарша
         pose(s * 1.586, 0, 0.052, -s * 0.098, () =>
-            buildLanding(builder, s, levels, patterned, plain),
+            buildLanding(builder, s, levels, landingPanels, plain),
         );
 
         const size = (w * 0.5 - 3.18) * 0.5;
@@ -196,14 +236,18 @@ export const buildCourtWall = (
             const narrow = i > 0 && s === edge;
             const back = i === 0 ? 0xe5_b3_86 : chalk;
 
-            pose(s * (3.18 + (i + 0.5) * size), 0, i === 0 ? 0 : -0.217, 0, () =>
+            pose(s * (3.18 + (i + 0.5) * size), 0, i === 0 ? 0 : -0.217, 0, () => {
                 buildBay(builder, size, levels, seed + 0.328 * i + 0.113 * s, {
                     narrow,
                     grille: (i + Math.floor(seed * 11)) % 3 === 0,
                     depth: 1.456,
                     plaster: white ? back : cream,
-                }),
-            );
+                });
+
+                if (narrow) {
+                    buildCornerTrim(builder, levels);
+                }
+            });
         }
     }
 

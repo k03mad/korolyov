@@ -9,7 +9,7 @@ import {
     forEachPorch,
 } from './apartment-plots.js';
 import {placePlayground, playSeats} from './playground-plan.js';
-import {plantSouthGardens} from './south-garden-plan.js';
+import {plantSouthGardens, plantPorchVines} from './south-garden-plan.js';
 import {southSigns} from './south-parking.js';
 import {paveSouthWalks, southRails, southSeats} from './south-walks.js';
 
@@ -55,4 +55,5 @@ export const prepareBolshaya32 = (cityData, helpers) => {
     paveSouthWalks(cityData, f, helpers);
     placePlayground(f, helpers, cityData.plantingCover);
     plantSouthGardens(estate(f));
+    plantPorchVines(cityData, f);
 };

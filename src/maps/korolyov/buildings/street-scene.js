@@ -1788,7 +1788,7 @@ export const buildStreetDetails = (world, cityData, pool, handles, lights) => {
         registry.around(x, z, 202 * range, 'play', playground);
 
         registry.around(x, z, 156 * range, 'bed', b =>
-            pool.beds.patch(b.x, b.y, b.z, b.a, b.k, b.h, 0xe8_e5_de, b.span ?? 1.939),
+            pool.beds.patch(b.x, b.y, b.z, b.a, b.k, b.h, b.tint ?? 0xe8_e5_de, b.span ?? 1.939),
         );
 
         registry.around(x, z, 284 * range, 'cycle', furniture);

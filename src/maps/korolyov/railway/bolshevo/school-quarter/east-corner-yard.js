@@ -296,7 +296,6 @@ export const buildEastYard = builder => {
         [256.428, 0.643, -2.93, 2.017],
         [231.194, 28.621, 1.26, 2.194],
         [222.998, 4.688, 1.24, 2.237],
-        [240.41, 56.977, 1.227, 2.291],
     ]) {
         pose(x, ground(x, z) + h, z, r, () => buildClimbingVine(builder, h * 0.931, x));
     }

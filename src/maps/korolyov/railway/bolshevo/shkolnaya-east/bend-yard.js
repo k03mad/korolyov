@@ -18,7 +18,7 @@ const dark = 0x4a_39_31,
     scarlet = 0x9f_43_38,
     zinc = 0x99_9f_a3;
 
-const buildGreenhouse = (builder, w, l, h) => {
+export const buildGreenhouse = (builder, w, l, h) => {
     const {skin, rod, box, metal, matte, level} = builder;
 
     const edge = w * 0.5,

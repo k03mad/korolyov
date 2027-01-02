@@ -6,7 +6,6 @@ const brown = 0x5d_38_31;
 const steel = 0x9c_a5_ab;
 const timber = 0x83_71_5c;
 const ivy = 0x43_69_54;
-const wine = 0x67_30_2c;
 const clay = 0xb8_56_32;
 
 export const eastEdges = [
@@ -117,15 +116,6 @@ export const eastEdges = [
         ],
         'brickGate',
     ],
-    [
-        wine,
-        2.304,
-        [
-            [239.418, 54.169],
-            [242.442, 62.621],
-            [245.272, 70.617],
-        ],
-    ],
     // у кармана напротив ворот профлист поворачивает в глубину участка
     [
         steel,
@@ -173,6 +163,7 @@ export const parkEastCorner = (park, frame, id) => {
         car(240.148, -19.072, 1.814);
     } else {
         car(239.997, 61.217, -0.341);
+        car(230.23, 66.89, -0.361);
     }
 };
 
@@ -184,7 +175,7 @@ const makeCornerWalks = (cityData, f, entry, path) => {
     east.gardenHalf = east.vergeHalf + east.walk;
     east.greenRight = [0, 257.441];
     roads[2227].greenRight = [0, 43.219];
-    south.greenLeft = [0, 94.727];
+    south.greenLeft = [0, 116.528];
 
     for (const id of [2223, 2303]) {
         roads[id].vergeCover = cityData.plantingCover;
@@ -192,8 +183,7 @@ const makeCornerWalks = (cityData, f, entry, path) => {
 
     entry(2223, 1, 4, 257.441);
     entry(2223, -1, 4, 257.441);
-    entry(2233, -1, 55.324, 93.877);
-    entry(2233, 1, 76.4, 87.144);
+    entry(2233, -1, 55.324, 116.528);
     entry(2227, 1, 3.101, 37.478);
 
     const walk = (points, width, tone = 'asphalt') => {

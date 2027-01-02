@@ -184,7 +184,7 @@ const makeCornerPaths = (cityData, f, path, entry) => {
     const north = roads[2227];
     const south = roads[2233];
     north.greenLeft = [0, 38.922];
-    south.greenRight = [0, 56.365];
+    south.greenRight = [0, 113.1];
     south.greenLeft = [0, 56.365];
 
     for (const id of [2227, 2233]) {
@@ -195,7 +195,7 @@ const makeCornerPaths = (cityData, f, path, entry) => {
     entry(2302, -1, 316.906, 321.878);
     entry(2302, -1, 278.554, 300.55);
     entry(2233, 1, 6.261, 11.004);
-    entry(2233, 1, 16.884, 53.126);
+    entry(2233, 1, 16.884, 113.1);
     entry(2233, -1, 6.261, 56.373);
     entry(2227, -1, 30.591, 37.927);
 

@@ -1,3 +1,4 @@
+import {buildChainLink} from '../../../../../city/furniture/chain-link.js';
 import {buildYardBins} from '../../../../../city/furniture/covered-bins.js';
 import {buildConstructionFence} from '../../../../../city/infrastructure/construction/yard-equipment.js';
 import {buildRoadSignGroup} from '../../../../../city/roads/restriction-signs.js';
@@ -5,10 +6,17 @@ import {buildOverheadLightWire} from '../../../streets/kaliningradskaya/courtyar
 
 import {buildRedBrickHouse} from './brick-houses.js';
 import {buildCornerWall} from './corner-wall.js';
-import {buildGardenMesh} from './garden-mesh.js';
 import {buildSandHouse} from './sand-house.js';
 import {buildShkolnaya4} from './school-house.js';
-import {schoolYards, schoolPosts, schoolSigns, courtPosts, garageFence, bins} from './yard-plan.js';
+import {
+    gardenEdges,
+    schoolYards,
+    schoolPosts,
+    schoolSigns,
+    courtPosts,
+    garageFence,
+    bins,
+} from './yard-plan.js';
 
 const iron = 0x5d_51_47;
 const steel = 0x83_78_6c;
@@ -120,7 +128,7 @@ const buildRailwayYards = builder => {
     buildRoadSignGroup(builder, schoolSigns);
     buildPoles(builder);
 
-    buildGardenMesh(builder);
+    buildChainLink(builder, gardenEdges);
     buildConstructionFence(builder, garageFence, {tint: 0x75_43_32, high: 2.069});
 
     const [x, z, a] = bins;

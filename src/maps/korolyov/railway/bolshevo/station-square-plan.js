@@ -1,5 +1,6 @@
 import {getCourtyardEdgeFrame} from '../../buildings/courtyard-layout.js';
 import {prepareIsaevaSquare} from '../../streets/isaeva/station-square-plan.js';
+import {getEnergyOutline} from '../../streets/komitetskaya/lyceum/energy-plan.js';
 import {prepareTsvetaevoyWorkshopSquare} from '../../streets/mariny-tsvetaevoy/service-plan.js';
 import {
     getNesterenkoOfficeOutline,
@@ -195,8 +196,7 @@ export const getBolshevoStationOutline = (i, xy) => {
     }
 
     if (i === 5755) {
-        // между выступом корпуса и настилом у рынка проходит дорожка вдоль путей
-        return [...xy.slice(0, 64), -6672, -14_378, -6708, -14_404, ...xy.slice(68)];
+        return getEnergyOutline(xy);
     }
 
     if (i === 5760) {

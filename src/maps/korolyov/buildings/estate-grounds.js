@@ -152,6 +152,7 @@ import {prepareKomitetskayaGarages} from '../streets/komitetskaya/garages/cooper
 import {prepareKomitetskaya3} from '../streets/komitetskaya/house-3-plan.js';
 import {prepareKomitetskayaCourt} from '../streets/komitetskaya/houses-5-plan.js';
 import {prepareLyceumBend} from '../streets/komitetskaya/lyceum/bend-plan.js';
+import {prepareEnergyYard} from '../streets/komitetskaya/lyceum/energy-plan.js';
 import {prepareKomitetskayaSports} from '../streets/komitetskaya/sports/complex-plan.js';
 import {prepareGlobusGrounds} from '../streets/kommunalnaya/globus-plan.js';
 import {prepareKommunalnayaYards} from '../streets/kommunalnaya/residential-yards.js';
@@ -373,8 +374,8 @@ export const prepareKorolyovEstateGrounds = (
         const b = typeof id === 'number' ? architecture[id] : id;
         const f = frame(b.x, b.z, b.a + turn);
 
-        const tree = (x, z, h, k = 0, grate = false, washed = false) =>
-            planted.push([...f.at(x, z), h, k, grate, washed]);
+        const tree = (x, z, h, k = 0, grate = false, washed = false, bare = false) =>
+            planted.push([...f.at(x, z), h, k, grate, washed, bare]);
 
         const plantedBed = (x, z, h = 1.124, k = 2, span = null) => {
             const [u, v] = f.at(x, z);
@@ -551,6 +552,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareTorfMemorial(cityData, helpers);
     prepareSettlementTurns(cityData, helpers);
     prepareLyceumBend(cityData, helpers);
+    prepareEnergyYard(cityData, helpers);
     prepareStroiteleyCentre(cityData, helpers);
     prepareStroiteleyCourts(cityData, helpers);
     prepareWestCourts(cityData, helpers);

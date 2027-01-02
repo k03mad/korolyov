@@ -22,6 +22,41 @@ const warning = builder =>
         ctx.fillText('ПОЕЗДА', w / 2, 325, w - 20);
     });
 
+const noRunning = builder =>
+    builder.graphic('rail no running', 288, 376, (ctx, w, h) => {
+        ctx.fillStyle = '#eeeada';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#bd352b';
+        ctx.fillRect(6, h - 96, w - 12, 90);
+        ctx.lineWidth = 19;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#28261f';
+        ctx.beginPath();
+        ctx.moveTo(88, 126);
+        ctx.lineTo(116, 83);
+        ctx.lineTo(156, 121);
+        ctx.lineTo(134, 164);
+        ctx.lineTo(84, 193);
+        ctx.moveTo(135, 104);
+        ctx.lineTo(179, 135);
+        ctx.lineTo(221, 118);
+        ctx.moveTo(145, 144);
+        ctx.lineTo(172, 174);
+        ctx.lineTo(196, 216);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(164, 76, 19, 0, Math.PI * 2);
+        ctx.fillStyle = '#28261f';
+        ctx.fill();
+        ctx.strokeStyle = '#bd352b';
+        ctx.lineWidth = 24;
+        ctx.beginPath();
+        ctx.arc(144, 139, 116, 0, Math.PI * 2);
+        ctx.moveTo(63, 58);
+        ctx.lineTo(225, 220);
+        ctx.stroke();
+    });
+
 export const buildPedestrianSignals = (builder, walk) => {
     const {w, g, box, metal, matte, panel, drum, level, ground, light, graphic, pose} = builder;
     const lamps = walk.hasLights ? [new Group(), new Group()] : [];
@@ -35,7 +70,16 @@ export const buildPedestrianSignals = (builder, walk) => {
 
         pose(post, y, at, angle, () => {
             box(metal, graphite, 0, 1.486, 0.072, 0.407, 0.54, 0.047);
-            panel(warning(builder), white, 0, 1.486, 0.101, 0.394, 0.524);
+
+            panel(
+                walk.name === 'arcade' ? noRunning(builder) : warning(builder),
+                white,
+                0,
+                1.486,
+                0.101,
+                0.394,
+                0.524,
+            );
 
             if (!walk.hasLights) {
                 return;

@@ -590,6 +590,7 @@ export const createSectorPools = (world, signMap) => {
         washed = false,
         narrow = false,
         trim = 1,
+        hasBareGround = false,
     ) => {
         const scale = crownScale(x, z, narrow, trim);
         const width = crownWidth(type, h, scale);
@@ -621,7 +622,7 @@ export const createSectorPools = (world, signMap) => {
 
         pool.shade.put(0xff_ff_ff, x, y - 0.024, z, h * 0.44 * scale, 1, h * 0.39 * scale, angle);
 
-        if (washed) {
+        if (washed || hasBareGround) {
             return;
         }
 

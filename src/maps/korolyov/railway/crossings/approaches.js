@@ -1,5 +1,10 @@
 import {rect} from '../../../../core/planar.js';
 
+const footpathStops = [
+    {x: 0, z: -4.454, a: 0},
+    {x: 0.136, z: 14.281, a: -0.139, hasBrace: true},
+];
+
 // local barrier sections and their collision shapes share all corner points
 export const prepareRailGuards = (cityData, walk) => {
     const {name, f, width, ends} = walk;
@@ -20,6 +25,24 @@ export const prepareRailGuards = (cityData, walk) => {
     };
 
     if (name === 'arcade') {
+        // узкие поперечины не пускают машины на настил, по бокам проходят люди
+        for (const {x, z, a, hasBrace} of footpathStops) {
+            cityData.add(rect(...f.at(x, z), 1.019, 0.062, f.a + a), 0.443, 'rail');
+
+            if (hasBrace) {
+                cityData.add(
+                    rect(
+                        ...f.at(x - 0.39 * Math.sin(a), z + 0.39 * Math.cos(a)),
+                        0.077,
+                        0.796,
+                        f.a + a,
+                    ),
+                    0.448,
+                    'rail',
+                );
+            }
+        }
+
         // joint of the two corrugated screens facing the square
         rail(-4.232, 14.07, -1.484, 13.881, 'screen');
         rail(1.482, 13.467, 5.021, 12.827, 'screen');
@@ -103,7 +126,14 @@ export const buildRailGuards = (builder, walk) => {
             }
 
             for (const h of [0.233, 0.844, 1.017]) {
-                rod(metal, h > 1 && ochre ? rust : color, pt(0, h), pt(1, h), 0.052, 0.056);
+                rod(
+                    metal,
+                    h > 1 && (ochre || walk.name === 'arcade') ? rust : color,
+                    pt(0, h),
+                    pt(1, h),
+                    0.052,
+                    0.056,
+                );
             }
 
             level(129);
@@ -145,12 +175,22 @@ export const buildRailGuards = (builder, walk) => {
 
             for (const s of [-1, 1]) {
                 box(metal, tin, s * 1.49, 1.401, 0, 0.1, 3.153, 0.211);
-                box(metal, rust, s * 0.485, 0.202, 0.98, 0.043, 0.44, 0.05);
             }
-
-            box(metal, rust, 0, 0.417, 0.98, 1, 0.054, 0.054);
-            box(metal, rust, 0, 0.417, 1.37, 0.077, 0.061, 0.796);
         });
+
+        for (const {x, z, a, hasBrace} of footpathStops) {
+            pose(x, ground(x, z), z, a, () => {
+                for (const s of [-1, 1]) {
+                    box(metal, rust, s * 0.485, 0.202, 0, 0.043, 0.44, 0.05);
+                }
+
+                box(metal, rust, 0, 0.417, 0, 1, 0.054, 0.054);
+
+                if (hasBrace) {
+                    box(metal, rust, 0, 0.417, 0.39, 0.077, 0.061, 0.796);
+                }
+            });
+        }
     }
 
     if (walk.name === 'valentinovka') {

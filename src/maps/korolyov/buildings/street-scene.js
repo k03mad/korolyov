@@ -1734,7 +1734,20 @@ export const buildStreetDetails = (world, cityData, pool, handles, lights) => {
             world.damage.parts.open(t.body);
         }
 
-        pool.tree(t.x, t.z, t.h, t.type, t.y, t.tint, m > 139 ** 2, m, washed, t.pyramid, t.trim);
+        pool.tree(
+            t.x,
+            t.z,
+            t.h,
+            t.type,
+            t.y,
+            t.tint,
+            m > 139 ** 2,
+            m,
+            washed,
+            t.pyramid,
+            t.trim,
+            t.hasBareGround,
+        );
 
         if (t.body) {
             world.damage.parts.close(t.body);

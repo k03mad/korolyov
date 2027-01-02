@@ -1,13 +1,11 @@
 import {DoubleSide} from 'three';
 
-import {gardenEdges} from './yard-plan.js';
-
 const green = 0x45_60_46;
 
-export const buildGardenMesh = builder => {
+export const buildChainLink = (builder, edges, height = 1.289) => {
     const {box, metal, rod, ground, level, skin} = builder;
 
-    const wire = builder.graphic('bolshevo-garden-wire', 384, 192, (ctx, w, h) => {
+    const wire = builder.graphic('chain-link', 384, 192, (ctx, w, h) => {
         ctx.strokeStyle = '#514c37';
         ctx.lineWidth = 2.173;
         ctx.beginPath();
@@ -26,7 +24,7 @@ export const buildGardenMesh = builder => {
     wire.alphaTest = 0.32;
     wire.emissiveIntensity = 0.014;
 
-    for (const edge of gardenEdges) {
+    for (const edge of edges) {
         for (let i = 1; i < edge.length; i++) {
             const [x, z] = edge[i - 1],
                 [u, v] = edge[i];
@@ -40,7 +38,7 @@ export const buildGardenMesh = builder => {
                 const y = ground(a, b);
 
                 if (i === 1 || j > 0) {
-                    box(metal, green, a, y + 0.601, b, 0.08, 1.479, 0.083);
+                    box(metal, green, a, y + height * 0.5 - 0.0435, b, 0.08, height + 0.19, 0.083);
                 }
 
                 if (!j) {
@@ -49,7 +47,7 @@ export const buildGardenMesh = builder => {
 
                 const [p, q] = point((j - 1) / n);
                 const h = ground(p, q);
-                rod(metal, green, [p, h + 1.289, q], [a, y + 1.289, b], 0.057);
+                rod(metal, green, [p, h + height, q], [a, y + height, b], 0.057);
                 level(154);
 
                 skin(wire, 0xff_ff_ff, [
@@ -58,8 +56,8 @@ export const buildGardenMesh = builder => {
                         [a, y + 0.079, b],
                     ],
                     [
-                        [p, h + 1.278, q],
-                        [a, y + 1.278, b],
+                        [p, h + height - 0.011, q],
+                        [a, y + height - 0.011, b],
                     ],
                 ]);
 

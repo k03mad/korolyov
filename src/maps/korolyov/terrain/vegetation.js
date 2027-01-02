@@ -1386,8 +1386,12 @@ const nature = function* (cityData) {
 
     plantNorthernGroves(tree);
 
-    for (const [x, z, h, k, grate, washed] of cityData.linedTrees) {
-        tree(x, z, h, k, true, grate, washed);
+    for (const [x, z, h, k, grate, washed, bare] of cityData.linedTrees) {
+        const plant = tree(x, z, h, k, true, grate, washed);
+
+        if (plant && bare) {
+            plant.hasBareGround = true;
+        }
     }
 
     for (const road of plan.roads) {

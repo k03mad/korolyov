@@ -1,5 +1,5 @@
 import {buildCondenser, buildRainPipe} from '../../../../city/architecture/apartments/fixtures.js';
-import {buildGlassRibbon} from '../../../../city/architecture/curtain-wall.js';
+import {buildGlassRibbon, buildGlassRoof} from '../../../../city/architecture/curtain-wall.js';
 import {buildShopBay, fanlight} from '../../../../city/architecture/shopfronts/arcade.js';
 import {
     buildShopShell,
@@ -12,7 +12,10 @@ import {
     buildRecessedEntry,
 } from '../../../../city/architecture/shopfronts/store-strips.js';
 import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
+import {getCourtyardEdgeFrame} from '../../buildings/courtyard-layout.js';
+import {createSiteFrame} from '../../landmarks/site-frames.js';
 
+import {buildLoadingDock, buildServiceDoor} from './market/delivery.js';
 import {bolshevoMarketGlobes} from './station-square-plan.js';
 
 const iron = 0x5c_62_68;
@@ -378,119 +381,58 @@ const longSide = (builder, w, base) => {
     );
 };
 
-const loading = (builder, w, base, i) => {
-    const {box, metal, matte} = builder;
-    const sill = 5.173;
-    const loadingWhite = 0xe6_e1_d6;
-    const dock = i === 12 || i === 16;
-    let top;
+const lowerRoof = 13.386;
 
-    if (dock) {
-        top = i === 12 ? 3.649 : 3.202;
-    } else {
-        top = 0;
+const buildRearOffice = (builder, w, base) => {
+    const {box, metal, matte} = builder;
+    box(builder.brick, 0x93_56_42, -w * 0.5 + 0.722, base + 2.214, 0.196, 1.462, 5.377, 0.119);
+    continuous(builder, 7.091, 0.284, 4.267, base + 2.566, 1.905, 4, 0.838);
+
+    for (const [x, h] of [
+        [-7.934, 3.193],
+        [-3.682, 3.048],
+        [-0.673, 3.327],
+        [2.127, 3.802],
+        [3.673, 3.631],
+        [3.673, 2.911],
+        [5.01, 2.532],
+    ]) {
+        buildCondenser(builder, x, base + h, 0.211, 1, 0.994);
     }
 
-    const wash = i === 14;
-    const rear = i === 18;
+    for (const [x, tint] of [
+        [-2.389, 0x42_34_34],
+        [-0.724, milk],
+    ]) {
+        box(matte, grey, x, base + 0.213, 0.303, 1.134, 0.477, 0.441);
+        buildShutter(builder, x, 0.241, 1.042, base + 0.43, 2.286, tint);
+    }
+
+    for (let i = 0; i < 5; i++) {
+        box(metal, 0x89_73_47, 2.183, base + 4.433 + i * 0.067, 0.236, 0.923, 0.034, 0.08);
+    }
+};
+
+const loading = (builder, building, w, base, i) => {
+    const {box, metal, matte} = builder;
+    const sill = 5.173;
     const height = sill - base;
-    box(matte, loadingWhite, 0, base + height * 0.5, 0.087, w + 0.037, height + 0.028, 0.194);
+    const top = i === 10 ? building.height : lowerRoof;
+    box(matte, 0xe6_e1_d6, 0, base + height * 0.5 - 0.164, 0.087, w + 0.037, height + 0.361, 0.194);
+    let depth = 0.156;
 
-    if (dock) {
-        const n = i === 12 ? 5 : 4,
-            step = w / n;
+    if (i === 12 || i === 16) {
+        const f = getCourtyardEdgeFrame(createSiteFrame, building, i);
 
-        box(metal, 0x64_65_65, 0, sill - 0.067, top * 0.5, w + 0.08, 0.225, top + 0.248);
-        box(builder.concrete, steel, 0, base + 0.297, top * 0.5, w + 0.1, 0.751, top + 0.189);
+        const ground = (x, z) => {
+            const [u, v] = f.at(x, z);
+            return builder.ground(u - building.x, v - building.z);
+        };
 
-        for (let j = 0; j <= n; j++) {
-            const x = (j - n * 0.5) * step;
-            box(matte, 0xdb_dc_d8, x, base + 0.513 * height, top - 0.083, 0.447, height, 0.487);
-            box(metal, iron, x, base + 0.825, top - 0.083, 0.492, 0.171, 0.544);
-
-            box(
-                builder.lamp,
-                builder.light(0xff_ed_cd, 0.674),
-                x + 0.884,
-                sill - 0.219,
-                top - 0.578,
-                1.161,
-                0.057,
-                0.168,
-            );
-
-            if (j === n) {
-                continue;
-            }
-
-            const u = x + 0.5 * step,
-                y = base + 0.698;
-
-            if (i === 12 && j === 0) {
-                box(metal, milk, u, y + 1.388, 1.697, step - 0.27, 2.773, 3.456);
-
-                for (let v = -13; v <= 13; v++) {
-                    box(metal, steel, u + v * 0.176, y + 1.388, 3.443, 0.055, 2.693, 0.043);
-                }
-
-                box(metal, iron, u, y + 2.764, 1.678, step, 0.084, 3.747);
-            } else if (j === n - 1 || (i === 16 && !j)) {
-                buildShutter(builder, u - 0.68, 0.224, 1.078, y, 2.364, slate);
-                buildShutter(builder, u + 0.566, 0.224, 1.325, y, 2.347, steel);
-
-                for (let k = 0; k < 4; k++) {
-                    box(
-                        builder.concrete,
-                        grey,
-                        u,
-                        base + 0.054 + 0.081 * k,
-                        top + 1.221 - k * 0.151,
-                        2.462,
-                        0.251 + k * 0.177,
-                        0.394,
-                    );
-                }
-            } else {
-                continuous(
-                    builder,
-                    u,
-                    0.244,
-                    step - 0.84,
-                    base + 1.893,
-                    1.694,
-                    3,
-                    0.016 + j * 0.273,
-                );
-
-                for (let loopRow = 0; loopRow < 2; loopRow++) {
-                    buildCondenser(
-                        builder,
-                        u - 1.651 + 1.671 * loopRow,
-                        y + 0.568,
-                        0.237,
-                        1,
-                        1.326,
-                    );
-                }
-
-                if (j === 2) {
-                    buildCondenser(builder, u - 1.651, y + 1.746, 0.237, 1, 1.326);
-                }
-            }
-        }
-
-        const a = top - 0.78;
-        box(metal, iron, 0, 4.271, a, w, 0.491, 0.612);
-        box(metal, steel, 0, 4.278, a + 0.289, w, 0.331, 0.174);
-
-        for (let k = 0; k < 6; k++) {
-            const x = ((k - 2.5) * w) / 6;
-            box(metal, iron, x, 4.571, a, 0.139, 0.914, 0.755);
-            box(metal, slate, x, 4.089, a, 0.179, 0.124, 0.817);
-        }
-    } else if (wash) {
+        depth += buildLoadingDock(builder, i, base, w, top, sill, continuous, ground);
+    } else if (i === 14) {
         for (const x of [-3.365, -0.421, 2.538]) {
-            continuous(builder, x, 0.269, 1.033, base + 2.414, 1.651, 1, 0.173);
+            continuous(builder, x, 0.269, 1.096, base + 2.286, 1.968, 1, 0.173, 2);
         }
 
         for (let k = 0; k < 6; k++) {
@@ -498,79 +440,124 @@ const loading = (builder, w, base, i) => {
         }
 
         box(builder.concrete, 0xa1_a0_95, 0, base + 0.352, 0.211, w + 0.061, 0.776, 0.337);
-    } else if (rear) {
-        for (let k = 0; k < 3; k++) {
-            const x = w * 0.5 - 2.923 - k * 5.52;
-            continuous(builder, x, 0.255, 3.823, base + 2.792, 1.811, 4, 0.397 + k * 0.742);
-            buildCondenser(builder, x - 2.353, base + 3.282, 0.237, 1, 1.022);
-
-            if (k === 1 || k === 2) {
-                buildShutter(
-                    builder,
-                    x - 0.189,
-                    0.191,
-                    1.236,
-                    base + 0.141,
-                    2.573,
-                    k === 1 ? milk : iron,
-                );
-            }
-
-            if (!k) {
-                for (const d of [1.874, 2.917]) {
-                    buildCondenser(builder, x - 1.154, base + d, 0.284, 1, 1.004);
-                }
-            }
-        }
-    } else if (w > 3.548) {
-        buildShutter(builder, 0, 0.209, 1.634, base + 0.202, 2.731, steel);
-
-        if (i === 10 || i === 19) {
-            buildCondenser(builder, -1.511, base + 3.118, 0.244);
-        }
+    } else if (i === 18) {
+        buildRearOffice(builder, w, base);
+    } else if (i === 19) {
+        buildServiceDoor(builder, w, base);
+    } else if (i === 13 || i === 15 || i === 17) {
+        buildShutter(builder, 0, 0.209, 1.306, base + 0.81, 2.283, iron);
     }
 
-    if (w > 4.961) {
+    if (i === 12 || i === 16 || i === 18) {
         buildRainPipe(builder, w * 0.5 - 0.249, sill, 0.242, base + 0.178);
     }
 
-    // return panels close the stepped canopy across the inset loading portals
-    if (dock) {
-        for (const s of [-1, 1]) {
-            box(metal, steel, s * (w * 0.5 - 0.083), 11.098, top * 0.5, 0.219, 11.947, top + 0.027);
+    const span = w + 0.043;
+    const blueBand = 9.977;
+
+    buildCladdingSheets(
+        builder,
+        steel,
+        0,
+        depth,
+        span,
+        sill - 0.111,
+        top - sill + 0.096,
+        1.341,
+        1.227,
+    );
+
+    if (i >= 12 && i <= 18) {
+        buildCladdingSheets(
+            builder,
+            blue,
+            0,
+            depth + 0.029,
+            span,
+            blueBand,
+            top - blueBand - 0.071,
+            1.307,
+            1.31,
+        );
+
+        const n = Math.max(1, Math.round(w / 3.568));
+
+        for (let j = 0; j < n; j++) {
+            for (const [k, y] of [6.731, 10.483].entries()) {
+                const width = Math.min(w / n - 0.46, 3.457);
+
+                continuous(
+                    builder,
+                    ((j - (n - 1) * 0.5) * w) / n,
+                    depth + 0.076,
+                    width,
+                    y,
+                    1.629,
+                    Math.max(1, Math.round(width / 1.005)),
+                    0.391 + k * 0.027 + 13.518 * j,
+                );
+            }
         }
     }
 
-    const span = w;
-    const depth = top + 0.156;
+    if (i === 19) {
+        for (const z of [0.38, 0.624]) {
+            box(metal, iron, 0, top - 0.084, z, w - 0.677, 0.059, 0.054);
+        }
 
-    if (dock) {
-        box(matte, slate, 0, 8.558, top * 0.5, w, 5.527, top - 0.12);
-        box(metal, 0x68_71_77, 0, 17.118, top * 0.5, w, 0.161, top + 0.116);
-    }
-
-    buildCladdingSheets(builder, steel, 0, depth, span, sill - 0.111, 12.042, 1.344, 1.221);
-    buildCladdingSheets(builder, blue, 0, depth + 0.029, span, 9.618, 7.422, 1.307, 1.31);
-    const n = Math.max(1, Math.round(w / 3.568));
-
-    for (let j = 0; j < n; j++) {
-        for (const [k, y] of [6.417, 10.48, 14.379].entries()) {
-            const width = Math.min(w / n - 0.46, 3.457);
-
-            continuous(
-                builder,
-                ((j - (n - 1) * 0.5) * w) / n,
-                depth + 0.076,
-                width,
-                y,
-                1.602,
-                Math.max(1, Math.round(width / 1.005)),
-                0.391 + k * 0.027 + 13.518 * j,
-            );
+        for (let j = -3; j <= 3; j++) {
+            box(metal, iron, j * 0.904, top - 0.18, 0.505, 0.032, 0.499, 0.261);
         }
     }
 
-    box(metal, iron, 0, 17.136, depth - 0.037, w + 0.097, 0.121, 0.448);
+    box(metal, iron, 0, top - 0.044, depth - 0.037, w + 0.097, 0.121, 0.448);
+};
+
+// высокий объём вдоль путепровода и площади возвращается к остеклённой лестнице
+const buildMarketRoof = (builder, building) => {
+    const ring = building.loops[0];
+    const points = [];
+
+    for (let i = 2; i <= 22; i += 2) {
+        points.push([ring[i] * 0.1 - building.x, ring[i + 1] * 0.1 - building.z]);
+    }
+
+    for (const [x, z] of [
+        [-630.2, -1415.39],
+        [-607.695, -1413.786],
+        [-604.19, -1425.28],
+        [-596.947, -1449.892],
+        [-591.792, -1453.11],
+        [-590.246, -1470.978],
+    ]) {
+        points.push([x - building.x, z - building.z]);
+    }
+
+    const top = building.height;
+    buildGlassRoof(builder, points, top, 0.185, grey, 0x73_76_76);
+    const {box, metal} = builder;
+
+    for (const [i, [x, z]] of points.entries()) {
+        const [u, v] = points[(i + 1) % points.length];
+        const a = Math.atan2(v - z, u - x);
+        const w = Math.hypot(u - x, v - z);
+        const h = top - lowerRoof;
+
+        box(
+            metal,
+            steel,
+            (x + u) * 0.5 - 0.139 * Math.sin(a),
+            (top + lowerRoof) * 0.5 - 0.026,
+            (z + v) * 0.5 + 0.139 * Math.cos(a),
+            w + 0.035,
+            h + 0.037,
+            0.282,
+            a,
+        );
+    }
+
+    box(metal, grey, -25.819, top + 0.449, 37.683, 2.961, 1.173, 2.173, -0.356);
+    box(metal, steel, -25.819, top + 1.083, 37.683, 3.143, 0.111, 2.368, -0.356);
 };
 
 const hotelTower = (builder, w) => {
@@ -672,7 +659,7 @@ const tallWindows = (builder, w, base, ad, i) => {
             }
         }
     } else if (i === 0) {
-        continuous(builder, 0, 0.314, w - 0.778, 1.56, 6.544, 9, 0.571, 3);
+        continuous(builder, 0, 0.314, w - 0.778, 1.56, 6.363, 9, 0.571, 3);
 
         buildShopBay(builder, -w * 0.317, 0.389, 4.582, base + 0.073, 3.073, {
             door: 1,
@@ -688,8 +675,8 @@ const tallWindows = (builder, w, base, ad, i) => {
             0,
             0.366,
             w - 0.556,
-            i === 2 ? 5.326 : 8.353,
-            6.743,
+            i === 2 ? 5.326 : 7.923,
+            i === 2 ? 6.743 : 3.638,
             Math.round(w / 2.155),
             0.131,
             3,
@@ -697,7 +684,8 @@ const tallWindows = (builder, w, base, ad, i) => {
         );
 
         for (const s of [-1, 1]) {
-            box(metal, 0xb7_ba_be, w * 0.491 * s, 8.514, 0.442, 0.284, 17.029, 0.727);
+            const height = i === 2 ? 17.029 : lowerRoof - 0.072;
+            box(metal, 0xb7_ba_be, w * 0.491 * s, height * 0.5, 0.442, 0.284, height, 0.727);
         }
 
         if (i === 2) {
@@ -727,6 +715,20 @@ const tallWindows = (builder, w, base, ad, i) => {
         });
 
         ad(3, 0, 3.63, 0.546, w - 0.312, 0.654);
+        box(metal, iron, 0, 17.274, 0.079, w - 0.241, 0.081, 0.087);
+
+        buildChannelLetters(
+            builder,
+            'ТЦ БОЛШЕВО',
+            0,
+            17.562,
+            0.157,
+            w - 0.324,
+            0.414,
+            red,
+            iron,
+            0.077,
+        );
     } else if (w > 2.317) {
         if (i === 3) {
             buildShutter(builder, 0, 0.27, 1.109, base + 0.168, 2.685);
@@ -810,7 +812,7 @@ export const buildBolshevoFarmersMarket = (builder, building) => {
         building,
         (i, w, base) => {
             if (i >= 10) {
-                loading(builder, w, base, i);
+                loading(builder, building, w, base, i);
                 return;
             }
 
@@ -818,7 +820,17 @@ export const buildBolshevoFarmersMarket = (builder, building) => {
             box(matte, clay, 0, 0.391, 0.089, w + 0.073, 2.098, 0.213);
 
             if (i !== 4) {
-                buildCladdingSheets(builder, steel, 0, 0.174, w, 1.335, 15.747, 1.34, 1.462);
+                buildCladdingSheets(
+                    builder,
+                    steel,
+                    0,
+                    0.174,
+                    w,
+                    1.335,
+                    i === 0 ? lowerRoof - 1.383 : 15.747,
+                    1.34,
+                    1.462,
+                );
             }
 
             if (south) {
@@ -845,38 +857,40 @@ export const buildBolshevoFarmersMarket = (builder, building) => {
                 tallWindows(builder, w, base, ad, i);
             }
 
-            box(metal, iron, 0, building.height - 0.041, 0.193, w + 0.261, 0.176, 0.628);
+            box(
+                metal,
+                iron,
+                0,
+                (i === 0 ? lowerRoof : building.height) - 0.041,
+                0.193,
+                w + 0.261,
+                0.176,
+                0.628,
+            );
         },
         steel,
         grey,
+        lowerRoof,
     );
+
+    buildMarketRoof(builder, building);
 
     for (const [x, z, q] of [
         [-5, 21, 1],
         [-12.741, 27.761, 2],
         [9.551, -9.41, 1],
-        [9, 9, 2],
+        [3.11, 9, 2],
     ]) {
-        box(metal, iron, x, building.height + 0.672, z, 4.27, 1.437, 2.534);
-        box(metal, steel, x, building.height + 1.451, z, 4.571, 0.191, 2.826);
+        box(metal, iron, x, lowerRoof + 0.672, z, 4.27, 1.437, 2.534);
+        box(metal, steel, x, lowerRoof + 1.451, z, 4.571, 0.191, 2.826);
 
         for (const d of [-1, 1]) {
             const u = x + d * 0.874;
-            builder.drum(metal, slate, u, building.height + 1.665, z, 0.593, 0.722, 0.689, 10);
-            builder.drum(metal, grey, u, building.height + 2.031, z, 0.766, 0.174, 0.521, 10);
+            builder.drum(metal, slate, u, lowerRoof + 1.665, z, 0.593, 0.722, 0.689, 10);
+            builder.drum(metal, grey, u, lowerRoof + 2.031, z, 0.766, 0.174, 0.521, 10);
 
             if (q > 1) {
-                builder.drum(
-                    metal,
-                    iron,
-                    u,
-                    building.height + 2.052,
-                    z + 1,
-                    0.047,
-                    3.213,
-                    0.047,
-                    7,
-                );
+                builder.drum(metal, iron, u, lowerRoof + 2.052, z + 1, 0.047, 3.213, 0.047, 7);
             }
         }
     }

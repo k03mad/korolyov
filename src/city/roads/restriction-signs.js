@@ -724,14 +724,17 @@ export const buildRoadSignGroup = (builder, table, range = 218) => {
     builder.level();
 };
 
-// парные знаки на ограждении стоянки, без отдельной стойки
-export const buildAccessibleParkingPlates = (builder, positions) => {
+// парковочные таблички на ограждении, без отдельной стойки
+export const buildFenceParkingPlates = (builder, positions) => {
     const mount = posts(builder);
 
-    for (const [x, z, a] of positions) {
-        const y = builder.ground(x, z);
-        mount(x, y + 1.814, z, a, 19, 0.581, 0.189);
-        mount(x, y + 1.38, z, a, 20, 0.566, 0.189);
+    for (const [x, z, a, height = 1.814, accessible = true] of positions) {
+        const y = builder.ground(x, z) + height;
+        mount(x, y, z, a, 19, 0.581, 0.217);
+
+        if (accessible) {
+            mount(x, y - 0.434, z, a, 20, 0.566, 0.217);
+        }
     }
 };
 

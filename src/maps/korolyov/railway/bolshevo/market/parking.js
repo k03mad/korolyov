@@ -1,21 +1,15 @@
 import {buildBarrierArm} from '../../../../../city/infrastructure/parking-barrier.js';
 import {
-    buildAccessibleParkingPlates,
+    buildFenceParkingPlates,
     buildRoadSignGroup,
 } from '../../../../../city/roads/restriction-signs.js';
 import {forEachSection} from '../forecourt/viaduct-parking-plan.js';
 
 import {visitParkingBays} from './parking-bays.js';
-import {
-    marketBarriers,
-    marketSigns,
-    islandRail,
-    rampFence,
-    scooterRail,
-    yardScreen,
-} from './parking-plan.js';
+import {marketBarriers, marketSigns, islandRail, rampFence, scooterRail} from './parking-plan.js';
 import {buildMaintenanceYard} from './service-yard.js';
 import {buildMarketTerrace} from './terrace.js';
+import {buildPlatformScreen, buildParkingPayment} from './track-screen.js';
 
 const blue = 0x1d_49_a4;
 const black = 0x31_33_39;
@@ -192,115 +186,6 @@ const buildParkingRails = builder => {
     level();
 };
 
-const platformWall = [yardScreen[1], [-657, -1377.8], [-565.2, -1385]];
-
-const westernWall = [
-    [-655.54, -1417.126],
-    [-662.1, -1411.4],
-    [-677.7, -1399.5],
-    [-686.42, -1395.731],
-    [-703.907, -1388.198],
-    yardScreen[0],
-];
-
-const buildPlatformScreen = builder => {
-    const {box, level, ground, metal, pose, matte} = builder;
-    level(262);
-
-    const panel = (x, z, u, v) => {
-        const len = Math.hypot(u - x, v - z);
-
-        const n = Math.round(len / 2.566),
-            w = len / n;
-
-        const a = Math.atan2(v - z, u - x);
-
-        for (let i = 0; i < n; i++) {
-            const t = (i + 0.5) / n;
-
-            const k = z + (v - z) * t,
-                m = x + (u - x) * t;
-
-            pose(m, ground(m, k), k, a, () => {
-                box(metal, 0xab_af_ac, 0, 1.021, -0.091, w + 0.013, 2.301, 0.071);
-                box(metal, 0x78_7c_7b, w * 0.5, 1.034, -0.148, 0.088, 2.361, 0.088);
-                box(metal, 0xc0_c4_c0, 0, 2.151, -0.099, w + 0.016, 0.074, 0.139);
-
-                if (m < -587 && u > x) {
-                    for (const side of [-1, 1]) {
-                        box(
-                            matte,
-                            side < 0 ? milk : black,
-                            w * 0.25 * side,
-                            0.026,
-                            -0.452,
-                            w * 0.5,
-                            0.221,
-                            0.162,
-                        );
-                    }
-                }
-
-                level(192);
-
-                for (let j = 0; j < 12; j++) {
-                    const tint = (i + j * 3) % 17 ? 0xa9_ad_aa : 0x93_8a_74;
-
-                    box(
-                        metal,
-                        tint,
-                        0,
-                        0.102 + j * 0.173,
-                        -0.144,
-                        w - 0.073,
-                        0.058,
-                        0.068,
-                        0,
-                        0.238,
-                    );
-                }
-
-                level(262);
-            });
-        }
-    };
-
-    forEachSection(platformWall, panel);
-    forEachSection(westernWall, panel);
-
-    pose(-607.535, ground(-607.535, -1381.72) + 1.426, -1381.997, 3.063, () => {
-        box(matte, 0xd7_be_22, 0, 0, 0, 1.714, 1.062, 0.026);
-
-        for (const [label, h, size] of [
-            ['ЛЕТНИЙ РЫНОК', 0.365, 0.143],
-            ['ПЕРЕЕХАЛ', 0.124, 0.244],
-            ['В СОСЕДНЕЕ ЗДАНИЕ', -0.106, 0.12],
-        ]) {
-            builder.panel(builder.letters(label), black, 0, h, 0.024, 1.591, size);
-        }
-
-        box(matte, black, 0, -0.319, 0.024, 1.041, 0.066, 0.013);
-
-        for (const s of [-1, 1]) {
-            box(
-                matte,
-                black,
-                0.433,
-                -0.319 + s * 0.055,
-                0.024,
-                0.197,
-                0.056,
-                0.014,
-                0,
-                0,
-                -s * 0.54,
-            );
-        }
-    });
-
-    level();
-};
-
 export const buildMarketParking = builder => {
     const {x, z, ground} = builder;
 
@@ -310,7 +195,11 @@ export const buildMarketParking = builder => {
         271,
     );
 
-    const plates = [];
+    const plates = [
+        [-658.881 - x, -1414.209 - z, -0.718, 2.447],
+        [-661.61 - x, -1411.827 - z, -0.718, 2.447],
+        [-664.338 - x, -1409.693 - z, -0.652, 2.447, false],
+    ];
 
     visitParkingBays((u, v, a, step) => {
         if (step < 3 || u < -638) {
@@ -322,7 +211,7 @@ export const buildMarketParking = builder => {
     });
 
     builder.level(218);
-    buildAccessibleParkingPlates(builder, plates);
+    buildFenceParkingPlates(builder, plates);
     builder.level();
     const world = {...builder, ground: (u, v) => ground(u - x, v - z)};
 
@@ -331,6 +220,7 @@ export const buildMarketParking = builder => {
         buildZebras(world);
         buildParkingRails(world);
         buildPlatformScreen(world);
+        buildParkingPayment(world);
         buildMaintenanceYard(world);
     });
 

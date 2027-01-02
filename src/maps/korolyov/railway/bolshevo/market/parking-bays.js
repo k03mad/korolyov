@@ -1,3 +1,5 @@
+import {placeDeliveryCars} from './delivery-plan.js';
+
 // за зеброй пять широких мест, дальше обычные ряды вдоль платформы
 const parkingRows = [
     [-590.719, -1386.377, 3.068, 3.438, 5, [0, 3, 4]],
@@ -39,4 +41,5 @@ export const placeMarketParkingCars = (park, borders) => {
     // разгрузка у глухого торца ограды
     park(-662.467, -1390.959, 1.431, false, -0.028, true, true);
     park(-675.485, -1396.185, 0.938, false, -0.022, true);
+    placeDeliveryCars(park, borders);
 };

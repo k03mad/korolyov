@@ -86,6 +86,11 @@ const obstacles = function* (cityData) {
                 continue;
             }
 
+            // от рынка до настила через фрязинскую ветку забор идёт вдоль проезда ТЦ «Болшево»
+            if (id === 568 && k >= 10 && k <= 24) {
+                continue;
+            }
+
             if (id === 162 && (k === 80 || k === 82)) {
                 continue;
             }

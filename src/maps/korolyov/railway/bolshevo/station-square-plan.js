@@ -15,6 +15,7 @@ import {
     mallEntrances,
 } from './forecourt/shop-rows-plan.js';
 import {prepareViaductParking} from './forecourt/viaduct-parking-plan.js';
+import {prepareLoadingLane, getDeliveryOutline} from './market/delivery-plan.js';
 import {prepareMarketParking} from './market/parking-plan.js';
 import {prepareBolshevoMarketApproach, getBolshevoMarketOutline} from './north-market-plan.js';
 import {prepareBolshevoSouthSide} from './south-side-plan.js';
@@ -26,32 +27,6 @@ export const bolshevoTerracePoles = [
     [-623.433, -1280.012, -0.32],
     [-604.359, -1292.47, -0.739],
 ];
-
-// the continuous upper wall bridges the recessed loading dock, used by cars along the service lane
-const loadingAt = [-613.7, -1455.1, 2.09625435];
-
-const workshop = [
-    [45.159, -1.62],
-    [42.629, -5.64],
-    [15.002, -5.944],
-    [11.791, -2.783],
-    [2.632, -1.636],
-    [-0.244, -4.921],
-    [-20.067, -5.261],
-    [-21.812, -2.081],
-    [-41.32, -0.89],
-];
-
-const deliveryBays = xy => {
-    const [x, z, a] = loadingAt,
-        c = Math.cos(a),
-        s = Math.sin(a);
-
-    return [
-        ...xy.slice(0, 22),
-        ...workshop.flatMap(([u, v]) => [(x + c * u - s * v) * 10, (z + s * u + c * v) * 10]),
-    ];
-};
 
 // the shopfront stands behind the pavement and the fenced terrace of the corner cafe
 export const getBolshevoStationOutline = (i, xy) => {
@@ -225,7 +200,7 @@ export const getBolshevoStationOutline = (i, xy) => {
     }
 
     if (i === 5760) {
-        return deliveryBays(xy);
+        return getDeliveryOutline(xy);
     }
 
     if (i === 5782) {
@@ -356,10 +331,6 @@ const marketYard = ({frame, tiles, glow, block, pad}) => {
             2.768,
         );
     }
-
-    const rear = frame(...loadingAt);
-    pad(rear, 30.206, 1.235, 0.015, [true, true, false, true, false, true, true], 2.723);
-    pad(rear, 9.981, 0.732, -0.119, [false, false, true], 2.71);
 };
 
 const stationPassage = ({frame, tiles, glow, block, pad, entry}) => {
@@ -670,6 +641,7 @@ export const prepareBolshevoStationSquare = (cityData, helpers) => {
     prepareViaductParking(cityData, helpers);
     stationPassage(helpers);
     marketYard(helpers);
+    prepareLoadingLane(cityData, helpers);
     prepareMarketParking(cityData, helpers);
     const {frame, tiles, glow, hedge, block} = helpers;
 

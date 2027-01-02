@@ -787,6 +787,17 @@ export const alignBolshevoVerges = ({roads}) => {
         .with(1, {d: lane.crosses[1].d, node: verge})
         .toSpliced(2, 0, {d: 106.828, node: {max: 2.55}});
 
+    // у гостиницы оставляем прежнюю границу посадок и стоянок за тротуаром
+    const platform = roads[2313];
+
+    for (const approach of [platform, roads[2246], roads[2308]]) {
+        approach.vergeJunctions = approach.crosses.map(j =>
+            j.node.joins.some(e => e.road === platform)
+                ? {d: j.d, node: {max: platform.vergeHalf}}
+                : j,
+        );
+    }
+
     const boundary = station.crosses.at(-2);
     station.vergeEnd = boundary.d;
     school.vergeLead = station;

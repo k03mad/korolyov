@@ -4,6 +4,8 @@ import {
 } from '../../../../../city/architecture/gabled-facades.js';
 import {buildYardBins} from '../../../../../city/furniture/covered-bins.js';
 
+import {officeBollards} from './office-lane.js';
+
 const {PI} = Math;
 const iron = 0x44_46_47;
 const cream = 0xe0_e1_d5;
@@ -109,6 +111,21 @@ export const buildRailwayOffice = (builder, {w, l, id}) => {
     const peak = isByPlatform ? 4.499 : 5.023;
     const {box, metal, pose} = builder;
     const roof = isByPlatform ? 0xad_5d_36 : 0x50_62_72;
+
+    if (isByPlatform) {
+        for (const [x, z, h] of officeBollards) {
+            const y = builder.ground(x, z) - 0.069;
+
+            const post = (lo, hi, r, tint) =>
+                builder.rod(metal, tint, [x, y + lo, z], [x, y + hi, z], r);
+
+            post(-0.167, h, 0.044, 0xb0_4e_2b);
+            builder.level(97);
+            post(h - 0.179, h - 0.092, 0.046, cream);
+            post(0, 0.068, 0.084, iron);
+            builder.level();
+        }
+    }
 
     buildGabledRoof(
         builder,

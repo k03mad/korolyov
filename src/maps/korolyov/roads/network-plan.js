@@ -845,13 +845,14 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     const marksaVerge = links[638][2] * 0.05;
     alignMarksaStreet(links, sides);
     alignBerezkaPaths(sides);
-    // на Гражданских переулках встречные машины разъезжаются у въездов
+    // на Гражданских переулках и у гостиницы встречные машины разъезжаются у въездов
     const laneVerges = new Map();
 
     for (const [id, width] of [
         [2304, 39],
         [2305, 44],
         [2308, 40],
+        [2313, 38],
         [2389, 37],
         [2238, 46],
     ]) {

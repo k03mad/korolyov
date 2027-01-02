@@ -4,6 +4,12 @@ const {PI} = Math;
 const ivory = 0xd4_d5_cd;
 const cherry = 0xb6_3e_32;
 
+export const officeBollards = [
+    [-3.73, -12.86, 0.863],
+    [-2.28, -12.86, 0.761],
+    [-0.83, -12.86, 0.727],
+];
+
 export const bolshevoBinYard = [-266.034, -1399.708, PI + 0.021];
 
 export const placeRailwayOfficeCars = park => {
@@ -12,17 +18,50 @@ export const placeRailwayOfficeCars = park => {
     }
 };
 
-const prepareEastOffice = (cityData, {estate, tiles, apron, frame, pave, block, entry}) => {
+const prepareEastOffice = (cityData, {estate, tiles, apron, frame, pave, block, entry, path}) => {
     const f = frame(0, 0);
     const {railing, tree, plantedBed} = estate(f);
     const cover = cityData.plantingCover;
     const plot = estate(5809).f;
+
+    // короткий срез по траве за контейнерами к служебному въезду
+    path(f, -274.466, -1399.246, -274.051, -1401.728, 1.142, 'dirt');
+    path(f, -274.051, -1401.728, -267.746, -1403.171, 0.923, 'dirt');
+    path(f, -267.746, -1403.171, -263.482, -1402.993, 0.971, 'dirt');
     const bins = frame(...bolshevoBinYard);
     apron(bins, -3.951, -1.521, 7.672, 2.184, -0.036, cover);
     block(bins, 0, 0, 6.677, 2.339, 2.481);
     block(bins, 5.401, 0.068, 3.944, 2.177, 1.608);
     apron(f, -277.364, -1400.62, -262.191, -1395.583, -0.041, cover);
-    entry(2313, 1, 125.116, 137.185);
+    entry(2313, 1, 125.116, 137.615);
+
+    tiles(
+        f,
+        [
+            [-276.894, -1395.702],
+            [-261.656, -1396.262],
+            [-260.514, -1393.811],
+            [-278.935, -1393.606],
+        ],
+        'asphalt',
+        -0.026,
+        cover,
+    );
+
+    tiles(
+        f,
+        [
+            [-292.15, -1396.837],
+            [-275.223, -1392.67],
+            [-253.135, -1390.473],
+            [-251.633, -1387.569],
+            [-274.734, -1387.327],
+            [-291.678, -1385.446],
+        ],
+        'asphalt',
+        -0.034,
+        cover,
+    );
 
     for (const [x, z, w, d, h] of [
         [5.218, 1.119, 1.739, 2.093, 0.496],
@@ -102,7 +141,10 @@ const prepareEastOffice = (cityData, {estate, tiles, apron, frame, pave, block, 
     }
 };
 
-const preparePlatformLawn = (cityData, {frame, pave, estate, tiles, apron, entry}) => {
+const preparePlatformLawn = (
+    cityData,
+    {frame, pave, estate, tiles, apron, entry, block, kerb, path},
+) => {
     const f = frame(0, 0);
     const {railing, tree, plantedBed} = estate(f);
     const cover = cityData.plantingCover;
@@ -136,15 +178,74 @@ const preparePlatformLawn = (cityData, {frame, pave, estate, tiles, apron, entry
         cover,
     );
 
-    apron(f, -318.441, -1398.536, -306.978, -1385.217, -0.029, cover);
+    // от парковки идёт узкий проход к дорожке вдоль ограды и под лестницу
+    const office = estate(5812).f;
+
+    for (const [x, z, height] of officeBollards) {
+        block(office, x, z, 0.127, 0.127, height, 'pole');
+    }
+
+    apron(f, -316.822, -1398.536, -311.67, -1385.924, -0.037, cover);
+    path(f, -309.188, -1393.124, -314.713, -1392.865, 1.387, 3);
+
+    // в тени моста асфальт сменяется плиткой площади, до лестницы идёт общий проход
+    path(f, -317.314, -1385.17, -323.79, -1387.69, 2.214, 'asphalt');
+    path(f, -323.79, -1387.69, -335, -1388.2, 2.293, 3);
+    path(f, -335, -1388.2, -344.84, -1392.95, 2.133, 3);
 
     tiles(
         f,
         [
-            [-310.818, -1402.737],
+            [-326.284, -1389.064],
+            [-323.331, -1388.675],
+            [-323.926, -1386.557],
+            [-326.358, -1386.212],
+        ],
+        2,
+        -0.032,
+        cover,
+    );
+
+    pave(f, -310.756, -1388.584, -293.673, -1386.161, 2, cover);
+    pave(f, -348.514, -1406.769, -338.69, -1398.216, 2, cover);
+    pave(f, -335.762, -1400.384, -323.978, -1390.19, 2, cover);
+    pave(f, -348.74, -1389.695, -337.77, -1384.495, 2, cover);
+
+    plantedBed(-346.921, -1387.138, 1.072);
+    plantedBed(-343.541, -1386.247, 1.216);
+
+    for (const [x, z, height] of [
+        [-347.812, -1401.176, 13.814],
+        [-342.478, -1403.081, 12.673],
+        [-330.116, -1394.831, 14.682],
+        [-334.923, -1391.952, 11.721],
+        [-326.004, -1395.784, 10.452],
+    ]) {
+        tree(x, z, height, 0);
+        plantedBed(x + 0.542, z - 0.251, 1.127);
+    }
+
+    kerb(
+        f,
+        [
+            [-311.551, -1391.823],
+            [-311.567, -1389.385],
+            [-311.412, -1388.957],
+            [-310.974, -1388.816],
+            [-294.114, -1388.818],
+            [-292.13, -1388.852],
+            [-290.762, -1389.13],
+        ],
+        0.228,
+    );
+
+    tiles(
+        f,
+        [
+            [-311.684, -1402.936],
             [-288.934, -1395.019],
-            [-291.436, -1388.548],
-            [-309.472, -1388.314],
+            [-290.762, -1389.064],
+            [-311.684, -1388.791],
         ],
         'asphalt',
         -0.036,
@@ -165,7 +266,8 @@ const preparePlatformLawn = (cityData, {frame, pave, estate, tiles, apron, entry
     );
 
     apron(f, -305.557, -1384.001, -303.759, -1374.213, -0.028, cover);
-    entry(2313, -1, 155.032, 165.172);
+    // переход в один уровень к площадке перед домом быта и кофейне за поворотом
+    entry(2313, -1, 118.416, 185.55);
 
     for (const [x, z, u, v, tint] of [
         [-318.764, -1373.828, -318.737, -1383.533, ivory],

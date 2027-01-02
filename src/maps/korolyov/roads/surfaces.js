@@ -480,6 +480,9 @@ const ribbons = function* (cityData) {
         );
     };
 
+    // a negative first component selects the asphalt surface inside the pavement batch
+    const grey = [-0.943, 0.956, 0.962];
+
     const light = [0.937, 0.912, 0.857],
         rim = [1.178, 1.147, 1.144],
         shade = [0.516, 0.542, 0.567];
@@ -494,6 +497,7 @@ const ribbons = function* (cityData) {
         }
 
         const cuts = edgeOffsets(r);
+        const paving = r.walkSurface === 'asphalt' ? grey : light;
 
         const edge = r.half,
             sidewalk = r.walk;
@@ -816,7 +820,7 @@ const ribbons = function* (cityData) {
                 if (cross && !lifted && sidewalk > 0.68 && r.rank >= 1) {
                     // a dropped pavement continues underneath driveways and intersecting asphalt
                     if (!driveway && !r.gate) {
-                        strip(walk, a, b, v, u, -0.029, -0.035, light, course);
+                        strip(walk, a, b, v, u, -0.029, -0.035, paving, course);
                     }
 
                     kerbs.add(a, b, (v + u) * 0.5, sidewalk);
@@ -830,7 +834,7 @@ const ribbons = function* (cityData) {
                     } else if (sidewalk < 0.68 || r.rank < 1) {
                         strip(walk, a, b, v, u, -0.034, -0.064, shade, 2.82);
                     } else {
-                        strip(walk, a, b, v, u, 0.079, 0.062, light, course);
+                        strip(walk, a, b, v, u, 0.079, 0.062, paving, course);
                         strip(walk, a, b, v, v + sign * 0.024, -0.017, 0.104, shade, 3, true);
 
                         strip(
@@ -1241,9 +1245,6 @@ const ribbons = function* (cityData) {
             strip(walk, a, b, -3.067, -3.03, 0.069, -0.057, shade, 2.228, true);
         }
     }
-
-    // a negative first component selects the asphalt surface inside the pavement batch
-    const grey = [-0.943, 0.956, 0.962];
 
     // paths to shop doors reach the existing pavement on both sides of the lawn
     for (const {x, z, c, s, r, l, tone} of cityData.access) {

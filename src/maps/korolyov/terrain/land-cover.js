@@ -78,7 +78,12 @@ const channels = function* (plan, land) {
         const mid = road.rows[Math.floor(road.rows.length / 2)];
         const wooded = land.at(mid.x, mid.z) === 1;
 
-        if (
+        if (road.id === 2313) {
+            // между платформой и гостиницей поднятый тротуар есть только со стороны путей
+            road.walk = 2.033;
+            road.greenRight = [0, 125.116];
+            road.walkSurface = 'asphalt';
+        } else if (
             road.dirt ||
             isOboldinoRoad(road.id) ||
             road.id === 63 ||

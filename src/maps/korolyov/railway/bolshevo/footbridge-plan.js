@@ -149,9 +149,11 @@ export const prepareBolshevoFootbridgeFootings = (cityData, {frame, block, glow,
     const ground = (x, z) => cityData.land(...f.at(x, z)) - origin;
     const layout = crossingLayout(ground);
     cityData.bolshevoWalk = {f, layout, origin};
-    cityData.yardPaths.add(2249);
-    cityData.yardPaths.add(2251);
-    cityData.yardPaths.add(2253);
+
+    // пролёт и оба спуска на островную платформу уже входят в объёмную модель
+    for (const id of [2249, 2251, 2252, 2253, 2254]) {
+        cityData.yardPaths.add(id);
+    }
 
     const shelter = (x, z, w, d, cap, a = 0) => {
         const [u, v] = f.at(x, z);

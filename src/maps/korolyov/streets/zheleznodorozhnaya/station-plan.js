@@ -28,7 +28,6 @@ const prepareHotelYard = (cityData, {tiles, apron, frame, estate, entry, glow, p
     const {railing, plantedBed, tree} = estate(f);
     cityData.plan.roads[2308].vergeCover = cover;
     const street = cityData.plan.roads[2313];
-    street.greenRight = [2.6, 119.27];
 
     street.treeGaps = [
         {side: -1, from: 0, to: 89},
@@ -58,14 +57,15 @@ const prepareHotelYard = (cityData, {tiles, apron, frame, estate, entry, glow, p
         [
             [-157.175, -1399.173],
             [-150.771, -1399.148],
-            [-148.619, -1392.706],
-            [-158.366, -1392.878],
+            [-148.619, -1391.936],
+            [-158.366, -1392.038],
         ],
         'asphalt',
         -0.033,
         cover,
     );
 
+    entry(2313, 1, 4.167, 6.518);
     entry(2313, 1, 13.933, 22.335);
 
     tiles(
@@ -99,8 +99,8 @@ const prepareHotelYard = (cityData, {tiles, apron, frame, estate, entry, glow, p
         [
             [-141.588, -1401.928],
             [-139.911, -1401.865],
-            [-140.117, -1394.198],
-            [-141.969, -1394.317],
+            [-140.117, -1391.922],
+            [-141.969, -1391.987],
         ],
         3,
         -0.019,
@@ -160,12 +160,34 @@ const prepareHotelYard = (cityData, {tiles, apron, frame, estate, entry, glow, p
         }
     }
 
+    // сомкнутые кроны за домом 5/2, разрыв со стороны тупика у дома 6/3
+    for (const [x, z, count] of [
+        [-274.24, -1425.38, 4],
+        [-262.11, -1431.54, 8],
+        [-254.56, -1422.74, 9],
+        [-269.74, -1415.83, 6],
+        [-237.94, -1414.16, 6],
+        [-268.12, -1408.34, 5],
+    ]) {
+        for (let i = 0; i < count; i++) {
+            const u = x + i * 5.165 + 1.635 * Math.cos(i * 4.27 + z);
+            const v = z + 2.778 * Math.sin(i * 2.735 + x);
+            tree(u, v, 12.167 + Math.sin(u * 2.18) * 3.982, i % 3 ? 2 : 0);
+            plantedBed(u + 0.834, v - 1.153, 1.937 + Math.cos(u) * 0.654);
+        }
+    }
+
+    for (let i = 0; i < 34; i++) {
+        const x = -254.64 + i * 2.019;
+        plantedBed(x, -1396.144 + Math.sin(i * 1.791) * 0.343, 1.496 + 0.386 * (i % 4), 2, 2.12);
+    }
+
     for (const x of [-149.625, -147.613, -145.608, -143.813, -138.672]) {
         plantedBed(x, -1396.558, 2.162 + Math.cos(x) * 0.469, 2, 1.241);
     }
 };
 
-const prepareCompressorYard = (cityData, {frame, estate, block, pave, apron, tiles}) => {
+const prepareCompressorYard = (cityData, {frame, estate, block, pave, apron, tiles, path}) => {
     const f = frame(0, 0);
     const cover = cityData.plantingCover;
     const room = estate(5811, PI / 2).f;
@@ -202,6 +224,10 @@ const prepareCompressorYard = (cityData, {frame, estate, block, pave, apron, til
         -0.039,
         cover,
     );
+
+    // тропа от грунтовой площадки заканчивается у ограды железной дороги
+    path(f, -236.414, -1379.271, -234.252, -1376.882, 1.257, 'dirt');
+    path(f, -234.252, -1376.882, -231.775, -1373.091, 1.169, 'dirt');
 
     block(yard.f, ...compressorPod);
     block(yard.f, ...cableCabinet);

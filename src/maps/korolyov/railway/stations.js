@@ -678,7 +678,7 @@ export const buildKorolyovRailwayStations = (site, cityData) => {
                 : createSiteFrame(b.x, b.z, b.a + turn),
             p => buildBolshevoEastOutbuildings(p, b),
             446,
-            id === 5802 ? 26 : b.w * 0.75,
+            id === 5802 ? 26 : Math.max(b.w * 0.75, id === 5812 ? 14 : 0),
         );
     }
 

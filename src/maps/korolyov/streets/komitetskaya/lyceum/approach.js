@@ -81,6 +81,9 @@ export const alignLyceumBend = (links, sides, furniture) => {
     sides[2232][1].splice(0, 2, -8119, -14_153);
     sides[2230][1].splice(-2, 2, -6627, -15_761);
 
+    // обход кармана у стоянки перед Комитетской, 29
+    sides[1472][1].splice(10, 4, -8508, -14_074, -8433, -14_084, -8361, -14_097, -8306, -14_102);
+
     sides[1472][1].splice(
         -10,
         10,
@@ -110,7 +113,8 @@ export const alignLyceumBend = (links, sides, furniture) => {
 export const prepareLyceumRoad = (roads, verge) => {
     const road = roads[1206];
     road.nameAt = d => (d >= 175.36 ? roads[1217].name : road.name);
-    road.greenRight = [99.74, 448.1];
+    road.greenRight = [99.74, road.length];
+    roads[1272].greenRight = [0, 75.217];
     road.greenLeft = [118.78, 444.8];
 
     // сплошная прерывается у переходов, дворовых выездов и перед неровностями

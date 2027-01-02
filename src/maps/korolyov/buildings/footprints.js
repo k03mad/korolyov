@@ -198,6 +198,9 @@ import {tradingCourtBuildings} from './shops/trading-courts-plan.js';
 
 // these buildings supply their own complete volumes as well as detailed street elevations
 export const customBuildingIds = new Set([
+    3269,
+    3284,
+    3287,
     5854,
     5855,
     5856,
@@ -934,6 +937,7 @@ export const customBuildingIds = new Set([
 const communalStreet = new Set([3191, 5619, 5629]);
 
 const streetNumbers = new Map([
+    [3269, '27А'],
     [6341, '27'],
     [5849, '13'],
     [5734, '15А'],
@@ -1035,6 +1039,9 @@ const streetNumbers = new Map([
 
 // floor schedules for distinctive civic buildings in the local extract
 const exceptions = new Map([
+    [3269, [7, 2, 8.243]],
+    [3284, [7, 2, 7.805]],
+    [3287, [1, 1, 3.795]],
     [5854, [2, 2, 3.985]],
     [5855, [2, 2, 3.561]],
     [5856, [2, 2, 6.131]],
@@ -2227,6 +2234,10 @@ const getStreet = (i, streets, street) => {
 
     if (i === 2726 || i === 2727 || i === 2728) {
         return 'улица Акуловский гидроузел';
+    }
+
+    if (i === 3269) {
+        return 'Большая Комитетская улица';
     }
 
     if (i === 7275) {

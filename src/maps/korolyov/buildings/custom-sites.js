@@ -344,6 +344,7 @@ import {
     buildKominterna8aMarket,
 } from '../streets/kominterna/shops.js';
 import {buildHalvaTeahouse, buildVictoriaShop} from '../streets/kominterna/teahouse-and-shops.js';
+import {registerBirchYard} from '../streets/komitetskaya/birch-yard/brick-houses.js';
 import {registerKomitetskayaGarages} from '../streets/komitetskaya/garages/cooperatives.js';
 import {registerKomitetskaya3} from '../streets/komitetskaya/house-3.js';
 import {registerKomitetskayaFlats} from '../streets/komitetskaya/houses-5.js';
@@ -1064,6 +1065,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerWorks(block, site, createSiteFrame);
     registerBolshaya32(site, createSiteFrame);
     registerCourtHouses(site, createSiteFrame);
+    registerBirchYard(block, site, createSiteFrame);
     registerPrecinct(block, site, createSiteFrame, cityData);
     registerSecondTurn(block, site, createSiteFrame);
     registerCampusHouses(block);

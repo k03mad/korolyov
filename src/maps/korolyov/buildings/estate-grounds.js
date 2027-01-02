@@ -148,6 +148,7 @@ import {prepareKirovaWalks} from '../streets/kirova/block-ends-plan.js';
 import {prepareShapkinFronts} from '../streets/kirova/shapkin-plan.js';
 import {prepareKominternaGrounds} from '../streets/kominterna/block-plan.js';
 import {prepareVeteransQuarterCourtyards} from '../streets/kominterna/veterans-quarter-plan.js';
+import {prepareBirchYard} from '../streets/komitetskaya/birch-yard/yard-plan.js';
 import {prepareKomitetskayaGarages} from '../streets/komitetskaya/garages/cooperatives-plan.js';
 import {prepareKomitetskaya3} from '../streets/komitetskaya/house-3-plan.js';
 import {prepareKomitetskayaCourt} from '../streets/komitetskaya/houses-5-plan.js';
@@ -564,6 +565,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareWorks(cityData, helpers);
     prepareBolshaya32(cityData, helpers);
     prepareCourtHouses(cityData, helpers);
+    prepareBirchYard(cityData, helpers);
     preparePrecinct(cityData, helpers);
     prepareStroiteleyCentre(cityData, helpers);
     prepareStroiteleyCourts(cityData, helpers);

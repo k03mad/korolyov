@@ -7,6 +7,7 @@ import {prepareKorolyovBuildings, forEachFootprintEdge} from '../buildings/footp
 const entrances = new Map([
     [3269, [1272, 55.482]],
     [3284, [1206, 507.365]],
+    [3295, [1231, 675.341]],
     [5854, [2239, 44.86]],
     [5855, [2308, 18.43]],
     [5856, [2233, 94.1]],

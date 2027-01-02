@@ -200,6 +200,7 @@ import {tradingCourtBuildings} from './shops/trading-courts-plan.js';
 export const customBuildingIds = new Set([
     3269,
     3284,
+    3295,
     3287,
     5854,
     5855,
@@ -938,6 +939,7 @@ const communalStreet = new Set([3191, 5619, 5629]);
 
 const streetNumbers = new Map([
     [3269, '27А'],
+    [3295, '19/14'],
     [6341, '27'],
     [5849, '13'],
     [5734, '15А'],
@@ -1041,6 +1043,7 @@ const streetNumbers = new Map([
 const exceptions = new Map([
     [3269, [7, 2, 8.243]],
     [3284, [7, 2, 7.805]],
+    [3295, [2, 1, 3.456]],
     [3287, [1, 1, 3.795]],
     [5854, [2, 2, 3.985]],
     [5855, [2, 2, 3.561]],
@@ -2228,7 +2231,7 @@ const getStreet = (i, streets, street) => {
         return 'улица Космонавта Стрекалова';
     }
 
-    if (i === 2622 || i === 2631) {
+    if (i === 2622 || i === 2631 || i === 3295) {
         return 'Комитетская улица';
     }
 

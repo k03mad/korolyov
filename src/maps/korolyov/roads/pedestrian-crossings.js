@@ -346,6 +346,8 @@ export const placeJunctionSigns = cityData => {
     };
 
     mount(plan.stationGateLane, 18.154, 1, 3.574, 'giveWay', 2.241, 3.257);
+    mount(1231, 718.493, 1, 5.981, 'giveWay', 2.241, 3.257);
+    mount(1283, 122.219, 1, 5.553, 'giveWay', 2.241, 3.257);
     mount(2151, 6.744, -1, 3.257, 'giveWay', 2.241, 3.257);
     mount(2252, 6.713, -1, 3.379, 'giveWay', 2.241, 3.257);
     mount(2145, 85.517, 1, 3.718, 'giveWay', 2.241, 3.257);

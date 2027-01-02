@@ -38,6 +38,7 @@ import {addKomitetskayaGarages} from '../streets/komitetskaya/garages/cooperativ
 import {addLyceumBendPlots} from '../streets/komitetskaya/lyceum/bend-plan.js';
 import {addSchoolStore} from '../streets/komitetskaya/lyceum/school-plan.js';
 import {addSidingGarages} from '../streets/komitetskaya/sidings/rows-plan.js';
+import {addWorksPlots} from '../streets/komitetskaya/sidings/works-plan.js';
 import {addRitmWorkshop} from '../streets/komsomolskaya/garden-plan.js';
 import {addKomsomolskayaSheds} from '../streets/komsomolskaya/square-plan.js';
 import {addCentreSubstation} from '../streets/kooperativny-proezd/learning-centre-plan.js';
@@ -169,5 +170,6 @@ export const addKorolyovBuildingPlots = (structures, individual) => {
     addLyceumBendPlots(add);
     addSchoolStore(add);
     addSidingGarages(add);
+    addWorksPlots(add);
     return plots;
 };

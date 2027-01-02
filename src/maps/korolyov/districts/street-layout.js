@@ -95,6 +95,7 @@ import {placeKomitetskayaCourtCars} from '../streets/komitetskaya/houses-5-plan.
 import {placeEnergyCars} from '../streets/komitetskaya/lyceum/energy-plan.js';
 import {placeLyceumCars} from '../streets/komitetskaya/lyceum/school-plan.js';
 import {placeSidingVisitors} from '../streets/komitetskaya/sidings/rows-plan.js';
+import {parkWorksVisitors} from '../streets/komitetskaya/sidings/works-plan.js';
 import {placeGlobusParkingBays} from '../streets/kommunalnaya/globus-plan.js';
 import {placeKomsomolskayaYardCars} from '../streets/komsomolskaya/garden-plan.js';
 import {placeGymnasiumCars} from '../streets/komsomolskaya/gymnasium-plan.js';
@@ -1524,6 +1525,11 @@ const parking = function* (cityData, rnd) {
             placeStoreCars(cityData, park, true);
         }
 
+        // одно прежнее место у обочины оставляем у металлической ограды напротив гаражей
+        if (road.id === 1217) {
+            parkWorksVisitors(park, createSiteFrame, true);
+        }
+
         if (road.id === 2305) {
             placeLaneCars(park, road);
         }
@@ -1789,6 +1795,7 @@ const parking = function* (cityData, rnd) {
     placeEnergyCars(park, createSiteFrame);
     placeLyceumCars(park, createSiteFrame);
     placeSidingVisitors(park, createSiteFrame);
+    parkWorksVisitors(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

@@ -1460,7 +1460,10 @@ const ribbons = function* (cityData) {
 
             let tint;
 
-            if (id === 600) {
+            if (id === 2204 || id === 2213 || id === 2214) {
+                // асфальтовый проход между зебрами под Болшевским путепроводом
+                tint = grey;
+            } else if (id === 600) {
                 tint = [1.064, -1.071, 1.042];
             } else if (type === 0) {
                 tint = [0.849, 0.617, 0.38];

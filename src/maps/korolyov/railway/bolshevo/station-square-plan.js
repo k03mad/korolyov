@@ -14,6 +14,7 @@ import {
     bolshevoTerraceTables,
     mallEntrances,
 } from './forecourt/shop-rows-plan.js';
+import {prepareViaductParking} from './forecourt/viaduct-parking-plan.js';
 import {prepareBolshevoMarketApproach, getBolshevoMarketOutline} from './north-market-plan.js';
 import {prepareBolshevoSouthSide} from './south-side-plan.js';
 import {prepareBolshevoHallGrounds} from './station-hall-plan.js';
@@ -473,8 +474,8 @@ export const bolshevoSquareMasts = [
     [-461.587, -1389.419, 3.075],
     [-470.122, -1406.816, -0.062],
     [-498.651, -1449.302, 1.671],
-    [-496.125, -1484.764, 1.69],
-    [-490.611, -1527.542, 1.672],
+    [-494.242, -1484.814, 1.69],
+    [-488.466, -1527.542, 1.672],
     [-552.661, -1540.77, -1.323],
     [-557.541, -1515.312, -1.344],
     [-566.027, -1479.663, -1.416],
@@ -545,7 +546,7 @@ const eastShops = (cityData, {frame, glow, tiles, estate, block}) => {
 
     for (const [id, shift, distances] of [
         [2267, 7.127, [16.231, 20.523, 25.253, 34.4, 39.738, 44.678, 49.691]],
-        [2266, 3.062, [12.01, 17.793, 29.476, 34.227, 39.136]],
+        [2266, 3.062, [27.117, 31.084, 35.141, 38.946]],
     ]) {
         const road = cityData.plan.roads[id];
 
@@ -694,6 +695,7 @@ export const prepareBolshevoStationSquare = (cityData, helpers) => {
     eastShops(cityData, helpers);
     prepareBolshevoShopRows(cityData, helpers);
     prepareMarketYard(cityData, helpers);
+    prepareViaductParking(cityData, helpers);
     stationPassage(helpers);
     marketYard(helpers);
     const {frame, tiles, glow, hedge, block} = helpers;

@@ -2,12 +2,46 @@ import * as T from 'three';
 
 import {createGeometryBuilder} from '../../engine/geometry/assembly.js';
 
+const white = 0xf7_f5_e6;
+
+export const buildBarrierArm = (builder, x, z, a, span, offset = 0.392) => {
+    const y = builder.ground(x, z);
+    const root = new T.Group();
+    const arm = new T.Group();
+    const q = createGeometryBuilder(arm);
+    builder.g.add(root);
+    root.add(arm);
+    root.position.set(x, y + 1.073, z);
+    root.rotation.y = -a;
+    q.box(builder.metal, white, span * 0.5, 0, offset, span, 0.129, 0.072);
+
+    for (let i = 0.493; i < span - 0.095; i += 0.531) {
+        q.box(builder.metal, 0xb7_29_20, i, 0, offset, 0.198, 0.132, 0.076);
+    }
+
+    q.box(builder.metal, 0xed_39_28, span, 0.011, offset + 0.002, 0.156, 0.148, 0.085);
+    q.finish();
+    const [u, v] = builder.f.at(x + Math.cos(a) * span * 0.5, z + Math.sin(a) * span * 0.5);
+
+    let height = 0,
+        previous = -1;
+
+    return (t, car) => {
+        const dist = Math.hypot(car.x - u, car.z - v);
+        const safe = 12.437 + Math.min(16, Math.hypot(car.vx || 0, car.vz || 0) * 0.737);
+        const open = dist < safe + height * 3.213;
+        const dt = Math.max(0, Math.min(0.075, t - previous));
+        height = dist < 5.45 ? 1 : Math.min(1, Math.max(0, height + dt * (open ? 2.116 : -1.049)));
+        previous = t;
+        arm.rotation.z = 1.493 * height * height * (3 - 2 * height);
+    };
+};
+
 // a contactless parking entrance. Only the cabinets have a fixed footprint
 export const buildParkingBarrier = (builder, x, z, a, span = 5.28) => {
     const y = builder.ground(x, z);
     const blue = 0x1e_6c_ab;
     const yellow = 0xf6_b7_24;
-    const white = 0xf7_f5_e6;
 
     builder.pose(x, y, z, a, () => {
         builder.box(builder.concrete, 0xa4_a3_a0, 0, 0.063, 0, 1.012, 0.29, 1.954);
@@ -50,33 +84,5 @@ export const buildParkingBarrier = (builder, x, z, a, span = 5.28) => {
         );
     });
 
-    const root = new T.Group();
-    const arm = new T.Group();
-    const q = createGeometryBuilder(arm);
-    builder.g.add(root);
-    root.add(arm);
-    root.position.set(x, y + 1.073, z);
-    root.rotation.y = -a;
-    q.box(builder.metal, white, span * 0.5, 0, 0.392, span, 0.129, 0.072);
-
-    for (let i = 0.493; i < span - 0.095; i += 0.531) {
-        q.box(builder.metal, 0xb7_29_20, i, 0, 0.392, 0.198, 0.132, 0.076);
-    }
-
-    q.box(builder.metal, 0xed_39_28, span, 0.011, 0.394, 0.156, 0.148, 0.085);
-    q.finish();
-    const [u, v] = builder.f.at(x + Math.cos(a) * span * 0.5, z + Math.sin(a) * span * 0.5);
-
-    let height = 0,
-        previous = -1;
-
-    return (t, car) => {
-        const dist = Math.hypot(car.x - u, car.z - v);
-        const safe = 12.437 + Math.min(16, Math.hypot(car.vx || 0, car.vz || 0) * 0.737);
-        const open = dist < safe + height * 3.213;
-        const dt = Math.max(0, Math.min(0.075, t - previous));
-        height = dist < 5.45 ? 1 : Math.min(1, Math.max(0, height + dt * (open ? 2.116 : -1.049)));
-        previous = t;
-        arm.rotation.z = 1.493 * height * height * (3 - 2 * height);
-    };
+    return buildBarrierArm(builder, x, z, a, span);
 };

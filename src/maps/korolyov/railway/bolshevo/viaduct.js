@@ -3,8 +3,8 @@ import {buildForkMarker} from '../../../../city/roads/restriction-signs.js';
 import {createSiteFrame} from '../../landmarks/site-frames.js';
 import {getBolshevoDeckPoint} from '../../roads/bolshevo-viaduct-deck.js';
 
+import {buildViaductParking} from './forecourt/viaduct-parking.js';
 import {buildPeacock, buildTurnBeds, buildSlipLaneBed} from './viaduct-gardens.js';
-import {bolshevoViaductEnds} from './viaduct-plan.js';
 import {buildCabinet, buildMedianScreen} from './viaduct-roadside.js';
 
 const {PI} = Math;
@@ -436,6 +436,7 @@ const crownLamp = (builder, {height: h, heads: n, base = 0}) => {
 
 export const buildBolshevoViaduct = (site, cityData) => {
     const {piers, axes, lights, panels, peacock, cabinet, screens} = cityData.bolshevo;
+    site(cityData.viaductParking, buildViaductParking, 384, 93);
     site(cityData.bolshevo.fork, buildForkMarker, 298, 4);
     site(peacock, buildPeacock, 307, 14);
     site(cabinet, buildCabinet, 426, 6);
@@ -450,8 +451,7 @@ export const buildBolshevoViaduct = (site, cityData) => {
         site(createSiteFrame(q.x, q.z, q.a), p => footing(p, q), 732, 11);
     }
 
-    for (const [id, d, dir] of bolshevoViaductEnds) {
-        const q = getBolshevoDeckPoint(cityData.plan.roads[id], d);
+    for (const {p: q, dir} of cityData.bolshevo.ends) {
         site(createSiteFrame(q.x, q.z, q.a), p => abutment(p, q, dir), 732, 14);
     }
 

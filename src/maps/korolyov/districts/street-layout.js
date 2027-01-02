@@ -14,6 +14,7 @@ import {prepareSportsGrounds} from '../landmarks/sports/grounds.js';
 import {FOREST_WALK_CROSSING} from '../parks/greenway/crossing-access.js';
 import {placeMarketYardCars} from '../railway/bolshevo/forecourt/market-yard-plan.js';
 import {placeBolshevoForecourtCars} from '../railway/bolshevo/forecourt/plan.js';
+import {placeViaductParkingCars} from '../railway/bolshevo/forecourt/viaduct-parking-plan.js';
 import {placeBolshevoMarketCars} from '../railway/bolshevo/north-market-plan.js';
 import {parkEastCorner} from '../railway/bolshevo/school-quarter/east-corner-plan.js';
 import {parkGrazhdanskayaCorner} from '../railway/bolshevo/school-quarter/grazhdanskaya-plan.js';
@@ -1754,6 +1755,7 @@ const parking = function* (cityData, rnd) {
     parkStreetGarages(park, createSiteFrame);
     parkShkolnyYards(park, createSiteFrame);
     parkBalconyLane(park, createSiteFrame);
+    placeViaductParkingCars(cityData, park, borders);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

@@ -122,6 +122,15 @@ const channels = function* (plan, land) {
             road.walk = 0.921;
         }
 
+        // у северного съезда за газоном идёт откос, тротуары только вдоль магазинов
+        if (road.id === 2268 || road.id === 2267 || road.id === 2266 || road.id === 2261) {
+            road.greenLeft = [0, road.length];
+        }
+
+        if (road.id === 2261 || road.id === 2297 || road.id === 2269) {
+            road.greenRight = [0, road.length];
+        }
+
         if (road.id === 59) {
             road.gravelVerge = () => true;
         }

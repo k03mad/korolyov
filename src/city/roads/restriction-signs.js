@@ -152,8 +152,12 @@ const plates = ctx => {
         line(white, 6, [0, y], [0, y + 19]);
     }
 
-    const triangle = (id, base = gold) => {
+    const triangle = (id, base = gold, inverted = false) => {
         tile(id);
+
+        if (inverted) {
+            ctx.scale(1, -1);
+        }
 
         for (const [s, k, col] of [
             [1, 15, white],
@@ -464,6 +468,26 @@ const plates = ctx => {
     ctx.font = '600 52px Arial';
     ctx.fillStyle = ink;
     ctx.fillText('50 м', 0, 17, 127);
+
+    // круговое движение под знаком «Уступите дорогу»
+    triangle(36, white, true);
+    tile(37);
+    ctx.scale(1, -1);
+    line(grey, 0, ...edge);
+    line(grey, 15, ...edge);
+    tile(38);
+    round(0, 0, 122, white);
+    round(0, 0, 116, blue);
+
+    for (let i = 0; i < 3; i++) {
+        ctx.rotate((Math.PI * 2) / 3);
+        ctx.strokeStyle = white;
+        ctx.lineWidth = 19;
+        ctx.beginPath();
+        ctx.arc(0, 0, 71, -0.438, -1.521, true);
+        ctx.stroke();
+        line(white, 0, [-38, -63], [11, -98], [8, -70], [26, -47]);
+    }
 };
 
 // offset along the outward normal so the mounting tube stays behind the sign
@@ -481,7 +505,11 @@ const posts = builder => {
 
         let back;
 
-        if (id === 25) {
+        if (id === 36) {
+            back = 37;
+        } else if (id === 38) {
+            back = 13;
+        } else if (id === 25) {
             back = 29;
         } else if (id === 31) {
             back = 32;
@@ -573,6 +601,10 @@ const yardSigns = {
     ],
     children: [[27, 2.929, 0.996]],
     priority: [[25, 2.875, 1.046]],
+    roundabout: [
+        [36, 3.515, 1.048],
+        [38, 2.553, 0.833],
+    ],
     oneWay: [[26, 2.763, 0.866]],
     noParking: [[30, 2.875, 0.771]],
     noParkingTow: [

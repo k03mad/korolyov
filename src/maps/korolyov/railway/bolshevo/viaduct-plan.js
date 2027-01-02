@@ -8,11 +8,11 @@ const spans = [
     [2237, [43.223, 69.618, 104.075, 157.467, 201.811, 242.353, 273.012]],
 ];
 
-export const bolshevoViaductEnds = [
-    [2226, 32.421, -1],
-    [2298, 148.411, 1],
-    [2237, 16.451, -1],
-    [2237, 294.133, 1],
+const abutments = [
+    [2226, -1],
+    [2298, 1],
+    [2237, -1],
+    [2237, 1],
 ];
 
 // the lower streets pass through all four lines of columns
@@ -81,8 +81,13 @@ export const prepareBolshevoViaductSupports = (cityData, frame) => {
         }
     }
 
-    for (const [id, d, dir] of bolshevoViaductEnds) {
-        const p = getBolshevoDeckPoint(roads[id], d);
+    const ends = [];
+
+    for (const [id, dir] of abutments) {
+        const road = roads[id];
+        const {start, end} = road.bolshevo;
+        const p = getBolshevoDeckPoint(road, dir < 0 ? start : Math.min(end, road.length));
+        ends.push({p, dir});
 
         const b = rect(
             p.x + p.s * dir * 0.437,
@@ -301,7 +306,7 @@ export const prepareBolshevoViaductSupports = (cityData, frame) => {
         screens.push(frame(x, z, a));
     }
 
-    cityData.bolshevo = {axes, piers, lights, panels, peacock, cabinet, fork, screens};
+    cityData.bolshevo = {axes, piers, ends, lights, panels, peacock, cabinet, fork, screens};
 };
 
 export const prepareBolshevoMarketParking = (cityData, {frame, tiles, entry}) => {

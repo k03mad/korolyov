@@ -4,17 +4,18 @@ const spanRise = 9.874;
 
 export const bolshevoViaductGrades = [
     [2226, 141, 142, spanRise, 249.1, 187.6],
-    [2298, 0, 49, spanRise, 187.6],
+    // у северного устоя обе балки проходят над дорожкой между торговыми центрами
+    [2298, 0, 65.081, spanRise, 186.4],
     [2237, 104, 167, spanRise, 186.4, 235.6],
 ];
 
 // the two independent decks include the slightly elevated ends of the six approaches
 const cuts = [
     [2226, 0, Infinity, 32.421, Infinity],
-    [2298, 0, Infinity, 0, 148.411],
-    [2237, 0, Infinity, 16.451, 294.133],
+    [2298, 0, Infinity, 0, Infinity],
+    [2237, 0, Infinity, 0, 294.133],
     [2263, 186, Infinity, Infinity, Infinity],
-    [2274, 0, 69, Infinity, Infinity],
+    [2274, 0, 83, Infinity, Infinity],
 ];
 
 export const prepareBolshevoViaductAxes = roads => {

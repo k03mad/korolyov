@@ -37,6 +37,7 @@ import {prepareOfficersWalkways} from '../parks/yubileyny/officers-layout.js';
 import {preparePionerskayaWalkways} from '../parks/yubileyny/pionerskaya-layout.js';
 import {alignMarketYardLanes} from '../railway/bolshevo/forecourt/market-yard-plan.js';
 import {alignBolshevoEntrancePaths} from '../railway/bolshevo/forecourt/plan.js';
+import {alignViaductWalks} from '../railway/bolshevo/forecourt/viaduct-parking-plan.js';
 import {
     addBolshevoSchoolDrives,
     alignSchoolBend,
@@ -500,6 +501,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     adjustGorkogoBankLane(links);
     adjustBolshevoMarketLane(links);
     alignBolshevoEntrancePaths(sides);
+    alignViaductWalks(sides);
     adjustIsaevaDriveways(links, sides);
 
     // у Челюскинской оба кармана лежат на дублёрах между развилкой и слиянием с шоссе

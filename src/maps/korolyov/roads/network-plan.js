@@ -89,6 +89,7 @@ import {alignStationYardPaths} from '../streets/karla-marksa/station-yard-plan.j
 import {alignKominterna17} from '../streets/kominterna/house-17-plan.js';
 import {alignKomitetskayaCourt} from '../streets/komitetskaya/houses-5-plan.js';
 import {alignLyceumBend, prepareLyceumRoad} from '../streets/komitetskaya/lyceum/approach.js';
+import {alignSidingPaths} from '../streets/komitetskaya/sidings/footpaths.js';
 import {prepareKomitetskayaApproach} from '../streets/komitetskaya/sports/approach.js';
 import {prepareKaruselDrive} from '../streets/komsomolskaya/karusel-drive.js';
 import {prepareKomsomolskayaOval} from '../streets/komsomolskaya/oval-drives.js';
@@ -809,6 +810,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     prepareKomitetskayaApproach(links, sides, furniture);
     const lyceumVerge = centreline(links[1206][5], links[1206][6], 2, false);
     alignLyceumBend(links, sides, furniture);
+    alignSidingPaths(sides);
     alignKomitetskayaCourt(links);
     addGrabinaDrives(links, sides);
     const fireKerb = [625, 626].map(id => centreline(links[id][5], links[id][6], 0, false).length);

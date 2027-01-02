@@ -94,6 +94,7 @@ import {placeKomitetskaya3Cars} from '../streets/komitetskaya/house-3-plan.js';
 import {placeKomitetskayaCourtCars} from '../streets/komitetskaya/houses-5-plan.js';
 import {placeEnergyCars} from '../streets/komitetskaya/lyceum/energy-plan.js';
 import {placeLyceumCars} from '../streets/komitetskaya/lyceum/school-plan.js';
+import {placeSidingVisitors} from '../streets/komitetskaya/sidings/rows-plan.js';
 import {placeGlobusParkingBays} from '../streets/kommunalnaya/globus-plan.js';
 import {placeKomsomolskayaYardCars} from '../streets/komsomolskaya/garden-plan.js';
 import {placeGymnasiumCars} from '../streets/komsomolskaya/gymnasium-plan.js';
@@ -1787,6 +1788,7 @@ const parking = function* (cityData, rnd) {
     placeMarketParkingCars(park, borders);
     placeEnergyCars(park, createSiteFrame);
     placeLyceumCars(park, createSiteFrame);
+    placeSidingVisitors(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

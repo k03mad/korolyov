@@ -115,7 +115,8 @@ export const prepareLyceumRoad = (roads, verge) => {
     road.nameAt = d => (d >= 175.36 ? roads[1217].name : road.name);
     road.greenRight = [99.74, road.length];
     roads[1272].greenRight = [0, 75.217];
-    road.greenLeft = [118.78, 444.8];
+    road.greenLeft = [118.78, road.length];
+    roads[1217].greenLeft = [0, 135.52];
 
     // сплошная прерывается у переходов, дворовых выездов и перед неровностями
     road.centerLines = [

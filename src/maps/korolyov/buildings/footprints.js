@@ -79,7 +79,12 @@ import {karlaMarksaBuildings} from '../streets/karla-marksa/block-plan.js';
 import {kirovaEndBuildingSpecs} from '../streets/kirova/block-ends-plan.js';
 import {kominternaBuildingSpecs} from '../streets/kominterna/block-plan.js';
 import {veteransQuarterBuildings} from '../streets/kominterna/veterans-quarter-plan.js';
-import {addBolshaya32Walls} from '../streets/komitetskaya/residential/apartment-plots.js';
+import {cornerOrigin, frontSections} from '../streets/komitetskaya/north-corner/corner-plots.js';
+import {
+    addSteppedHouseWalls,
+    courtOrigin,
+    southSections,
+} from '../streets/komitetskaya/residential/apartment-plots.js';
 import {getGlobusCoveredOutline} from '../streets/kommunalnaya/globus-plan.js';
 import {getPrimarySchoolOutline} from '../streets/kooperativny-proezd/gymnasium-plan.js';
 import {bankLots} from '../streets/kosmonavtov/public-spaces/bank-plan.js';
@@ -199,6 +204,9 @@ import {tradingCourtBuildings} from './shops/trading-courts-plan.js';
 
 // these buildings supply their own complete volumes as well as detailed street elevations
 export const customBuildingIds = new Set([
+    3263,
+    3266,
+    3286,
     3272,
     3271,
     3270,
@@ -951,6 +959,7 @@ export const customBuildingIds = new Set([
 const communalStreet = new Set([3191, 5619, 5629]);
 
 const streetNumbers = new Map([
+    [3286, '13'],
     [3272, '2/23'],
     [3269, '27А'],
     [3295, '19/14'],
@@ -1055,6 +1064,9 @@ const streetNumbers = new Map([
 
 // floor schedules for distinctive civic buildings in the local extract
 const exceptions = new Map([
+    [3263, [3, 10, 30.963]],
+    [3266, [3, 10, 30.963]],
+    [3286, [7, 3, 10.793]],
     [3272, [3, 5, 15.224]],
     [3271, [3, 5, 15.273]],
     [3270, [3, 5, 14.946]],
@@ -2140,7 +2152,11 @@ const walls = (building, site, add) => {
     }
 
     if (building.id === 3264) {
-        return addBolshaya32Walls(building, add);
+        return addSteppedHouseWalls(building, add, courtOrigin, southSections);
+    }
+
+    if (building.id === 3266) {
+        return addSteppedHouseWalls(building, add, cornerOrigin, frontSections);
     }
 
     if (building.id === 5802) {
@@ -2253,6 +2269,10 @@ const getRoofType = (type, seed, levels) => {
 };
 
 const getStreet = (i, streets, street) => {
+    if (i === 3286) {
+        return 'Малая Комитетская улица';
+    }
+
     if (i === 113) {
         return 'Кооперативный проезд';
     }

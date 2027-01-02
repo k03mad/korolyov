@@ -149,11 +149,13 @@ export const buildStreetWall = (
     w,
     levels,
     seed,
-    {door, white, tinted, hatch, pickup, patterned} = {},
+    {door, white, tinted, hatch, pickup, patterned, ivory, insetEnd = 0, redTop} = {},
 ) => {
     const {pose, box, matte, metal} = builder;
     const middle = (w - 14.2) * 0.5;
-    const surround = tinted ? 0xc3_77_61 : 0xd9_b8_99;
+    const trim = tinted ? 0xc3_77_61 : 0xd9_b8_99;
+    const surround = ivory ? 0xd4_8a_72 : trim;
+    const cap = color => (redTop ? 0xc1_5f_4c : color);
 
     for (const s of sides) {
         for (const [x, span] of [
@@ -168,9 +170,10 @@ export const buildStreetWall = (
 
             pose(s * x, 0, 0, 0, () => {
                 buildBay(builder, span, levels, value, {
-                    grille: patterned || value % 1 < 0.571,
-                    plaster: white ? chalk : cream,
-                    cap: tinted ? 0xc2_8c_7d : chalk,
+                    narrow: !center && s === insetEnd,
+                    grille: ivory || patterned || value % 1 < 0.571,
+                    plaster: white || ivory ? chalk : cream,
+                    cap: cap(tinted ? 0xc2_8c_7d : chalk),
                     start: vent || shutter ? 1 : 0,
                 });
 
@@ -232,10 +235,10 @@ export const buildStreetWall = (
         pose(s * (w * 0.5 - 5.55), 0, -1.6, 0, () => {
             buildBay(builder, 3.1, levels, seed + 0.142 * s, {
                 narrow: true,
-                grille: patterned,
+                grille: patterned || ivory,
                 depth: 0.213,
                 plaster: white ? cream : surround,
-                cap: tinted ? 0xc3_77_61 : chalk,
+                cap: cap(tinted ? 0xc3_77_61 : chalk),
                 start: pickup && s > 0 ? 1 : 0,
             });
 

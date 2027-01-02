@@ -15,7 +15,7 @@ export const buildPanelEnd = (
     builder,
     w,
     levels,
-    {wing = false, white = false, glazed = false, ochre = false, start = 0} = {},
+    {wing = false, white = false, glazed = false, ochre = false, start = 0, redTop = false} = {},
 ) => {
     const {box, pose, matte, metal, level} = builder;
     const top = sillBase + storey * levels;
@@ -58,8 +58,9 @@ export const buildPanelEnd = (
             pose(0, 0, 0.043, 0, () =>
                 buildBay(builder, 4.62, levels, 0.725, {
                     depth,
-                    plaster: 0xc3_87_73,
-                    cap: 0xc3_87_73,
+                    grille: redTop,
+                    plaster: redTop ? chalk : 0xc3_87_73,
+                    cap: redTop ? 0xbd_5e_4d : 0xc3_87_73,
                 }),
             );
 

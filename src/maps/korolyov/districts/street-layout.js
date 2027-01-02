@@ -95,6 +95,8 @@ import {placeKomitetskaya3Cars} from '../streets/komitetskaya/house-3-plan.js';
 import {placeKomitetskayaCourtCars} from '../streets/komitetskaya/houses-5-plan.js';
 import {placeEnergyCars} from '../streets/komitetskaya/lyceum/energy-plan.js';
 import {placeLyceumCars} from '../streets/komitetskaya/lyceum/school-plan.js';
+import {parkCornerCars} from '../streets/komitetskaya/north-corner/parking.js';
+import {addCornerCrossings} from '../streets/komitetskaya/north-corner/walks.js';
 import {parkNorthCourtCars} from '../streets/komitetskaya/residential/north-parking.js';
 import {parkSouthCourtCars} from '../streets/komitetskaya/residential/south-parking.js';
 import {placeSidingVisitors} from '../streets/komitetskaya/sidings/rows-plan.js';
@@ -610,6 +612,7 @@ const junctions = (cityData, rnd) => {
     }
 
     // signal heads take precedence over separate crossing posts on the same approach
+    addCornerCrossings(plan.roads[1285], crossings);
     addPedestrianCrossing(cityData, crossings, plan.roads[151], 349.46);
     addPedestrianCrossing(cityData, crossings, plan.roads[152], 329.86);
     addPedestrianCrossing(cityData, crossings, plan.roads[157], 5.779);
@@ -1615,6 +1618,11 @@ const parking = function* (cityData, rnd) {
             parkFirstYardCars(park, createSiteFrame, true);
         }
 
+        if (road.id === 1291) {
+            // место у дома 28 осталось в прежних координатах на новом покрытии
+            park(-1020.291, -1693.741, 4.693629, false, -0.041, true);
+        }
+
         if (road.id === 1287 || road.id === 1288) {
             parkNorthCourtCars(park, createSiteFrame, road.id);
         }
@@ -1821,6 +1829,7 @@ const parking = function* (cityData, rnd) {
     parkNorthCourtCars(park, createSiteFrame);
     parkBirchYardCars(park, createSiteFrame);
     parkFirstYardCars(park, createSiteFrame);
+    parkCornerCars(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

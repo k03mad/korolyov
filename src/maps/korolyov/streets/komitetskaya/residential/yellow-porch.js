@@ -88,13 +88,14 @@ export const buildNotice = (builder, x, y, z) => {
     level();
 };
 
-const buildPorch = (builder, pale, compact) => {
+const buildPorch = (builder, pale, compact, whiteTrim) => {
     const {box, metal, matte, pose, concrete, level, rod} = builder;
 
     const d = porchDepth,
         w = porchWidth;
 
-    const cap = pale ? 0xee_d7_96 : yellow;
+    const paint = pale ? 0xee_d7_96 : yellow;
+    const cap = whiteTrim ? chalk : paint;
     const face = d + 0.737;
     box(matte, chalk, 0, 1.832, d * 0.5 - 0.148, w, 3.257, d + 0.296);
     box(matte, basement, 0, 0.217, d * 0.5, w + 0.035, 1.238, d + 0.07);
@@ -119,7 +120,13 @@ const buildPorch = (builder, pale, compact) => {
     box(matte, cap, 0, 3.516, face + 0.024, 1.795, 0.432, 0.096);
 
     for (const s of sides) {
-        rod(matte, 0xca_97_4c, [s * 0.704, 3.593, face + 0.078], [0, 3.84, face + 0.078], 0.052);
+        rod(
+            matte,
+            whiteTrim ? 0xce_c3_b4 : 0xca_97_4c,
+            [s * 0.704, 3.593, face + 0.078],
+            [0, 3.84, face + 0.078],
+            0.052,
+        );
     }
 
     if (compact) {
@@ -132,6 +139,16 @@ const buildPorch = (builder, pale, compact) => {
         box(metal, roofEdge, -3.019, 1.364, 0.177, 0.084, 2.783, 0.091);
         box(matte, 0xe7_db_be, 0.031, 2.818, d + 0.098, 0.446, 0.091, 0.123);
         buildNotice(builder, -1.251, 1.573, d + 0.103);
+
+        if (whiteTrim) {
+            box(metal, 0x83_83_78, 1.426, 1.583, d + 0.114, 0.517, 0.876, 0.083);
+            box(matte, 0xca_c3_ac, 1.426, 1.583, d + 0.162, 0.418, 0.753, 0.031);
+            box(metal, 0x73_31_2c, -2.372, 1.179, 0.223, 0.952, 2.351, 0.061);
+            box(metal, shade, 0.416, 1.476, d + 0.232, 0.182, 1.436, 0.034);
+            box(metal, iron, -0.428, 1.377, d + 0.207, 0.038, 0.927, 0.049);
+            box(metal, iron, -0.604, 1.619, d + 0.21, 0.159, 0.315, 0.047);
+        }
+
         return;
     }
 
@@ -217,6 +234,8 @@ export const buildCourtWall = (
         patterned = false,
         landingPanels = patterned,
         plain = false,
+        whiteTrim = false,
+        ivory = false,
     } = {},
 ) => {
     const {box, matte, pose} = builder;
@@ -235,13 +254,14 @@ export const buildCourtWall = (
         for (let i = 0; i < 2; i++) {
             const narrow = i > 0 && s === edge;
             const back = i === 0 ? 0xe5_b3_86 : chalk;
+            const front = white ? back : cream;
 
             pose(s * (3.18 + (i + 0.5) * size), 0, i === 0 ? 0 : -0.217, 0, () => {
                 buildBay(builder, size, levels, seed + 0.328 * i + 0.113 * s, {
                     narrow,
-                    grille: (i + Math.floor(seed * 11)) % 3 === 0,
+                    grille: whiteTrim || (i + Math.floor(seed * 11)) % 3 === 0,
                     depth: 1.456,
-                    plaster: white ? back : cream,
+                    plaster: ivory ? chalk : front,
                 });
 
                 if (narrow) {
@@ -281,5 +301,5 @@ export const buildCourtWall = (
         return;
     }
 
-    buildPorch(builder, pale, compact);
+    buildPorch(builder, pale, compact, whiteTrim);
 };

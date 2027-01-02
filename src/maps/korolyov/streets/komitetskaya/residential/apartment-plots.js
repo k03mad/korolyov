@@ -27,7 +27,7 @@ export const forEachPorch = draw => {
 const snap = value => Math.round(value * 20) / 20;
 
 // полосы контура сохраняют ниши между лоджиями и выступ у восточного торца
-export const addBolshaya32Walls = (building, add) => {
+export const addSteppedHouseWalls = (building, add, origin, sections) => {
     const {spans, a} = building;
     building.volumes = [];
 
@@ -36,7 +36,7 @@ export const addBolshaya32Walls = (building, add) => {
         const z = snap(spans[i + 1]);
         const width = snap(spans[i + 2]);
         const depth = snap(spans[i + 3]);
-        const section = southSections.findLast(([left]) => x >= courtOrigin[0] + left);
+        const section = sections.findLast(([left]) => x >= origin[0] + left);
         const height = building.height - (building.levels - section[4]) * storey;
         const wall = rect(x, z, width, depth, a);
         wall.house = building;

@@ -20,7 +20,7 @@ const buildHouse32 = builder => {
                 const s = i === 0 ? -1 : 1;
 
                 builder.pose(s * (u - x) * 0.5, 0, 0, -s * Math.PI * 0.5, () =>
-                    buildPanelEnd(builder, v - z, 10, s === 1),
+                    buildPanelEnd(builder, v - z, 10, {wing: s === 1}),
                 );
             }
         });

@@ -57,7 +57,18 @@ export const southSeats = [
 ];
 
 export const courtPaving = (f, tiles, cover) => {
-    const patch = (points, pattern = 1) => tiles(f, points, pattern, -0.023, cover);
+    // у крылец плитка заходит на асфальт, а дорожка вдоль дома пересекает площадку входа
+    const patch = (points, pattern = 1) => {
+        let level = -0.023;
+
+        if (pattern === 1) {
+            level = -0.005;
+        } else if (pattern === 2) {
+            level = 0.013;
+        }
+
+        tiles(f, points, pattern, level, cover);
+    };
 
     const square = (x, z, u, v, pattern) =>
         patch(

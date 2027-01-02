@@ -8,15 +8,19 @@ const wheel = (builder, x, z, twin) => {
     const {matte, metal} = builder;
     const side = Math.sign(x);
 
-    const disc = (mat, color, r, d, w, shift = 0) =>
-        builder.rod(
-            mat,
-            color,
-            [x + d * side, 0.366 + shift, z],
-            [x + (d + w) * side, 0.366 + shift, z],
-            r * 2,
-            r * 2,
-            16,
+    // у колеса видны и боковины, и лицевая сторона диска
+    const disc = (mat, color, r, d, w) =>
+        builder.pose(
+            x + side * (d + w * 0.5),
+            0.366,
+            z,
+            0,
+            () => {
+                builder.drum(mat, color, 0, 0, 0, r, w, r, 16);
+            },
+            1,
+            0,
+            PI * 0.5,
         );
 
     disc(matte, rubber, 0.364, -0.095, 0.185);

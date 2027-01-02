@@ -13,5 +13,5 @@ export const buildPanelSection = (builder, w, d, levels, seed, options = {}) => 
     box(metal, roofEdge, 0, top + 0.272, 0, width, 0.75, d - 2.572);
     buildTowerRoof(builder, width, d - 2.415, top + 0.61, seed % 1);
     pose(0, 0, -d * 0.5, Math.PI, () => buildCourtWall(builder, w, levels, seed, options));
-    pose(0, 0, d * 0.5, 0, () => buildStreetWall(builder, w, levels, seed, options.door));
+    pose(0, 0, d * 0.5, 0, () => buildStreetWall(builder, w, levels, seed, options));
 };

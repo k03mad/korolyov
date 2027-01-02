@@ -89,6 +89,7 @@ import {alignStationYardPaths} from '../streets/karla-marksa/station-yard-plan.j
 import {alignKominterna17} from '../streets/kominterna/house-17-plan.js';
 import {alignKomitetskayaCourt} from '../streets/komitetskaya/houses-5-plan.js';
 import {alignLyceumBend, prepareLyceumRoad} from '../streets/komitetskaya/lyceum/approach.js';
+import {alignCourtPaths} from '../streets/komitetskaya/residential/north-walks.js';
 import {alignSidingPaths} from '../streets/komitetskaya/sidings/footpaths.js';
 import {prepareKomitetskayaApproach} from '../streets/komitetskaya/sports/approach.js';
 import {prepareKaruselDrive} from '../streets/komsomolskaya/karusel-drive.js';
@@ -733,6 +734,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     prepareOfficersWalkways(sides);
     prepareBruyWalkways(sides);
     prepareSamarovskoeWalkways(sides);
+    alignCourtPaths(sides);
     prepareRybkhozBanks(sides, links);
     preparePondPaths(sides);
     prepareTorfyankaPaths(sides);

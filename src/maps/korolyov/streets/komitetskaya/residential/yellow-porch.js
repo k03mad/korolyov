@@ -2,7 +2,7 @@ import {buildElevation, wallFinish} from '../../../../../city/architecture/apart
 import {gabled} from '../../../../../city/architecture/vaulted-porch.js';
 
 import {apronDepth, porchDepth, porchWidth} from './apartment-plots.js';
-import {basement, buildBay, chalk, roofEdge, sillBase, storey} from './glazed-balconies.js';
+import {basement, buildBay, chalk, cream, roofEdge, sillBase, storey} from './glazed-balconies.js';
 
 const iron = 0x87_77_69;
 const shade = 0x49_32_30;
@@ -10,7 +10,7 @@ const yellow = 0xe9_b8_5c;
 const green = 0x22_65_51;
 const sides = [-1, 1];
 
-const buildLanding = (builder, s, levels) => {
+const buildLanding = (builder, s, levels, patterned, plain) => {
     const {box, matte, level} = builder;
     const base = 2.504 - s * 0.681;
     const count = levels - 1;
@@ -36,10 +36,20 @@ const buildLanding = (builder, s, levels) => {
         });
     }
 
+    if (plain) {
+        return;
+    }
+
     level(296);
 
     for (let i = 0; i < count; i++) {
         const y = base + i * storey;
+
+        if (patterned && i >= 3) {
+            box(matte, iron, 0, y + 0.125, 0.06, 2.139, 0.955, 0.089);
+            box(matte, chalk, 0, y + 0.125, 0.108, 1.81, 0.678, 0.028);
+            box(matte, 0x93_85_78, 0, y + 0.125, 0.133, 1.676, 0.547, 0.033);
+        }
 
         for (const [u, span] of [
             [0.646, 1.954],
@@ -57,7 +67,28 @@ const buildLanding = (builder, s, levels) => {
     level();
 };
 
-const buildPorch = (builder, pale) => {
+export const buildNotice = (builder, x, y, z) => {
+    const {box, metal, matte, level} = builder;
+    box(metal, 0x36_57_42, x, y, z, 1.02, 0.95, 0.107);
+    level(112);
+
+    for (let i = 0; i < 5; i++) {
+        box(
+            matte,
+            i === 3 ? 0xe4_d4_93 : 0xde_dd_ce,
+            x + ((i % 3) - 1) * 0.286,
+            y + (i >= 3 ? -0.163 : 0.183),
+            z + 0.056,
+            0.241,
+            0.298,
+            0.016,
+        );
+    }
+
+    level();
+};
+
+const buildPorch = (builder, pale, compact) => {
     const {box, metal, matte, pose, concrete, level, rod} = builder;
 
     const d = porchDepth,
@@ -89,6 +120,19 @@ const buildPorch = (builder, pale) => {
 
     for (const s of sides) {
         rod(matte, 0xca_97_4c, [s * 0.704, 3.593, face + 0.078], [0, 3.84, face + 0.078], 0.052);
+    }
+
+    if (compact) {
+        box(metal, shade, 0.236, 1.357, d + 0.155, 1.761, 2.426, 0.066);
+        box(metal, 0x86_95_93, 0.305, 1.377, d + 0.194, 0.365, 2.321, 0.03);
+        box(metal, 0x34_40_45, 0.305, 1.493, d + 0.214, 0.209, 1.897, 0.024);
+        box(metal, 0xe3_d6_b8, -0.249, 1.398, d + 0.2, 0.047, 0.603, 0.085);
+        box(concrete, 0xa9_8a_76, 0, 0.022, d + 0.519, w + 0.214, 0.391, 1.07);
+        box(concrete, 0xa9_8a_76, 0, 0.003, d + 1.197, w + 0.279, 0.238, 0.347);
+        box(metal, roofEdge, -3.019, 1.364, 0.177, 0.084, 2.783, 0.091);
+        box(matte, 0xe7_db_be, 0.031, 2.818, d + 0.098, 0.446, 0.091, 0.123);
+        buildNotice(builder, -1.251, 1.573, d + 0.103);
+        return;
     }
 
     const start = d + 0.796;
@@ -128,7 +172,13 @@ const buildPorch = (builder, pale) => {
     level();
 };
 
-export const buildCourtWall = (builder, w, levels, seed, {edge = 0, pale = false} = {}) => {
+export const buildCourtWall = (
+    builder,
+    w,
+    levels,
+    seed,
+    {edge = 0, pale = false, compact = false, white = false, patterned = false, plain = false} = {},
+) => {
     const {box, matte, pose} = builder;
     const top = levels * storey + sillBase;
     box(matte, chalk, 0, top * 0.5, -0.759, 6.392, top, 1.346);
@@ -136,17 +186,22 @@ export const buildCourtWall = (builder, w, levels, seed, {edge = 0, pale = false
 
     for (const s of sides) {
         // окна площадок подъезда сдвинуты друг относительно друга на полмарша
-        pose(s * 1.586, 0, 0.052, -s * 0.098, () => buildLanding(builder, s, levels));
+        pose(s * 1.586, 0, 0.052, -s * 0.098, () =>
+            buildLanding(builder, s, levels, patterned, plain),
+        );
+
         const size = (w * 0.5 - 3.18) * 0.5;
 
         for (let i = 0; i < 2; i++) {
             const narrow = i > 0 && s === edge;
+            const back = i === 0 ? 0xe5_b3_86 : chalk;
 
             pose(s * (3.18 + (i + 0.5) * size), 0, i === 0 ? 0 : -0.217, 0, () =>
                 buildBay(builder, size, levels, seed + 0.328 * i + 0.113 * s, {
                     narrow,
                     grille: (i + Math.floor(seed * 11)) % 3 === 0,
                     depth: 1.456,
+                    plaster: white ? back : cream,
                 }),
             );
         }
@@ -168,5 +223,19 @@ export const buildCourtWall = (builder, w, levels, seed, {edge = 0, pale = false
         0.078,
     );
 
-    buildPorch(builder, pale);
+    if (white) {
+        // на обратной стороне дома 26 только металлическая дверь
+        box(builder.metal, shade, -1.031, 1.083, 0.279, 1.269, 2.213, 0.117, -0.107);
+        box(builder.metal, 0x9a_91_80, -1.436, 1.043, 0.321, 0.067, 0.273, 0.151);
+        box(matte, chalk, -1.395, 2.824, 0.278, 2.918, 0.178, 0.635);
+        box(matte, iron, 1.647, 1.624, 0.224, 1.295, 1.013, 0.089);
+
+        for (let i = 0; i < 9; i++) {
+            box(builder.metal, chalk, 1.127 + i * 0.132, 1.624, 0.302, 0.036, 1.014, 0.068);
+        }
+
+        return;
+    }
+
+    buildPorch(builder, pale, compact);
 };

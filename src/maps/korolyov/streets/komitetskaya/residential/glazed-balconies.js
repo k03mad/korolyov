@@ -20,7 +20,7 @@ export const buildBay = (
     w,
     levels,
     seed,
-    {narrow = false, grille = false, depth = 1.6, plaster = cream} = {},
+    {narrow = false, grille = false, depth = 1.6, plaster = cream, cap = chalk, start = 0} = {},
 ) => {
     const {box, pose, matte, level, metal} = builder;
     const top = sillBase + storey * levels;
@@ -39,8 +39,8 @@ export const buildBay = (
     }
 
     for (const [first, rows, color] of [
-        [0, levels - white, plaster],
-        [levels - white, white, chalk],
+        [start, levels - white - start, plaster],
+        [levels - white, white, cap],
     ]) {
         const base = sillBase + first * storey;
 
@@ -74,9 +74,9 @@ export const buildBay = (
     box(metal, roofEdge, 0, top + 0.554, -depth * 0.5, w, 0.108, depth + 0.187);
     level(273);
 
-    for (let i = 0; i < levels; i++) {
+    for (let i = start; i < levels; i++) {
         const y = sillBase + storey * i;
-        const tint = i < levels - white ? plaster : chalk;
+        const tint = i < levels - white ? plaster : cap;
 
         if (narrow) {
             box(matte, 0x88_73_63, 0, y + 0.335, 0.024, 1.778, 0.452, 0.036);
@@ -99,7 +99,7 @@ export const buildBay = (
         }
     }
 
-    if (grille) {
+    if (grille && !start) {
         level(144);
         const r = opening * 0.5;
         const low = sillBase + (narrow ? 0.773 : 0.953);
@@ -144,9 +144,16 @@ export const buildBay = (
     }
 };
 
-export const buildStreetWall = (builder, w, levels, seed, door = false) => {
+export const buildStreetWall = (
+    builder,
+    w,
+    levels,
+    seed,
+    {door, white, tinted, hatch, pickup, patterned} = {},
+) => {
     const {pose, box, matte, metal} = builder;
     const middle = (w - 14.2) * 0.5;
+    const surround = tinted ? 0xc3_77_61 : 0xd9_b8_99;
 
     for (const s of sides) {
         for (const [x, span] of [
@@ -155,16 +162,81 @@ export const buildStreetWall = (builder, w, levels, seed, door = false) => {
         ]) {
             const value = seed + 0.348 * s + 0.18 * x;
 
-            pose(s * x, 0, 0, 0, () =>
-                buildBay(builder, span, levels, value, {grille: value % 1 < 0.571}),
-            );
+            const center = span === middle;
+            const vent = center && hatch && s < 0;
+            const shutter = center && pickup;
+
+            pose(s * x, 0, 0, 0, () => {
+                buildBay(builder, span, levels, value, {
+                    grille: patterned || value % 1 < 0.571,
+                    plaster: white ? chalk : cream,
+                    cap: tinted ? 0xc2_8c_7d : chalk,
+                    start: vent || shutter ? 1 : 0,
+                });
+
+                if (patterned && center) {
+                    builder.level(128);
+
+                    for (let i = vent ? 1 : 0; i < levels; i++) {
+                        const y = sillBase + storey * i + 0.554;
+
+                        pose(
+                            0,
+                            y,
+                            0.048,
+                            0,
+                            () => {
+                                const tint = i < levels - 3 ? cream : 0xc2_8c_7d;
+                                builder.drum(matte, tint, 0, 0, 0, 0.298, 0.092, 0.271, 16);
+                                builder.drum(matte, tint, 0, 0.047, 0, 0.201, 0.054, 0.213, 16);
+                            },
+                            1,
+                            Math.PI * 0.5,
+                        );
+                    }
+
+                    builder.level();
+                }
+
+                if (vent || shutter) {
+                    box(matte, cream, 0, 2.185, -0.822, span, 3.396, 1.559);
+                    const width = vent ? 1.203 : span - 0.18;
+                    const h = vent ? 2.135 : 1.605;
+                    const y = vent ? 1.061 : 2.627;
+                    box(metal, 0xa1_a8_a4, 0, y, 0.015, width, h, 0.129);
+                    builder.level(146);
+
+                    for (let i = 1; i < 20; i++) {
+                        box(
+                            metal,
+                            0xce_ce_c5,
+                            0,
+                            y + h * (i / 20 - 0.5),
+                            0.081,
+                            width - 0.074,
+                            0.038,
+                            0.031,
+                        );
+                    }
+
+                    if (vent) {
+                        box(metal, metalwork, 0, 2.559, 0.119, 0.227, 0.168, 0.203);
+                        box(metal, metalwork, 0.524, 2.743, 0.069, 1.125, 0.037, 0.052);
+                    }
+
+                    builder.level();
+                }
+            });
         }
 
         pose(s * (w * 0.5 - 5.55), 0, -1.6, 0, () => {
             buildBay(builder, 3.1, levels, seed + 0.142 * s, {
                 narrow: true,
+                grille: patterned,
                 depth: 0.213,
-                plaster: 0xd9_b8_99,
+                plaster: white ? cream : surround,
+                cap: tinted ? 0xc3_77_61 : chalk,
+                start: pickup && s > 0 ? 1 : 0,
             });
 
             if (s < 0 && door) {

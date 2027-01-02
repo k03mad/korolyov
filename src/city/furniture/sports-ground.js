@@ -8,7 +8,7 @@ const green = 0x32_69_54;
 const ochre = 0xad_63_49;
 
 // keep the markings and the synthetic courts on the same shallow grade as the grass
-export const mat = (builder, x, z, u, v, tone, lift = 0.034) => {
+export const mat = (builder, x, z, u, v, tone, lift = 0.034, graphic = null) => {
     const n = Math.max(2, Math.ceil(Math.abs(u - x) * 0.511));
     const m = Math.max(2, Math.ceil(Math.abs(v - z) * 0.511));
     const rows = [];
@@ -20,13 +20,13 @@ export const mat = (builder, x, z, u, v, tone, lift = 0.034) => {
             const a = x + (j * (u - x)) / n,
                 b = v - (i * (v - z)) / m;
 
-            row.push([a, builder.ground(a, b) + lift, b, a, b]);
+            row.push([a, builder.ground(a, b) + lift, b, graphic ? j / n : a, graphic ? i / m : b]);
         }
 
         rows.push(row);
     }
 
-    builder.skin(builder.matte, tone, rows);
+    builder.skin(graphic ?? builder.matte, tone, rows);
 };
 
 export const createFieldLines = (builder, lift) => {

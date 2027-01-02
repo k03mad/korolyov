@@ -88,6 +88,7 @@ const roadsideSign = (cityData, h, dir, advance, opposite = false) => {
 
         const fluorescent =
             lyceum ||
+            h.id === 14_092_377_377 ||
             h.id === -23 ||
             h.r.id === 2236 ||
             schoolApproach ||
@@ -330,6 +331,7 @@ export const prepareKorolyovSpeedBumps = cityData => {
             if (
                 !near &&
                 h.id !== -3 &&
+                h.id !== 14_092_377_377 &&
                 h.r.rank > 1 &&
                 h.r.id !== 1830 &&
                 h.r.id !== 1206 &&

@@ -706,6 +706,7 @@ import {
 } from '../streets/tarasovskaya/textile-quarter.js';
 import {buildTereshkovoy14FlowerShop} from '../streets/tereshkovoy/flower-shop.js';
 import {buildTereshkovoy4} from '../streets/tereshkovoy/house-4.js';
+import {registerFirstYard} from '../streets/tikhomirovoy/first-yard/five-storey-houses.js';
 import {tikhomirovoyHouseRow} from '../streets/tikhomirovoy/housing-plan.js';
 import {registerCosmicQuarterSites} from '../streets/tikhonravova/cosmic-quarter.js';
 import {
@@ -1066,6 +1067,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerBolshaya32(site, createSiteFrame);
     registerCourtHouses(site, createSiteFrame);
     registerBirchYard(block, site, createSiteFrame);
+    registerFirstYard(block, site, createSiteFrame);
     registerPrecinct(block, site, createSiteFrame, cityData);
     registerSecondTurn(block, site, createSiteFrame);
     registerCampusHouses(block);

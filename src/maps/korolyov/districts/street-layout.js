@@ -124,6 +124,7 @@ import {placeCornerCars} from '../streets/sadovaya/trudovaya-corner-plan.js';
 import {placeAmbulanceYardCars} from '../streets/stroiteley/ambulance-station-plan.js';
 import {placeMatrosovaCars} from '../streets/stroiteley/matrosova-plan.js';
 import {placeWestCars} from '../streets/stroiteley/west-courts-plan.js';
+import {parkFirstYardCars} from '../streets/tikhomirovoy/first-yard/parking.js';
 import {placeElaytParkedCars} from '../streets/tikhonravova/elayt-plan.js';
 import {placeChamberCars} from '../streets/trudovaya/chamber-plan.js';
 import {placeTrudovayaCars} from '../streets/trudovaya/houses-plan.js';
@@ -1610,6 +1611,10 @@ const parking = function* (cityData, rnd) {
             parkBirchYardCars(park, createSiteFrame, true);
         }
 
+        if (road.id === 1275) {
+            parkFirstYardCars(park, createSiteFrame, true);
+        }
+
         if (road.id === 1287 || road.id === 1288) {
             parkNorthCourtCars(park, createSiteFrame, road.id);
         }
@@ -1815,6 +1820,7 @@ const parking = function* (cityData, rnd) {
     parkSouthCourtCars(park, createSiteFrame);
     parkNorthCourtCars(park, createSiteFrame);
     parkBirchYardCars(park, createSiteFrame);
+    parkFirstYardCars(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

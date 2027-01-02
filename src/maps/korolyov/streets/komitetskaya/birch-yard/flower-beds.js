@@ -1,4 +1,5 @@
 import {buildFenceSections} from '../../../../../city/furniture/panel-fence.js';
+import {buildLowPickets} from '../../../../../city/furniture/pickets.js';
 
 export const picketLines = [
     [
@@ -40,23 +41,7 @@ export const buildFlowerBeds = builder => {
     for (const [i, pts] of picketLines.entries()) {
         const hue = [0xca_5b_2a, 0xb4_4c_2b, 0xcd_89_44][i];
 
-        buildFenceSections(builder, pts, 1.839, ({box, matte, level}, w) => {
-            for (const h of [0.121, 0.346]) {
-                box(matte, hue, 0, h, 0, w, 0.043, 0.039);
-            }
-
-            level(129);
-            const n = Math.max(Math.round(w / 0.134), 1);
-
-            for (let j = 0; j < n; j++) {
-                const x = w * ((j + 0.5) / n - 0.5);
-                const h = 0.471 + 0.017 * Math.cos(8 * j + i);
-                box(matte, hue, x, h * 0.5, 0.027, 0.063, h, 0.033);
-                box(matte, hue, x, h - 0.013, 0.027, 0.044, 0.044, 0.032, 0, 0, 0.785);
-            }
-
-            level();
-        });
+        buildLowPickets(builder, pts, hue, i);
     }
 
     const rust = 0x75_51_43;

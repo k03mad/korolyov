@@ -491,6 +491,19 @@ const plates = ctx => {
         ctx.fillText(`${distance} м`, 0, 17, 127);
     }
 
+    disc(44, white);
+    ctx.fillStyle = ink;
+    ctx.fillRect(-21, -37, 92, 57);
+    line(ink, 0, [-27, -26], [-57, -26], [-76, -1], [-76, 24], [-27, 24]);
+    line(white, 0, [-54, -20], [-66, -4], [-37, -4], [-37, -20]);
+    line(ink, 6, [-61, 21], [70, 21]);
+
+    for (const x of [-51, 16, 53]) {
+        round(x, 27, 15, white);
+        round(x, 27, 12, ink);
+        round(x, 27, 4, white);
+    }
+
     triangle(43, white);
     line(ink, 21, [19, 51], [14, 9], [-27, -31]);
 
@@ -544,7 +557,7 @@ const posts = builder => {
             back = 29;
         } else if (id === 31) {
             back = 32;
-        } else if (id === 28 || id === 30 || id === 33 || id === 35) {
+        } else if (id === 28 || id === 30 || id === 33 || id === 35 || id === 44) {
             back = 13;
         } else if ((id >= 3 && id <= 5) || id === 16 || id === 43) {
             back = 14;
@@ -656,6 +669,12 @@ const yardSigns = {
     ],
     children: [[27, 2.929, 0.996]],
     priority: [[25, 2.875, 1.046]],
+    yield: [[36, 3.488, 1.025]],
+    truckRestriction: [
+        [44, 4.114, 0.793],
+        [30, 3.319, 0.793],
+    ],
+    wheelchair: [[20, 1.869, 0.812]],
     roundabout: [
         [36, 3.515, 1.048],
         [38, 2.553, 0.833],
@@ -681,7 +700,7 @@ const yardSigns = {
 };
 
 // shoulders with the same small group of plates share one set of posts
-export const buildRoadSignGroup = (builder, table, range = 218) => {
+export const buildRoadSignGroup = (builder, table, range = 218, extraPlates = null) => {
     const mount = posts(builder);
     builder.level(range);
 
@@ -692,6 +711,7 @@ export const buildRoadSignGroup = (builder, table, range = 218) => {
             parking = type === 'access' || type === 'park';
 
         const platesAtPost = yardSigns[type];
+        const extra = extraPlates?.[type];
         const h = platesAtPost?.[0][1] ?? (crossing ? 2.729 : 2.875);
         let half;
 
@@ -707,7 +727,14 @@ export const buildRoadSignGroup = (builder, table, range = 218) => {
 
         if (platesAtPost) {
             const [id, centre, width] = platesAtPost.at(-1);
-            low = centre - width * (id === 22 || id === 34 || id === 42 ? 0.26 : 0.5);
+            low = centre - width * (id === 20 || id === 22 || id === 34 || id === 42 ? 0.26 : 0.5);
+        }
+
+        if (extra) {
+            for (const {centre, width, height} of extra) {
+                low = Math.min(low, centre - height * 0.5);
+                half = Math.max(half, width * 0.5);
+            }
         }
 
         streetPart(
@@ -731,6 +758,33 @@ export const buildRoadSignGroup = (builder, table, range = 218) => {
                 if (platesAtPost) {
                     for (const [id, centre, width] of platesAtPost) {
                         mount(x, y + centre, z, a, id, width);
+                    }
+
+                    if (extra) {
+                        builder.pose(x, y, z, a, () => {
+                            for (const {material, centre, width, height} of extra) {
+                                builder.box(
+                                    builder.metal,
+                                    metalGrey,
+                                    0,
+                                    centre,
+                                    0.071,
+                                    width,
+                                    height,
+                                    0.059,
+                                );
+
+                                builder.panel(
+                                    material,
+                                    0xff_ff_ff,
+                                    0,
+                                    centre,
+                                    0.108,
+                                    width,
+                                    height,
+                                );
+                            }
+                        });
                     }
                 } else if (crossing) {
                     const id = type === 'parkingCross' ? 41 : 23;

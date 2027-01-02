@@ -110,6 +110,7 @@ import {addServiceDrives} from '../streets/sovetskaya/service-plan.js';
 import {alignMatrosovaPaths} from '../streets/stroiteley/matrosova-plan.js';
 import {alignStroiteleyExit} from '../streets/stroiteley/west-courts-plan.js';
 import {prepareSvobodnayaApproach} from '../streets/svobodnaya/approach.js';
+import {alignFirstWalks} from '../streets/tikhomirovoy/first-yard/walks.js';
 import {addChamberApproach} from '../streets/trudovaya/chamber-plan.js';
 import {addOgonyokAisle} from '../streets/trudovaya/ogonyok-plots.js';
 import {alignVestaLane} from '../streets/trudovaya/vesta-plan.js';
@@ -737,6 +738,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     prepareSamarovskoeWalkways(sides);
     alignCourtPaths(sides);
     alignBirchWalks(sides);
+    alignFirstWalks(sides);
     prepareRybkhozBanks(sides, links);
     preparePondPaths(sides);
     prepareTorfyankaPaths(sides);

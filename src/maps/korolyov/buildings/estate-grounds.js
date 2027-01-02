@@ -265,6 +265,7 @@ import {prepareSuvorovaGardens} from '../streets/suvorova/block-plan.js';
 import {prepareGardenLanes} from '../streets/svobodnaya/lane-plan.js';
 import {prepareDurylinGrounds} from '../streets/svobodnaya/museum-plan.js';
 import {prepareTextileQuarterGrounds} from '../streets/tarasovskaya/textile-quarter-plan.js';
+import {prepareFirstYard} from '../streets/tikhomirovoy/first-yard/yard-plan.js';
 import {prepareCosmicQuarterGrounds} from '../streets/tikhonravova/cosmic-quarter-plan.js';
 import {prepareElaytShoppingWalk} from '../streets/tikhonravova/elayt-plan.js';
 import {prepareParkFronts} from '../streets/tikhonravova/park-fronts-plan.js';
@@ -566,6 +567,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareBolshaya32(cityData, helpers);
     prepareCourtHouses(cityData, helpers);
     prepareBirchYard(cityData, helpers);
+    prepareFirstYard(cityData, helpers);
     preparePrecinct(cityData, helpers);
     prepareStroiteleyCentre(cityData, helpers);
     prepareStroiteleyCourts(cityData, helpers);

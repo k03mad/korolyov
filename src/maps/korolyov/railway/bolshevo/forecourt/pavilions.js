@@ -6,6 +6,8 @@ import {
 } from '../../../../../city/roads/restriction-signs.js';
 import {createSiteFrame} from '../../../landmarks/site-frames.js';
 
+import {terminalOrigin} from './bus-terminal-plan.js';
+import {buildBusTerminal} from './bus-terminal.js';
 import {buildKofelapka} from './coffee-shop.js';
 import {marketYardOrigin} from './market-yard-plan.js';
 import {buildMarketYard} from './market-yard.js';
@@ -160,6 +162,7 @@ const buildStationParking = builder => {
 };
 
 export const registerBolshevoForecourt = (block, site) => {
+    site(createSiteFrame(...terminalOrigin), buildBusTerminal, 361, 57);
     site(createSiteFrame(...marketYardOrigin), buildMarketYard, 374, 113);
     block(5730, buildStationGardenHouse, 0, 432);
     block(5739, buildStationWorkshop, Math.PI, 566);

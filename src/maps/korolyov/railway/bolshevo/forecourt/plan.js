@@ -1,6 +1,7 @@
 import {createPromenadeLayout} from '../../../buildings/courtyard-layout.js';
 import {bolshevoWarehousePosition, placeWarehouseCars} from '../warehouse-plan.js';
 
+import {prepareBusTerminal} from './bus-terminal-plan.js';
 import {placeRailwayOfficeCars, prepareRailwayOffices} from './office-lane.js';
 import {bolshevoWashBayPose} from './workshops-plan.js';
 
@@ -354,6 +355,7 @@ export const prepareBolshevoForecourt = (cityData, helpers) => {
     stroll(origin, -437.29, -1388.648, -404.113, -1388.925, 6);
     stroll(origin, -396.342, -1388.486, -361.423, -1388.454, 4);
     addRentals(cityData);
+    prepareBusTerminal(cityData, helpers);
     prepareEastGarden(cityData, helpers);
     prepareRailwayOffices(cityData, helpers);
 };

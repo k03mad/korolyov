@@ -488,6 +488,12 @@ const plates = ctx => {
         ctx.stroke();
         line(white, 0, [-38, -63], [11, -98], [8, -70], [26, -47]);
     }
+
+    tile(39);
+    slab(240, 124, 11, white);
+    slab(236, 120, 9, ink);
+    slab(228, 112, 6, white);
+    line(ink, 0, [-79, -11], [29, -11], [29, -32], [88, 0], [29, 32], [29, 11], [-79, 11]);
 };
 
 // offset along the outward normal so the mounting tube stays behind the sign
@@ -533,7 +539,7 @@ const posts = builder => {
             } else if (!front && id === 18) {
                 frac = 0.437;
             } else {
-                frac = !front && (id === 20 || id === 22 || id === 34) ? 0.52 : 1;
+                frac = !front && (id === 20 || id === 22 || id === 34 || id === 39) ? 0.52 : 1;
             }
 
             const left = ((k % 5) + 0.008) * 0.2;
@@ -563,7 +569,10 @@ const posts = builder => {
             );
         }
 
-        const gap = id === 9 || id === 10 || id === 18 || id === 20 || id === 22 ? 0.103 : 0.158;
+        const gap =
+            id === 9 || id === 10 || id === 18 || id === 20 || id === 22 || id === 39
+                ? 0.103
+                : 0.158;
 
         for (const d of [-gap, gap]) {
             box(
@@ -610,6 +619,11 @@ const yardSigns = {
     noParkingTow: [
         [30, 2.875, 0.771],
         [22, 2.238, 0.733],
+    ],
+    towRight: [
+        [21, 3.313, 0.771],
+        [39, 2.675, 0.733],
+        [22, 2.23, 0.733],
     ],
     parkingEnd: [
         [30, 3.584, 0.779],

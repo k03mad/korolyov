@@ -12,10 +12,11 @@ import {
     GABLE_CRIMSON_COLOR,
 } from '../../../../city/architecture/gabled-facades.js';
 import {getPavilionGlass} from '../../../../city/architecture/pavilion-glass.js';
-import {buildDepartureBoard} from '../stations/concourses.js';
 
+import {buildBoardingKerb} from './forecourt/bus-terminal.js';
 import {buildBolshevoStreetEntrance} from './forecourt/entrance.js';
 import {buildBolshevoMarketKiosk} from './forecourt/market-kiosk.js';
+import {buildWestEntrance} from './forecourt/west-entrance.js';
 import {
     buildBolshevoWaitingShelter,
     buildBolshevoSouthGate,
@@ -197,27 +198,41 @@ const buildPlatformWall = builder => {
 
         level();
 
-        for (let i = 0; i < 5; i++) {
-            const x = 22.073 + i * 1.531;
-            box(metal, 0xcf_d1_cb, x, 1.682, 0.036, 1.548, 3.652, 0.096);
-            box(metal, 0x8b_93_93, x - 0.735, 1.805, 0.081, 0.079, 3.836, 0.077);
+        // у киоска перрон закрыт стальной решёткой на бетонном цоколе
+        box(builder.concrete, 0x82_81_79, 25.13, 0.478, 0.036, 7.648, 1.342, 0.183);
 
-            for (const y of [1.451, 2.884, 3.464]) {
-                box(metal, 0xa0_aa_a8, x, y, 0.089, 1.546, 0.068, 0.072);
+        for (let i = 0; i <= 5; i++) {
+            const x = 21.306 + i * 1.5296;
+            box(metal, 0x78_82_83, x, 2.395, 0.031, 0.077, 2.637, 0.098);
+        }
+
+        for (const y of [1.341, 1.998, 2.704, 3.412]) {
+            box(metal, 0x90_99_98, 25.13, y, 0.031, 7.648, 0.052, 0.109);
+        }
+
+        level(158);
+
+        for (let i = 0; i < 5; i++) {
+            const x = 21.306 + i * 1.5296;
+
+            for (let k = 1; k < 10; k++) {
+                box(metal, 0x70_78_78, x + k * 0.15296, 2.348, 0.031, 0.026, 2.446, 0.035);
             }
         }
+
+        level();
     });
 };
 
 // the street entrance and the stairs to the pedestrian tunnel share a much longer building
 const northHall = builder => {
-    const {box, metal, matte, level, pose, concrete, lamp, light, rod} = builder;
+    const {box, metal, matte, pose, concrete, lamp, light, rod} = builder;
     const w = 42.563;
     const d = 11.028;
     const h = 4.172;
     const x = 2.143;
 
-    buildGabledRoof(builder, w + 1.446, d + 1.726, h, 6.387, 0x8c_64_4c, 0x47_5f_59, true, {
+    buildGabledRoof(builder, w + 1.446, d + 1.726, h, 6.387, 0xad_77_49, 0x39_59_50, true, {
         1: [x, 4.217, 0.843],
     });
 
@@ -272,8 +287,8 @@ const northHall = builder => {
         10.313,
         3.799,
         6.561,
-        0xa5_63_43,
-        0x3f_58_4e,
+        0xb6_79_44,
+        0x2d_5d_50,
         [-4.258, 4.278],
     );
 
@@ -288,7 +303,7 @@ const northHall = builder => {
         ],
     ]);
 
-    buildGlazedEntryDoors(builder, x, 5.511, 6.887, 0.449, 7, 2.345);
+    const timer = buildWestEntrance(builder, x);
     box(matte, GABLE_PANEL_COLOR, x, 3.407, 5.496, 8.371, 1.237, 0.128);
 
     for (const s of [-1, 1]) {
@@ -306,10 +321,10 @@ const northHall = builder => {
 
     buildStationTravelSign(
         builder,
-        -3.381,
-        2.986,
-        5.721,
-        2.446,
+        -3.32,
+        3.121,
+        5.751,
+        2.493,
         'Станция Болшево',
         'Bolshevo station',
         0.751,
@@ -325,11 +340,9 @@ const northHall = builder => {
     box(concrete, 0x94_8c_82, x, 0.161, 5.731, 8.282, 0.564, 0.543);
 
     for (const s of [-1, 1]) {
-        box(metal, GABLE_STEEL_COLOR, x + s * 2.459, 4.147, 6.923, 0.088, 1.386, 0.105);
+        box(metal, GABLE_STEEL_COLOR, x + s * 1.169, 5.189, 6.922, 0.07, 1.243, 0.074);
     }
 
-    box(matte, soot, x, 4.568, 6.937, 4.586, 1.469, 0.16);
-    const timer = buildDepartureBoard(builder, 1, x, 7.056, 4.572);
     gates(builder, x, 2.068, 9);
     gates(builder, -17.514, 2.948, 5, PI * 0.5);
 
@@ -400,29 +413,12 @@ const northHall = builder => {
         buildWallMountedAcUnit(builder, 0.368, 3.116, 0.165);
     });
 
+    buildBoardingKerb(builder);
+
     for (const [u, v, a, width] of bolshevoShelters) {
         pose(u, builder.ground(u, v), v, a, () => layover(builder, width));
     }
 
-    level(164);
-
-    const poster = builder.graphic('through-train', 224, 135, (ctx, canvasWidth, canvasHeight) => {
-        ctx.fillStyle = '#f6f7f0';
-        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-        ctx.fillStyle = '#a63132';
-        ctx.fillRect(0, 0, canvasWidth, 18);
-        ctx.fillStyle = '#424643';
-
-        for (let i = 0; i < 12; i++) {
-            for (let j = 0; j < 4; j++) {
-                ctx.fillRect(4 + j * 55, 22 + i * 9, 47 - (i % 4) * 3, 3);
-            }
-        }
-    });
-
-    box(metal, GABLE_TRIM_COLOR, -5.364, 1.657, 5.718, 3.026, 1.866, 0.135);
-    builder.panel(poster, 0xff_ff_ff, -5.364, 1.657, 5.795, 2.957, 1.813);
-    level();
     return timer;
 };
 

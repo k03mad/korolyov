@@ -159,9 +159,17 @@ export const createShuttlePaint = () => {
     });
 
     paint.onBeforeCompile = s => {
-        s.vertexShader = `attribute vec4 service;\n${s.vertexShader.replace(
-            '#include <uv_vertex>',
-            `
+        s.vertexShader = `attribute vec4 service;\n${s.vertexShader
+            .replace(
+                '#include <begin_vertex>',
+                `
+        #include <begin_vertex>
+        if(service.z<0. && uv.y>.149 && (uv.y>.951 || uv.x<.822))transformed=vec3(0.);
+        `,
+            )
+            .replace(
+                '#include <uv_vertex>',
+                `
       #include <uv_vertex>
       if(uv.y>.951)vMapUv.y=1.-((1.-uv.y)*${rowHeight / 96}+service.z*(${rowHeight}./2048.));
       else if(uv.y<.149){
@@ -172,7 +180,7 @@ export const createShuttlePaint = () => {
       }
       vEmissiveMapUv=vMapUv;
     `,
-        )}`;
+            )}`;
     };
 
     return paint;

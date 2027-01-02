@@ -102,7 +102,10 @@ const destination = () => {
             '#include <uv_vertex>',
             `
       #include <uv_vertex>
-      if(uv.y>.438)vMapUv.y=.25+.75*vMapUv.y-service.z*.140625;
+      if(uv.y>.438){
+        if(service.z<0.)vMapUv=vec2(.013,.987);
+        else vMapUv.y=.25+.75*vMapUv.y-service.z*.140625;
+      }
       if(uv.y<.2694&&uv.y>.071)vMapUv.x+=service.w*.5;
       vEmissiveMapUv=vMapUv;
     `,
@@ -124,7 +127,7 @@ const moving = surface => {
         float hinge=segment>-2.5?1.:-1.;
         float opening=-hinge*service.y*1.392;
         mat2 leaf=mat2(cos(opening),sin(opening),-sin(opening),cos(opening));
-        if(segment>1.5)objectNormal.yz=turn*objectNormal.yz;
+        if(segment>1.5 && segment<4.5)objectNormal.yz=turn*objectNormal.yz;
         if(segment< -1.5)objectNormal.xz=leaf*objectNormal.xz;
       `,
             )
@@ -132,7 +135,11 @@ const moving = surface => {
                 '#include <begin_vertex>',
                 `
         #include <begin_vertex>
-        if(segment>1.5){
+        // на отстое service.z отрицателен, маршрутные таблички сняты
+        if(segment>4.5){
+          bool inService=service.z>=0.;
+          if((segment<5.5)==inService)transformed=vec3(0.);
+        }else if(segment>1.5){
           vec2 axle=segment<2.5?vec2(.452,3.006):vec2(.374,1.98);
           axle.y*=sign(position.z);
           if(segment>3.5)axle=vec2(.351,position.z<0.?-2.271:1.474);
@@ -417,6 +424,13 @@ const coach = (builder, m, bus) => {
 
             for (const [a, b] of spans) {
                 box(body, seal, x, 1.176, (a + b) * 0.5, 0.061, 0.099, b - a);
+
+                // жёлтая полоса и серый низ у машин в ливрее Подмосковья
+                builder.part(body, 'segment', 5, () => {
+                    box(body, 0xe5_9a_22, x * 1.004, 1.035, (a + b) * 0.5, 0.034, 0.099, b - a);
+                    box(body, 0x4b_54_61, x * 1.002, 0.418, (a + b) * 0.5, 0.039, 0.249, b - a);
+                });
+
                 box(body, ink, x, 2.318, (a + b) * 0.5, 0.048, 0.061, b - a);
                 box(body, 0x4d_57_60, x * 0.987, 0.358, (a + b) * 0.5, 0.034, 0.069, b - a);
             }

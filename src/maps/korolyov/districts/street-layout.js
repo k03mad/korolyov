@@ -12,6 +12,7 @@ import {prepareKorolyovPowerLines} from '../infrastructure/power-lines.js';
 import {prepareCivicSites, createSiteFrame} from '../landmarks/site-frames.js';
 import {prepareSportsGrounds} from '../landmarks/sports/grounds.js';
 import {FOREST_WALK_CROSSING} from '../parks/greenway/crossing-access.js';
+import {placeTerminalVehicles} from '../railway/bolshevo/forecourt/bus-terminal-plan.js';
 import {placeMarketYardCars} from '../railway/bolshevo/forecourt/market-yard-plan.js';
 import {placeBolshevoForecourtCars} from '../railway/bolshevo/forecourt/plan.js';
 import {placeViaductParkingCars} from '../railway/bolshevo/forecourt/viaduct-parking-plan.js';
@@ -940,6 +941,10 @@ const roadside = function* (cityData, rnd) {
                     position += 6.156;
                 } else if (road.id === 2683 && side < 0 && Math.abs(d - 824) < 2) {
                     position -= 3.155;
+                } else if (road.id === 2269 && side < 0) {
+                    // у станции опора стоит за отбойником между двумя автобусами
+                    position = 16.445;
+                    vergeOffset = 1.518;
                 } else if (road.id === 2313 && side < 0 && Math.abs(d - 33.4) < 2) {
                     // у трансформаторной опора стоит за тротуаром
                     position = 78.853;
@@ -1756,6 +1761,7 @@ const parking = function* (cityData, rnd) {
     parkShkolnyYards(park, createSiteFrame);
     parkBalconyLane(park, createSiteFrame);
     placeViaductParkingCars(cityData, park, borders);
+    placeTerminalVehicles(cityData, park);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

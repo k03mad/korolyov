@@ -649,7 +649,8 @@ const schoolPlaza = (cityData, {frame, glow, tiles, entry, pad, estate, block}) 
         'asphalt',
     );
 
-    pad(origin, -484.338, -1390.531, 3.094, [true, false, false, true], 2.866);
+    // машины стоят по диагонали к киоску, последний карман у поворота остаётся свободным
+    pad(origin, -486.615, -1390.772, 2.77, [true, false, false, false, false, true], 2.873);
     pad(origin, -454.136, -1392.738, 3.083, [true, false, true, true], 2.917);
     entry(2253, 1, 2.284, 17.521);
     entry(2253, 1, 34.428, 51.219);

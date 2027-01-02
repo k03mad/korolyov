@@ -35,6 +35,7 @@ import {prepareBruyWalkways} from '../parks/yubileyny/bruy-layout.js';
 import {prepareCadetsWalkways} from '../parks/yubileyny/cadets-layout.js';
 import {prepareOfficersWalkways} from '../parks/yubileyny/officers-layout.js';
 import {preparePionerskayaWalkways} from '../parks/yubileyny/pionerskaya-layout.js';
+import {alignBusTerminal} from '../railway/bolshevo/forecourt/bus-terminal-plan.js';
 import {alignMarketYardLanes} from '../railway/bolshevo/forecourt/market-yard-plan.js';
 import {alignBolshevoEntrancePaths} from '../railway/bolshevo/forecourt/plan.js';
 import {alignViaductWalks} from '../railway/bolshevo/forecourt/viaduct-parking-plan.js';
@@ -558,9 +559,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     links[333][6][1] = 6;
     links[336][5].splice(2, 4, -33_055, 214, -33_135, 181, -33_290, 143, -33_800, 76, -33_930, 60);
     links[336][6][1] = 6;
-    // the station forecourt carries two directions under the Bolshevo overpass
-    links[2269][2] = 72;
-    links[2269][3] = 2;
+    alignBusTerminal(links, sides);
 
     // a lawn and a double row of maples separate the campus path from the main road
     sides[508][1].splice(

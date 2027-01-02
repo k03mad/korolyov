@@ -1,8 +1,8 @@
 import {createPromenadeLayout} from '../../buildings/courtyard-layout.js';
 
 export const bolshevoShelters = [
-    [-18.132, 7.248, 0, 4.387],
-    [10.732, 7.425, 0, 4.418],
+    [-18.132, 6.846, 0, 4.387],
+    [10.732, 6.774, 0, 4.418],
 ];
 
 export const bolshevoHallBuildings = [
@@ -29,26 +29,9 @@ export const bolshevoFruitTables = [
     [4.57, 3.318, 1.454, 1.017],
 ];
 
-// the station forecourt is the layover for coaches heading to Moscow
+// в отстое у вокзала выключены маршрутные табло
 export const placeBolshevoCoaches = (cityData, park) => {
-    const b = cityData.architecture[119];
-
-    for (const [x, z, a] of [
-        [15.014, 10.741, 0.021],
-        [9.483, 21.123, 0.042],
-    ]) {
-        park(
-            b.x + b.c * x - b.s * z,
-            b.z + b.s * x + b.c * z,
-            b.a - Math.PI * 0.5 + a,
-            false,
-            -0.031,
-            true,
-            false,
-            3,
-            true,
-        );
-    }
+    park(-528.249, -1393.254, 1.57, false, -0.031, true, false, -1, true);
 
     const exit = cityData.architecture[5740];
 
@@ -237,10 +220,11 @@ const accessSquare = (data, {estate, tiles, block, glow, entry}) => {
 };
 
 export const prepareBolshevoHallGrounds = (cityData, helpers) => {
-    const {estate, tiles, block, glow} = helpers;
+    const {estate, block, glow} = helpers;
     accessSquare(cityData, helpers);
     const {f} = estate(119);
-    const stroll = createPromenadeLayout(cityData, 11_934);
+    // площадка перед павильонами продолжается до угла у турникетов
+    helpers.pave(f, -21.728, 5.188, 21.794, 9.951, 7);
     const south = estate(5740).f;
     block(south, 0, 0, 16.048, 5.222, 3.682);
     glow(south, 6.796, 0, 2.91, 0xad_ff_9c);
@@ -282,68 +266,5 @@ export const prepareBolshevoHallGrounds = (cityData, helpers) => {
         glow(f, x, z + 0.242, 2.212, 0xff_db_bb);
     }
 
-    tiles(
-        f,
-        [
-            [-24.113, 5.188],
-            [24.688, 5.231],
-            [24.736, 8.969],
-            [-24.329, 8.829],
-        ],
-        2,
-        -0.026,
-    );
-
-    tiles(
-        f,
-        [
-            [-26.399, 8.856],
-            [24.736, 8.969],
-            [24.647, 11.86],
-            [-26.629, 11.414],
-        ],
-        'asphalt',
-        -0.041,
-    );
-
-    tiles(
-        f,
-        [
-            [-8.697, 18.647],
-            [23.861, 18.967],
-            [24.015, 21.776],
-            [-9.561, 21.336],
-        ],
-        'asphalt',
-        -0.04,
-    );
-
-    tiles(
-        f,
-        [
-            [-33.001, 4.137],
-            [-21.242, 4.201],
-            [-21.19, 10.122],
-            [-32.958, 10.717],
-        ],
-        'asphalt',
-        -0.03,
-    );
-
-    tiles(
-        f,
-        [
-            [-28.523, -6.808],
-            [-20.578, -6.647],
-            [-21.257, 8.395],
-            [-28.346, 8.601],
-        ],
-        2,
-        -0.029,
-    );
-
     glow(f, 2.143, 7.167, 4.116, 0xff_e6_c6);
-    stroll(f, -21.521, 9.593, 7.341, 8.629, 7);
-    stroll(f, -24.331, 0.228, -24.156, 10.723, 4);
-    stroll(f, -13.873, 6.643, -2.788, 7.299, 3);
 };

@@ -460,7 +460,11 @@ const flank = (builder, m, sticker, s, fine) => {
         sticker('access', x + 0.014, 1.325, 0.612, 0.174, 0.174, a);
         sticker('info', x + 0.014, 1.325, 0.816, 0.169, 0.169, a);
         sticker('route', x + 0.044, 1.791, 1.626, 0.978, 0.383, a);
-        box(body, ivory, 1.105, 1.791, 1.626, 0.026, 0.409, 1.037);
+
+        // держатель маршрутной таблички снимается вместе с ней
+        builder.part(body, 'segment', 6, () =>
+            box(body, ivory, 1.105, 1.791, 1.626, 0.026, 0.409, 1.037),
+        );
     }
 
     // dark triangular corner window below the A-pillar

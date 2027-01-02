@@ -123,7 +123,13 @@ const channels = function* (plan, land) {
         }
 
         // у северного съезда за газоном идёт откос, тротуары только вдоль магазинов
-        if (road.id === 2268 || road.id === 2267 || road.id === 2266 || road.id === 2261) {
+        if (
+            road.id === 2268 ||
+            road.id === 2267 ||
+            road.id === 2266 ||
+            road.id === 2261 ||
+            road.id === 2269
+        ) {
             road.greenLeft = [0, road.length];
         }
 
@@ -198,7 +204,7 @@ const channels = function* (plan, land) {
             road.greenRight = [15.225, 82.809];
         }
 
-        if (road.id === 1042 || road.id === 1045 || road.id === 1047 || road.id === 1049) {
+        if ([1042, 1045, 1047, 1049, 2292, 2293, 2295, 2296, 2297].includes(road.id)) {
             road.flowerIsland = true;
         }
     }

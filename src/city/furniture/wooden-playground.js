@@ -396,7 +396,7 @@ export const buildDoubleSlideTower = builder => {
     pose(11.781, builder.ground(11.781, 9.105), 9.105, -0.098, () => parkRack(builder));
 };
 
-const nest = (builder, x, z) => {
+export const buildNestSeat = (builder, x, z, rim = 0x22_2a_40) => {
     const {metal, matte, rod, line} = builder;
 
     builder.pose(x, 0.501, z, 0, () => {
@@ -406,7 +406,7 @@ const nest = (builder, x, z) => {
             Math.sin((j * PI) / 12) * 0.672,
         ]);
 
-        line(matte, 0x22_2a_40, points, 0.122, 0.099, 7);
+        line(matte, rim, points, 0.122, 0.099, 7);
 
         for (const s of sides) {
             rod(metal, iron, [s * 1.008, 2.318, 0], [s * 0.614, 0, 0.321], 0.021);
@@ -435,7 +435,7 @@ export const buildWoodenSwings = (builder, double = true) => {
     }
 
     rod(matte, wood, [-r - 0.18, 2.877, 0], [r + 0.18, 2.877, 0], 0.219, 0.218, 9);
-    nest(builder, double ? -1.731 : 0, 0);
+    buildNestSeat(builder, double ? -1.731 : 0, 0);
 
     if (!double) {
         return;

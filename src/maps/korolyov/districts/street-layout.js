@@ -94,6 +94,7 @@ import {placeKomitetskaya3Cars} from '../streets/komitetskaya/house-3-plan.js';
 import {placeKomitetskayaCourtCars} from '../streets/komitetskaya/houses-5-plan.js';
 import {placeEnergyCars} from '../streets/komitetskaya/lyceum/energy-plan.js';
 import {placeLyceumCars} from '../streets/komitetskaya/lyceum/school-plan.js';
+import {parkSouthCourtCars} from '../streets/komitetskaya/residential/south-parking.js';
 import {placeSidingVisitors} from '../streets/komitetskaya/sidings/rows-plan.js';
 import {parkWorksVisitors} from '../streets/komitetskaya/sidings/works-plan.js';
 import {placeGlobusParkingBays} from '../streets/kommunalnaya/globus-plan.js';
@@ -1598,6 +1599,11 @@ const parking = function* (cityData, rnd) {
             park(p.x, p.z, yaw, true, road.walk > 1.412 ? 0.073 : -0.041);
         }
 
+        // два прежних места у дома 32 теперь входят в парковочные карманы
+        if (road.id === 1282 || road.id === 1283) {
+            parkSouthCourtCars(park, createSiteFrame, road.id);
+        }
+
         if (road.id === 1830 || road.id === 2161) {
             placeDzerzhinskogoCars(park, createSiteFrame, road);
         }
@@ -1796,6 +1802,7 @@ const parking = function* (cityData, rnd) {
     placeLyceumCars(park, createSiteFrame);
     placeSidingVisitors(park, createSiteFrame);
     parkWorksVisitors(park, createSiteFrame);
+    parkSouthCourtCars(park, createSiteFrame);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

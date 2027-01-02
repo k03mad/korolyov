@@ -14,6 +14,7 @@ import {prepareKorolyovRoadNetwork} from '../roads/network-plan.js';
 import {garageDeckLift} from '../streets/kalinina/garage-ramp.js';
 import {roundCourtBank} from '../streets/kalinina/round-court-plan.js';
 import {marksaBank} from '../streets/karla-marksa/north-plan.js';
+import {createCourtBank} from '../streets/komitetskaya/residential/verge.js';
 import {createKomitetskayaBank} from '../streets/komitetskaya/sports/approach.js';
 import {createKorolyova28Bank} from '../streets/prospekt-korolyova/house-28-bank.js';
 
@@ -235,6 +236,7 @@ export const prepareKorolyovElevation = createStagedTask(function* () {
         {bounds: [1623, -1260, 1779, -1204], offset: valentinovkaBank},
         createKorolyova28Bank(plan.roads),
         createKomitetskayaBank(plan.roads),
+        createCourtBank(plan.roads),
         createChelyuskinskayaBank(baseLand),
         greenwayBanks,
         roundCourtBank,

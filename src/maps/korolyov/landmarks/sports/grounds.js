@@ -281,6 +281,11 @@ export const prepareSportsGrounds = cityData => {
             continue;
         }
 
+        // в общем дворе Большой и Малой Комитетских площадка с оградой в виде солнца
+        if (i === 1129) {
+            continue;
+        }
+
         // площадка между Карла Маркса, 19 и Фрунзе, 18
         if (i === 897) {
             continue;

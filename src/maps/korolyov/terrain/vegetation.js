@@ -20,6 +20,7 @@ import {plantChelyuskinskayaWoods} from '../railway/chelyuskinskaya/woodland.js'
 import {aqueductCrossingFrame, isInsideAqueductExcavation} from '../roads/aqueduct/detour-plan.js';
 import {prepareNoiseBarriers, plantNorthernGroves} from '../roads/noise-barriers.js';
 import {isTorfTurn} from '../roads/settlement-turns.js';
+import {isSchoolPitch} from '../streets/komitetskaya/lyceum/playing-fields-plan.js';
 import {shosseynayaGardens} from '../streets/shosseynaya/service-yard-plan.js';
 import {gardenHouses} from '../streets/svobodnaya/gardens-plan.js';
 import {hasGardenPlanting} from '../streets/svobodnaya/orchards.js';
@@ -1010,7 +1011,12 @@ const nature = function* (cityData) {
             return;
         }
 
-        if (isWakeParkClearing(x, z) || isBolshevoMedian(x, z) || isGreenwayClearing(x, z)) {
+        if (
+            isWakeParkClearing(x, z) ||
+            isBolshevoMedian(x, z) ||
+            isGreenwayClearing(x, z) ||
+            isSchoolPitch(x, z)
+        ) {
             return;
         }
 

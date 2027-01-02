@@ -153,6 +153,7 @@ import {prepareKomitetskaya3} from '../streets/komitetskaya/house-3-plan.js';
 import {prepareKomitetskayaCourt} from '../streets/komitetskaya/houses-5-plan.js';
 import {prepareLyceumBend} from '../streets/komitetskaya/lyceum/bend-plan.js';
 import {prepareEnergyYard} from '../streets/komitetskaya/lyceum/energy-plan.js';
+import {prepareLyceum} from '../streets/komitetskaya/lyceum/school-plan.js';
 import {prepareKomitetskayaSports} from '../streets/komitetskaya/sports/complex-plan.js';
 import {prepareGlobusGrounds} from '../streets/kommunalnaya/globus-plan.js';
 import {prepareKommunalnayaYards} from '../streets/kommunalnaya/residential-yards.js';
@@ -553,6 +554,7 @@ export const prepareKorolyovEstateGrounds = (
     prepareSettlementTurns(cityData, helpers);
     prepareLyceumBend(cityData, helpers);
     prepareEnergyYard(cityData, helpers);
+    prepareLyceum(cityData, helpers);
     prepareStroiteleyCentre(cityData, helpers);
     prepareStroiteleyCourts(cityData, helpers);
     prepareWestCourts(cityData, helpers);

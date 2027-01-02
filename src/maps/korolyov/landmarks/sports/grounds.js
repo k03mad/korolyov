@@ -57,7 +57,14 @@ export const prepareSportsGrounds = cityData => {
     };
 
     const area = (f, i, width, depth, k) => {
-        if (width < 3 || depth < 3 || i === 810 || i === 1373 || i === 1361) {
+        if (
+            width < 3 ||
+            depth < 3 ||
+            i === 810 ||
+            i === 1373 ||
+            i === 1361 ||
+            (i >= 1501 && i <= 1503)
+        ) {
             return;
         }
 

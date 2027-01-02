@@ -1,5 +1,6 @@
 import townViews from '../../../assets/previews/korolyov-views.webp';
 import {getDirections, getTravelOptions} from '../../city/roads/directions.js';
+import {getStreetName} from '../../city/roads/network.js';
 import {clamp, rect, overlap} from '../../core/planar.js';
 import {getLocationName} from '../../maps/korolyov/data/address-index.js';
 import {formatDistance} from '../distance.js';
@@ -388,7 +389,7 @@ export const createAtlasPanel = (dialog, cityMap, car, actions, close) => {
                         [drawX, drawY] = pixels(p.x, p.z);
 
                     const a = p.a - Math.PI / 2 + (p.s < 0 ? Math.PI : 0),
-                        {name} = road;
+                        name = getStreetName(road, d);
 
                     if (drawX < 18 || drawY < 12 || drawX > width - 18 || drawY > height - 12) {
                         continue;
@@ -772,7 +773,7 @@ export const createAtlasPanel = (dialog, cityMap, car, actions, close) => {
             selectedRoute = getDirections(plan, p)(car.x, car.z, car.ground ?? car.y);
         }
 
-        const street = p.road.name;
+        const street = getStreetName(p.road, p.d);
         const gap = p.address ? `${Math.round(p.distance)} м до здания` : '';
 
         if (p.address && centre) {

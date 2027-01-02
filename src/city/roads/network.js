@@ -7,6 +7,9 @@ const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const cell = i => (i < 0 ? -1 - 2 * i : 2 * i);
 const none = [];
 
+// на непрерывном участке без перекрёстков улица может сменить название
+export const getStreetName = (road, d) => road.nameAt?.(d) ?? road.name;
+
 // a query for the car only has to look in one bucket
 export const createSpatialBuckets = (size = 64) => {
     const grid = [];

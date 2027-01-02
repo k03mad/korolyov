@@ -637,6 +637,19 @@ const junctions = (cityData, rnd) => {
     addPedestrianCrossing(cityData, crossings, plan.roads[771], school12Crossing);
     addPedestrianCrossing(cityData, crossings, plan.roads[771], gymnasiumCrossing);
 
+    addPedestrianCrossing(cityData, crossings, plan.roads[1212], 9.437, undefined, {
+        stripeStep: 0.847,
+    });
+
+    // на Комитетской переходы ведут к лицею и к дорожке вдоль гаражей
+    addPedestrianCrossing(cityData, crossings, plan.roads[1206], 319.727, undefined, {
+        stripeStep: 0.927,
+    });
+
+    addPedestrianCrossing(cityData, crossings, plan.roads[1206], 447.512, undefined, {
+        stripeStep: 0.932,
+    });
+
     for (const d of grabinaCrossings) {
         addPedestrianCrossing(cityData, crossings, plan.roads[574], d, undefined, {yellow: true});
     }

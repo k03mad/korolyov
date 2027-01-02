@@ -1,3 +1,4 @@
+import {getStreetName} from '../../city/roads/network.js';
 import {angle, clamp} from '../../core/planar.js';
 import {
     lanes,
@@ -151,7 +152,7 @@ export const getNextTurn = steps => {
             continue;
         }
 
-        return {street: n.road.name, toTurn: previous.exit, turn};
+        return {street: getStreetName(n.road, n.start), toTurn: previous.exit, turn};
     }
 };
 

@@ -347,6 +347,7 @@ import {buildHalvaTeahouse, buildVictoriaShop} from '../streets/kominterna/teaho
 import {registerKomitetskayaGarages} from '../streets/komitetskaya/garages/cooperatives.js';
 import {registerKomitetskaya3} from '../streets/komitetskaya/house-3.js';
 import {registerKomitetskayaFlats} from '../streets/komitetskaya/houses-5.js';
+import {registerLyceumBend} from '../streets/komitetskaya/lyceum/bend.js';
 import {registerKomitetskayaSports} from '../streets/komitetskaya/sports/complex.js';
 import {buildGlobusHypermarket} from '../streets/kommunalnaya/globus.js';
 import {buildSuvorova8A, buildKommunalnaya38} from '../streets/kommunalnaya/houses.js';
@@ -1049,6 +1050,7 @@ export const registerCustomBuildingSites = (site, cityData) => {
     registerGarageCourt(block, site, createSiteFrame, cityData);
     registerBalconyLane(block, site, createSiteFrame, cityData);
     registerSchoolBend(block, site, createSiteFrame, cityData);
+    registerLyceumBend(block, site, createSiteFrame, cityData);
     registerSecondTurn(block, site, createSiteFrame);
     registerCampusHouses(block);
     registerInstitutskayaYards(site, createSiteFrame);

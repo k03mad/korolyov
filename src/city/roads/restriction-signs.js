@@ -463,28 +463,36 @@ const plates = ctx => {
         ctx.fillText(speed, 0, 50, 157);
     }
 
-    tile(34);
-    slab(248, 129, 12, white);
-    slab(240, 121, 10, ink);
-    slab(233, 114, 9, white);
+    for (const [id, distance] of [
+        [34, 50],
+        [42, 200],
+    ]) {
+        tile(id);
+        slab(248, 129, 12, white);
+        slab(240, 121, 10, ink);
+        slab(233, 114, 9, white);
 
-    for (const x of [-92, 92]) {
-        line(
-            ink,
-            0,
-            [x - 7, 29],
-            [x - 7, -3],
-            [x - 16, -3],
-            [x, -34],
-            [x + 16, -3],
-            [x + 7, -3],
-            [x + 7, 29],
-        );
+        for (const x of [-92, 92]) {
+            line(
+                ink,
+                0,
+                [x - 7, 29],
+                [x - 7, -3],
+                [x - 16, -3],
+                [x, -34],
+                [x + 16, -3],
+                [x + 7, -3],
+                [x + 7, 29],
+            );
+        }
+
+        ctx.font = '600 52px Arial';
+        ctx.fillStyle = ink;
+        ctx.fillText(`${distance} м`, 0, 17, 127);
     }
 
-    ctx.font = '600 52px Arial';
-    ctx.fillStyle = ink;
-    ctx.fillText('50 м', 0, 17, 127);
+    triangle(43, white);
+    line(ink, 21, [19, 51], [14, 9], [-27, -31]);
 
     // круговое движение под знаком «Уступите дорогу»
     triangle(36, white, true);
@@ -538,7 +546,7 @@ const posts = builder => {
             back = 32;
         } else if (id === 28 || id === 30 || id === 33 || id === 35) {
             back = 13;
-        } else if ((id >= 3 && id <= 5) || id === 16) {
+        } else if ((id >= 3 && id <= 5) || id === 16 || id === 43) {
             back = 14;
         } else {
             back = id === 2 || (id > 8 && id !== 17 && id !== 21) ? 15 : 13;
@@ -556,7 +564,10 @@ const posts = builder => {
             } else if (!front && id === 18) {
                 frac = 0.437;
             } else {
-                frac = !front && (id === 20 || id === 22 || id === 34 || id === 39) ? 0.52 : 1;
+                frac =
+                    !front && (id === 20 || id === 22 || id === 34 || id === 42 || id === 39)
+                        ? 0.52
+                        : 1;
             }
 
             const left = ((k % 5) + 0.008) * 0.2;
@@ -616,9 +627,23 @@ const yardSigns = {
         [35, 3.026, 0.815],
         [34, 2.402, 0.742],
     ],
+    noStopping40: [
+        [33, 3.585, 0.811],
+        [21, 2.72, 0.818],
+    ],
     school40: [
         [27, 3.664, 0.996],
         [33, 2.733, 0.814],
+    ],
+    schoolZone200: [
+        [27, 4.717, 1.02],
+        [42, 3.966, 0.918],
+        [16, 3.234, 0.976],
+        [33, 2.447, 0.827],
+    ],
+    leftBend: [
+        [43, 3.587, 1.019],
+        [21, 2.736, 0.818],
     ],
     prioritySchool50: [
         [25, 4.118, 1.036],
@@ -678,7 +703,7 @@ export const buildRoadSignGroup = (builder, table, range = 218) => {
 
         if (platesAtPost) {
             const [id, centre, width] = platesAtPost.at(-1);
-            low = centre - width * (id === 22 || id === 34 ? 0.26 : 0.5);
+            low = centre - width * (id === 22 || id === 34 || id === 42 ? 0.26 : 0.5);
         }
 
         streetPart(

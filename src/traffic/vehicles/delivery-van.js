@@ -51,44 +51,32 @@ const wheel = (builder, x, z, twin) => {
     builder.level();
 };
 
-// a short-wheelbase delivery van. Its cab faces local +Z, the back shutter opens into the stall
-export const buildBoxVan = (builder, paint = 0x17_84_5c) => {
+// кабина смотрит вдоль +Z, усиленная задняя ось сдвинута у длинной платформы
+export const buildVanChassis = (builder, paint, extension = 0) => {
     const {box, metal, matte, glass, rod, level} = builder;
-    builder.panel(builder.shadow, 0x0d_0e_0e, 0, 0.021, 0, 4.783, 9.534, 0, -PI * 0.5);
+    const rear = -1.462 - extension * 0.668;
 
-    for (const z of [-1.462, 1.786]) {
+    builder.panel(
+        builder.shadow,
+        0x0d_0e_0e,
+        0,
+        0.021,
+        -extension * 0.5,
+        4.783,
+        9.534 + extension,
+        0,
+        -PI * 0.5,
+    );
+
+    for (const z of [rear, 1.786]) {
         builder.panel(builder.shadow, 0x10_12_12, 0, 0.023, z, 3.719, 2.035, 0, -PI * 0.5);
     }
 
-    box(matte, rubber, 0, 0.526, 0, 1.56, 0.228, 5.491);
-    box(metal, iron, 0, 0.824, -0.923, 2.079, 0.115, 3.892);
-    box(matte, 0xd1_d4_d2, 0, 1.914, -0.913, 2.125, 2.121, 3.866);
-    box(metal, tin, 0, 2.984, -0.914, 2.176, 0.09, 3.916);
-    box(metal, iron, 0, 0.622, -2.841, 1.983, 0.169, 0.192);
-    box(matte, rubber, 0, 0.627, -2.94, 0.546, 0.156, 0.016);
-    const seams = [-2.827, 1.016];
+    box(matte, rubber, 0, 0.526, -extension * 0.5, 1.56, 0.228, 5.491 + extension);
 
     for (const s of [-1, 1]) {
-        for (const z of seams) {
-            box(metal, tin, s * 1.044, 1.897, z, 0.082, 2.174, 0.066);
-        }
-
-        for (const y of [0.892, 2.912]) {
-            box(metal, cream, s * 1.059, y, -0.913, 0.04, 0.034, 3.721);
-        }
-
-        box(metal, 0xf2_ee_e4, 0.502 * s, 1.932, -2.866, 0.967, 2.011, 0.052);
-        box(metal, iron, 0.047 * s, 1.935, -2.919, 0.021, 1.984, 0.056);
-        box(metal, tin, 0.33 * s, 1.914, -2.944, 0.038, 1.963, 0.067);
-
-        for (const y of [1.035, 1.862, 2.678]) {
-            box(metal, iron, 0.923 * s, y, -2.927, 0.25, 0.079, 0.077);
-        }
-
-        box(metal, 0xaf_1d_1c, 0.816 * s, 0.66, -2.963, 0.339, 0.172, 0.051);
-        box(metal, 0xf8_9c_38, 0.942 * s, 0.661, -2.997, 0.097, 0.173, 0.027);
-        box(matte, rubber, 0.865 * s, 0.439, -1.933, 0.356, 0.553, 0.063);
-        wheel(builder, 0.889 * s, -1.462, true);
+        box(matte, rubber, 0.865 * s, 0.439, rear - 0.471, 0.356, 0.553, 0.063);
+        wheel(builder, 0.889 * s, rear, true);
         wheel(builder, 0.846 * s, 1.786, false);
     }
 
@@ -130,16 +118,53 @@ export const buildBoxVan = (builder, paint = 0x17_84_5c) => {
             rod(metal, paint, point(i), point(i + 1), 0.093, 0.131);
         }
 
+        rod(matte, iron, [0.15 * s, 1.467, 2.513], [0.716 * s, 1.485, 2.485], 0.039);
+        level();
+    }
+
+    builder.orb(builder.metal, tin, 0, 1.113, 2.927, 0.077, 0.081, 0.013, 6);
+};
+
+// a short-wheelbase delivery van. Its cab faces local +Z, the back shutter opens into the stall
+export const buildBoxVan = (builder, paint = 0x17_84_5c) => {
+    const {box, metal, matte, level} = builder;
+    buildVanChassis(builder, paint);
+    box(metal, iron, 0, 0.824, -0.923, 2.079, 0.115, 3.892);
+    box(matte, 0xd1_d4_d2, 0, 1.914, -0.913, 2.125, 2.121, 3.866);
+    box(metal, tin, 0, 2.984, -0.914, 2.176, 0.09, 3.916);
+    box(metal, iron, 0, 0.622, -2.841, 1.983, 0.169, 0.192);
+    box(matte, rubber, 0, 0.627, -2.94, 0.546, 0.156, 0.016);
+    const seams = [-2.827, 1.016];
+
+    for (const s of [-1, 1]) {
+        for (const z of seams) {
+            box(metal, tin, s * 1.044, 1.897, z, 0.082, 2.174, 0.066);
+        }
+
+        for (const y of [0.892, 2.912]) {
+            box(metal, cream, s * 1.059, y, -0.913, 0.04, 0.034, 3.721);
+        }
+
+        box(metal, 0xf2_ee_e4, 0.502 * s, 1.932, -2.866, 0.967, 2.011, 0.052);
+        box(metal, iron, 0.047 * s, 1.935, -2.919, 0.021, 1.984, 0.056);
+        box(metal, tin, 0.33 * s, 1.914, -2.944, 0.038, 1.963, 0.067);
+
+        for (const y of [1.035, 1.862, 2.678]) {
+            box(metal, iron, 0.923 * s, y, -2.927, 0.25, 0.079, 0.077);
+        }
+
+        box(metal, 0xaf_1d_1c, 0.816 * s, 0.66, -2.963, 0.339, 0.172, 0.051);
+        box(metal, 0xf8_9c_38, 0.942 * s, 0.661, -2.997, 0.097, 0.173, 0.027);
+        level(162);
+
         for (const y of [1.014, 2.628]) {
             for (let j = 0; j < 11; j++) {
                 box(metal, iron, s * 1.064, y, -2.661 + j * 0.356, 0.021, 0.022, 0.023);
             }
         }
 
-        rod(matte, iron, [0.15 * s, 1.467, 2.513], [0.716 * s, 1.485, 2.485], 0.039);
         level();
     }
 
     builder.panel(builder.letters('А 612 СО 50'), rubber, 0, 0.588, 2.982, 0.473, 0.094);
-    builder.orb(builder.metal, tin, 0, 1.113, 2.927, 0.077, 0.081, 0.013, 6);
 };

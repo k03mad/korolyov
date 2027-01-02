@@ -1,7 +1,7 @@
 import {angle, clamp, overlap, rect} from '../../core/planar.js';
 import {getRouteInstructions, getNextTurn} from '../../ui/map/route-guide.js';
 
-import {getLanePoint} from './network.js';
+import {getLanePoint, getStreetName} from './network.js';
 import {buildRouteTree, getRouteSpan} from './routing.js';
 
 const ends = pin => {
@@ -142,7 +142,7 @@ export const getDirections = (plan, end) => {
                     continue;
                 }
 
-                street = leg.road.name;
+                street = getStreetName(leg.road, leg.start);
                 turn = delta;
                 break;
             }

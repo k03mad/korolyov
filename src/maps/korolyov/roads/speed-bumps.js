@@ -84,7 +84,10 @@ const roadsideSign = (cityData, h, dir, advance, opposite = false) => {
         const mainRoad = north && dir < 0 && !advance;
         const warningOnly = south && dir > 0;
 
+        const lyceum = h.r.id === 1206;
+
         const fluorescent =
+            lyceum ||
             h.id === -23 ||
             h.r.id === 2236 ||
             schoolApproach ||
@@ -101,13 +104,14 @@ const roadsideSign = (cityData, h, dir, advance, opposite = false) => {
         const schoolLimit =
             !advance &&
             ((h.id === 347_003_451 && dir < 0) ||
+                (lyceum && (h.d < 320 ? dir > 0 : dir < 0)) ||
                 schoolApproach ||
                 approachLimit ||
                 mainRoad ||
                 (south && dir < 0));
 
         const low = advance ? 2.073 : 2.871 - half;
-        const limitBoard = fluorescent && !stroiteley && !mainRoad;
+        const limitBoard = fluorescent && !stroiteley && !mainRoad && !lyceum;
         const limitBottom = limitBoard ? 1.442 : 1.797;
 
         const body = fixture(add(b, high, 'rail'), 'sign', y, {
@@ -224,6 +228,12 @@ export const prepareKorolyovSpeedBumps = cityData => {
     };
 
     for (const [id, x, z, type] of getStreetDetails().calming) {
+        // две резиновые полосы стоят по сторонам перехода к главному входу лицея № 4
+        if (id === 346_991_026 || id === 798_505_065) {
+            install(id, plan.roads[1206], id === 346_991_026 ? 347.724 : 290.387, 0);
+            continue;
+        }
+
         const q = plan.near(x * 0.1, z * 0.1);
 
         if (q && q.dist < 2) {
@@ -317,7 +327,14 @@ export const prepareKorolyovSpeedBumps = cityData => {
             const atShkolnaya =
                 (h.r.id === 2227 && h.d < 30 && dir < 0) || h.id === -22 || h.id === -23;
 
-            if (!near && h.id !== -3 && h.r.rank > 1 && h.r.id !== 1830 && !atShkolnaya) {
+            if (
+                !near &&
+                h.id !== -3 &&
+                h.r.rank > 1 &&
+                h.r.id !== 1830 &&
+                h.r.id !== 1206 &&
+                !atShkolnaya
+            ) {
                 roadsideSign(cityData, h, dir, true);
             }
         }

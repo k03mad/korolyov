@@ -593,6 +593,21 @@ export const paintLaneControlLines = (cityData, markings, strip) => {
     }
 
     for (const road of cityData.plan.roads) {
+        for (const [start, end, dash = end - start, gap = 0] of road.centerLines ?? []) {
+            for (let d = start; d < end; d += dash + gap) {
+                const limit = Math.min(d + dash, end);
+                let a = road.at(d);
+                a.lift = road.lift(d);
+
+                for (let at = d; at < limit; at += 1.976) {
+                    const b = road.at(Math.min(at + 1.976, limit));
+                    b.lift = road.lift(b.d);
+                    strip(markings, a, b, -0.071, 0.071, 0.035, 0.035, paint);
+                    a = b;
+                }
+            }
+        }
+
         if (road.controls && !road.diversion) {
             for (const p of road.controls) {
                 const edge = road.half - 0.143;

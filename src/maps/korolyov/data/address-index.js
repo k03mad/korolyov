@@ -1,5 +1,5 @@
 import {getRoadMarker} from '../../../city/roads/directions.js';
-import {createSpatialBuckets} from '../../../city/roads/network.js';
+import {createSpatialBuckets, getStreetName} from '../../../city/roads/network.js';
 import {clamp} from '../../../core/planar.js';
 import {prepareKorolyovBuildings, forEachFootprintEdge} from '../buildings/footprints.js';
 
@@ -379,6 +379,8 @@ const entrances = new Map([
     [5872, [2234, 340.45, -6.478, 9.927]],
     [5715, [2234, 533.402, -24.182, -28.031]],
     [5751, [1206, 57.859, 14.927, 8.016]],
+    [5735, [1206, 314.276]],
+    [5755, [1206, 380.563]],
     [5800, [2267, 86.476, -10.51, 4.217]],
     [5771, [2268, 63.013, 1.87, 5.104]],
     [5772, [2268, 38.472, 22.72, -4.295]],
@@ -687,12 +689,14 @@ const book = () => {
     return (index = {nearby, at: (x, z) => lookup(houseAt(x, z)?.id)});
 };
 
-export const getLocationName = ({road}, x, z) => {
+export const getLocationName = ({road, d}, x, z) => {
+    const name = getStreetName(road, d);
+
     if (road.ni || road.labelled || road.rank || road.turnback || road.link) {
-        return road.name;
+        return name;
     }
 
-    return book().nearby(x, z) || road.name;
+    return book().nearby(x, z) || name;
 };
 
 export const getAddressAt = (x, z) => book().at(x, z);

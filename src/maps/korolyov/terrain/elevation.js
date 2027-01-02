@@ -4,6 +4,7 @@ import {clamp} from '../../../core/planar.js';
 import {createStagedTask} from '../../../core/staged-task.js';
 import {prepareGreenwayRavineRelief, greenwayBanks} from '../parks/greenway/ravine-terrain.js';
 import {terminalFlowerBank} from '../railway/bolshevo/forecourt/bus-terminal-plan.js';
+import {marketTerrace} from '../railway/bolshevo/market/terrace-plan.js';
 import {
     createChelyuskinskayaBank,
     chelyuskinskayaBankBounds,
@@ -239,6 +240,7 @@ export const prepareKorolyovElevation = createStagedTask(function* () {
         roundCourtBank,
         marksaBank,
         terminalFlowerBank,
+        marketTerrace,
     ]);
 
     const land = (x, z) => baseLand(x, z) + relief.at(x, z);

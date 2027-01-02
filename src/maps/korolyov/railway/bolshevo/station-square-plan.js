@@ -15,6 +15,7 @@ import {
     mallEntrances,
 } from './forecourt/shop-rows-plan.js';
 import {prepareViaductParking} from './forecourt/viaduct-parking-plan.js';
+import {prepareMarketParking} from './market/parking-plan.js';
 import {prepareBolshevoMarketApproach, getBolshevoMarketOutline} from './north-market-plan.js';
 import {prepareBolshevoSouthSide} from './south-side-plan.js';
 import {prepareBolshevoHallGrounds} from './station-hall-plan.js';
@@ -218,6 +219,11 @@ export const getBolshevoStationOutline = (i, xy) => {
         return [...xy.slice(0, 4), -4847.7, -14_411.2, -4879.6, -14_712.2];
     }
 
+    if (i === 5755) {
+        // между выступом корпуса и настилом у рынка проходит дорожка вдоль путей
+        return [...xy.slice(0, 64), -6672, -14_378, -6708, -14_404, ...xy.slice(68)];
+    }
+
     if (i === 5760) {
         return deliveryBays(xy);
     }
@@ -233,9 +239,8 @@ export const getBolshevoStationOutline = (i, xy) => {
     return xy;
 };
 
-// OSM ways 66330727 and 150976389 form a continuous drive behind the station shops
-export const adjustBolshevoMarketLane = links => {
-    // названия улиц меняются у поворота к автомойке, за остановкой
+// Школьная начинается у поворота к автомойке, за остановкой
+export const alignShkolnayaCorner = links => {
     const station = links[2253];
     const school = links[2302];
     station[0] = links[2313][0];
@@ -243,42 +248,15 @@ export const adjustBolshevoMarketLane = links => {
     station[6].push(5);
     school[5].splice(0, 4);
     school[6] = [0, 1, 3, 4];
-
-    const approach = links[2273];
-
-    approach[5].push(
-        -5476,
-        -16_144,
-        -5529,
-        -16_147,
-        -5630,
-        -16_155,
-        -5894,
-        -15_039,
-        -6107,
-        -14_681,
-        -6562,
-        -14_042,
-        -6537,
-        -13_879,
-        -6464,
-        -13_873,
-        -5773,
-        -13_926,
-        -5690,
-        -13_959,
-    );
-
-    approach[6] = [0, approach[5].length / 2 - 1];
 };
 
 export const bolshevoMarketGlobes = [
-    [-636.733, -1402.587],
-    [-628.019, -1401.775],
-    [-619.43, -1400.931],
-    [-611.043, -1400.116],
-    [-602.76, -1399.417],
-    [-593.46, -1400.317],
+    [-636.733, -1404.232],
+    [-628.019, -1403.695],
+    [-617.516, -1403.018],
+    [-611.043, -1402.601],
+    [-602.76, -1402.017],
+    [-593.814, -1401.496],
     [-586.559, -1408.723],
     [-581.912, -1421.749],
     [-579.146, -1431.417],
@@ -287,14 +265,14 @@ export const bolshevoMarketGlobes = [
     [-571.974, -1463.838],
 ];
 
-const marketYard = ({frame, tiles, glow, block, entry, pad}) => {
+const marketYard = ({frame, tiles, glow, block, pad}) => {
     const origin = frame(0, 0);
 
     const paving = (a, b, c, d, pattern = 3, level = -0.019) =>
         tiles(origin, [a, b, c, d], pattern, level);
 
     // black and white kerbs separate the red brick walk from the parking bays
-    paving([-646, -1419], [-591, -1412.51], [-591.2, -1398.228], [-645, -1403.041]);
+    paving([-641.79, -1412.9], [-591, -1410.25], [-591.794, -1400.63], [-643.291, -1404.341]);
 
     paving(
         [-598, -1420],
@@ -365,13 +343,10 @@ const marketYard = ({frame, tiles, glow, block, entry, pad}) => {
         glow(origin, x, z, 3.871, 0xff_e2_b2);
     }
 
-    for (let i = 0; i < 3; i++) {
-        const [x, z, d, u, a, used] = [
-            [-631.446, -1397.738, 289, 314, 0.077, '1101110'],
-            [-607.545, -1396.967, 316, 342, 0.075, '011101'],
-            [-619.514, -1382.541, 289, 347, 3.067, '101000101111001011'],
-        ][i];
-
+    for (const [x, z, a, used] of [
+        [-631.446, -1397.738, 0.077, '1101110'],
+        [-607.545, -1396.967, 0.075, '011101'],
+    ]) {
         pad(
             origin,
             x,
@@ -380,14 +355,11 @@ const marketYard = ({frame, tiles, glow, block, entry, pad}) => {
             Array.from(used, itemAngle => itemAngle === '1'),
             2.768,
         );
-
-        entry(2273, i === 2 ? 1 : -1, d, u);
     }
 
     const rear = frame(...loadingAt);
     pad(rear, 30.206, 1.235, 0.015, [true, true, false, true, false, true, true], 2.723);
-    pad(rear, 9.981, 0.732, -0.119, [false, true, true], 2.71);
-    entry(2273, -1, 136, 270);
+    pad(rear, 9.981, 0.732, -0.119, [false, false, true], 2.71);
 };
 
 const stationPassage = ({frame, tiles, glow, block, pad, entry}) => {
@@ -467,7 +439,6 @@ const stationPassage = ({frame, tiles, glow, block, pad, entry}) => {
     pad(rear, 8.376, -3.509, Math.PI, [true, false, true, true, false], 2.919);
     entry(2268, 1, 206.72, 229.175);
     entry(2268, 1, 248.21, 254.64);
-    entry(2273, -1, 125.09, 143.997);
 };
 
 export const bolshevoSquareMasts = [
@@ -478,7 +449,7 @@ export const bolshevoSquareMasts = [
     [-488.466, -1527.542, 1.672],
     [-552.661, -1540.77, -1.323],
     [-557.541, -1515.312, -1.344],
-    [-566.027, -1479.663, -1.416],
+    [-566.537, -1479.663, -1.416],
 ];
 
 const eastShops = (cityData, {frame, glow, tiles, estate, block}) => {
@@ -699,6 +670,7 @@ export const prepareBolshevoStationSquare = (cityData, helpers) => {
     prepareViaductParking(cityData, helpers);
     stationPassage(helpers);
     marketYard(helpers);
+    prepareMarketParking(cityData, helpers);
     const {frame, tiles, glow, hedge, block} = helpers;
 
     const origin = frame(0, 0),

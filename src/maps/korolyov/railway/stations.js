@@ -38,6 +38,8 @@ import {buildOfficeBins} from './bolshevo/forecourt/railway-offices.js';
 import {marketWingId} from './bolshevo/forecourt/shop-rows-plan.js';
 import {bolshevoWashBayPose} from './bolshevo/forecourt/workshops-plan.js';
 import {buildBolshevoMarketGarage} from './bolshevo/market-garage.js';
+import {buildMarketParking} from './bolshevo/market/parking.js';
+import {buildMarketSubstation} from './bolshevo/market/substation.js';
 import {bolshevoDairyPosition, bolshevoMarketPosition} from './bolshevo/north-market-plan.js';
 import {
     buildBolshevoConstructionMarket,
@@ -701,13 +703,23 @@ export const buildKorolyovRailwayStations = (site, cityData) => {
         site(createSiteFrame(b.x, b.z), p => buildShkolnayaShops(p, b), 434, b.w * 0.512);
     }
 
-    for (const id of [5766, 5767, 5776, 5777]) {
+    const substation = cityData.architecture[5767];
+
+    site(
+        createSiteFrame(substation.x, substation.z),
+        p => buildMarketSubstation(p, substation),
+        394,
+        13,
+    );
+
+    for (const id of [5766, 5776, 5777]) {
         const b = cityData.architecture[id];
         site(createSiteFrame(b.x, b.z), p => buildBolshevoStationLane(p, b), 477, b.w * 0.511);
     }
 
     const market = cityData.architecture[5760];
     site(createSiteFrame(market.x, market.z), p => buildBolshevoFarmersMarket(p, market), 874, 57);
+    site(createSiteFrame(-620, -1490), buildMarketParking, 489, 168);
     const garage = cityData.architecture[5736];
     site(createSiteFrame(garage.x, garage.z), p => buildBolshevoMarketGarage(p, garage), 880, 53);
     site(cityData.podlipki, buildPodlipkiFootbridge, 984, 42);

@@ -16,6 +16,7 @@ import {placeTerminalVehicles} from '../railway/bolshevo/forecourt/bus-terminal-
 import {placeMarketYardCars} from '../railway/bolshevo/forecourt/market-yard-plan.js';
 import {placeBolshevoForecourtCars} from '../railway/bolshevo/forecourt/plan.js';
 import {placeViaductParkingCars} from '../railway/bolshevo/forecourt/viaduct-parking-plan.js';
+import {placeMarketParkingCars} from '../railway/bolshevo/market/parking-bays.js';
 import {placeBolshevoMarketCars} from '../railway/bolshevo/north-market-plan.js';
 import {parkEastCorner} from '../railway/bolshevo/school-quarter/east-corner-plan.js';
 import {parkGrazhdanskayaCorner} from '../railway/bolshevo/school-quarter/grazhdanskaya-plan.js';
@@ -1411,6 +1412,12 @@ const parking = function* (cityData, rnd) {
             continue;
         }
 
+        // у рынка Болшево все места размечены, за выездом сохраняем порядок парковки
+        if (road.id === 2273) {
+            sample = random(1_283_427_685);
+            continue;
+        }
+
         if (road.id === 2302) {
             parkSchoolYards(park, createSiteFrame, true);
             parkGrazhdanskayaCorner(park, createSiteFrame);
@@ -1762,6 +1769,7 @@ const parking = function* (cityData, rnd) {
     parkBalconyLane(park, createSiteFrame);
     placeViaductParkingCars(cityData, park, borders);
     placeTerminalVehicles(cityData, park);
+    placeMarketParkingCars(park, borders);
     cityData.borders = borders;
     cityData.bays = bays;
     const {hard} = cityData;

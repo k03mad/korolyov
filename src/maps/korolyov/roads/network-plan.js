@@ -39,12 +39,13 @@ import {alignBusTerminal} from '../railway/bolshevo/forecourt/bus-terminal-plan.
 import {alignMarketYardLanes} from '../railway/bolshevo/forecourt/market-yard-plan.js';
 import {alignBolshevoEntrancePaths} from '../railway/bolshevo/forecourt/plan.js';
 import {alignViaductWalks} from '../railway/bolshevo/forecourt/viaduct-parking-plan.js';
+import {alignMarketPassage} from '../railway/bolshevo/market/access-plan.js';
 import {
     addBolshevoSchoolDrives,
     alignSchoolBend,
 } from '../railway/bolshevo/school-quarter/approaches.js';
 import {
-    adjustBolshevoMarketLane,
+    alignShkolnayaCorner,
     alignBolshevoVerges,
 } from '../railway/bolshevo/station-square-plan.js';
 import {addChelyuskinskayaPaths} from '../railway/chelyuskinskaya/approaches.js';
@@ -500,7 +501,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     adjustInstitutskaya26AAccess(links);
     adjustGoldenGatesRoads(links);
     adjustGorkogoBankLane(links);
-    adjustBolshevoMarketLane(links);
+    alignShkolnayaCorner(links);
     alignBolshevoEntrancePaths(sides);
     alignViaductWalks(sides);
     adjustIsaevaDriveways(links, sides);
@@ -560,6 +561,7 @@ export const prepareKorolyovRoadNetwork = createStagedTask(function* () {
     links[336][5].splice(2, 4, -33_055, 214, -33_135, 181, -33_290, 143, -33_800, 76, -33_930, 60);
     links[336][6][1] = 6;
     alignBusTerminal(links, sides);
+    alignMarketPassage(links, sides, ROAD_FLAGS.ONE_WAY);
 
     // a lawn and a double row of maples separate the campus path from the main road
     sides[508][1].splice(

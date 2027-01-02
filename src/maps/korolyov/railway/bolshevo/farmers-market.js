@@ -7,7 +7,10 @@ import {
     buildCladdingSheets,
 } from '../../../../city/architecture/shopfronts/fittings.js';
 import {buildChainLetters} from '../../../../city/architecture/shopfronts/fixtures.js';
-import {buildStoreStrips} from '../../../../city/architecture/shopfronts/store-strips.js';
+import {
+    buildStoreStrips,
+    buildRecessedEntry,
+} from '../../../../city/architecture/shopfronts/store-strips.js';
 import {buildChannelLetters} from '../../../../city/shops/channel-letters.js';
 
 import {bolshevoMarketGlobes} from './station-square-plan.js';
@@ -28,10 +31,10 @@ const shops = [
     ['РЮМОЧНАЯ', '19171a', 'fff4e4'],
     ['КУЛИНАРИЯ', '7d1429', 'fff8f1'],
     'chilled',
-    ['ОПТИКА', 'f7ede1', '17723e', 'ЧИСТЫЙ ВЗГЛЯД'],
+    ['ОПТИКА', 'f7ede1', '17723e', '2 этаж'],
     ['Гостиница Вилль', '453622', 'fae19a', '', 'bold italic 83px Georgia'],
     ['УЛЫБКА РАДУГИ', '163581', 'ff8487', 'КОСМЕТИКА  •  БЫТОВАЯ ХИМИЯ'],
-    ['ЭКОНОММАРКЕТ', '24409c', 'ffe16a'],
+    ['ЭКОНОМ МАРКЕТ', '24409c', 'ffe8bb', 'ОДЕЖДА И ОБУВЬ ДЛЯ ВСЕЙ СЕМЬИ'],
     'fix',
     ['Familia', '4c2b63', 'ffffff', '', 'bold 97px Arial'],
     ['УЛЫБКА РАДУГИ', 'f7efe1', 'bd2737', 'КОСМЕТИКА  •  БЫТОВАЯ ХИМИЯ'],
@@ -55,24 +58,113 @@ const continuous = (builder, x, z, w, y, h, n, seed, rows = 1, tint = 0xb3_bd_c7
     builder.box(builder.metal, 0x64_6e_7c, x, y - 0.029, z - 0.093, w + 0.078, 0.095, 0.349);
 };
 
+const buildMarketDirectory = (builder, x, y, z) => {
+    const {box, metal, panel, letters, level} = builder;
+    box(metal, blue, x, y, z, 1.235, 2.073, 0.089);
+    box(metal, white, x, y, z + 0.046, 1.169, 1.992, 0.038);
+    level(152);
+
+    for (let i = 0; i < 9; i++) {
+        box(metal, blue, x, y + 0.775 - i * 0.192, z + 0.068, 1.156, 0.012, 0.017);
+
+        for (let j = 0; j < 2; j++) {
+            box(
+                metal,
+                grey,
+                x + 0.219 * j - 0.023,
+                y + 0.865 - i * 0.192,
+                z + 0.069,
+                j ? 0.404 : 0.316,
+                0.029,
+                0.022,
+            );
+        }
+    }
+
+    for (const [floor, h] of [
+        ['1', -0.453],
+        ['2', 0.113],
+        ['3', 0.738],
+    ]) {
+        box(metal, red, x - 0.415, y + h, z + 0.078, 0.267, 0.326, 0.032);
+        panel(letters(floor), ice, x - 0.415, y + h, z + 0.101, 0.145, 0.22);
+    }
+
+    level();
+};
+
+const buildCornerStairwell = (builder, w, base) => {
+    const {box, metal, matte} = builder;
+    continuous(builder, 0, 0.373, w - 0.231, 4.946, 12.021, 4, 0.837, 6, 0xa7_b9_d1);
+    box(matte, 0xca_c9_c5, 0, 2.947, 0.221, w, 3.719, 0.041);
+    box(metal, iron, -0.713, base + 1.182, 0.272, 1.436, 2.409, 0.119);
+    box(metal, 0x6d_7a_85, -0.713, base + 1.169, 0.336, 1.372, 2.375, 0.038);
+    box(metal, slate, -0.209, base + 1.137, 0.386, 0.034, 0.261, 0.049);
+};
+
+const buildOpenDoor = (builder, x, base) => {
+    const {pose, box, metal, glass} = builder;
+
+    pose(x, base, 0.458, -1.072, () => {
+        box(glass, 0x50_5a_65, -0.469, 1.243, 0.056, 0.944, 2.435, 0.065);
+
+        for (const t of [-0.905, -0.022]) {
+            box(metal, milk, t, 1.249, 0.055, 0.067, 2.449, 0.102);
+        }
+
+        box(metal, milk, -0.461, 0.308, 0.057, 0.893, 0.615, 0.101);
+        box(metal, milk, -0.461, 2.447, 0.057, 0.911, 0.084, 0.093);
+        box(metal, milk, -0.796, 1.131, 0.187, 0.041, 0.508, 0.038);
+
+        for (const h of [0.884, 1.379]) {
+            box(metal, milk, -0.796, h, 0.119, 0.042, 0.034, 0.167);
+        }
+    });
+};
+
+const buildWestEntrance = (builder, w) => {
+    const {panel, letters, metal, box} = builder;
+    const x = -w * 0.5 + 0.585;
+    buildMarketDirectory(builder, x, 2.727, 0.306);
+    box(metal, milk, x + 1.368, 3.324, 0.335, 1.076, 0.276, 0.067);
+    box(metal, 0x2a_40_79, x + 1.253, 3.324, 0.381, 0.834, 0.236, 0.043);
+    panel(letters('Станционная'), ice, x + 1.253, 3.305, 0.413, 0.746, 0.104);
+    panel(letters('площадь'), ice, x + 1.389, 3.39, 0.413, 0.32, 0.052);
+    panel(letters('4'), blue, x + 1.793, 3.324, 0.384, 0.168, 0.201);
+};
+
 const street = (builder, w, base, ad) => {
     const {box, metal, lamp, light} = builder;
+
+    buildWestEntrance(builder, w);
+    const diner = -w * 0.5 + 7.748;
+    box(metal, 0x19_17_1a, diner, 3.519, 0.537, 10.72, 0.746, 0.139);
+    ad(0, diner - 2.321, 3.519, 0.614, 4.611, 0.697, 0);
+    ad(1, diner + 2.321, 3.519, 0.614, 4.611, 0.697, 0);
 
     // six deep semicircular fanlights above the ground-floor arcade
     for (let k = 0; k < 6; k++) {
         const u = -w * 0.5 + 3.864 + 6.483 * k;
         const unit = 5.351;
 
-        buildShopBay(builder, u, 0.329, unit, base + 0.092, 4.478, {
-            n: 5,
-            id: [0, 0, 16, 20, 18, 12][k],
-            door: [-1, -1, 1, -1, 4, 1][k],
-            leaves: k === 2 ? 3 : 1,
-            sill: k === 2 ? 0.075 : 1.142,
-            frame: milk,
-            doorFrame: milk,
-            transom: k === 2 ? 2.871 : 2.685,
-        });
+        buildShopBay(
+            builder,
+            u + (k === 0 ? 0.735 : 0),
+            0.329,
+            k === 0 ? 4.141 : unit,
+            base + 0.092,
+            4.478,
+            {
+                n: k === 0 ? 4 : 5,
+                id: [0, 0, 16, 20, 18, 12][k],
+                door: [-1, -1, 1, -1, 4, 1][k],
+                leaves: k === 2 ? 2 : 1,
+                sill: k === 2 ? 0.075 : 1.142,
+                frame: milk,
+                doorFrame: milk,
+                transom: k === 2 ? 2.871 : 2.685,
+            },
+        );
 
         fanlight(builder, u, 0.342, unit, 5.121, 2.973, {
             base: 0.241,
@@ -82,7 +174,7 @@ const street = (builder, w, base, ad) => {
         });
 
         if (k === 2) {
-            box(metal, grey, u, 4.614, 0.591, unit + 0.452, 0.134, 0.837);
+            buildOpenDoor(builder, u + unit * 0.5, base + 0.073);
 
             for (const s of [-1, 1]) {
                 box(
@@ -100,17 +192,45 @@ const street = (builder, w, base, ad) => {
             continue;
         }
 
-        ad(k < 2 ? k : k - 1, u, 3.519, 0.537, unit + 0.186, k > 2 ? 1.011 : 0.767);
+        if (k < 2) {
+            continue;
+        }
+
+        ad(k - 1, u, 3.519, 0.537, unit + 0.186, 0.793);
 
         if (k === 5) {
+            buildRecessedEntry(
+                builder,
+                u + (2 * unit) / 5,
+                base + 0.046,
+                0.447,
+                0.973,
+                2.651,
+                milk,
+                1,
+            );
+
             buildChannelLetters(
                 builder,
-                'ЧИСТЫЙ ВЗГЛЯД',
+                'ПОДАРКИ',
                 u,
-                8.696,
+                8.589,
                 0.317,
-                2.482,
-                0.469,
+                2.091,
+                0.318,
+                0xe1_b2_2c,
+                0x7f_5a_1f,
+                0.113,
+            );
+
+            buildChannelLetters(
+                builder,
+                'ЧАЙ • КОФЕ',
+                u,
+                8.984,
+                0.317,
+                2.384,
+                0.311,
                 0xe1_b2_2c,
                 0x7f_5a_1f,
                 0.113,
@@ -499,11 +619,7 @@ const hotelTower = (builder, w) => {
     });
 
     box(metal, steel, 0, 3.019, 0.206, w, 3.924, 0.16);
-    box(metal, milk, -w * 0.391, 2.569, 0.296, 1.023, 1.944, 0.045);
-
-    for (let i = 0; i < 8; i++) {
-        box(metal, i % 2 ? red : blue, -w * 0.391, 3.312 - i * 0.21, 0.327, 0.881, 0.105, 0.023);
-    }
+    buildMarketDirectory(builder, -w * 0.391, 2.74, 0.347);
 };
 
 const tallWindows = (builder, w, base, ad, i) => {
@@ -636,10 +752,8 @@ const plaza = (builder, building) => {
     }
 
     const corner = [
-        [-645.15, -1402.928],
-        [-591.59, -1398.779],
-        [-589.605, -1403.101],
-        [-581.49, -1415.417],
+        [-585.987, -1408.773],
+        [-583.862, -1414.642],
         [-580.783, -1417.331],
         [-570.328, -1450.852],
         [-568.531, -1469.054],
@@ -723,7 +837,7 @@ export const buildBolshevoFarmersMarket = (builder, building) => {
                 if (i === 8) {
                     street(builder, w, base, ad);
                 } else {
-                    buildShutter(builder, 0, 0.311, 1.134, base + 0.177, 2.698);
+                    buildCornerStairwell(builder, w, base);
                 }
             } else if (i === 4) {
                 longSide(builder, w, base);

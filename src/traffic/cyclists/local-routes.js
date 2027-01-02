@@ -70,12 +70,14 @@ const createVergePath = (cityData, id, side, start, finish, vy = 1.546) => {
     }
 
     const road = cityData.plan.roads[id];
+    // у южного края стоянки ТЦ «Болшево» нужно развернуться за отбойником
+    const turnaround = id === 2268 ? 3.038 : 1.588;
 
     const at = (d, q) => {
         const edge = Math.min(d - start, finish - d);
         const t = smooth(clamp((edge - 2.016) / 6.553, 0, 1));
         const shift = road.layBy?.(d, side) || 0;
-        const centre = road.half + shift + 1.588 + (vy - 1.588) * t;
+        const centre = road.half + shift + turnaround + (vy - turnaround) * t;
         return road.at(d, centre * side + q * (1 - 0.921 * t));
     };
 
@@ -228,7 +230,7 @@ const verges = [
     [2245, 1, 6.96, 239.27, 1.704, 2],
     [2245, 1, 261.34, 366.52, 1.704, 0],
     [2251, 1, 6.96, 143.07, 1.704, 1],
-    [2268, 1, 276.836, 358.822, 1.477, 1],
+    [2268, 1, 276.836, 358.822, 1.956, 1],
     [2302, -1, 5.348, 208.508, 1.704, 1],
     [2362, -1, 6.96, 125.58, 1.704, 1],
     [2367, 1, 191.19, 503.95, 1.704, 3],

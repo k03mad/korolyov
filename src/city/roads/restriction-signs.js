@@ -6,7 +6,7 @@ const blue = '#0e459c';
 const white = '#eff5fa';
 const red = '#bf2421';
 const gold = '#ffd124';
-const atlasRows = 8;
+const atlasRows = 9;
 
 const paintChildren = (ctx, tone) => {
     ctx.fillStyle = tone;
@@ -371,22 +371,31 @@ const plates = ctx => {
         round(x, y, 10, ink);
     }
 
-    tile(23);
-    slab(243, 243, 9, '#def625');
-    slab(198, 198, 13, white);
-    slab(189, 189, 8, blue);
-    line(white, 0, [0, -85], [85, 76], [-85, 76]);
+    for (const id of [23, 41]) {
+        tile(id);
 
-    for (let i = -2; i <= 2; i++) {
-        line(ink, 0, [i * 26 - 9, 69], [i * 26 + 9, 69], [i * 21 + 7, 53], [i * 21 - 7, 53]);
+        if (id === 23) {
+            slab(243, 243, 9, '#def625');
+        } else {
+            ctx.scale(1.193, 1.193);
+        }
+
+        slab(198, 198, 13, white);
+        slab(189, 189, 8, blue);
+        line(white, 0, [0, -85], [85, 76], [-85, 76]);
+
+        for (let i = -2; i <= 2; i++) {
+            line(ink, 0, [i * 26 - 9, 69], [i * 26 + 9, 69], [i * 21 + 7, 53], [i * 21 - 7, 53]);
+        }
+
+        round(-5, -28, 11, ink);
+        line(ink, 15, [0, -14], [4, 14]);
+        line(ink, 9, [1, -11], [-12, 7], [-25, 12]);
+        line(ink, 10, [1, -10], [17, -5], [26, 10]);
+        line(ink, 11, [2, 11], [-11, 25], [-23, 44]);
+        line(ink, 10, [4, 13], [25, 32], [29, 44]);
     }
 
-    round(-5, -28, 11, ink);
-    line(ink, 15, [0, -14], [4, 14]);
-    line(ink, 9, [1, -11], [-12, 7], [-25, 12]);
-    line(ink, 10, [1, -10], [17, -5], [26, 10]);
-    line(ink, 11, [2, 11], [-11, 25], [-23, 44]);
-    line(ink, 10, [4, 13], [25, 32], [29, 44]);
     tile(24);
     slab(236, 236, 14, white);
     slab(219, 219, 8, blue);
@@ -406,10 +415,18 @@ const plates = ctx => {
     }
 
     ctx.restore();
-    tile(26);
-    slab(236, 236, 10, white);
-    slab(229, 229, 7, blue);
-    line(white, 0, [-25, 98], [-25, -8], [-65, -8], [0, -99], [65, -8], [25, -8], [25, 98]);
+
+    for (const id of [26, 40]) {
+        tile(id);
+        slab(236, 236, 10, white);
+        slab(229, 229, 7, blue);
+        line(white, 0, [-25, 98], [-25, -8], [-65, -8], [0, -99], [65, -8], [25, -8], [25, 98]);
+
+        if (id === 40) {
+            line(red, 18, [-99, 99], [99, -99]);
+        }
+    }
+
     tile(27);
     slab(249, 249, 12, '#dcf226');
     triangle(27, white);
@@ -615,6 +632,8 @@ const yardSigns = {
         [38, 2.553, 0.833],
     ],
     oneWay: [[26, 2.763, 0.866]],
+    oneWayEnd: [[40, 2.763, 0.866]],
+    noEntry: [[6, 2.875, 0.764]],
     noParking: [[30, 2.875, 0.771]],
     noParkingTow: [
         [30, 2.875, 0.771],
@@ -640,7 +659,7 @@ export const buildRoadSignGroup = (builder, table, range = 218) => {
     for (const [x, z, a, type] of table) {
         const y = builder.ground(x, z);
 
-        const crossing = type === 'cross',
+        const crossing = type === 'cross' || type === 'parkingCross',
             parking = type === 'access' || type === 'park';
 
         const platesAtPost = yardSigns[type];
@@ -685,8 +704,9 @@ export const buildRoadSignGroup = (builder, table, range = 218) => {
                         mount(x, y + centre, z, a, id, width);
                     }
                 } else if (crossing) {
-                    mount(x, y + h, z, a, 23, 0.961);
-                    mount(x, y + h, z, a + Math.PI, 23, 0.961, 0.094, true);
+                    const id = type === 'parkingCross' ? 41 : 23;
+                    mount(x, y + h, z, a, id, 0.961);
+                    mount(x, y + h, z, a + Math.PI, id, 0.961, 0.094, true);
                 } else {
                     mount(x, y + h, z, a, parking ? 19 : 21, parking ? 0.723 : 0.771);
 
@@ -702,6 +722,17 @@ export const buildRoadSignGroup = (builder, table, range = 218) => {
     }
 
     builder.level();
+};
+
+// парные знаки на ограждении стоянки, без отдельной стойки
+export const buildAccessibleParkingPlates = (builder, positions) => {
+    const mount = posts(builder);
+
+    for (const [x, z, a] of positions) {
+        const y = builder.ground(x, z);
+        mount(x, y + 1.814, z, a, 19, 0.581, 0.189);
+        mount(x, y + 1.38, z, a, 20, 0.566, 0.189);
+    }
 };
 
 // blue disc and vertical red chevrons at the point of the fork
